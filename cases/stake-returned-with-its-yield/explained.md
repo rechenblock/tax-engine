@@ -4,7 +4,7 @@
 
 The stake is no sale. The 0.01 ETH on top are income at their market value on the day they arrive, and cost that much from then on.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/stake-returned-with-its-yield`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=stake-returned-with-its-yield), or `npx @rechenblock/tax-engine case cases/stake-returned-with-its-yield`.
 
 Rules shown:
 

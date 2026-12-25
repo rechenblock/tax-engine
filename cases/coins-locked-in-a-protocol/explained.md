@@ -4,7 +4,7 @@
 
 Locking coins in a protocol that gives no token for them is no sale. They keep their purchase dates while they are away and take their old place in the queue when they return.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/coins-locked-in-a-protocol`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=coins-locked-in-a-protocol), or `npx @rechenblock/tax-engine case cases/coins-locked-in-a-protocol`.
 
 Rules shown:
 

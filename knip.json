@@ -4,6 +4,10 @@
     ".": {
       "entry": ["src/{index,model/index,csv/index,cases/index,cli/main}.ts!", "scripts/*.{ts,mjs}", "test/**/*.test.ts", "src/**/*.test.ts"],
       "project": ["src/**/*.ts", "scripts/**/*.{ts,mjs}", "test/**/*.ts"]
+    },
+    "playground": {
+      "entry": ["src/main.tsx", "e2e/*.spec.ts"],
+      "project": ["{src,build,e2e}/**/*.{ts,tsx}"]
     }
   },
   "ignoreExportsUsedInFile": true

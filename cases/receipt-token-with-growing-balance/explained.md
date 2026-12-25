@@ -4,7 +4,7 @@
 
 The token received for a deposit stands for the coins: their purchase date and cost continue in it and come back with them. The interest is income. By default the ether of June 2023 is sold tax-free after a year; seen as two swaps, every step is taxable.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/receipt-token-with-growing-balance`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=receipt-token-with-growing-balance), or `npx @rechenblock/tax-engine case cases/receipt-token-with-growing-balance`.
 
 Rules shown:
 

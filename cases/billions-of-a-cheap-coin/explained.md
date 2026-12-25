@@ -4,7 +4,7 @@
 
 Large quantities with many decimals and a price far below a cent, in a wallet whose name has umlauts, a comma and a dash. Nothing is rounded before the end.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/billions-of-a-cheap-coin`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=billions-of-a-cheap-coin), or `npx @rechenblock/tax-engine case cases/billions-of-a-cheap-coin`.
 
 Rules shown:
 

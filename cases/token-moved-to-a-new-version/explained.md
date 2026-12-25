@@ -4,7 +4,7 @@
 
 A project replaces its token, 100 old ones for one new. Nothing is sold: the new tokens keep the day and the cost of the purchase of January 2023 and are sold tax-free.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/token-moved-to-a-new-version`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=token-moved-to-a-new-version), or `npx @rechenblock/tax-engine case cases/token-moved-to-a-new-version`.
 
 Rules shown:
 

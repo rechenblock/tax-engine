@@ -4,7 +4,7 @@
 
 2023: −3,000 €. 2024: +5,000 € from futures and 500 € of bank interest entered by the person. First the loss (5,500 − 3,000), then the saver’s allowance (2,500 − 1,000): 1,500 € are taxable, 395.63 € of flat tax with solidarity surcharge.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/capital-losses-and-the-allowance`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=capital-losses-and-the-allowance), or `npx @rechenblock/tax-engine case cases/capital-losses-and-the-allowance`.
 
 Rules shown:
 

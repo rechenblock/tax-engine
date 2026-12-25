@@ -1,0 +1,94 @@
+/* The pages without a program: rules, cases, imprint. */
+body > * {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+header,
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  padding-block: 1.1rem;
+}
+header a:first-child {
+  margin-right: auto;
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+main {
+  padding-block: 1.25rem 2rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+h1 {
+  margin: 0 0 0.5rem;
+  line-height: 1.2;
+}
+h2 {
+  margin: 2rem 0 0.4rem;
+  font-size: 1.3rem;
+}
+h3 {
+  margin: 1.4rem 0 0.3rem;
+  font-size: 1.1rem;
+}
+h4 {
+  margin: 1.1rem 0 0.2rem;
+  font-size: 1rem;
+}
+ul {
+  margin: 0.3rem 0;
+  padding-left: 1.25rem;
+}
+li {
+  margin: 0.2rem 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+td {
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+pre {
+  overflow-x: auto;
+  padding: 0.75rem 0.9rem;
+  border-radius: 7px;
+  background: var(--surface-2);
+  font: 0.83rem / 1.55 var(--mono);
+}
+.rule {
+  padding: 0 0.4rem;
+  border: 1px solid var(--law-line);
+  border-radius: 5px;
+  background: var(--law-soft);
+  color: var(--law);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.muted {
+  color: var(--muted);
+}
+.disputed {
+  padding: 0.7rem 0.9rem;
+  border: 1px dashed var(--assume-line);
+  border-radius: 7px;
+  background: var(--assume-soft);
+}
+.app {
+  margin-top: 2.25rem;
+  padding: 0.9rem 1.1rem;
+  border-top: 4px solid var(--marker);
+  border-radius: 7px;
+  background: var(--surface-2);
+}
+.app p {
+  margin: 0;
+}

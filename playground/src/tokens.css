@@ -1,0 +1,91 @@
+/* Colours and type of Rechenblock: white paper, dark ink, calm boxes. Blue-violet is what you can do, peach what is
+   assumed, lilac what is law. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #f3f5f8;
+  --border: #e1e6eb;
+  --border-strong: #8b96a1;
+  --text: #243039;
+  --text-2: #3c4954;
+  --muted: #5d6a75;
+  --accent: #4650df;
+  --accent-hover: #3942c7;
+  --accent-soft: #eef0fd;
+  --on-accent: #ffffff;
+  --law: #5a35ad;
+  --law-soft: #f6f0ff;
+  --law-line: #cdb4f5;
+  --assume: #8a4b06;
+  --assume-soft: #fff7ea;
+  --assume-line: #dfb67c;
+  --found: #1b5f9e;
+  --good: #0b6b4c;
+  --good-soft: #ecfbf4;
+  --bad: #b32424;
+  --bad-soft: #fdeeee;
+  --marker: #ffd976;
+  --cube-lid: #ffd976;
+  --cube-side: #a9b0f6;
+  --cube-front: #ffffff;
+  --radius: 10px;
+  --font: 'Source Sans 3 Variable', 'Source Sans 3', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12171c;
+    --surface: #192027;
+    --surface-2: #202830;
+    --border: #2b353e;
+    --border-strong: #6a7681;
+    --text: #e8edf1;
+    --text-2: #c6ced5;
+    --muted: #96a2ac;
+    --accent: #a3aaff;
+    --accent-hover: #bcc1ff;
+    --accent-soft: #262b4a;
+    --on-accent: #12171c;
+    --law: #c8adff;
+    --law-soft: #2a2440;
+    --law-line: #5b4a86;
+    --assume: #f3c27c;
+    --assume-soft: #2b2519;
+    --assume-line: #7a5c30;
+    --found: #93c8ff;
+    --good: #74ddb0;
+    --good-soft: #173027;
+    --bad: #ff9c9c;
+    --bad-soft: #3a2022;
+    --marker: #f7cf6b;
+    --cube-lid: #f7cf6b;
+    --cube-side: #5560d8;
+    --cube-front: #202a33;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 1rem / 1.5 var(--font);
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+code {
+  font: 0.92em var(--mono);
+}

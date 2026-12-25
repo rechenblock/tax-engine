@@ -4,7 +4,7 @@
 
 A stake of 100 USDC is lost, a position pays a profit of 300 USDC, at 0.93 € each. Nobody has ruled on it. As a private sale (default) the results are 279 − 93 = 186 €, and giving away the stake brings 1 € on the USDC; as a forward transaction the 186 € are capital income; as a bet they count nowhere.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/prediction-market`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=prediction-market), or `npx @rechenblock/tax-engine case cases/prediction-market`.
 
 Rules shown:
 

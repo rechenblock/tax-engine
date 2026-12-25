@@ -4,7 +4,7 @@
 
 Ether bought for 3,000 € is stolen two months later; bitcoin is sold with a gain of 3,500 €. By the prevailing view a theft is no sale and deducts nothing: 3,500 € are taxable. Seen as a disposal for 0 €, 500 € remain, below the exemption limit: nothing is taxable. The calculation says so and leaves the choice to the person.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/lost-coins-within-a-year`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=lost-coins-within-a-year), or `npx @rechenblock/tax-engine case cases/lost-coins-within-a-year`.
 
 Rules shown:
 

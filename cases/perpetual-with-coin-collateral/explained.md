@@ -4,7 +4,7 @@
 
 Two positions with 1,000 USDT of collateral each: 1,300 USDT come back from the first, 600 USDT from the second. The results are capital income; the USDT given as collateral are disposed of at market value (two-level model), unless the setting lets them leave without a sale.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/perpetual-with-coin-collateral`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=perpetual-with-coin-collateral), or `npx @rechenblock/tax-engine case cases/perpetual-with-coin-collateral`.
 
 Rules shown:
 

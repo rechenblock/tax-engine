@@ -4,7 +4,7 @@
 
 The gas is paid with coins held before: a disposal at market value. Its value is added to the cost of what arrived; the income stays the market value of the reward.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/network-fee-of-a-reward`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=network-fee-of-a-reward), or `npx @rechenblock/tax-engine case cases/network-fee-of-a-reward`.
 
 Rules shown:
 

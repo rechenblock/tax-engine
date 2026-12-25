@@ -4,7 +4,7 @@
 
 5,000 USDT are borrowed and sold for euros; 5,050 USDT are bought later and paid back. What was borrowed costs what the replacement cost, the 50 USDT on top are interest.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/stablecoins-borrowed`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=stablecoins-borrowed), or `npx @rechenblock/tax-engine case cases/stablecoins-borrowed`.
 
 Rules shown:
 

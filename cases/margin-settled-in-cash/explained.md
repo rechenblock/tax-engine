@@ -4,7 +4,7 @@
 
 No coins change hands, only profits, losses and fees arrive: capital income (§ 20). A loss paid with dollar stablecoins gives those away: a disposal of its own under § 23.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/margin-settled-in-cash`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=margin-settled-in-cash), or `npx @rechenblock/tax-engine case cases/margin-settled-in-cash`.
 
 Rules shown:
 

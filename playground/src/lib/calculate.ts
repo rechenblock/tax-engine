@@ -1,0 +1,78 @@
+import {
+  calculate,
+  collectPriceRequests,
+  createPriceTable,
+  type EngineInput,
+  type EngineResult,
+  type EngineSettings,
+  type PriceTable,
+  type TaxInputs,
+  type UserOverrides,
+} from '@rechenblock/tax-engine';
+import { readTransactions, type CsvProblem } from '@rechenblock/tax-engine/csv';
+import { berlinDateOf, type Transaction } from '@rechenblock/tax-engine/model';
+
+/**
+ * Everything this application does with the engine: read the table, ask which prices are needed, calculate. Copy from here;
+ * the rest of the folder only shows it. docs/integration.md explains each step.
+ */
+
+/** What a person can put in. */
+export interface PlaygroundInput {
+  /** The table of transactions: docs/csv-format.md. */
+  csv: string;
+  prices: PriceTable;
+  settings: Partial<EngineSettings>;
+  /** Corrections and answers. */
+  overrides: UserOverrides;
+  taxInputs: TaxInputs;
+}
+
+export interface NeededPrice {
+  asset: string;
+  /** German calendar day. */
+  day: string;
+  /** Undefined: not known yet, the calculation counts 0 € and says so. */
+  eur?: string;
+  /** Given for the moment, not for the day. */
+  exact?: true;
+}
+
+export interface Outcome {
+  /** Rows that could not be read. They are missing in the calculation. */
+  problems: CsvProblem[];
+  transactions: Transaction[];
+  valuesEur: Record<string, string>;
+  needed: NeededPrice[];
+  result: EngineResult;
+}
+
+export function calculateAll(input: PlaygroundInput): Outcome {
+  // 1. transactions
+  const { transactions, valuesEur, problems } = readTransactions(input.csv);
+
+  // 2. which prices does the calculation need? The engine looks nothing up, it asks.
+  const question: Omit<EngineInput, 'prices'> = {
+    transactions,
+    settings: input.settings,
+    overrides: { ...input.overrides, transactionValuesEur: { ...valuesEur, ...input.overrides.transactionValuesEur } },
+    taxInputs: input.taxInputs,
+  };
+  const prices = createPriceTable(input.prices, { provider: 'entered by hand' });
+  const needed = new Map<string, NeededPrice>();
+  for (const { asset, timestamp } of collectPriceRequests(question)) {
+    const day = berlinDateOf(timestamp);
+    const price = prices.get(asset, timestamp);
+    needed.set(`${asset} ${day}`, { asset, day, ...(price ? { eur: price.eur } : {}), ...(price && price.source.at !== day ? { exact: true } : {}) });
+  }
+
+  // 3. the result, with every explanation in it
+  const result = calculate({ ...question, prices });
+  return { problems, transactions, valuesEur, needed: [...needed.values()].sort((a, b) => a.asset.localeCompare(b.asset) || a.day.localeCompare(b.day)), result };
+}
+
+/** The price table with one day's price changed; an empty one is taken out. */
+export function withPrice(prices: PriceTable, asset: string, day: string, eur: string): PriceTable {
+  const { [day]: _, ...others } = prices[asset] ?? {};
+  return { ...prices, [asset]: eur.trim() === '' ? others : { ...others, [day]: eur.trim() } };
+}

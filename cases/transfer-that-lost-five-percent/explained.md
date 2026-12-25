@@ -4,7 +4,7 @@
 
 1 BTC leaves, 0.95 arrive. The rest counts as the fee of the move, paid with coins: 0.05 × 39,000 − 1,000 = 950 €, tax-free after a year. Five percent are far more than a fee, so the calculation asks whether it was something else.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/transfer-that-lost-five-percent`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=transfer-that-lost-five-percent), or `npx @rechenblock/tax-engine case cases/transfer-that-lost-five-percent`.
 
 Rules shown:
 

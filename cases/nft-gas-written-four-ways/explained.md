@@ -4,7 +4,7 @@
 
 The same purchase and sale of an NFT, with the gas in ETH written in four ways. The gas is always a disposal of ether. Whether it lowers the gain of the coin given or adds to the cost of the coin received is the setting for fees of swaps; in total nothing is lost and nothing counted twice.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/nft-gas-written-four-ways`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=nft-gas-written-four-ways), or `npx @rechenblock/tax-engine case cases/nft-gas-written-four-ways`.
 
 Rules shown:
 

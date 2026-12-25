@@ -4,7 +4,7 @@
 
 Rewards of a few euros a day are added up exactly and rounded once: 50.91 € for the year, far below the exemption limit of 256 €.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/small-daily-rewards`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=small-daily-rewards), or `npx @rechenblock/tax-engine case cases/small-daily-rewards`.
 
 Rules shown:
 

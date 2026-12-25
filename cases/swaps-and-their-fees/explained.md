@@ -4,7 +4,7 @@
 
 A swap is a sale and a purchase in one: sold for the market value of the coin received, bought for the market value of the coin given. The fee is paid once in the coin given, once in the coin received and once in BNB. By default it is a cost of the sale; the other view adds it to the cost of the new coin. Paying with coins and a fee in a row of its own are disposals, too.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/swaps-and-their-fees`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=swaps-and-their-fees), or `npx @rechenblock/tax-engine case cases/swaps-and-their-fees`.
 
 Rules shown:
 

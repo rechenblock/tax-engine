@@ -4,7 +4,7 @@
 
 Two coins are sold at a loss. The one held for six months lowers other gains and is carried forward; the one held for more than two years does not count at all, exactly as a gain would not.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/losses-within-and-after-a-year`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=losses-within-and-after-a-year), or `npx @rechenblock/tax-engine case cases/losses-within-and-after-a-year`.
 
 Rules shown:
 

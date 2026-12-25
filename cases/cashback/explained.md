@@ -4,7 +4,7 @@
 
 Coins given back on purchases are no pay for a service: no income. They count as bought at their value on arrival.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/cashback`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=cashback), or `npx @rechenblock/tax-engine case cases/cashback`.
 
 Rules shown:
 

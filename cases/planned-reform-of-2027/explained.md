@@ -4,7 +4,7 @@
 
 One bitcoin bought on 30 December 2026, one on 5 January 2027, both sold in March 2028; a staking reward in 2027. Under current law both gains are tax-free after a year. Under the draft of 30 September 2026 the second is a new holding: its gain of 19,000 € is capital income without a holding period, the reward too. All prices are invented.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/planned-reform-of-2027`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=planned-reform-of-2027), or `npx @rechenblock/tax-engine case cases/planned-reform-of-2027`.
 
 Rules shown:
 

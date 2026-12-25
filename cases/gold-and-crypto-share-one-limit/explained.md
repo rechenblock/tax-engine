@@ -4,7 +4,7 @@
 
 A crypto gain of 700 € would be tax-free alone. With 400 € from gold sold within a year the person’s private sales are 1,100 €: above the limit, everything is taxable.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/gold-and-crypto-share-one-limit`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=gold-and-crypto-share-one-limit), or `npx @rechenblock/tax-engine case cases/gold-and-crypto-share-one-limit`.
 
 Rules shown:
 

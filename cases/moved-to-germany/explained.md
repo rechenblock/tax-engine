@@ -4,7 +4,7 @@
 
 Resident since 1 July 2024. The sale and the reward before that day are no German income and are in no total. Coins bought abroad keep the day and the cost of their purchase: the bitcoin of January 2023 is sold tax-free in September, the ether of February 2024 is not.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/moved-to-germany`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=moved-to-germany), or `npx @rechenblock/tax-engine case cases/moved-to-germany`.
 
 Rules shown:
 

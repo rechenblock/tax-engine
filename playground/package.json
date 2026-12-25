@@ -1,0 +1,32 @@
+{
+  "name": "tax-engine-playground",
+  "private": true,
+  "description": "A small application around @rechenblock/tax-engine: the playground, and an example to copy from",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "vite build && tsx build/pages.ts",
+    "preview": "vite preview",
+    "test": "playwright test",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-sans-3": "^6.0.0",
+    "@rechenblock/tax-engine": "file:..",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.12.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
+  }
+}

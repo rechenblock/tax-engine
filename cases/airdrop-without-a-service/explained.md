@@ -4,7 +4,7 @@
 
 No income, a cost of 0 €, and a holding period that starts on the day of receipt. Selling within a year is taxable by default; the other view sees no purchase and so no taxable sale.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/airdrop-without-a-service`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=airdrop-without-a-service), or `npx @rechenblock/tax-engine case cases/airdrop-without-a-service`.
 
 Rules shown:
 

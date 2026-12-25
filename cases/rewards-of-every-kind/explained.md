@@ -4,7 +4,7 @@
 
 One coin arrives in May 2023 and one in February 2024, for each kind of reward; both are sold in July 2024. Each is income at its market value on the day it arrives. That value is also what the coin cost, and a holding period starts: the first coin is sold tax-free, the second is taxable.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/rewards-of-every-kind`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=rewards-of-every-kind), or `npx @rechenblock/tax-engine case cases/rewards-of-every-kind`.
 
 Rules shown:
 

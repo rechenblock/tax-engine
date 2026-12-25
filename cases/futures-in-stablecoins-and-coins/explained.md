@@ -4,7 +4,7 @@
 
 Profits, losses, funding in both directions, trading fees, a rebated fee and a referral rebate on one account. Results and fees are capital income (−137.28 €); every coin that pays a loss or a fee is a small disposal; the referral rebate is other income. A voucher cannot be calculated and is named.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/futures-in-stablecoins-and-coins`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=futures-in-stablecoins-and-coins), or `npx @rechenblock/tax-engine case cases/futures-in-stablecoins-and-coins`.
 
 Rules shown:
 

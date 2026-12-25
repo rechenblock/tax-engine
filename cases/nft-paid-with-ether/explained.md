@@ -4,7 +4,7 @@
 
 An NFT has no market price: it is worth what was given or received for it. Buying it sells the ether, selling it buys ether. One NFT is sold within a year (taxable), one after more than a year (tax-free).
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/nft-paid-with-ether`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=nft-paid-with-ether), or `npx @rechenblock/tax-engine case cases/nft-paid-with-ether`.
 
 Rules shown:
 

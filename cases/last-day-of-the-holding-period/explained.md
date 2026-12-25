@@ -4,7 +4,7 @@
 
 Bought at 00:30 on 11 June in Germany, when it was still 10 June in UTC: the German day counts, a sale on 11 June of the next year is taxable. Bought on 10 May: sold at 22:00 on the last day is taxable, at 00:30 two and a half hours later tax-free. Bought on 29 February 2024: taxable through 28 February 2025, tax-free from 1 March.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/last-day-of-the-holding-period`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=last-day-of-the-holding-period), or `npx @rechenblock/tax-engine case cases/last-day-of-the-holding-period`.
 
 Rules shown:
 

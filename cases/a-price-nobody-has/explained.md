@@ -4,7 +4,7 @@
 
 Neither side of the swap has a market price. The calculation goes on with 0 € and says so with an error: the 100 € paid for the first coin look like a loss until somebody states a value.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/a-price-nobody-has`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=a-price-nobody-has), or `npx @rechenblock/tax-engine case cases/a-price-nobody-has`.
 
 Rules shown:
 

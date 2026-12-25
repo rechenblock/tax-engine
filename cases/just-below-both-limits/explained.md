@@ -4,7 +4,7 @@
 
 The limit of 2024 for private sales is 1,000 €, the one for other income 256 €. One euro below each, the whole amount stays tax-free.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/just-below-both-limits`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=just-below-both-limits), or `npx @rechenblock/tax-engine case cases/just-below-both-limits`.
 
 Rules shown:
 

@@ -4,7 +4,7 @@
 
 0.01 ETH and 25 USDC more come back than went in: income at market value. Nothing was exchanged, so nothing is sold by leaving the pool.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/pool-returns-more-of-both`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=pool-returns-more-of-both), or `npx @rechenblock/tax-engine case cases/pool-returns-more-of-both`.
 
 Rules shown:
 

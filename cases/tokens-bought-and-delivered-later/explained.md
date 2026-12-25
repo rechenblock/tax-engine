@@ -4,7 +4,7 @@
 
 2 ETH pay for 1,000 tokens in February 2024; half arrives in August 2024, half a year later. Paying with coins is a disposal of the ether (4,200 − 4,000 €). Each delivery costs its share of the price, 2,100 €, and its holding period runs from its arrival. Without the link the deliveries would look like airdrops with a cost of 0 €.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/tokens-bought-and-delivered-later`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=tokens-bought-and-delivered-later), or `npx @rechenblock/tax-engine case cases/tokens-bought-and-delivered-later`.
 
 Rules shown:
 

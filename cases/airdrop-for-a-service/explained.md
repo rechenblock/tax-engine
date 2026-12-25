@@ -4,7 +4,7 @@
 
 The same row of a file can be a gift from heaven or pay. Here the person answered that they did something for the airdrop: it is other income at its value on arrival (500 €), and that value is its cost.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/airdrop-for-a-service`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=airdrop-for-a-service), or `npx @rechenblock/tax-engine case cases/airdrop-for-a-service`.
 
 Rules shown:
 

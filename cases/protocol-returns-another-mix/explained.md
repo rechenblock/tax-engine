@@ -4,7 +4,7 @@
 
 1 ETH and 2,500 USDC go in; 0.8 ETH and, a minute later, 3,100 USDC come back. Nothing in the data connects the two rows, so the 600 USDC on top count as yield, and the calculation asks about the 0.2 ETH that stayed behind.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/protocol-returns-another-mix`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=protocol-returns-another-mix), or `npx @rechenblock/tax-engine case cases/protocol-returns-another-mix`.
 
 Rules shown:
 

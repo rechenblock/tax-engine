@@ -4,7 +4,7 @@
 
 The same pool with the same fees: on the row of the ether, on the row of the other coin, as rows of their own. By default all three give the same figures.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/pool-fees-written-three-ways`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=pool-fees-written-three-ways), or `npx @rechenblock/tax-engine case cases/pool-fees-written-three-ways`.
 
 Rules shown:
 

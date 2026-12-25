@@ -4,7 +4,7 @@
 
 Coins bought in February 2023 move to a second exchange that already holds newer coins. Moving them is no sale. On arrival they stand in the queue by their own purchase date, so the next sale there takes them first and is tax-free. The network fee of the move is paid with coins: a small disposal of its own.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/transfer-keeps-purchase-dates`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=transfer-keeps-purchase-dates), or `npx @rechenblock/tax-engine case cases/transfer-keeps-purchase-dates`.
 
 Rules shown:
 

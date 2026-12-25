@@ -4,7 +4,7 @@
 
 As long as the borrowed ether is not bought back, nobody knows its cost. The result counts as 0 € and an issue says that it is open; it will belong to the year of the sale.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/short-sale-still-open`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=short-sale-still-open), or `npx @rechenblock/tax-engine case cases/short-sale-still-open`.
 
 Rules shown:
 

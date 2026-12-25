@@ -4,7 +4,7 @@
 
 Half of the pool tokens go back in June, half in July. The first half returns as it went in; with the second the pool has exchanged 0.05 ETH for 150 USDC. Both views end with the same total, 510 €.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/pool-left-in-two-steps`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=pool-left-in-two-steps), or `npx @rechenblock/tax-engine case cases/pool-left-in-two-steps`.
 
 Rules shown:
 

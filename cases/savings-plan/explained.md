@@ -4,7 +4,7 @@
 
 Every purchase of a savings plan has a holding period of its own. When everything is sold on 1 July 2024, the purchases up to 30 June 2023 are tax-free: 4 of 40.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/savings-plan`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=savings-plan), or `npx @rechenblock/tax-engine case cases/savings-plan`.
 
 Rules shown:
 

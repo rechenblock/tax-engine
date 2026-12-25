@@ -4,7 +4,7 @@
 
 The giver bought the coin in May 2022 for 2,000 €. The recipient takes over that day and that cost, so the gift stands in the queue before the recipient’s own later purchase and is sold tax-free: 3,500 − 2,000 = 1,500 €.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/gift-with-the-givers-purchase`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=gift-with-the-givers-purchase), or `npx @rechenblock/tax-engine case cases/gift-with-the-givers-purchase`.
 
 Rules shown:
 

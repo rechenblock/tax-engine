@@ -4,7 +4,7 @@
 
 A file writes a move as a trade. The same coin on both sides is no exchange into another crypto asset: the lots stay, and the 0.001 BTC that did not come back count as a fee paid with coins.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/same-coin-on-both-sides`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=same-coin-on-both-sides), or `npx @rechenblock/tax-engine case cases/same-coin-on-both-sides`.
 
 Rules shown:
 

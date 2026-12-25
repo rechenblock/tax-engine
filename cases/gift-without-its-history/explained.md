@@ -4,7 +4,7 @@
 
 Who receives a gift takes over the day and the cost of the giver’s purchase. As long as nobody states them, the coins count as received for 0 € on the day they arrived, and the calculation asks.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/gift-without-its-history`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=gift-without-its-history), or `npx @rechenblock/tax-engine case cases/gift-without-its-history`.
 
 Rules shown:
 

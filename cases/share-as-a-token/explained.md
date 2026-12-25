@@ -4,7 +4,7 @@
 
 TSLAX stands for a share and is taxed as a claim on its issuer: 1,100 − 860 = 240 € of capital income, below the saver’s allowance. The USDC paid for it is a private sale as usual. Whoever counts the token as a crypto asset has a private sale of 240 € instead.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/share-as-a-token`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=share-as-a-token), or `npx @rechenblock/tax-engine case cases/share-as-a-token`.
 
 Rules shown:
 

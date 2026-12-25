@@ -4,7 +4,7 @@
 
 Neither side has a market price, so the row states its value in euros: 2,600 €. The first NFT is sold for it (+600 €), the second costs it (+400 € later). Together exactly 1,000 €: at the limit, taxable.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/nft-for-an-nft`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=nft-for-an-nft), or `npx @rechenblock/tax-engine case cases/nft-for-an-nft`.
 
 Rules shown:
 

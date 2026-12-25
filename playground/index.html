@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>German crypto tax, with its working shown · Rechenblock Tax Engine</title>
+    <meta name="description" content="Calculate German crypto tax (§ 23, § 22 Nr. 3, § 20 EStG) in your browser and see every figure explained down to purchase, price and rule. Open source, the calculation inside Rechenblock." />
+    <link rel="canonical" href="https://rechenblock.github.io/tax-engine/" />
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="German crypto tax, with its working shown" />
+    <meta property="og:description" content="The open calculation inside Rechenblock: change a transaction, a price or a view of the law and see what happens to every figure, and why." />
+    <meta property="og:url" content="https://rechenblock.github.io/tax-engine/" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "Rechenblock Tax Engine",
+        "description": "German crypto tax for private investors (§§ 20, 22, 23 EStG), calculated from a list of transactions and explained down to purchase, price and rule.",
+        "codeRepository": "https://github.com/rechenblock/tax-engine",
+        "programmingLanguage": "TypeScript",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "isPartOf": {
+          "@type": "WebApplication",
+          "name": "Rechenblock",
+          "url": "https://rechenblock.de",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Any",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <h1>Rechenblock Tax Engine</h1>
+      <p>
+        The calculation runs in your browser and needs JavaScript. Without it you can read
+        <a href="https://rechenblock.github.io/tax-engine/rules/">the rules</a> with their legal basis, the
+        <a href="https://rechenblock.github.io/tax-engine/cases/">worked cases</a> and the
+        <a href="https://github.com/rechenblock/tax-engine">source</a>. The app that reads the files of exchanges and wallets and writes the report:
+        <a href="https://rechenblock.de">rechenblock.de</a>.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

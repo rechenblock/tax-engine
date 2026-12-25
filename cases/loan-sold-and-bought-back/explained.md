@@ -4,7 +4,7 @@
 
 Borrowing is no purchase and paying back is no sale. Selling the borrowed coin is a sale before the purchase: its cost is what the replacement cost. The 0.02 ETH of interest are paid with own coins, a disposal. The other view treats the loan as a purchase and a sale at market value.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/loan-sold-and-bought-back`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=loan-sold-and-bought-back), or `npx @rechenblock/tax-engine case cases/loan-sold-and-bought-back`.
 
 Rules shown:
 

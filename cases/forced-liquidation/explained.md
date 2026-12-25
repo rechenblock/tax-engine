@@ -4,7 +4,7 @@
 
 A loan of 20,000 USDT against bitcoin; when the price falls, the platform sells 0.5 BTC for 24,000 USDT and takes its money back. By default a sale for what the coins brought: 24,000 × 0.92 − 20,000 = 2,080 €. The other view, no sale because the owner did not want it, leaves the gain out.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/forced-liquidation`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=forced-liquidation), or `npx @rechenblock/tax-engine case cases/forced-liquidation`.
 
 Rules shown:
 

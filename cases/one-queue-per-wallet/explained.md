@@ -4,7 +4,7 @@
 
 An old bitcoin lies on exchange A, a young one on exchange B. What is sold on B was bought on B: 23,000 € are taxable. One queue for all wallets would sell the old one, tax-free; the letter of the ministry asks for a queue per wallet.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/one-queue-per-wallet`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=one-queue-per-wallet), or `npx @rechenblock/tax-engine case cases/one-queue-per-wallet`.
 
 Rules shown:
 

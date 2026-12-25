@@ -4,7 +4,7 @@
 
 The file of one exchange is a minute behind. As recorded, the coin was sold before it was there, and a missing purchase costs 0 €. The person corrects the time; every result of the row names the recorded one.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/sale-recorded-before-its-purchase`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=sale-recorded-before-its-purchase), or `npx @rechenblock/tax-engine case cases/sale-recorded-before-its-purchase`.
 
 Rules shown:
 

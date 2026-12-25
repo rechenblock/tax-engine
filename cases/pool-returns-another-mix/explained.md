@@ -4,7 +4,7 @@
 
 Joining and leaving are neutral by default; only what the pool exchanged is a sale: 0.2 ETH for 900 USDC. The ether of 2023 keeps its date and is sold tax-free. Seen as swaps, both steps are taxable sales.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/pool-returns-another-mix`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=pool-returns-another-mix), or `npx @rechenblock/tax-engine case cases/pool-returns-another-mix`.
 
 Rules shown:
 

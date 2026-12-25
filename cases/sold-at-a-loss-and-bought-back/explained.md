@@ -4,7 +4,7 @@
 
 A gain of 1,700 € would be taxable. Selling bitcoin at a loss of 1,300 € brings the year to 400 €, below the limit. Buying back a minute later does not undo the loss, but the holding period starts again: a sale on 5 July 2025 is on its last taxable day.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/sold-at-a-loss-and-bought-back`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=sold-at-a-loss-and-bought-back), or `npx @rechenblock/tax-engine case cases/sold-at-a-loss-and-bought-back`.
 
 Rules shown:
 

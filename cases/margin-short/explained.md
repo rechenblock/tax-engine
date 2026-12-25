@@ -4,7 +4,7 @@
 
 Borrowed ether is sold for 3,000 € and bought back for 2,600 € three weeks later. Such a sale is always a private sale, without a holding period, and its cost is the price of the coins that replaced the borrowed ones.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/margin-short`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=margin-short), or `npx @rechenblock/tax-engine case cases/margin-short`.
 
 Rules shown:
 

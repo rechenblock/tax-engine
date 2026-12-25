@@ -4,7 +4,7 @@
 
 0.7 BTC are sold; 0.5 BTC bought more than a year before and 0.2 BTC bought five months before. The older coins leave first, so 0.5 BTC are tax-free and 0.2 BTC are taxable. Purchase fees belong to the cost, the selling fee is split over both parts by amount.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/fifo-across-two-years`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=fifo-across-two-years), or `npx @rechenblock/tax-engine case cases/fifo-across-two-years`.
 
 Rules shown:
 

@@ -1,0 +1,106 @@
+import { AxeBuilder } from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+const result = (page: Page) => page.locator('.column').nth(1);
+const table = (page: Page) => page.getByRole('textbox', { name: 'Table of transactions' });
+const figure = (page: Page, title: string) => result(page).locator('.figure', { has: page.getByRole('heading', { name: title }) }).locator('.figure-eur');
+
+/** No page of this site may ask for anything that is not its own. */
+test.beforeEach(async ({ page }) => {
+  const elsewhere: string[] = [];
+  page.on('request', (r) => void (r.url().startsWith('http://localhost:5181/') || r.url().startsWith('blob:') || r.url().startsWith('data:') || elsewhere.push(r.url())));
+  page.on('pageerror', (e) => elsewhere.push(String(e)));
+  page.on('console', (m) => void (m.type() === 'error' && elsewhere.push(m.text())));
+  test.info().annotations.push({ type: 'elsewhere', description: '' });
+  (page as Page & { elsewhere?: string[] }).elsewhere = elsewhere;
+});
+test.afterEach(({ page }) => {
+  expect((page as Page & { elsewhere?: string[] }).elsewhere).toEqual([]);
+});
+
+test('a case is calculated and explained, and a rule opens with its sources', async ({ page }) => {
+  await page.goto('./');
+  await expect(result(page)).toContainText('These are the figures the case expects.');
+  await expect(figure(page, 'Private sales, § 23')).toHaveText('€23,000.00');
+  await result(page).locator('.entry-name', { hasText: '2024-06-10' }).click();
+  await expect(result(page)).toContainText('The units sold are taken from the oldest purchase still held in “Exchange B”');
+  await result(page).getByRole('button', { name: '§ DE.23.HOLDING_PERIOD' }).first().click();
+  const rule = page.getByRole('dialog', { name: 'One-year holding period' });
+  await expect(rule.getByRole('link', { name: /§ 23 Abs/ }).first()).toHaveAttribute('href', /gesetze-im-internet\.de/);
+  await page.keyboard.press('Escape');
+  await expect(rule).toBeHidden();
+});
+
+test('another view of the law changes the figures', async ({ page }) => {
+  await page.goto('./?case=one-queue-per-wallet');
+  await page.getByRole('heading', { name: 'View of the law' }).click();
+  await page.getByLabel('Queues of purchases').selectOption('universal');
+  await expect(figure(page, 'Private sales, § 23')).toHaveText('€0.00');
+  await expect(figure(page, 'Tax-free gains')).toHaveText('€27,000.00');
+  await expect(result(page)).toContainText('The case expects other figures');
+});
+
+test('a table of one’s own: the missing price is asked for, and the question about a deposit can be answered', async ({ page }) => {
+  await page.goto('./');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByText('Load a table (CSV)').click();
+  await (await chooser).setFiles({ name: 'mine.csv', mimeType: 'text/csv', buffer: Buffer.from('time,wallet,type,in_amount,in_asset,out_amount,out_asset,id\n2024-03-01,Wallet,deposit,2,ETH,,,unknown\n2024-06-03,Wallet,sell,7000,EUR,2,ETH,sale\n') });
+  await expect(page.getByLabel('Start from a case')).toHaveValue('');
+  await expect(page.getByText('1 of 1 missing')).toBeVisible();
+  await page.getByLabel('Euros for 1 ETH on 2024-03-01').fill('3000');
+  await expect(page.getByText('All 1 known')).toBeVisible();
+  await expect(figure(page, 'Private sales, § 23')).toHaveText('€1,000.00');
+
+  const open = page.locator('.box-assume');
+  await open.getByText('unknown', { exact: true }).click();
+  await open.getByLabel('What was it?').selectOption('staking');
+  await expect(figure(page, 'Other income, § 22 Nr. 3')).toHaveText('€6,000.00');
+});
+
+test('a file of another program is refused with a hint, a wrong row with its line', async ({ page }) => {
+  await page.goto('./');
+  await table(page).fill('Date(UTC),Pair,Side,Price\n2024-01-01,BTCEUR,BUY,40000\n');
+  await expect(page.getByText('This looks like a file of an exchange')).toBeVisible();
+  await table(page).fill('time,wallet,type,in_amount,in_asset,out_amount,out_asset\n2024-01-01,A,buy,1,BTC,40000,EUR\nyesterday,A,sell,1,EUR,1,BTC\n');
+  await expect(page.getByText(/Line 3: "yesterday" is no time/)).toBeVisible();
+});
+
+test('a test case is disguised before it is shown, and fills in the form on GitHub', async ({ page }) => {
+  await page.goto('./');
+  await table(page).fill('time,wallet,type,in_amount,in_asset,out_amount,out_asset,note,id\n2024-01-10 08:12:44,My secret wallet,buy,2,ETH,4400,EUR,for the house,a-1\n2024-06-03 17:03:09,My secret wallet,sell,3400,EUR,1,ETH,,a-2\n');
+  await page.getByRole('button', { name: 'Make a test case' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Make a test case' });
+  await dialog.getByLabel('Multiply all amounts by').fill('0.5');
+  await dialog.getByLabel('What comes out').fill('It should be tax-free.');
+  await expect(dialog.getByRole('textbox', { name: 'transactions.csv' })).toHaveValue(/Wallet A,trade,1,ETH,2200,EUR/);
+  const link = new URL((await dialog.getByRole('link', { name: 'Open an issue on GitHub' }).getAttribute('href'))!);
+  expect(link.origin + link.pathname).toBe('https://github.com/rechenblock/tax-engine/issues/new');
+  expect(link.searchParams.get('template')).toBe('wrong-figure.yml');
+  expect(link.searchParams.get('wrong')).toBe('It should be tax-free.');
+  const { expect: figures } = JSON.parse(link.searchParams.get('case')!) as { expect: { sales: Record<string, { gainEur: string }> } };
+  expect(Object.values(figures.sales)[0]!.gainEur).toBe('600');
+  for (const secret of ['secret', 'house', 'a-1', '08:12', '4400']) expect(decodeURIComponent(link.href)).not.toContain(secret);
+});
+
+test('German page, German explanations; the address keeps what is chosen', async ({ page }) => {
+  await page.goto('./?case=lost-coins-within-a-year&lang=de');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Krypto-Steuern für Deutschland, mit Rechenweg');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await page.reload();
+  await expect(page.getByLabel('Mit einem Fall beginnen')).toHaveValue('lost-coins-within-a-year');
+  await expect(page).toHaveURL(/lang=de/);
+});
+
+for (const address of ['./', './?lang=de&case=futures-in-stablecoins-and-coins', 'rules/', 'de/rules/DE.LOST.html', 'cases/margin-short.html', 'imprint.html']) {
+  test(`${address} can be used by everybody, in light and dark, and fits a phone`, async ({ page }) => {
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto(address);
+      await page.locator('details').evaluateAll((all) => all.slice(0, 12).forEach((d) => ((d as HTMLDetailsElement).open = true)));
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+    }
+    await page.setViewportSize({ width: 360, height: 740 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  });
+}

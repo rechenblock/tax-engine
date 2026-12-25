@@ -4,7 +4,7 @@
 
 Two bitcoin were bought before the fork of 1 August 2017. The forked coins take over both purchase days and a share of the cost in the ratio of the two prices at the fork: 200 of 2,500 €, 8 %. Sold in February and March 2018, one BCH is tax-free and one taxable; the bitcoin keep the other 92 %.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/hard-fork-divides-the-cost`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=hard-fork-divides-the-cost), or `npx @rechenblock/tax-engine case cases/hard-fork-divides-the-cost`.
 
 Rules shown:
 

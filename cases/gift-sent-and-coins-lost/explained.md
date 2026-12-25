@@ -4,7 +4,7 @@
 
 Coins given away and coins lost leave with their cost, without gain or loss, and they leave in the order of purchase. The other view of lost coins (a disposal for 0 €) changes nothing here: the coins lost were held for more than a year.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/gift-sent-and-coins-lost`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=gift-sent-and-coins-lost), or `npx @rechenblock/tax-engine case cases/gift-sent-and-coins-lost`.
 
 Rules shown:
 

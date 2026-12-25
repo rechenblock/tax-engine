@@ -4,7 +4,7 @@
 
 2022: +2,000 €. 2023: −5,000 €. 2024: +4,000 €. The loss of 2023 first goes back into 2022 and takes away its 2,000 €; 3,000 € go forward and leave 1,000 € taxable in 2024. Whoever waives the carry-back pays for 2022 and has 5,000 € for later: 2024 becomes 0 €, 1,000 € are left.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/loss-carried-back-and-forward`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=loss-carried-back-and-forward), or `npx @rechenblock/tax-engine case cases/loss-carried-back-and-forward`.
 
 Rules shown:
 

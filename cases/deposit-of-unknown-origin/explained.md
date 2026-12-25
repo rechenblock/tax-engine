@@ -4,7 +4,7 @@
 
 Coins arrive from a place that is not in the data. Until their history is known they count as bought at the market price of that day, and the calculation asks about them. A withdrawal without a counterpart is no sale: the coins are assumed to be in a wallet of the same person.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/deposit-of-unknown-origin`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=deposit-of-unknown-origin), or `npx @rechenblock/tax-engine case cases/deposit-of-unknown-origin`.
 
 Rules shown:
 

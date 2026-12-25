@@ -4,7 +4,7 @@
 
 2019: a gain of 599 € and income of 249.56 € stay tax-free. 2020: a gain of exactly 600 € and income of 272.86 € are taxable in full. 2021: a loss, carried back into 2020. 2022: a reward credited at 23:30 UTC on 31 December 2021 belongs to 2022, because in Germany the year had changed.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/years-around-the-old-limits`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=years-around-the-old-limits), or `npx @rechenblock/tax-engine case cases/years-around-the-old-limits`.
 
 Rules shown:
 

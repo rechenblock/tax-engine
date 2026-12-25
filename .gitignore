@@ -9,3 +9,5 @@ coverage/
 .env*
 # files of your own that have no place here: exports of an exchange, tax documents
 /private/
+test-results/
+playwright-report/

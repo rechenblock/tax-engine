@@ -4,7 +4,7 @@
 
 Here the number of tokens stays the same and their price grows: 2,500 USDC go in, 2,550 come back. The 50 USDC on top are income on the day they come back.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/receipt-token-with-growing-price`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=receipt-token-with-growing-price), or `npx @rechenblock/tax-engine case cases/receipt-token-with-growing-price`.
 
 Rules shown:
 

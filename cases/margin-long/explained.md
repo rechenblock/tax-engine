@@ -4,7 +4,7 @@
 
 Coins bought with borrowed money are bought like any others and stand in the same queue as the own ones. The interest of 12 € for the position is a cost of the margin sale.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/margin-long`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=margin-long), or `npx @rechenblock/tax-engine case cases/margin-long`.
 
 Rules shown:
 

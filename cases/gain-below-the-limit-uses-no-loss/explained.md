@@ -4,7 +4,7 @@
 
 A loss of 3,000 € in 2023. The gain of 900 € in 2024 is below the exemption limit and tax-free without any loss: the carry-forward stays whole. In 2025 a gain of 1,500 € reaches the limit and uses half of it.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/gain-below-the-limit-uses-no-loss`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=gain-below-the-limit-uses-no-loss), or `npx @rechenblock/tax-engine case cases/gain-below-the-limit-uses-no-loss`.
 
 Rules shown:
 

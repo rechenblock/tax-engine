@@ -4,7 +4,7 @@
 
 One ether goes to Alpha, one to Beta. Beta returns 1.02 first: its yield is 0.02 ETH on that day. Alpha returns what it was given. The names in the column `protocol` keep them apart; without them the first return could be either.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/two-protocols-by-name`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=two-protocols-by-name), or `npx @rechenblock/tax-engine case cases/two-protocols-by-name`.
 
 Rules shown:
 

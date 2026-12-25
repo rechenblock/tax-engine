@@ -4,7 +4,7 @@
 
 Dollars are an asset of their own: paying with them and changing them back into euros gives small currency gains and losses beside the gain on the coin. Without tracking (the setting) only the coin counts.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/trading-in-dollars`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=trading-in-dollars), or `npx @rechenblock/tax-engine case cases/trading-in-dollars`.
 
 Rules shown:
 

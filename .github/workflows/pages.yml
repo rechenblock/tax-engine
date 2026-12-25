@@ -32,6 +32,9 @@ jobs:
             playground/package-lock.json
       - run: npm ci
       - run: npm run playground:build
+        env:
+          # who answers for the page (German law asks for it); a repository variable, so that a fork does not publish it
+          IMPRINT_JSON: ${{ vars.IMPRINT_JSON }}
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

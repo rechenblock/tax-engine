@@ -4,7 +4,7 @@
 
 Coins without a purchase in the data are never sold tax-free by accident: their cost counts as 0 €, their purchase as today’s, and an error asks for the missing history.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/sold-without-a-purchase`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=sold-without-a-purchase), or `npx @rechenblock/tax-engine case cases/sold-without-a-purchase`.
 
 Rules shown:
 

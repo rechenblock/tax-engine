@@ -4,7 +4,7 @@
 
 The pay is income of another kind and declared elsewhere: it is named and in no total here. The coins count as bought at their value on the day they arrived. The bitcoin are sold within a year, the ether at a loss after more than a year.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/paid-in-coins-for-work`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=paid-in-coins-for-work), or `npx @rechenblock/tax-engine case cases/paid-in-coins-for-work`.
 
 Rules shown:
 

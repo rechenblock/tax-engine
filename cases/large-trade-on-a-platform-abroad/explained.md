@@ -4,7 +4,7 @@
 
 No tax, but perhaps a duty: payments and transfers of more than 50,000 € to or from abroad are reported to the Bundesbank. The calculation names such a trade and leaves the figures alone.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/large-trade-on-a-platform-abroad`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=large-trade-on-a-platform-abroad), or `npx @rechenblock/tax-engine case cases/large-trade-on-a-platform-abroad`.
 
 Rules shown:
 

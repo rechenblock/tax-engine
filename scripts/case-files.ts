@@ -47,7 +47,7 @@ export function explained({ slug, taxCase }: CaseFile, { runs: [own, ...views] }
     '',
     taxCase.about,
     '',
-    `Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: \`npx @rechenblock/tax-engine case cases/${slug}\`.`,
+    `Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=${slug}), or \`npx @rechenblock/tax-engine case cases/${slug}\`.`,
     '',
     'Rules shown:',
     '',

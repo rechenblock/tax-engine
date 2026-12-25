@@ -4,7 +4,7 @@
 
 One own ether of 2023, one borrowed. The borrowed one goes back untouched, the own one keeps its purchase date and is sold tax-free. Seen as purchase and sale, the repayment would take the own coin first and the later sale would be taxable.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/loan-repaid-with-the-same-coins`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=loan-repaid-with-the-same-coins), or `npx @rechenblock/tax-engine case cases/loan-repaid-with-the-same-coins`.
 
 Rules shown:
 

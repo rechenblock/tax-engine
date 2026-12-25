@@ -4,7 +4,7 @@
 
 A bounty, a reward and other income in euros count like those in coins. Interest on euros or dollars is ordinary capital income, like a bank’s: it is named and not counted, because only the person knows whether tax was withheld.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/rewards-paid-in-money`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=rewards-paid-in-money), or `npx @rechenblock/tax-engine case cases/rewards-paid-in-money`.
 
 Rules shown:
 

@@ -4,7 +4,7 @@
 
 Rewards of 300 € and 60 € of costs for hardware and power: the limit of 256 € is tested on the 240 € that are left. Without the costs all 300 € would be taxable.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/costs-keep-rewards-below-the-limit`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=costs-keep-rewards-below-the-limit), or `npx @rechenblock/tax-engine case cases/costs-keep-rewards-below-the-limit`.
 
 Rules shown:
 

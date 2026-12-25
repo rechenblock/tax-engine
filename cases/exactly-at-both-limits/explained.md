@@ -4,7 +4,7 @@
 
 The same year with one euro more of each. The limits are no allowances: once reached, the whole amount is taxable, from the first euro. Both count per person, across all wallets.
 
-Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To run it: `npx @rechenblock/tax-engine case cases/exactly-at-both-limits`.
+Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=exactly-at-both-limits), or `npx @rechenblock/tax-engine case cases/exactly-at-both-limits`.
 
 Rules shown:
 

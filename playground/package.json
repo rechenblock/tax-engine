@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "build": "vite build && tsx build/pages.ts",
     "preview": "vite preview",
+    "share": "tsx build/share.ts",
     "test": "playwright test",
     "check": "npm run typecheck && npm test"
   },

@@ -79,6 +79,9 @@ function write(page: Page): void {
 <title>${escapeHtml(title)} · Rechenblock Tax Engine</title>
 <meta name="description" content="${escapeHtml(description.slice(0, 300))}">
 ${hidden ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}${path}">`}
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description.slice(0, 200))}">
+<meta property="og:image" content="${SITE}share.png">
 ${twin ? `<link rel="alternate" hreflang="${language === 'de' ? 'en' : 'de'}" href="${SITE}${twin}">\n` : ''}<link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${up}pages.css">
 </head>

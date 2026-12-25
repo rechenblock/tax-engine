@@ -1,0 +1,16 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "1 ETH staked, 1.01 ETH back",
+  "about": "The stake is no sale. The 0.01 ETH on top are income at their market value on the day they arrive, and cost that much from then on.",
+  "rules": ["DE.PROTOCOL", "DE.22.3.PROTOCOL", "DE.22.3.ACQUISITION"],
+  "prices": { "ETH": { "2024-06-01": "3497.683" } },
+  "expect": {
+    "years": {
+      "2024": { "privateSalesEur": "965.02", "privateSalesTaxableEur": "0", "otherIncomeEur": "34.98", "otherIncomeTaxableEur": "0" }
+    },
+    "sales": { "sell": { "gainEur": "965.02", "taxableGainEur": "965.02" } },
+    "income": { "defi-withdrawal": { "valueEur": "34.98", "category": "defi" } },
+    "balances": { "Wallet": { "EUR": "21000" } },
+    "issues": []
+  }
+}

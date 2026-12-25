@@ -1,0 +1,13 @@
+{
+  "globs": ["**/*.md"],
+  "ignores": ["node_modules", "playground/node_modules", "coverage", "dist", "cases/**/explained.md"],
+  "config": {
+    "MD013": false, // line length: the editor's matter
+    "MD033": { "allowed_elements": [] },
+    "MD024": { "siblings_only": true },
+    "MD028": false,
+    "MD036": false,
+    "MD041": false,
+    "MD060": false
+  }
+}

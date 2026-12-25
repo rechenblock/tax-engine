@@ -1,0 +1,195 @@
+import { Decimal, ZERO, addDays, berlinDateOf, formatLocalDate, isFiat, yearOf, type AssetSymbol, type LocalDate, type WalletId } from '../model/index.js';
+import { jurisdictionFor } from '../jurisdictions/registry.js';
+import type { EngineResult, HarvestCandidate, HarvestLot, HarvestSale, Lot, LossHarvestInput, LossHarvestPlan } from '../types.js';
+
+/**
+ * Loss-harvesting planner: "which coins could I sell at a loss this year, and
+ * what would it change?" Pure, on top of a finished calculation; prices and the
+ * day come in.
+ *
+ * Generic mechanics only. A sale cannot pick its coins: it takes the oldest lot
+ * of its FIFO queue first (a wallet, or all wallets with a pooled cost basis).
+ * So for each queue the planner walks the lots oldest first and keeps the
+ * running result that counts — lots still in the holding period count, tax-free
+ * ones and new holdings under the reform draft do not (`Lot.taxFreeFrom`, set by
+ * the jurisdiction) — and suggests selling up to the point where that loss is
+ * largest. What the loss means for the year (exemption limit, carry-back) is the
+ * jurisdiction's part (`PlanningRules.lossTarget`, `explainHarvest`).
+ */
+
+export function planLossHarvest(result: EngineResult, input: LossHarvestInput): LossHarvestPlan {
+  const date = berlinDateOf(input.timestamp);
+  const year = yearOf(date);
+  const yearEnd = formatLocalDate(year, 12, 31);
+  const planning = jurisdictionFor(result.settings).planning;
+  const headroom = planning.headroom(year, result.years.find((y) => y.year === year));
+
+  const pooled = result.settings.costBasisScope === 'universal';
+  const unpriced = new Set<AssetSymbol>();
+  let hasCapitalLots = false;
+  const candidates: HarvestCandidate[] = [];
+  for (const { asset, wallet, lots } of queues(result.openLots, pooled)) {
+    const price = input.pricesEur[asset];
+    if (price === undefined) {
+      unpriced.add(asset);
+      continue;
+    }
+    const walked = lots.map((l) => harvestLot(l, new Decimal(price), date));
+    if (walked.some((l) => l.status === 'capital')) hasCapitalLots = true;
+    const candidate = bestSale(asset, wallet, walked, new Decimal(price), yearEnd);
+    if (candidate) candidates.push(candidate);
+  }
+  candidates.sort((a, b) => new Decimal(a.taxableResultEur).comparedTo(b.taxableResultEur) || a.asset.localeCompare(b.asset));
+
+  const availableLoss = candidates.reduce((sum, c) => sum.minus(c.taxableResultEur), ZERO);
+  const target = planning.lossTarget(headroom);
+  const targetSales = target && availableLoss.greaterThanOrEqualTo(target) ? salesForTarget(candidates, target, input.pricesEur) : null;
+  const targetLoss = targetSales ? targetSales.reduce((sum, s) => sum.plus(s.lossEur), ZERO) : null;
+
+  return {
+    year,
+    date,
+    headroom,
+    candidates,
+    availableLossEur: availableLoss.toString(),
+    targetLossEur: target?.toString() ?? null,
+    targetSales,
+    unpriced: [...unpriced].sort(),
+    explanation: planning.explainHarvest({
+      date,
+      headroom,
+      candidates: candidates.length,
+      availableLoss,
+      target,
+      targetLoss,
+      sellsTaxFree: candidates.some((c) => new Decimal(c.taxFreeAmount).greaterThan(0)),
+      unpriced: [...unpriced].sort(),
+      hasCapitalLots,
+      pooled,
+    }),
+  };
+}
+
+interface Queue {
+  asset: AssetSymbol;
+  /** null with a pooled cost basis: one queue for all wallets. */
+  wallet: WalletId | null;
+  /** Oldest first, as the lot book consumes them. */
+  lots: Lot[];
+}
+
+/** Open crypto lots per FIFO queue: per wallet and asset, or per asset with a pooled cost basis. */
+function queues(openLots: Lot[], pooled: boolean): Queue[] {
+  const out = new Map<string, Queue>();
+  // openLots is sorted by acquisition time and stable within a pool, so each queue keeps the pool's order.
+  for (const lot of openLots) {
+    // borrowed coins are not the user's: selling them realises nothing until they are replaced
+    if (isFiat(lot.asset) || lot.origin === 'loan' || new Decimal(lot.remainingAmount).lessThanOrEqualTo(0)) continue;
+    const key = pooled ? lot.asset : `${lot.wallet}\u0000${lot.asset}`;
+    const queue = out.get(key) ?? { asset: lot.asset, wallet: pooled ? null : lot.wallet, lots: [] };
+    queue.lots.push(lot);
+    out.set(key, queue);
+  }
+  return [...out.values()];
+}
+
+function harvestLot(lot: Lot, price: Decimal, date: LocalDate): HarvestLot {
+  const amount = new Decimal(lot.remainingAmount);
+  const value = amount.times(price);
+  const status: HarvestLot['status'] = lot.taxFreeFrom === null ? 'capital' : lot.taxFreeFrom <= date ? 'tax-free' : 'taxable';
+  return {
+    lotId: lot.id,
+    wallet: lot.wallet,
+    acquiredDate: lot.acquiredDate,
+    amount: amount.toString(),
+    costEur: lot.remainingCostEur,
+    valueEur: value.toString(),
+    gainEur: value.minus(lot.remainingCostEur).toString(),
+    status,
+    taxFreeFrom: lot.taxFreeFrom,
+  };
+}
+
+/** Selling the queue's lots up to the one after which the counting result is lowest — if that is a loss. */
+function bestSale(asset: AssetSymbol, wallet: WalletId | null, lots: HarvestLot[], price: Decimal, yearEnd: LocalDate): HarvestCandidate | null {
+  let running = ZERO;
+  let best = ZERO;
+  let end = 0;
+  lots.forEach((l, i) => {
+    if (l.status !== 'taxable') return;
+    running = running.plus(l.gainEur);
+    if (running.lessThan(best)) {
+      best = running;
+      end = i + 1;
+    }
+  });
+  if (end === 0) return null;
+  const sold = lots.slice(0, end);
+  const sum = (pick: (l: HarvestLot) => string, filter: (l: HarvestLot) => boolean = () => true) => sold.filter(filter).reduce((a, l) => a.plus(pick(l)), ZERO);
+  const amount = sum((l) => l.amount);
+  const taxFree = (l: HarvestLot) => l.status === 'tax-free';
+  // A loss lot stops counting on the day it becomes tax-free.
+  const sellBy = sold
+    .filter((l) => l.status === 'taxable' && new Decimal(l.gainEur).isNegative())
+    .map((l) => addDays(l.taxFreeFrom!, -1))
+    .reduce((min, d) => (d < min ? d : min), yearEnd);
+  return {
+    asset,
+    wallet,
+    amount: amount.toString(),
+    proceedsEur: amount.times(price).toString(),
+    costEur: sum((l) => l.costEur).toString(),
+    taxableResultEur: best.toString(),
+    taxFreeAmount: sum((l) => l.amount, taxFree).toString(),
+    taxFreeGainEur: sum((l) => l.gainEur, taxFree).toString(),
+    taxableGainAmount: sum((l) => l.amount, (l) => l.status === 'taxable' && !new Decimal(l.gainEur).isNegative()).toString(),
+    sellBy,
+    lots: sold,
+  };
+}
+
+/**
+ * Sales whose loss reaches `target`, with the smallest proceeds: one queue
+ * alone if one suffices (the cheapest of those), otherwise the largest losses
+ * first, the last one only as far as needed.
+ */
+function salesForTarget(candidates: HarvestCandidate[], target: Decimal, prices: Record<AssetSymbol, string>): HarvestSale[] {
+  const single = candidates
+    .filter((c) => new Decimal(c.taxableResultEur).negated().greaterThanOrEqualTo(target))
+    .map((c) => partialSale(c, target, new Decimal(prices[c.asset]!)))
+    .sort((a, b) => new Decimal(a.proceedsEur).comparedTo(b.proceedsEur));
+  if (single.length > 0) return [single[0]!];
+  const sales: HarvestSale[] = [];
+  let rest = target;
+  for (const c of candidates) {
+    const loss = new Decimal(c.taxableResultEur).negated();
+    if (loss.greaterThanOrEqualTo(rest)) {
+      sales.push(partialSale(c, rest, new Decimal(prices[c.asset]!)));
+      break;
+    }
+    sales.push({ asset: c.asset, wallet: c.wallet, amount: c.amount, proceedsEur: c.proceedsEur, lossEur: loss.toString() });
+    rest = rest.minus(loss);
+  }
+  return sales;
+}
+
+/** The smallest amount (to 8 decimals) of the candidate's queue, oldest first, whose counting loss reaches `target`. */
+function partialSale(c: HarvestCandidate, target: Decimal, price: Decimal): HarvestSale {
+  let amount = ZERO;
+  let running = ZERO;
+  for (const l of c.lots) {
+    const lotAmount = new Decimal(l.amount);
+    const gain = new Decimal(l.gainEur);
+    if (l.status === 'taxable' && gain.isNegative() && running.plus(gain).lessThanOrEqualTo(target.negated())) {
+      // Within the lot the loss grows in proportion to the amount: running + a × (gain / amount) ≤ −target.
+      const perUnit = gain.dividedBy(lotAmount);
+      const take = Decimal.min(target.negated().minus(running).dividedBy(perUnit).toDecimalPlaces(8, Decimal.ROUND_UP), lotAmount);
+      amount = amount.plus(take);
+      running = running.plus(take.times(perUnit));
+      break;
+    }
+    amount = amount.plus(lotAmount);
+    if (l.status === 'taxable') running = running.plus(gain);
+  }
+  return { asset: c.asset, wallet: c.wallet, amount: amount.toString(), proceedsEur: amount.times(price).toString(), lossEur: running.negated().toString() };
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Ten days of small rewards",
+  "about": "Rewards of a few euros a day are added up exactly and rounded once: 50.91 € for the year, far below the exemption limit of 256 €.",
+  "rules": ["DE.22.3.INCOME", "DE.22.3.FREIGRENZE"],
+  "prices": {
+    "ETH": {
+      "2024-03-01": "3173.33",
+      "2024-03-02": "3153.33",
+      "2024-03-03": "3133.33",
+      "2024-03-04": "3253.33",
+      "2024-03-05": "3406.67",
+      "2024-03-06": "3520",
+      "2024-03-07": "3480",
+      "2024-03-08": "3613.33",
+      "2024-03-09": "3593.33",
+      "2024-03-10": "3613.33"
+    }
+  },
+  "expect": {
+    "years": { "2024": { "otherIncomeEur": "50.91", "otherIncomeTaxableEur": "0" } },
+    "income": {
+      "staking-1": { "valueEur": "4.76", "category": "staking" },
+      "staking-2": { "valueEur": "4.73", "category": "staking" },
+      "staking-3": { "valueEur": "4.7", "category": "staking" },
+      "staking-4": { "valueEur": "4.88", "category": "staking" },
+      "staking-5": { "valueEur": "5.11", "category": "staking" },
+      "staking-6": { "valueEur": "5.28", "category": "staking" },
+      "staking-7": { "valueEur": "5.22", "category": "staking" },
+      "staking-8": { "valueEur": "5.42", "category": "staking" },
+      "staking-9": { "valueEur": "5.39", "category": "staking" },
+      "staking-10": { "valueEur": "5.42", "category": "staking" }
+    },
+    "balances": { "Staking": { "ETH": "0.015" } },
+    "issues": []
+  }
+}

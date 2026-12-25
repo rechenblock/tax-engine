@@ -1,0 +1,63 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The network fee of a pool, written in three ways",
+  "about": "The same pool with the same fees: on the row of the ether, on the row of the other coin, as rows of their own. By default all three give the same figures.",
+  "rules": ["DE.LIQUIDITY_POOL", "DE.NETWORK_FEE"],
+  "prices": {
+    "ETH": { "2024-02-01": "2099.289", "2024-06-01": "3497.683" },
+    "USDC": { "2024-02-01": "0.925277", "2024-06-01": "0.921227" }
+  },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "333.77", "privateSalesTaxableEur": "0", "taxFreeGainEur": "6069.69" } },
+    "sales": {
+      "liquidity-pool-1": { "gainEur": "-1.5", "taxableGainEur": "-1.5" },
+      "liquidity-pool-4": { "gainEur": "-1.5", "taxableGainEur": "-1.5" },
+      "fee-1": { "gainEur": "-1.5", "taxableGainEur": "-1.5" },
+      "liquidity-pool-7": [{ "gainEur": "7.99", "taxableGainEur": "0" }, { "gainEur": "529.1", "taxableGainEur": "0" }],
+      "liquidity-pool-10": { "gainEur": "7.99", "taxableGainEur": "0" },
+      "liquidity-pool-9": { "gainEur": "529.1", "taxableGainEur": "0" },
+      "liquidity-pool-11": { "gainEur": "529.1", "taxableGainEur": "0" },
+      "fee-2": { "gainEur": "7.99", "taxableGainEur": "0" },
+      "sell-1": { "gainEur": "1578", "taxableGainEur": "91.87" },
+      "sell-2": { "gainEur": "1578", "taxableGainEur": "91.87" },
+      "sell-3": { "gainEur": "1578", "taxableGainEur": "91.87" },
+      "sell-4": { "gainEur": "20.9", "taxableGainEur": "20.9" },
+      "sell-5": { "gainEur": "20.9", "taxableGainEur": "20.9" },
+      "sell-6": { "gainEur": "20.9", "taxableGainEur": "20.9" }
+    },
+    "balances": { "As rows": { "EUR": "22110" }, "On the ETH row": { "EUR": "22110" }, "On the USDC row": { "EUR": "22110" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Joining and leaving a pool as swaps, their fees as a cost of what was received",
+      "settings": { "liquidityPools": "swap", "swapFees": "acquisition-cost" },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "4556.62", "privateSalesTaxableEur": "4556.62", "taxFreeGainEur": "1797.87" } },
+        "sales": {
+          "liquidity-pool-1": { "gainEur": "597.79", "taxableGainEur": "-1.5" },
+          "liquidity-pool-2": { "gainEur": "13.19", "taxableGainEur": "13.19" },
+          "liquidity-pool-3": { "gainEur": "599.29", "taxableGainEur": "0" },
+          "liquidity-pool-4": [{ "gainEur": "-1.5", "taxableGainEur": "-1.5" }, { "gainEur": "13.19", "taxableGainEur": "13.19" }],
+          "liquidity-pool-5": { "gainEur": "599.29", "taxableGainEur": "0" },
+          "liquidity-pool-6": { "gainEur": "13.19", "taxableGainEur": "13.19" },
+          "fee-1": { "gainEur": "-1.5", "taxableGainEur": "-1.5" },
+          "liquidity-pool-7": { "gainEur": "688.36", "taxableGainEur": "688.36" },
+          "liquidity-pool-8": { "gainEur": "818.98", "taxableGainEur": "818.98" },
+          "liquidity-pool-9": { "gainEur": "698.86", "taxableGainEur": "698.86" },
+          "liquidity-pool-10": [{ "gainEur": "4.39", "taxableGainEur": "4.39" }, { "gainEur": "808.48", "taxableGainEur": "808.48" }],
+          "liquidity-pool-11": { "gainEur": "698.86", "taxableGainEur": "698.86" },
+          "liquidity-pool-12": { "gainEur": "818.98", "taxableGainEur": "818.98" },
+          "fee-2": { "gainEur": "4.39", "taxableGainEur": "4.39" },
+          "sell-1": { "gainEur": "-26.15", "taxableGainEur": "-26.15" },
+          "sell-2": { "gainEur": "-16.55", "taxableGainEur": "-16.55" },
+          "sell-3": { "gainEur": "-16.55", "taxableGainEur": "-16.55" },
+          "sell-4": { "gainEur": "17.83", "taxableGainEur": "17.83" },
+          "sell-5": { "gainEur": "3.84", "taxableGainEur": "3.84" },
+          "sell-6": { "gainEur": "17.83", "taxableGainEur": "17.83" }
+        },
+        "issues": []
+      }
+    }
+  ]
+}

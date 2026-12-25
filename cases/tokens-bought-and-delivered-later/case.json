@@ -1,0 +1,31 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A token sale: paid once, delivered in two parts",
+  "about": "2 ETH pay for 1,000 tokens in February 2024; half arrives in August 2024, half a year later. Paying with coins is a disposal of the ether (4,200 − 4,000 €). Each delivery costs its share of the price, 2,100 €, and its holding period runs from its arrival. Without the link the deliveries would look like airdrops with a cost of 0 €.",
+  "rules": ["DE.23.TOKEN_SALE"],
+  "prices": { "ETH": { "2024-02-01": "2100" }, "ABC": { "2024-08-01": "6", "2025-02-03": "9" } },
+  "overrides": { "tokenSales": [{ "paymentId": "withdrawal", "deliveryIds": ["airdrop-1", "airdrop-2"] }] },
+  "expect": {
+    "years": {
+      "2024": { "privateSalesEur": "200", "privateSalesTaxableEur": "0" },
+      "2025": { "privateSalesEur": "2900", "privateSalesTaxableEur": "2900" }
+    },
+    "sales": {
+      "withdrawal": { "gainEur": "200", "taxableGainEur": "200", "lots": [{ "amount": "2", "acquired": "2024-01-10" }] },
+      "sell": { "gainEur": "2900", "taxableGainEur": "2900", "lots": [{ "amount": "500", "acquired": "2024-08-01" }] }
+    },
+    "balances": { "Wallet": { "ABC": "500", "EUR": "5000" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "The deliveries not linked to the payment",
+      "overrides": {},
+      "expect": {
+        "years": { "2025": { "privateSalesEur": "5000", "privateSalesTaxableEur": "5000" } },
+        "sales": { "sell": { "gainEur": "5000", "taxableGainEur": "5000", "lots": [{ "amount": "500", "acquired": "2024-08-01" }] } },
+        "issues": ["airdrop-question", "unmatched-withdrawal"]
+      }
+    }
+  ]
+}

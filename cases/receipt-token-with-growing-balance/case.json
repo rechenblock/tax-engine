@@ -1,0 +1,49 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "ETH → aETH → ETH, the interest paid in aETH",
+  "about": "The token received for a deposit stands for the coins: their purchase date and cost continue in it and come back with them. The interest is income. By default the ether of June 2023 is sold tax-free after a year; seen as two swaps, every step is taxable.",
+  "rules": ["DE.RECEIPT_TOKEN", "DE.22.3.LENDING"],
+  "prices": { "ETH": { "2024-02-01": "2099.289", "2024-07-01": "3227.6188" }, "AETH": { "2024-05-01": "2800" } },
+  "expect": {
+    "years": {
+      "2024": {
+        "privateSalesEur": "1.43",
+        "privateSalesTaxableEur": "0",
+        "taxFreeGainEur": "2342.57",
+        "otherIncomeEur": "56",
+        "otherIncomeTaxableEur": "0"
+      }
+    },
+    "sales": {
+      "sell": {
+        "gainEur": "2344",
+        "taxableGainEur": "1.43",
+        "lots": [{ "amount": "2", "acquired": "2023-06-01" }, { "amount": "0.02", "acquired": "2024-05-01" }]
+      }
+    },
+    "income": { "interest": { "valueEur": "56", "category": "interest" } },
+    "balances": { "Lending protocol": { "EUR": "22400" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Receipt tokens as swaps",
+      "settings": { "receiptTokens": "swap" },
+      "expect": {
+        "years": {
+          "2024": { "privateSalesEur": "2344", "privateSalesTaxableEur": "2344", "otherIncomeEur": "56", "otherIncomeTaxableEur": "0" }
+        },
+        "sales": {
+          "receipt-token-1": { "gainEur": "798.58", "taxableGainEur": "798.58", "lots": [{ "amount": "2", "acquired": "2023-06-01" }] },
+          "receipt-token-2": {
+            "gainEur": "2265.21",
+            "taxableGainEur": "2265.21",
+            "lots": [{ "amount": "2", "acquired": "2024-02-01" }, { "amount": "0.02", "acquired": "2024-05-01" }]
+          },
+          "sell": { "gainEur": "-719.79", "taxableGainEur": "-719.79", "lots": [{ "amount": "2.02", "acquired": "2024-07-01" }] }
+        },
+        "issues": []
+      }
+    }
+  ]
+}

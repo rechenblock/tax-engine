@@ -1,0 +1,53 @@
+name: A figure is wrong
+description: The engine calculates something that should come out differently. Deutsch oder Englisch.
+labels: [figure]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **No real data, please.** A date and an amount are enough to find a wallet on a public blockchain. Invent the history or disguise it:
+        the [playground](https://rechenblock.github.io/tax-engine/) fills this form in for you ("Make a test case").
+
+        *Bitte keine echten Daten: erfinden oder verfremden. Die Probierseite füllt dieses Formular aus.*
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What comes out, and what should come out?
+      placeholder: The sale on 2024-06-03 has a gain of 1,195 €. It should be tax-free, because …
+    validations:
+      required: true
+  - type: textarea
+    id: transactions
+    attributes:
+      label: Transactions
+      description: "The table: https://github.com/rechenblock/tax-engine/blob/main/docs/csv-format.md. As few rows as show it."
+      render: csv
+      placeholder: |
+        time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+        2024-01-10,Exchange,buy,1,ETH,2200,EUR,buy
+        2024-06-03,Exchange,sell,3400,EUR,1,ETH,sell
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: Prices, settings, answers
+      description: The `case.json` of the playground, or in your words. Empty if there are none.
+      render: json
+  - type: textarea
+    id: why
+    attributes:
+      label: Why do you think so?
+      description: Your arithmetic, or the law, letter or ruling. If you only have a feeling, say that.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: At the foot of the playground, or `npm ls @rechenblock/tax-engine`
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Data
+      options:
+        - label: Everything here is invented or disguised.
+          required: true

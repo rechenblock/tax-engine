@@ -1,0 +1,23 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,fee_amount,fee_asset,id
+2023-01-10 13:00,Paid in ETH,non-taxable-in,20000,EUR,,,,,bank-1
+2023-01-10 13:00,Paid in USDC,non-taxable-in,20000,EUR,,,,,bank-2
+2023-01-10 13:00,Gas as rows,non-taxable-in,20000,EUR,,,,,bank-3
+2023-01-10 13:00,Paid in EUR,non-taxable-in,20000,EUR,,,,,bank-4
+2023-01-11 13:00,Paid in ETH,buy,2,ETH,2800,EUR,,,buy-1
+2023-01-11 13:00,Paid in USDC,buy,2,ETH,2800,EUR,,,buy-2
+2023-01-11 13:00,Gas as rows,buy,2,ETH,2800,EUR,,,buy-3
+2023-01-11 13:00,Paid in EUR,buy,2,ETH,2800,EUR,,,buy-4
+2024-01-12 13:00,Paid in USDC,buy,2500,USDC,2300,EUR,,,buy-5
+2024-02-01 13:00,Paid in USDC,swap,1,PUNK #42,2500,USDC,0.01,ETH,swap-1
+2024-02-10 13:00,Paid in ETH,swap,1,PUNK #42,1,ETH,0.01,ETH,swap-2
+2024-02-10 13:00,Gas as rows,swap,1,PUNK #42,1,ETH,,,swap-3
+2024-02-10 13:00,Paid in EUR,buy,1,PUNK #42,2300,EUR,0.01,ETH,buy-6
+2024-02-10 13:05,Gas as rows,fee,,,0.01,ETH,,,fee-1
+2024-06-01 14:00,Paid in USDC,swap,3400,USDC,1,PUNK #42,0.005,ETH,swap-4
+2024-06-11 14:00,Paid in USDC,sell,3150,EUR,3400,USDC,,,sell-1
+2024-06-20 14:00,Paid in ETH,swap,1.4,ETH,1,PUNK #42,0.005,ETH,swap-5
+2024-06-20 14:00,Gas as rows,swap,1.4,ETH,1,PUNK #42,,,swap-6
+2024-06-20 14:00,Paid in EUR,sell,4700,EUR,1,PUNK #42,0.005,ETH,sell-2
+2024-06-20 14:05,Gas as rows,fee,,,0.005,ETH,,,fee-2
+2024-07-10 14:00,Paid in ETH,sell,7000,EUR,2.385,ETH,,,sell-3
+2024-07-10 14:00,Gas as rows,sell,7000,EUR,2.385,ETH,,,sell-4

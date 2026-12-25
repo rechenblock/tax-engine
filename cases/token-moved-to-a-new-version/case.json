@@ -1,0 +1,12 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "An old token exchanged for its new version",
+  "about": "A project replaces its token, 100 old ones for one new. Nothing is sold: the new tokens keep the day and the cost of the purchase of January 2023 and are sold tax-free.",
+  "rules": ["DE.TOKEN_MIGRATION"],
+  "expect": {
+    "years": { "2024": { "taxFreeGainEur": "400" } },
+    "sales": { "sell": { "gainEur": "400", "taxableGainEur": "0", "lots": [{ "amount": "10", "acquired": "2023-01-10" }] } },
+    "balances": { "Wallet": { "EUR": "1400" } },
+    "issues": []
+  }
+}

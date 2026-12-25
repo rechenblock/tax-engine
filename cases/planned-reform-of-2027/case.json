@@ -1,0 +1,28 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The planned reform: coins bought from 2027 on (draft, not law)",
+  "about": "One bitcoin bought on 30 December 2026, one on 5 January 2027, both sold in March 2028; a staking reward in 2027. Under current law both gains are tax-free after a year. Under the draft of 30 September 2026 the second is a new holding: its gain of 19,000 € is capital income without a holding period, the reward too. All prices are invented.",
+  "rules": ["DE.REFORM_2027", "DE.23.HOLDING_PERIOD"],
+  "prices": { "ETH": { "2027-02-01": "3000" } },
+  "expect": {
+    "years": { "2027": { "otherIncomeEur": "300", "otherIncomeTaxableEur": "300" }, "2028": { "taxFreeGainEur": "39000" } },
+    "sales": { "sell-1": { "gainEur": "20000", "taxableGainEur": "0" }, "sell-2": { "gainEur": "19000", "taxableGainEur": "0" } },
+    "income": { "staking": { "valueEur": "300", "category": "staking" } },
+    "balances": { "Exchange": { "ETH": "0.1", "EUR": "201000" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "With the draft",
+      "settings": { "cryptoReform2027": "draft" },
+      "expect": {
+        "years": {
+          "2027": { "capitalIncomeEur": "300", "capitalIncomeTaxableEur": "0" },
+          "2028": { "taxFreeGainEur": "20000", "capitalIncomeEur": "19000", "capitalIncomeTaxableEur": "18000" }
+        },
+        "sales": { "sell-1": { "gainEur": "20000", "taxableGainEur": "0" }, "sell-2": { "gainEur": "19000", "taxableGainEur": "0" } },
+        "issues": []
+      }
+    }
+  ]
+}

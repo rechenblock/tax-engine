@@ -1,0 +1,15 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A futures loss carried forward, bank interest, the allowance",
+  "about": "2023: −3,000 €. 2024: +5,000 € from futures and 500 € of bank interest entered by the person. First the loss (5,500 − 3,000), then the saver’s allowance (2,500 − 1,000): 1,500 € are taxable, 395.63 € of flat tax with solidarity surcharge.",
+  "rules": ["DE.20.DERIVATIVES", "DE.20.LOSSES", "DE.20.ALLOWANCE", "DE.20.FLAT_TAX"],
+  "taxInputs": { "years": { "2024": { "otherCapitalIncomeEur": "500" } } },
+  "expect": {
+    "years": {
+      "2023": { "capitalIncomeEur": "-3000", "capitalIncomeTaxableEur": "0" },
+      "2024": { "capitalIncomeEur": "5500", "capitalIncomeTaxableEur": "1500" }
+    },
+    "balances": { "Broker": { "EUR": "12000" } },
+    "issues": []
+  }
+}

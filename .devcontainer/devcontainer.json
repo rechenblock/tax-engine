@@ -1,0 +1,7 @@
+{
+  "name": "Rechenblock Tax Engine",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:26",
+  "postCreateCommand": "npm ci",
+  "forwardPorts": [5180],
+  "portsAttributes": { "5180": { "label": "Playground", "onAutoForward": "openPreview" } }
+}

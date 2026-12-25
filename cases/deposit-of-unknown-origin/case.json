@@ -1,0 +1,13 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A deposit nobody sent, a withdrawal nobody received",
+  "about": "Coins arrive from a place that is not in the data. Until their history is known they count as bought at the market price of that day, and the calculation asks about them. A withdrawal without a counterpart is no sale: the coins are assumed to be in a wallet of the same person.",
+  "rules": ["DE.UNKNOWN_DEPOSIT", "DE.TRANSFER"],
+  "prices": { "BTC": { "2024-03-01": "57559.05", "2024-10-01": "57508.4" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "-755.91", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "755.91" } },
+    "sales": { "sell": { "gainEur": "-755.91", "taxableGainEur": "-755.91" } },
+    "balances": { "Exchange": { "EUR": "5000" } },
+    "issues": ["unmatched-deposit", "unmatched-withdrawal"]
+  }
+}

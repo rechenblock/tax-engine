@@ -1,0 +1,60 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The gas of an NFT, on the row of the trade or as a row of its own",
+  "about": "The same purchase and sale of an NFT, with the gas in ETH written in four ways. The gas is always a disposal of ether. Whether it lowers the gain of the coin given or adds to the cost of the coin received is the setting for fees of swaps; in total nothing is lost and nothing counted twice.",
+  "rules": ["DE.23.NFT", "DE.23.SWAP_FEES", "DE.NETWORK_FEE"],
+  "prices": {
+    "ETH": { "2024-02-01": "2099.289", "2024-02-10": "2308.33", "2024-06-01": "3497.683", "2024-06-20": "3349.67857" },
+    "USDC": { "2024-02-01": "0.925277", "2024-06-01": "0.921227" }
+  },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "6758.38", "privateSalesTaxableEur": "6758.38", "taxFreeGainEur": "4889.45" } },
+    "sales": {
+      "swap-1": [{ "gainEur": "6.99", "taxableGainEur": "0" }, { "gainEur": "-7.8", "taxableGainEur": "-7.8" }],
+      "swap-2": { "gainEur": "894.33", "taxableGainEur": "0" },
+      "swap-3": { "gainEur": "908.33", "taxableGainEur": "0" },
+      "buy-6": { "gainEur": "9.08", "taxableGainEur": "0" },
+      "fee-1": { "gainEur": "9.08", "taxableGainEur": "0" },
+      "swap-4": [{ "gainEur": "10.49", "taxableGainEur": "0" }, { "gainEur": "801.49", "taxableGainEur": "801.49" }],
+      "sell-1": { "gainEur": "17.83", "taxableGainEur": "17.83" },
+      "swap-5": { "gainEur": "2364.47", "taxableGainEur": "2364.47" },
+      "swap-6": { "gainEur": "2381.22", "taxableGainEur": "2381.22" },
+      "sell-2": [{ "gainEur": "9.75", "taxableGainEur": "0" }, { "gainEur": "2360.17", "taxableGainEur": "2360.17" }],
+      "fee-2": { "gainEur": "9.75", "taxableGainEur": "0" },
+      "sell-3": { "gainEur": "941.2", "taxableGainEur": "-578.46" },
+      "sell-4": { "gainEur": "931.45", "taxableGainEur": "-580.54" }
+    },
+    "balances": {
+      "Gas as rows": { "EUR": "24200" },
+      "Paid in ETH": { "EUR": "24200" },
+      "Paid in EUR": { "ETH": "1.985", "EUR": "19600" },
+      "Paid in USDC": { "ETH": "1.985", "EUR": "18050" }
+    },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Fees of swaps as a cost of the coin received",
+      "settings": { "swapFees": "acquisition-cost" },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "6735.3", "privateSalesTaxableEur": "6735.3", "taxFreeGainEur": "4912.53" } },
+        "sales": {
+          "swap-1": [{ "gainEur": "6.99", "taxableGainEur": "0" }, { "gainEur": "13.19", "taxableGainEur": "13.19" }],
+          "swap-2": { "gainEur": "917.41", "taxableGainEur": "0" },
+          "swap-3": { "gainEur": "908.33", "taxableGainEur": "0" },
+          "buy-6": { "gainEur": "9.08", "taxableGainEur": "0" },
+          "fee-1": { "gainEur": "9.08", "taxableGainEur": "0" },
+          "swap-4": [{ "gainEur": "10.49", "taxableGainEur": "0" }, { "gainEur": "797.99", "taxableGainEur": "797.99" }],
+          "sell-1": { "gainEur": "0.34", "taxableGainEur": "0.34" },
+          "swap-5": { "gainEur": "2358.14", "taxableGainEur": "2358.14" },
+          "swap-6": { "gainEur": "2381.22", "taxableGainEur": "2381.22" },
+          "sell-2": [{ "gainEur": "9.75", "taxableGainEur": "0" }, { "gainEur": "2360.17", "taxableGainEur": "2360.17" }],
+          "fee-2": { "gainEur": "9.75", "taxableGainEur": "0" },
+          "sell-3": { "gainEur": "924.45", "taxableGainEur": "-595.21" },
+          "sell-4": { "gainEur": "931.45", "taxableGainEur": "-580.54" }
+        },
+        "issues": []
+      }
+    }
+  ]
+}

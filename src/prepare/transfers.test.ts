@@ -1,0 +1,284 @@
+import { describe, expect, it } from 'vitest';
+import { calculate } from '../engine.js';
+import { DEFAULT_SETTINGS } from '../types.js';
+import { funded, prices, textOf, tx } from '../../test/helpers.js';
+import { carriesFees, findAmbiguousTransfers, findTransferCandidates, matchTransfers } from './transfers.js';
+
+const W = tx('2024-02-01T10:00:00Z', 'Exchange', 'withdrawal', { out: '1 BTC' });
+const mirror = tx('2024-02-01T10:00:00Z', 'Ledger', 'deposit', { in: '1 BTC' });
+const real = tx('2024-02-01T10:30:00Z', 'Binance', 'deposit', { in: '0.999 BTC' });
+const half = tx('2024-02-01T11:00:00Z', 'Kraken', 'deposit', { in: '0.5 BTC' });
+const late = tx('2024-02-12T10:00:00Z', 'Ledger', 'deposit', { in: '1 BTC' });
+const sameWallet = tx('2024-02-01T12:00:00Z', 'Exchange', 'deposit', { in: '1 BTC' });
+const otherCoin = tx('2024-02-01T10:10:00Z', 'Ledger', 'deposit', { in: '1 ETH' });
+const all = [W, mirror, real, half, late, sameWallet, otherCoin];
+
+describe('matchTransfers', () => {
+  it('pairs the nearest fitting deposit; a rejected pair is skipped for the next candidate', () => {
+    expect(matchTransfers(all, DEFAULT_SETTINGS).map((m) => [m.withdrawalId, m.depositId, m.how])).toEqual([[W.id, mirror.id, 'auto']]);
+    const rejected = matchTransfers(all, DEFAULT_SETTINGS, [], [{ withdrawalId: W.id, depositId: mirror.id }]);
+    expect(rejected.map((m) => m.depositId)).toEqual([real.id]);
+  });
+
+  it('an arrival up to a minute early counts if its file has no seconds', () => {
+    const sent = tx('2024-02-01T10:05:40Z', 'Exchange', 'withdrawal', { out: '1 BTC' });
+    const at = (time: string) => matchTransfers([sent, tx(time, 'Ledger', 'deposit', { in: '1 BTC' })], DEFAULT_SETTINGS).length;
+    expect([at('2024-02-01T10:05:00Z'), at('2024-02-01T10:05:39Z'), at('2024-02-01T10:04:00Z')]).toEqual([1, 0, 0]);
+  });
+
+  it('more arriving than left is the same transfer only by rounding: less than the eighth decimal place', () => {
+    const sent = tx('2024-02-01T10:00:00Z', 'Exchange', 'withdrawal', { out: '0.12345678 ETH' });
+    const pairs = (received: string) => {
+      const d = tx('2024-02-01T10:05:00Z', 'Ledger', 'deposit', { in: received });
+      return [matchTransfers([sent, d], DEFAULT_SETTINGS).length, findTransferCandidates([sent, d], [], sent.id, { settings: DEFAULT_SETTINGS }).length];
+    };
+    // eight decimals at the exchange, eighteen on the chain; a cut or a rounding up
+    expect(pairs('0.123456789012345678 ETH')).toEqual([1, 1]);
+    expect(pairs('0.123456775 ETH')).toEqual([1, 1]);
+    // one unit in the eighth decimal place more is no rounding any more
+    expect(pairs('0.12345679 ETH')).toEqual([0, 0]);
+    expect(pairs('0.2 ETH')).toEqual([0, 0]);
+  });
+
+  it('manual links win and may leave the automatic window', () => {
+    const m = matchTransfers(all, DEFAULT_SETTINGS, [{ withdrawalId: W.id, depositId: late.id }]);
+    expect(m).toEqual([expect.objectContaining({ withdrawalId: W.id, depositId: late.id, how: 'manual' })]);
+  });
+});
+
+describe('matchTransfers by blockchain transaction hash', () => {
+  const H = 'ab'.repeat(32);
+  const withHash = <T extends { externalId?: string }>(t: T, id: string): T => ({ ...t, externalId: id });
+
+  it('the same hash links whatever the clocks say (exchange booked hours before or after the block), and says so', () => {
+    const sent = withHash(tx('2024-02-01T10:00:00Z', 'Exchange', 'withdrawal', { out: '1 BTC' }), H);
+    const later = withHash(tx('2024-02-01T19:00:00Z', 'Ledger', 'deposit', { in: '0.9995 BTC' }), `0x${H.toUpperCase()}`);
+    const earlier = withHash(tx('2024-02-01T07:00:00Z', 'Ledger', 'deposit', { in: '0.9995 BTC' }), H);
+    expect(matchTransfers([sent, later], DEFAULT_SETTINGS)).toEqual([expect.objectContaining({ depositId: later.id, how: 'auto', byHash: true })]);
+    expect(matchTransfers([sent, earlier], DEFAULT_SETTINGS)).toEqual([expect.objectContaining({ depositId: earlier.id, byHash: true })]);
+    // without the hash, nine hours are too long
+    expect(matchTransfers([{ ...sent, externalId: undefined }, later], DEFAULT_SETTINGS)).toEqual([]);
+  });
+
+  it('wins over a nearer deposit without hash; the amounts must still fit, a rejected pair stays rejected', () => {
+    const sent = withHash(tx('2024-02-01T10:00:00Z', 'Exchange', 'withdrawal', { out: '1 BTC' }), H);
+    const near = tx('2024-02-01T10:05:00Z', 'Kraken', 'deposit', { in: '1 BTC' });
+    const chain = withHash(tx('2024-02-01T11:30:00Z', 'Ledger', 'deposit', { in: '1 BTC' }), H);
+    expect(matchTransfers([sent, near, chain], DEFAULT_SETTINGS).map((m) => m.depositId)).toEqual([chain.id]);
+    // the user said no: the next candidate by time takes over
+    expect(matchTransfers([sent, near, chain], DEFAULT_SETTINGS, [], [{ withdrawalId: sent.id, depositId: chain.id }]).map((m) => m.depositId)).toEqual([near.id]);
+    const tooMuch = withHash(tx('2024-02-01T11:30:00Z', 'Ledger', 'deposit', { in: '2 BTC' }), H);
+    expect(matchTransfers([sent, tooMuch], DEFAULT_SETTINGS)).toEqual([]);
+  });
+
+  it('within one wallet only by the same hash: two of its addresses, read one by one', () => {
+    const sent = withHash(tx('2024-02-01T10:00:00Z', 'MetaMask', 'withdrawal', { out: '1 ETH' }), H);
+    const arrived = withHash(tx('2024-02-01T10:00:00Z', 'MetaMask', 'deposit', { in: '1 ETH' }), H);
+    expect(matchTransfers([sent, arrived], DEFAULT_SETTINGS)).toEqual([expect.objectContaining({ depositId: arrived.id, byHash: true })]);
+    // without a common hash a deposit in the same wallet is no transfer
+    expect(matchTransfers([sent, { ...arrived, externalId: undefined }], DEFAULT_SETTINGS)).toEqual([]);
+  });
+
+  it('a bridge: read from two blockchains, two hashes — paired by time and amount, also within one wallet', () => {
+    const read = <T extends { source: { importer: string } }>(t: T, importer: string, id: string): T => ({ ...t, source: { ...t.source, importer }, externalId: id });
+    const sent = read(tx('2024-02-01T10:00:00Z', 'MetaMask', 'withdrawal', { out: '1 ETH' }), 'ethereum-address', H);
+    const arrived = read(tx('2024-02-01T10:12:00Z', 'MetaMask', 'deposit', { in: '0.998 ETH' }), 'base-address', 'cd'.repeat(32));
+    expect(matchTransfers([sent, arrived], DEFAULT_SETTINGS)).toEqual([expect.objectContaining({ depositId: arrived.id, how: 'auto' })]);
+    const otherWallet = { ...arrived, wallet: 'Rabby' };
+    expect(matchTransfers([sent, otherWallet], DEFAULT_SETTINGS)).toEqual([expect.objectContaining({ depositId: otherWallet.id })]);
+    // on one blockchain two hashes stay two transactions, in one wallet or two
+    const sameChain = read(arrived, 'ethereum-address', 'cd'.repeat(32));
+    expect(matchTransfers([sent, sameChain], DEFAULT_SETTINGS)).toEqual([]);
+    expect(matchTransfers([sent, { ...sameChain, wallet: 'Rabby' }], DEFAULT_SETTINGS)).toEqual([]);
+  });
+
+  it('two different hashes never pair; an exchange id that is not a hash does not count', () => {
+    const sent = withHash(tx('2024-02-01T10:00:00Z', 'Exchange', 'withdrawal', { out: '1 BTC' }), H);
+    const other = withHash(tx('2024-02-01T10:05:00Z', 'Ledger', 'deposit', { in: '1 BTC' }), 'cd'.repeat(32));
+    const refId = withHash(tx('2024-02-01T10:05:00Z', 'Kraken', 'deposit', { in: '1 BTC' }), 'QABCDE-FGHIJ-KLMNOP');
+    expect(matchTransfers([sent, other], DEFAULT_SETTINGS)).toEqual([]);
+    expect(matchTransfers([sent, refId], DEFAULT_SETTINGS)).toEqual([expect.objectContaining({ depositId: refId.id })]);
+    expect(matchTransfers([sent, refId], DEFAULT_SETTINGS)[0]).not.toHaveProperty('byHash');
+  });
+
+  it('a pair linked by hash is never ambiguous; candidates put the same hash first and mark another one', () => {
+    const sent = withHash(tx('2024-02-01T10:00:00Z', 'Exchange', 'withdrawal', { out: '1 BTC' }), H);
+    const chain = withHash(tx('2024-02-01T11:00:00Z', 'Ledger', 'deposit', { in: '1 BTC' }), H);
+    const mirrorRow = tx('2024-02-01T10:00:00Z', 'Mirror', 'deposit', { in: '1 BTC' });
+    const other = withHash(tx('2024-02-01T10:01:00Z', 'Trezor', 'deposit', { in: '1 BTC' }), 'cd'.repeat(32));
+    const rows = [sent, chain, mirrorRow, other];
+    const transfers = matchTransfers(rows, DEFAULT_SETTINGS);
+    expect(transfers.map((m) => m.depositId)).toEqual([chain.id]);
+    expect(findAmbiguousTransfers(rows, transfers, DEFAULT_SETTINGS)).toEqual([]);
+    const candidates = findTransferCandidates(rows, [], sent.id, { settings: DEFAULT_SETTINGS });
+    expect(candidates.map((c) => [c.txId, c.sameHash ?? false, c.otherHash ?? false])).toEqual([
+      [chain.id, true, false],
+      [mirrorRow.id, false, false],
+      [other.id, false, true],
+    ]);
+  });
+});
+
+describe('one blockchain transaction with several ends on one side', () => {
+  const H = 'ef'.repeat(32);
+  const withHash = <T extends { externalId?: string }>(t: T): T => ({ ...t, externalId: H });
+  const sent = withHash(tx('2024-03-01T10:00:00Z', 'Exchange', 'withdrawal', { out: '1 BTC', fee: '0.0001 BTC' }));
+  const big = withHash(tx('2024-03-01T10:20:00Z', 'Ledger', 'deposit', { in: '0.6 BTC' }));
+  const small = withHash(tx('2024-03-01T10:20:00Z', 'Trezor', 'deposit', { in: '0.3995 BTC' }));
+  const pairs = (rows: Parameters<typeof matchTransfers>[0], rejected: Parameters<typeof matchTransfers>[3] = []) =>
+    matchTransfers(rows, DEFAULT_SETTINGS, [], rejected).map((m) => [m.withdrawalId, m.depositId, m.sent, m.received, m.split && `${m.split.shared} ${m.split.part}/${m.split.of} of ${m.split.total}`]);
+
+  it('a withdrawal that paid two own wallets is linked to both: each part what arrived, the largest also the network fee', () => {
+    expect(pairs([sent, big, small])).toEqual([
+      [sent.id, small.id, '0.3995', '0.3995', 'withdrawal 1/2 of 1'],
+      [sent.id, big.id, '0.6005', '0.6', 'withdrawal 2/2 of 1'],
+    ]);
+    // the withdrawal's own fee goes with the last part only
+    expect(matchTransfers([sent, big, small], DEFAULT_SETTINGS).map((m) => carriesFees(m))).toEqual([
+      { withdrawal: false, deposit: true },
+      { withdrawal: true, deposit: true },
+    ]);
+  });
+
+  it('also when one of them alone would fit: no part is left over as a purchase', () => {
+    const most = withHash(tx('2024-03-01T10:20:00Z', 'Ledger', 'deposit', { in: '0.95 BTC' }));
+    const rest = withHash(tx('2024-03-01T10:20:00Z', 'Trezor', 'deposit', { in: '0.0499 BTC' }));
+    expect(pairs([sent, most, rest]).map((p) => p[2])).toEqual(['0.0499', '0.9501']);
+  });
+
+  it('several own withdrawals that paid one deposit together', () => {
+    const a = withHash(tx('2024-03-01T10:00:00Z', 'Ledger', 'withdrawal', { out: '0.3 BTC' }));
+    const b = withHash(tx('2024-03-01T10:00:00Z', 'Trezor', 'withdrawal', { out: '0.7 BTC' }));
+    const arrived = withHash(tx('2024-03-01T10:30:00Z', 'Exchange', 'deposit', { in: '0.9998 BTC' }));
+    expect(pairs([arrived, b, a])).toEqual([
+      [a.id, arrived.id, '0.3', '0.3', 'deposit 1/2 of 0.9998'],
+      [b.id, arrived.id, '0.7', '0.6998', 'deposit 2/2 of 0.9998'],
+    ]);
+  });
+
+  it('nothing is split when the parts together do not fit, when both sides have several ends, or after the user rejected a part', () => {
+    const tooMuch = withHash(tx('2024-03-01T10:20:00Z', 'Trezor', 'deposit', { in: '0.6 BTC' }));
+    // 1.2 arrived of 1, and neither alone fits
+    expect(pairs([sent, big, tooMuch])).toEqual([]);
+    const second = withHash(tx('2024-03-01T10:00:00Z', 'Exchange', 'withdrawal', { out: '0.4 BTC' }));
+    expect(pairs([sent, second, big, small]).every((p) => p[4] === undefined)).toBe(true);
+    expect(pairs([sent, big, small], [{ withdrawalId: sent.id, depositId: small.id }])).toEqual([]);
+  });
+
+  it('the pairs are listed by the time of the withdrawal, whatever the order of the input', () => {
+    const early = tx('2024-02-01T10:00:00Z', 'Exchange', 'withdrawal', { out: '2 ETH' });
+    const earlyIn = tx('2024-02-01T10:10:00Z', 'Ledger', 'deposit', { in: '2 ETH' });
+    const rows = [sent, big, small, early, earlyIn];
+    const ids = (r: typeof rows) => matchTransfers(r, DEFAULT_SETTINGS).map((m) => m.depositId);
+    expect(ids(rows)).toEqual([earlyIn.id, small.id, big.id]);
+    expect(ids([...rows].reverse())).toEqual(ids(rows));
+  });
+
+  it('calculated: each wallet gets its part of the lots with their dates, the fees are paid once, nothing is a purchase', () => {
+    const p = prices([{ asset: 'BTC', date: '2024-03-01T10:00:00Z', eur: '50000' }]);
+    const bought = tx('2023-05-01', 'Exchange', 'trade', { out: '25000 EUR', in: '1.0001 BTC' });
+    const r = calculate({ transactions: [...funded('Exchange'), bought, sent, big, small], prices: p });
+    expect(r.issues).toEqual([]);
+    const held = (wallet: string) => r.openLots.filter((l) => l.wallet === wallet).map((l) => [l.remainingAmount, l.acquiredDate]);
+    expect([held('Ledger'), held('Trezor'), held('Exchange')]).toEqual([[['0.6', '2023-05-01']], [['0.3995', '2023-05-01']], []]);
+    // the network fee (0.0005 BTC) and the withdrawal fee (0.0001 BTC), each once
+    expect(r.disposals.filter((d) => d.kind === 'fee').map((d) => d.amount)).toEqual(['0.0005', '0.0001']);
+    const moved = r.neutralEvents.filter((n) => n.kind === 'transfer');
+    expect(moved.map((n) => [n.toWallet, n.amount])).toEqual([['Trezor', '0.3995'], ['Ledger', '0.6']]);
+    expect(textOf(moved[1]!.explanation)).toContain('One blockchain transaction took 1 BTC from “Exchange” to 2 own deposits at once; 0.6 BTC of it arrived in “Ledger”.');
+  });
+});
+
+describe('many transfers', () => {
+  /** Crowded on purpose: several deposits fit most withdrawals, times to the minute and to the second, equal amounts. */
+  const crowd = (seed: number, count: number) => {
+    let state = seed;
+    const below = (n: number) => Math.floor(((state = (state * 48271) % 2147483647) / 2147483647) * n);
+    const pick = <T,>(list: readonly T[]) => list[below(list.length)]!;
+    return Array.from({ length: count }, () => {
+      const at = new Date(Date.UTC(2024, 1, 1) + below(6 * 24 * 60) * 60_000 + pick([0, 0, below(60) * 1000])).toISOString();
+      const coins = `${pick(['1', '1', '0.9995', '0.99', '0.5'])} ${pick(['BTC', 'ETH'])}`;
+      const wallet = pick(['Exchange', 'Ledger', 'Kraken']);
+      return below(2) ? tx(at, wallet, 'withdrawal', { out: coins }) : tx(at, wallet, 'deposit', { in: coins });
+    });
+  };
+  /** The same rules in their plainest form: every withdrawal against every deposit, the nearest pair first. */
+  const plainly = (rows: ReturnType<typeof crowd>) => {
+    const pairs = rows.flatMap((w) => rows.flatMap((d) => {
+      if (!w.outgoing || !d.incoming || w.wallet === d.wallet || w.outgoing.asset !== d.incoming.asset) return [];
+      const [sent, received, ms] = [Number(w.outgoing.amount), Number(d.incoming.amount), d.timestamp - w.timestamp];
+      const gap = ms < 0 && ms > -60_000 && d.timestamp % 60_000 === 0 ? 0 : ms;
+      const fits = gap >= 0 && gap <= DEFAULT_SETTINGS.transferMatchWindowMs && received <= sent && received >= sent * DEFAULT_SETTINGS.transferMinReceivedRatio;
+      return fits ? [{ w: w.id, d: d.id, gap, diff: sent - received }] : [];
+    }));
+    pairs.sort((a, b) => a.gap - b.gap || a.diff - b.diff || a.w.localeCompare(b.w) || a.d.localeCompare(b.d));
+    const used = new Set<string>();
+    return pairs.filter((p) => !used.has(p.w) && !used.has(p.d) && used.add(p.w).add(p.d)).map((p) => `${p.w}→${p.d}`);
+  };
+
+  it('are paired as if every withdrawal were compared with every deposit', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const rows = crowd(seed * 7919, 160);
+      const expected = plainly(rows);
+      expect(expected.length).toBeGreaterThan(5);
+      expect(matchTransfers(rows, DEFAULT_SETTINGS).map((m) => `${m.withdrawalId}→${m.depositId}`).sort(), `seed ${seed}`).toEqual(expected.sort());
+    }
+  });
+});
+
+describe('findAmbiguousTransfers', () => {
+  it('finds an unmatched deposit with (almost) the same amount in another wallet', () => {
+    const transfers = matchTransfers(all, DEFAULT_SETTINGS);
+    expect(findAmbiguousTransfers(all, transfers, DEFAULT_SETTINGS)).toEqual([{ match: transfers[0], otherDepositId: real.id }]);
+  });
+
+  it('ignores manual links and pairs the user rejected', () => {
+    const manual = matchTransfers(all, DEFAULT_SETTINGS, [{ withdrawalId: W.id, depositId: mirror.id }]);
+    expect(findAmbiguousTransfers(all, manual, DEFAULT_SETTINGS)).toEqual([]);
+    const auto = matchTransfers(all, DEFAULT_SETTINGS);
+    expect(findAmbiguousTransfers(all, auto, DEFAULT_SETTINGS, [{ withdrawalId: W.id, depositId: real.id }])).toEqual([]);
+  });
+});
+
+describe('findTransferCandidates', () => {
+  const transfers = matchTransfers(all, DEFAULT_SETTINGS);
+
+  it('offers withdrawals of the same coin from other wallets within 7 days, with gap, ratio and current partner', () => {
+    const c = findTransferCandidates(all, transfers, real.id, { settings: DEFAULT_SETTINGS });
+    expect(c).toEqual([
+      {
+        txId: W.id,
+        withdrawalId: W.id,
+        depositId: real.id,
+        wallet: 'Exchange',
+        timestamp: W.timestamp,
+        amount: { asset: 'BTC', amount: '1' },
+        gapMs: 30 * 60 * 1000,
+        receivedRatio: '0.999',
+        linkedTo: mirror.id,
+      },
+    ]);
+  });
+
+  it('for a withdrawal: not its current partner, too small, too late, same wallet or other coins', () => {
+    const c = findTransferCandidates(all, transfers, W.id, { settings: DEFAULT_SETTINGS });
+    expect(c.map((x) => x.txId)).toEqual([real.id]);
+  });
+
+  it('accepts a deposit recorded before the withdrawal (time-zone shift), nearest first', () => {
+    const early = tx('2024-02-01T08:00:00Z', 'Bitvavo', 'deposit', { in: '1 BTC' });
+    const c = findTransferCandidates([...all, early], transfers, W.id, { settings: DEFAULT_SETTINGS });
+    expect(c.map((x) => [x.txId, x.gapMs / 3_600_000])).toEqual([
+      [real.id, 0.5],
+      [early.id, -2],
+    ]);
+  });
+
+  it('applies the user’s corrections: manual links, type changes and ignored transactions', () => {
+    const settings = DEFAULT_SETTINGS;
+    expect(findTransferCandidates(all, transfers, real.id, { settings, overrides: { manualTransferLinks: [{ withdrawalId: W.id, depositId: late.id }] } })).toEqual([]);
+    expect(findTransferCandidates(all, transfers, W.id, { settings, overrides: { labels: { [real.id]: 'staking' } } })).toEqual([]);
+    expect(findTransferCandidates(all, transfers, W.id, { settings, overrides: { ignoredTransactionIds: [real.id] } })).toEqual([]);
+    expect(findTransferCandidates(all, transfers, half.id, { settings, overrides: { labels: { [half.id]: 'staking' } } })).toEqual([]);
+  });
+});

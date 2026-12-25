@@ -1,0 +1,4 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-01-10 13:00,Margin account,non-taxable-in,10000,EUR,,,bank
+2024-04-01 14:00,Margin account,margin-trade,3000,EUR,1,ETH,margin-trade-1
+2024-04-20 14:00,Margin account,margin-trade,1,ETH,2600,EUR,margin-trade-2

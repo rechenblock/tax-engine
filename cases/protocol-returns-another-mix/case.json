@@ -1,0 +1,21 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Less of one coin, more of the other, a minute apart",
+  "about": "1 ETH and 2,500 USDC go in; 0.8 ETH and, a minute later, 3,100 USDC come back. Nothing in the data connects the two rows, so the 600 USDC on top count as yield, and the calculation asks about the 0.2 ETH that stayed behind.",
+  "rules": ["DE.PROTOCOL", "DE.22.3.PROTOCOL"],
+  "prices": { "USDC": { "2024-06-01": "0.921227" } },
+  "expect": {
+    "years": {
+      "2024": {
+        "privateSalesEur": "807.26",
+        "privateSalesTaxableEur": "0",
+        "otherIncomeEur": "552.74",
+        "otherIncomeTaxableEur": "552.74"
+      }
+    },
+    "sales": { "sell-1": { "gainEur": "780", "taxableGainEur": "780" }, "sell-2": { "gainEur": "27.26", "taxableGainEur": "27.26" } },
+    "income": { "defi-withdrawal-2": { "valueEur": "552.74", "category": "defi" } },
+    "balances": { "Wallet": { "EUR": "20880" }, "Wallet · DeFi": { "ETH": "0.2" } },
+    "issues": ["protocol-rest"]
+  }
+}

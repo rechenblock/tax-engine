@@ -1,0 +1,12 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Billions of a cheap coin, eight decimals",
+  "about": "Large quantities with many decimals and a price far below a cent, in a wallet whose name has umlauts, a comma and a dash. Nothing is rounded before the end.",
+  "rules": ["DE.23.GAIN"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "29306.91", "privateSalesTaxableEur": "29306.91" } },
+    "sales": { "sell": { "gainEur": "29306.91", "taxableGainEur": "29306.91" } },
+    "balances": { "Hardware wallet, Müller & Söhne – kalt verwahrt": { "EUR": "1029306.91" } },
+    "issues": []
+  }
+}

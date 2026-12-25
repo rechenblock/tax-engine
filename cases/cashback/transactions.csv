@@ -1,0 +1,4 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2023-05-10 14:00,Card,cashback,1,ETH,,,cashback-1
+2024-02-10 13:00,Card,cashback,1,ETH,,,cashback-2
+2024-07-10 14:00,Card,sell,6000,EUR,2,ETH,sell

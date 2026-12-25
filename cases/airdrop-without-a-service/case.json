@@ -1,0 +1,24 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "An airdrop nothing was done for",
+  "about": "No income, a cost of 0 €, and a holding period that starts on the day of receipt. Selling within a year is taxable by default; the other view sees no purchase and so no taxable sale.",
+  "rules": ["DE.AIRDROP"],
+  "prices": { "ETH": { "2023-05-10": "1707.96", "2024-02-10": "2308.33" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "3000", "privateSalesTaxableEur": "3000", "taxFreeGainEur": "3000" } },
+    "sales": { "sell": { "gainEur": "6000", "taxableGainEur": "3000" } },
+    "balances": { "Wallet": { "EUR": "6000" } },
+    "issues": ["airdrop-question"]
+  },
+  "views": [
+    {
+      "title": "Coins of an airdrop were never bought",
+      "settings": { "airdropSaleTaxable": false },
+      "expect": {
+        "years": { "2024": { "taxFreeGainEur": "6000" } },
+        "sales": { "sell": { "gainEur": "6000", "taxableGainEur": "0" } },
+        "issues": ["airdrop-question"]
+      }
+    }
+  ]
+}

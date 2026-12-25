@@ -1,0 +1,24 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A tracker certificate on a share, traded as a token",
+  "about": "TSLAX stands for a share and is taxed as a claim on its issuer: 1,100 − 860 = 240 € of capital income, below the saver’s allowance. The USDC paid for it is a private sale as usual. Whoever counts the token as a crypto asset has a private sale of 240 € instead.",
+  "rules": ["DE.20.SECURITY_TOKEN", "DE.20.ALLOWANCE"],
+  "prices": { "USDC": { "2025-07-15": "0.86" } },
+  "expect": {
+    "years": { "2025": { "capitalIncomeEur": "240", "capitalIncomeTaxableEur": "0" } },
+    "sales": { "swap": { "gainEur": "0", "taxableGainEur": "0" }, "sell": { "gainEur": "240", "taxableGainEur": "0" } },
+    "balances": { "Exchange": { "EUR": "1240" } },
+    "issues": ["security-token"]
+  },
+  "views": [
+    {
+      "title": "Counted as a crypto asset",
+      "settings": { "securityTokens": { "TSLAX": false } },
+      "expect": {
+        "years": { "2025": { "privateSalesEur": "240", "privateSalesTaxableEur": "0" } },
+        "sales": { "swap": { "gainEur": "0", "taxableGainEur": "0" }, "sell": { "gainEur": "240", "taxableGainEur": "240" } },
+        "issues": []
+      }
+    }
+  ]
+}

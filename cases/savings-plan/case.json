@@ -1,0 +1,12 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Forty weekly purchases, one sale",
+  "about": "Every purchase of a savings plan has a holding period of its own. When everything is sold on 1 July 2024, the purchases up to 30 June 2023 are tax-free: 4 of 40.",
+  "rules": ["DE.23.HOLDING_PERIOD", "DE.23.FIFO_PER_WALLET"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "1566", "privateSalesTaxableEur": "1566", "taxFreeGainEur": "254" } },
+    "sales": { "sell": { "gainEur": "1820", "taxableGainEur": "1566" } },
+    "balances": { "Savings plan": { "EUR": "11820" } },
+    "issues": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "1,000 € and 256 €: everything is taxable",
+  "about": "The same year with one euro more of each. The limits are no allowances: once reached, the whole amount is taxable, from the first euro. Both count per person, across all wallets.",
+  "rules": ["DE.23.FREIGRENZE", "DE.22.3.FREIGRENZE"],
+  "expect": {
+    "years": {
+      "2024": { "privateSalesEur": "1000", "privateSalesTaxableEur": "1000", "otherIncomeEur": "256", "otherIncomeTaxableEur": "256" }
+    },
+    "sales": { "sell-1": { "gainEur": "999", "taxableGainEur": "999" }, "sell-2": { "gainEur": "1", "taxableGainEur": "1" } },
+    "income": { "bounty-1": { "valueEur": "255", "category": "bounty" }, "bounty-2": { "valueEur": "1", "category": "bounty" } },
+    "balances": { "Exchange A": { "EUR": "6254" }, "Exchange B": { "EUR": "5002" } },
+    "issues": []
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["src/{index,model/index,csv/index,cases/index,cli/main}.ts!", "scripts/*.{ts,mjs}", "test/**/*.test.ts", "src/**/*.test.ts"],
+      "project": ["src/**/*.ts", "scripts/**/*.{ts,mjs}", "test/**/*.ts"]
+    }
+  },
+  "ignoreExportsUsedInFile": true
+}

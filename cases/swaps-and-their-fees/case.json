@@ -1,0 +1,45 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Swaps with the fee in the coin given, the coin received and a third coin",
+  "about": "A swap is a sale and a purchase in one: sold for the market value of the coin received, bought for the market value of the coin given. The fee is paid once in the coin given, once in the coin received and once in BNB. By default it is a cost of the sale; the other view adds it to the cost of the new coin. Paying with coins and a fee in a row of its own are disposals, too.",
+  "rules": ["DE.23.SWAP", "DE.23.SWAP_FEES", "DE.NETWORK_FEE", "DE.23.DISPOSAL"],
+  "prices": {
+    "BTC": { "2024-03-01": "57559.05", "2024-05-01": "54123.95", "2024-06-10": "64598" },
+    "ETH": { "2024-03-01T12:00:00Z": "3164.46", "2024-09-03": "2275" },
+    "USDT": { "2024-06-03": "0.922135" },
+    "BNB": { "2024-06-03": "582.8" }
+  },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "6273.67", "privateSalesTaxableEur": "6273.67" } },
+    "sales": {
+      "swap-1": { "gainEur": "11584.56", "taxableGainEur": "11584.56" },
+      "swap-2": { "gainEur": "-1780.32", "taxableGainEur": "-1780.32" },
+      "swap-3": [{ "gainEur": "30.28", "taxableGainEur": "30.28" }, { "gainEur": "-281.38", "taxableGainEur": "-281.38" }],
+      "payment": { "gainEur": "245.58", "taxableGainEur": "245.58" },
+      "sell-1": { "gainEur": "-3491.03", "taxableGainEur": "-3491.03" },
+      "fee": { "gainEur": "-1.21", "taxableGainEur": "-1.21" },
+      "sell-2": { "gainEur": "-32.81", "taxableGainEur": "-32.81" }
+    },
+    "balances": { "Exchange": { "BNB": "9.9", "BTC": "0.6688", "ETH": "0.008", "EUR": "20652" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Fees of swaps as a cost of the coin received",
+      "settings": { "swapFees": "acquisition-cost" },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "6284.55", "privateSalesTaxableEur": "6284.55" } },
+        "sales": {
+          "swap-1": { "gainEur": "11647.85", "taxableGainEur": "11647.85" },
+          "swap-2": { "gainEur": "-1794.81", "taxableGainEur": "-1794.81" },
+          "swap-3": [{ "gainEur": "30.28", "taxableGainEur": "30.28" }, { "gainEur": "-235.75", "taxableGainEur": "-235.75" }],
+          "payment": { "gainEur": "245.58", "taxableGainEur": "245.58" },
+          "sell-1": { "gainEur": "-3516.28", "taxableGainEur": "-3516.28" },
+          "fee": { "gainEur": "-1.22", "taxableGainEur": "-1.22" },
+          "sell-2": { "gainEur": "-91.09", "taxableGainEur": "-91.09" }
+        },
+        "issues": []
+      }
+    }
+  ]
+}

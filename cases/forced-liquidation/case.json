@@ -1,0 +1,20 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The platform sells the collateral",
+  "about": "A loan of 20,000 USDT against bitcoin; when the price falls, the platform sells 0.5 BTC for 24,000 USDT and takes its money back. By default a sale for what the coins brought: 24,000 × 0.92 − 20,000 = 2,080 €. The other view, no sale because the owner did not want it, leaves the gain out.",
+  "rules": ["DE.23.LIQUIDATION", "DE.LOAN"],
+  "prices": { "USDT": { "2024-02-01": "0.92", "2024-08-05": "0.92" }, "BTC": { "2024-08-05": "45000" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "2080", "privateSalesTaxableEur": "2080" } },
+    "sales": { "sell": { "gainEur": "0", "taxableGainEur": "0" }, "liquidation": { "gainEur": "2080", "taxableGainEur": "2080" } },
+    "balances": { "Platform": { "BTC": "0.5", "EUR": "18400", "USDT": "4000" } },
+    "issues": ["forced-liquidation"]
+  },
+  "views": [
+    {
+      "title": "Forced sale as no sale",
+      "settings": { "forcedLiquidation": "neutral" },
+      "expect": { "years": {}, "sales": { "sell": { "gainEur": "0", "taxableGainEur": "0" } }, "issues": [] }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The last taxable day, midnight in Germany, 29 February",
+  "about": "Bought at 00:30 on 11 June in Germany, when it was still 10 June in UTC: the German day counts, a sale on 11 June of the next year is taxable. Bought on 10 May: sold at 22:00 on the last day is taxable, at 00:30 two and a half hours later tax-free. Bought on 29 February 2024: taxable through 28 February 2025, tax-free from 1 March.",
+  "rules": ["DE.23.HOLDING_PERIOD"],
+  "expect": {
+    "years": {
+      "2023": { "privateSalesEur": "-70", "privateSalesTaxableEur": "0", "taxFreeGainEur": "-330", "lossCarriedForwardEur": "70" },
+      "2025": { "privateSalesEur": "-600", "privateSalesTaxableEur": "0", "taxFreeGainEur": "-600", "lossCarriedForwardEur": "670" }
+    },
+    "sales": {
+      "sell-1": { "gainEur": "-220", "taxableGainEur": "-220", "lots": [{ "amount": "0.4", "acquired": "2022-05-10" }] },
+      "sell-2": { "gainEur": "-330", "taxableGainEur": "0", "lots": [{ "amount": "0.6", "acquired": "2022-05-10" }] },
+      "sell-3": { "gainEur": "150", "taxableGainEur": "150", "lots": [{ "amount": "1", "acquired": "2022-06-11" }] },
+      "sell-4": { "gainEur": "-600", "taxableGainEur": "-600", "lots": [{ "amount": "0.5", "acquired": "2024-02-29" }] },
+      "sell-5": { "gainEur": "-600", "taxableGainEur": "0", "lots": [{ "amount": "0.5", "acquired": "2024-02-29" }] }
+    },
+    "balances": { "Evening": { "EUR": "19450" }, "Leap year": { "EUR": "18800" }, "Night": { "EUR": "20150" } },
+    "issues": []
+  }
+}

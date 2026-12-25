@@ -1,0 +1,20 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A loss realised, the coin bought back at once",
+  "about": "A gain of 1,700 € would be taxable. Selling bitcoin at a loss of 1,300 € brings the year to 400 €, below the limit. Buying back a minute later does not undo the loss, but the holding period starts again: a sale on 5 July 2025 is on its last taxable day.",
+  "rules": ["DE.23.FREIGRENZE", "DE.23.HOLDING_PERIOD"],
+  "basis": ["BFH 25.08.2009, IX R 60/07 (shares sold at a loss and bought back the same day: no abuse; no ruling for crypto assets)"],
+  "expect": {
+    "years": {
+      "2024": { "privateSalesEur": "400", "privateSalesTaxableEur": "0" },
+      "2025": { "privateSalesEur": "31290", "privateSalesTaxableEur": "31290" }
+    },
+    "sales": {
+      "sell-1": { "gainEur": "1700", "taxableGainEur": "1700", "lots": [{ "amount": "1", "acquired": "2024-01-10" }] },
+      "sell-2": { "gainEur": "-1300", "taxableGainEur": "-1300", "lots": [{ "amount": "1", "acquired": "2024-03-01" }] },
+      "sell-3": { "gainEur": "31290", "taxableGainEur": "31290", "lots": [{ "amount": "1", "acquired": "2024-07-05" }] }
+    },
+    "balances": { "Exchange": { "EUR": "94690" } },
+    "issues": []
+  }
+}

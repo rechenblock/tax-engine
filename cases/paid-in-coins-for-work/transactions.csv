@@ -1,0 +1,5 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-01-31 12:00,Wallet,salary,0.05,BTC,,,salary
+2024-02-15 12:00,Wallet,business-income,1,ETH,,,business-income
+2024-06-03 12:00,Wallet,sell,3100,EUR,0.05,BTC,sell-1
+2025-03-03 12:00,Wallet,sell,2000,EUR,1,ETH,sell-2

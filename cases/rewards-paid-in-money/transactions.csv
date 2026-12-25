@@ -1,0 +1,8 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-03-01 13:00,Exchange,interest,100,EUR,,,interest-1
+2024-03-02 13:00,Exchange,bounty,30,EUR,,,bounty
+2024-03-03 13:00,Exchange,cashback,5,EUR,,,cashback
+2024-03-04 13:00,Exchange,income-other,20,EUR,,,income-other
+2024-03-05 13:00,Exchange,staking,10,EUR,,,staking
+2024-03-06 13:00,Exchange,airdrop,15,EUR,,,airdrop
+2024-03-07 13:00,Exchange,interest,100,USD,,,interest-2

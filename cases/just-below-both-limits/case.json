@@ -1,0 +1,13 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "999 € and 255 €: nothing is taxable",
+  "about": "The limit of 2024 for private sales is 1,000 €, the one for other income 256 €. One euro below each, the whole amount stays tax-free.",
+  "rules": ["DE.23.FREIGRENZE", "DE.22.3.FREIGRENZE"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "999", "privateSalesTaxableEur": "0", "otherIncomeEur": "255", "otherIncomeTaxableEur": "0" } },
+    "sales": { "sell": { "gainEur": "999", "taxableGainEur": "999" } },
+    "income": { "bounty": { "valueEur": "255", "category": "bounty" } },
+    "balances": { "Exchange": { "EUR": "6254" } },
+    "issues": []
+  }
+}

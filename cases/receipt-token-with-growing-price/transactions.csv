@@ -1,0 +1,6 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-01-10 13:00,Lending protocol,non-taxable-in,20000,EUR,,,bank
+2024-01-11 13:00,Lending protocol,buy,2500,USDC,2300,EUR,buy
+2024-02-01 13:00,Lending protocol,receipt-token,100000,CUSDC,2500,USDC,receipt-token-1
+2024-08-01 14:00,Lending protocol,receipt-token,2550,USDC,100000,CUSDC,receipt-token-2
+2024-08-05 14:00,Lending protocol,sell,2340,EUR,2550,USDC,sell

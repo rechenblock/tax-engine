@@ -1,0 +1,3 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-03-01 12:00,Wallet,airdrop,1000,XYZ,,,airdrop
+2024-06-10 12:00,Wallet,sell,650,EUR,1000,XYZ,sell

@@ -1,0 +1,27 @@
+{
+  // Everything a person writes: the engine, its tests, the scripts. Checked, never emitted (`npm run typecheck`).
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    // examples/ import the package by its name, as an application does; here that is the source
+    "paths": {
+      "@rechenblock/tax-engine": ["./src/index.ts"],
+      "@rechenblock/tax-engine/*": ["./src/*/index.ts"]
+    }
+  },
+  "include": ["src", "test", "scripts", "examples", "*.config.ts"]
+}

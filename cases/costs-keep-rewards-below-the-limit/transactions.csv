@@ -1,0 +1,2 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-03-01 12:00,Node,staking,0.1,ETH,,,staking

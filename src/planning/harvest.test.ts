@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import { calculate } from '../engine.js';
+import { createFormatter, renderExplanation } from '../explain/render.js';
+import { EMPTY_PRICE_BOOK } from '../valuation/price-book.js';
+import { ts, tx } from '../../test/helpers.js';
+import type { EngineInput, LossHarvestPlan } from '../types.js';
+import { planLossHarvest } from './harvest.js';
+
+const fmt = createFormatter('de-DE');
+const text = (plan: LossHarvestPlan) => renderExplanation(plan.explanation, fmt, 'de').join('\n');
+
+/**
+ * Ex: 1 BTC from 2025 (tax-free by June 2026), 1 BTC bought 2026-02-01 at 60,000 €, 0.5 BTC bought 2026-03-01 at 30,000 €.
+ * Cold: 1 BTC bought 2026-04-01 at 35,000 € (in profit at 40,000 €).
+ * ETH bought and sold in 2026 with a gain of 1,500 € → the year reaches the 1,000 € Freigrenze (excess 500 €).
+ */
+const transactions = [
+  tx('2025-01-10', 'Ex', 'trade', { out: '10000 EUR', in: '1 BTC' }),
+  tx('2026-01-05', 'Ex', 'trade', { out: '1000 EUR', in: '1 ETH' }),
+  tx('2026-02-01', 'Ex', 'trade', { out: '60000 EUR', in: '1 BTC' }),
+  tx('2026-03-01', 'Ex', 'trade', { out: '30000 EUR', in: '0.5 BTC' }),
+  tx('2026-03-10', 'Ex', 'trade', { out: '1 ETH', in: '2500 EUR' }),
+  tx('2026-04-01', 'Cold', 'trade', { out: '35000 EUR', in: '1 BTC' }),
+];
+const input: EngineInput = { transactions, prices: EMPTY_PRICE_BOOK };
+const june = { timestamp: ts('2026-06-01'), pricesEur: { BTC: '40000' } };
+
+describe('planLossHarvest', () => {
+  it('sells each FIFO queue up to its largest loss that counts, tax-free coins in front included', () => {
+    const plan = planLossHarvest(calculate(input), june);
+    expect(plan).toMatchObject({ year: 2026, date: '2026-06-01', availableLossEur: '30000', targetLossEur: '500.01', unpriced: [] });
+    expect(plan.headroom).toMatchObject({ status: 'reached', amountEur: '1500', excessEur: '500' });
+    expect(plan.candidates).toHaveLength(1); // Cold is in profit
+    const [ex] = plan.candidates;
+    expect(ex).toMatchObject({
+      asset: 'BTC',
+      wallet: 'Ex',
+      amount: '2.5',
+      proceedsEur: '100000',
+      costEur: '100000',
+      taxableResultEur: '-30000',
+      taxFreeAmount: '1',
+      taxFreeGainEur: '30000',
+      taxableGainAmount: '0',
+      sellBy: '2026-12-31',
+    });
+    expect(ex!.lots.map((l) => [l.acquiredDate, l.status, l.gainEur])).toEqual([
+      ['2025-01-10', 'tax-free', '30000'],
+      ['2026-02-01', 'taxable', '-20000'],
+      ['2026-03-01', 'taxable', '-10000'],
+    ]);
+  });
+
+  it('finds the smallest sale whose loss is more than the excess over the Freigrenze', () => {
+    const plan = planLossHarvest(calculate(input), june);
+    // the tax-free BTC first, then 500.01 / 20,000 → 0.0250005 of the second lot — exactly 500 € would not be enough
+    expect(plan.targetSales).toEqual([{ asset: 'BTC', wallet: 'Ex', amount: '1.0250005', proceedsEur: '41000.02', lossEur: '500.01' }]);
+    const t = text(plan);
+    expect(t).toMatch(/Ein realisierter Verlust von mehr als 500,00\s€ bringt das Jahr unter die Freigrenze/);
+    expect(t).toMatch(/Das Nettoergebnis sinkt auf 999,99\s€/);
+    expect(t).toContain('zuerst ältere, schon steuerfreie Coins');
+    expect(t).toContain('keine Wash-Sale-Regel');
+    expect(t).toContain('zuerst in das Jahr 2025 zurückgetragen'); // 30,000 € loss > 1,500 € gain
+    expect(plan.explanation.find((s) => s.message.key === 'harvest.rebuy')?.rule).toBe('DE.23.LOSS_REALISATION');
+  });
+
+  it('stops before a lot whose gain would eat up more than the losses after it bring', () => {
+    // Ex2: a loss lot (−5,000), then a big gain lot (+8,000), then a small loss lot (−1,000): stop after the first
+    const r = calculate({
+      transactions: [
+        tx('2026-02-01', 'Ex2', 'trade', { out: '45000 EUR', in: '1 BTC' }),
+        tx('2026-02-15', 'Ex2', 'trade', { out: '32000 EUR', in: '1 BTC' }),
+        tx('2026-03-01', 'Ex2', 'trade', { out: '41000 EUR', in: '1 BTC' }),
+      ],
+      prices: EMPTY_PRICE_BOOK,
+    });
+    const [c] = planLossHarvest(r, june).candidates;
+    expect(c).toMatchObject({ amount: '1', taxableResultEur: '-5000', taxableGainAmount: '0' });
+  });
+
+  it('gives the day before a loss lot becomes tax-free as the last day', () => {
+    const r = calculate({ transactions: [tx('2025-09-01', 'Ex', 'trade', { out: '50000 EUR', in: '1 BTC' })], prices: EMPTY_PRICE_BOOK });
+    const plan = planLossHarvest(r, june);
+    expect(plan.candidates[0]).toMatchObject({ sellBy: '2026-09-01', taxableResultEur: '-10000' });
+    // the year has no gain: the loss only enlarges the loss of the year
+    expect(plan.targetLossEur).toBeNull();
+    expect(plan.targetSales).toBeNull();
+    expect(text(plan)).toContain('Bisher kein Nettogewinn');
+  });
+
+  it('with a pooled cost basis: one queue per coin across all wallets', () => {
+    const plan = planLossHarvest(calculate({ ...input, settings: { costBasisScope: 'universal' } }), june);
+    expect(plan.candidates).toHaveLength(1);
+    // 1 tax-free + the two loss lots of Ex; the Cold lot (gain 5,000 €) comes after them and is left out
+    expect(plan.candidates[0]).toMatchObject({ wallet: null, amount: '2.5', taxableResultEur: '-30000' });
+    expect(text(plan)).toContain('aller Wallets (walletübergreifendes FIFO)');
+  });
+
+  it('below the limit: a loss only helps beyond the year’s gain', () => {
+    const small = transactions.map((t) => (t.incoming?.amount === '2500' ? { ...t, incoming: { asset: 'EUR', amount: '1600' } } : t)); // ETH gain 600 €
+    const plan = planLossHarvest(calculate({ transactions: small, prices: EMPTY_PRICE_BOOK }), june);
+    expect(plan.headroom.status).toBe('below');
+    expect(plan.targetLossEur).toBeNull();
+    expect(text(plan)).toMatch(/Ein Verlust bis 600,00\s€ ändert in diesem Jahr nichts/);
+  });
+
+  it('not enough loss to get below the limit; coins without a price are named', () => {
+    const big = transactions.map((t) => (t.incoming?.amount === '2500' ? { ...t, incoming: { asset: 'EUR', amount: '40000' } } : t)); // ETH gain 39,000 €
+    const plan = planLossHarvest(calculate({ transactions: big, prices: EMPTY_PRICE_BOOK }), { timestamp: june.timestamp, pricesEur: {} });
+    expect(plan.unpriced).toEqual(['BTC']);
+    expect(plan.candidates).toEqual([]);
+    const priced = planLossHarvest(calculate({ transactions: big, prices: EMPTY_PRICE_BOOK }), june);
+    expect(priced.targetLossEur).toBe('38000.01');
+    expect(priced.targetSales).toBeNull();
+    expect(text(priced)).toMatch(/Alle Verluste zusammen \(30\.000,00\s€\) senken den Nettogewinn von 39\.000,00\s€ auf 9\.000,00\s€/);
+  });
+});

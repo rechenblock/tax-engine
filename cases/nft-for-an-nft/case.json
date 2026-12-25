@@ -1,0 +1,12 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "One NFT for another: the value is stated by hand",
+  "about": "Neither side has a market price, so the row states its value in euros: 2,600 €. The first NFT is sold for it (+600 €), the second costs it (+400 € later). Together exactly 1,000 €: at the limit, taxable.",
+  "rules": ["DE.23.NFT", "DE.VALUATION", "DE.23.FREIGRENZE"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "1000", "privateSalesTaxableEur": "1000" } },
+    "sales": { "swap": { "gainEur": "600", "taxableGainEur": "600" }, "sell": { "gainEur": "400", "taxableGainEur": "400" } },
+    "balances": { "Wallet": { "EUR": "3000" } },
+    "issues": []
+  }
+}

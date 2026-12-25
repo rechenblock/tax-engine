@@ -1,0 +1,50 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Staking, lending, mining, masternode, bounty: income on receipt, a purchase at the same moment",
+  "about": "One coin arrives in May 2023 and one in February 2024, for each kind of reward; both are sold in July 2024. Each is income at its market value on the day it arrives. That value is also what the coin cost, and a holding period starts: the first coin is sold tax-free, the second is taxable.",
+  "rules": ["DE.22.3.INCOME", "DE.22.3.ACQUISITION", "DE.22.3.LENDING", "DE.MINING", "DE.22.3.FREIGRENZE"],
+  "prices": { "ETH": { "2023-05-10": "1707.96", "2024-02-10": "2308.33" } },
+  "expect": {
+    "years": {
+      "2023": { "otherIncomeEur": "10247.76", "otherIncomeTaxableEur": "10247.76" },
+      "2024": {
+        "privateSalesEur": "4150.02",
+        "privateSalesTaxableEur": "4150.02",
+        "taxFreeGainEur": "7752.24",
+        "otherIncomeEur": "13849.98",
+        "otherIncomeTaxableEur": "13849.98"
+      }
+    },
+    "sales": {
+      "sell-1": { "gainEur": "1983.71", "taxableGainEur": "691.67" },
+      "sell-2": { "gainEur": "1983.71", "taxableGainEur": "691.67" },
+      "sell-3": { "gainEur": "1983.71", "taxableGainEur": "691.67" },
+      "sell-4": { "gainEur": "1983.71", "taxableGainEur": "691.67" },
+      "sell-5": { "gainEur": "1983.71", "taxableGainEur": "691.67" },
+      "sell-6": { "gainEur": "1983.71", "taxableGainEur": "691.67" }
+    },
+    "income": {
+      "staking-1": { "valueEur": "1707.96", "category": "staking" },
+      "interest-1": { "valueEur": "1707.96", "category": "interest" },
+      "mining-1": { "valueEur": "1707.96", "category": "mining" },
+      "masternode-1": { "valueEur": "1707.96", "category": "masternode" },
+      "bounty-1": { "valueEur": "1707.96", "category": "bounty" },
+      "income-other-1": { "valueEur": "1707.96", "category": "other" },
+      "staking-2": { "valueEur": "2308.33", "category": "staking" },
+      "interest-2": { "valueEur": "2308.33", "category": "interest" },
+      "mining-2": { "valueEur": "2308.33", "category": "mining" },
+      "masternode-2": { "valueEur": "2308.33", "category": "masternode" },
+      "bounty-2": { "valueEur": "2308.33", "category": "bounty" },
+      "income-other-2": { "valueEur": "2308.33", "category": "other" }
+    },
+    "balances": {
+      "Bounty": { "EUR": "6000" },
+      "Lending": { "EUR": "6000" },
+      "Masternode": { "EUR": "6000" },
+      "Mining": { "EUR": "6000" },
+      "Other": { "EUR": "6000" },
+      "Staking": { "EUR": "6000" }
+    },
+    "issues": ["business-question"]
+  }
+}

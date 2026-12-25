@@ -1,0 +1,38 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A bet, a sale or a forward transaction",
+  "about": "A stake of 100 USDC is lost, a position pays a profit of 300 USDC, at 0.93 € each. Nobody has ruled on it. As a private sale (default) the results are 279 − 93 = 186 €, and giving away the stake brings 1 € on the USDC; as a forward transaction the 186 € are capital income; as a bet they count nowhere.",
+  "rules": ["DE.PREDICTION"],
+  "prices": { "USDC": { "2024-11-06": "0.93", "2024-11-07": "0.93" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "187", "privateSalesTaxableEur": "0" } },
+    "sales": {
+      "prediction-loss": [{ "gainEur": "1", "taxableGainEur": "1" }, { "gainEur": "-93", "taxableGainEur": "-93" }],
+      "prediction-profit": { "gainEur": "279", "taxableGainEur": "279" }
+    },
+    "balances": { "Market": { "EUR": "540", "USDC": "700" } },
+    "issues": ["prediction-market"]
+  },
+  "views": [
+    {
+      "title": "As a forward transaction",
+      "settings": { "predictionMarkets": "derivative" },
+      "expect": {
+        "years": {
+          "2024": { "privateSalesEur": "1", "privateSalesTaxableEur": "0", "capitalIncomeEur": "186", "capitalIncomeTaxableEur": "0" }
+        },
+        "sales": { "prediction-loss": { "gainEur": "1", "taxableGainEur": "1" } },
+        "issues": ["prediction-market"]
+      }
+    },
+    {
+      "title": "As a bet",
+      "settings": { "predictionMarkets": "bet" },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "1", "privateSalesTaxableEur": "0" } },
+        "sales": { "prediction-loss": { "gainEur": "1", "taxableGainEur": "1" } },
+        "issues": ["prediction-market"]
+      }
+    }
+  ]
+}

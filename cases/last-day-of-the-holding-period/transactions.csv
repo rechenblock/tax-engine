@@ -1,0 +1,12 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2022-05-01 14:00,Night,non-taxable-in,20000,EUR,,,bank-1
+2022-05-01 14:00,Evening,non-taxable-in,20000,EUR,,,bank-2
+2022-05-01 14:00,Leap year,non-taxable-in,20000,EUR,,,bank-3
+2022-05-10 14:00,Evening,buy,1,ETH,2300,EUR,buy-1
+2022-06-11 00:30,Night,buy,1,ETH,1500,EUR,buy-2
+2023-05-10 22:00,Evening,sell,700,EUR,0.4,ETH,sell-1
+2023-05-11 00:30,Evening,sell,1050,EUR,0.6,ETH,sell-2
+2023-06-11 14:00,Night,sell,1650,EUR,1,ETH,sell-3
+2024-02-29 13:00,Leap year,buy,1,ETH,3200,EUR,buy-3
+2025-02-28 13:00,Leap year,sell,1000,EUR,0.5,ETH,sell-4
+2025-03-01 13:00,Leap year,sell,1000,EUR,0.5,ETH,sell-5

@@ -1,0 +1,28 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Bought and sold in dollars",
+  "about": "Dollars are an asset of their own: paying with them and changing them back into euros gives small currency gains and losses beside the gain on the coin. Without tracking (the setting) only the coin counts.",
+  "rules": ["DE.FOREIGN_CURRENCY", "DE.VALUATION"],
+  "prices": { "USD": { "2024-01-05": "0.916025", "2024-02-01": "0.92521625", "2024-06-03": "0.92220692" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "4339.75", "privateSalesTaxableEur": "4339.75" } },
+    "sales": {
+      "buy-1": { "gainEur": "73.6", "taxableGainEur": "73.6" },
+      "sell": { "gainEur": "4567.57", "taxableGainEur": "4567.57" },
+      "buy-2": { "gainEur": "-301.42", "taxableGainEur": "-301.42" }
+    },
+    "balances": { "Exchange": { "EUR": "13500" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Foreign money not tracked",
+      "settings": { "trackForeignFiat": false },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "4567.57", "privateSalesTaxableEur": "4567.57" } },
+        "sales": { "sell": { "gainEur": "4567.57", "taxableGainEur": "4567.57" } },
+        "issues": ["foreign-currency"]
+      }
+    }
+  ]
+}

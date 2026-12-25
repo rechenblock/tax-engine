@@ -1,0 +1,13 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Wages and an invoice paid in coins",
+  "about": "The pay is income of another kind and declared elsewhere: it is named and in no total here. The coins count as bought at their value on the day they arrived. The bitcoin are sold within a year, the ether at a loss after more than a year.",
+  "rules": ["DE.PAY"],
+  "prices": { "BTC": { "2024-01-31": "39000" }, "ETH": { "2024-02-15": "2500" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "1150", "privateSalesTaxableEur": "1150" }, "2025": { "taxFreeGainEur": "-500" } },
+    "sales": { "sell-1": { "gainEur": "1150", "taxableGainEur": "1150" }, "sell-2": { "gainEur": "-500", "taxableGainEur": "0" } },
+    "balances": { "Wallet": { "EUR": "5100" } },
+    "issues": []
+  }
+}

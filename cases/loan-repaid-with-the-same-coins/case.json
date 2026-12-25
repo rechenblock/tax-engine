@@ -1,0 +1,27 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The borrowed coin itself is paid back",
+  "about": "One own ether of 2023, one borrowed. The borrowed one goes back untouched, the own one keeps its purchase date and is sold tax-free. Seen as purchase and sale, the repayment would take the own coin first and the later sale would be taxable.",
+  "rules": ["DE.LOAN", "DE.23.HOLDING_PERIOD"],
+  "prices": { "ETH": { "2024-02-01": "2099.289", "2024-02-10": "2308.33" } },
+  "expect": {
+    "years": { "2024": { "taxFreeGainEur": "1900" } },
+    "sales": { "sell": { "gainEur": "1900", "taxableGainEur": "0", "lots": [{ "amount": "1", "acquired": "2023-03-02" }] } },
+    "balances": { "Exchange": { "EUR": "21900" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Loan as purchase and sale at market value",
+      "settings": { "cryptoLoans": "market-value" },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "2109.04", "privateSalesTaxableEur": "2109.04" } },
+        "sales": {
+          "loan-repaid": { "gainEur": "808.33", "taxableGainEur": "808.33", "lots": [{ "amount": "1", "acquired": "2023-03-02" }] },
+          "sell": { "gainEur": "1300.71", "taxableGainEur": "1300.71", "lots": [{ "amount": "1", "acquired": "2024-02-01" }] }
+        },
+        "issues": []
+      }
+    }
+  ]
+}

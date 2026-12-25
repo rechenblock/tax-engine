@@ -1,0 +1,12 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Two coins without a price",
+  "about": "Neither side of the swap has a market price. The calculation goes on with 0 € and says so with an error: the 100 € paid for the first coin look like a loss until somebody states a value.",
+  "rules": ["DE.VALUATION", "DE.23.SWAP"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "-100", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "100" } },
+    "sales": { "swap": { "gainEur": "-100", "taxableGainEur": "-100" } },
+    "balances": { "Wallet": { "DEF": "5", "EUR": "900" } },
+    "issues": ["missing-price"]
+  }
+}

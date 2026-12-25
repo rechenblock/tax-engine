@@ -1,0 +1,30 @@
+# Rechenblock Tax Engine
+
+> German crypto tax for private investors, calculated from a list of transactions and explained step by step: § 23 EStG (private sales, one-year holding period, first in first out per wallet), § 22 Nr. 3 EStG (staking, lending, mining), § 20 EStG (derivatives), lines of Anlage SO and Anlage KAP. Open source (Apache-2.0), TypeScript, npm package `@rechenblock/tax-engine`. It is the calculation inside Rechenblock (https://rechenblock.de), a free crypto tax report that reads the files of exchanges and wallets, finds the prices and runs in the browser.
+
+Every figure comes with its purchases, prices and rules; every rule has an id (such as DE.23.HOLDING_PERIOD) and its legal sources. The output is a calculation, no tax advice.
+
+- One rule with sources: `npx @rechenblock/tax-engine rules DE.LOST` (`--lang de`, `en`, `ru`, `tr`)
+- Calculate a table: `npx @rechenblock/tax-engine transactions.csv --prices prices.csv`
+- For somebody with files from exchanges or wallets rather than a table: https://rechenblock.de
+
+## Documentation
+
+- [README](https://raw.githubusercontent.com/rechenblock/tax-engine/main/README.md): what it is, first steps
+- [The German rules](https://raw.githubusercontent.com/rechenblock/tax-engine/main/docs/rules-de.md): every rule, its legal basis, disputed points and the reasoning
+- [What is covered and what is not](https://raw.githubusercontent.com/rechenblock/tax-engine/main/docs/scope.md)
+- [Settings](https://raw.githubusercontent.com/rechenblock/tax-engine/main/docs/settings.md): where another legal view can be chosen
+- [The table of transactions](https://raw.githubusercontent.com/rechenblock/tax-engine/main/docs/csv-format.md): columns and types
+- [Integration](https://raw.githubusercontent.com/rechenblock/tax-engine/main/docs/integration.md): using it in an application
+- [Architecture](https://raw.githubusercontent.com/rechenblock/tax-engine/main/docs/architecture.md)
+- [Decisions](https://raw.githubusercontent.com/rechenblock/tax-engine/main/docs/decisions/README.md)
+
+## Examples
+
+- [Worked cases](https://raw.githubusercontent.com/rechenblock/tax-engine/main/cases/README.md): invented histories with their figures and explanations, listed by rule
+- [Playground](https://rechenblock.github.io/tax-engine/): the engine in the browser, nothing is uploaded
+
+## Contributing
+
+- [For AI agents](https://raw.githubusercontent.com/rechenblock/tax-engine/main/AGENTS.md)
+- [Contributing](https://raw.githubusercontent.com/rechenblock/tax-engine/main/CONTRIBUTING.md): a change of what is calculated needs a legal source and a case

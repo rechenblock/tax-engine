@@ -1,0 +1,14 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A loss counts only within the holding period",
+  "about": "Two coins are sold at a loss. The one held for six months lowers other gains and is carried forward; the one held for more than two years does not count at all, exactly as a gain would not.",
+  "rules": ["DE.23.LOSSES", "DE.23.HOLDING_PERIOD", "DE.23.LOSS_CARRYOVER"],
+  "expect": {
+    "years": {
+      "2024": { "privateSalesEur": "-2000", "privateSalesTaxableEur": "0", "taxFreeGainEur": "-550", "lossCarriedForwardEur": "2000" }
+    },
+    "sales": { "sell-1": { "gainEur": "-2000", "taxableGainEur": "-2000" }, "sell-2": { "gainEur": "-550", "taxableGainEur": "0" } },
+    "balances": { "Exchange": { "EUR": "17450" } },
+    "issues": []
+  }
+}

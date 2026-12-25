@@ -1,0 +1,21 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A gain below the limit uses up no loss",
+  "about": "A loss of 3,000 € in 2023. The gain of 900 € in 2024 is below the exemption limit and tax-free without any loss: the carry-forward stays whole. In 2025 a gain of 1,500 € reaches the limit and uses half of it.",
+  "rules": ["DE.23.LOSS_CARRYOVER", "DE.23.FREIGRENZE"],
+  "basis": ["BFH 11.01.2005, IX R 27/04 (exemption limit before losses of other years)"],
+  "expect": {
+    "years": {
+      "2023": { "privateSalesEur": "-3000", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "3000" },
+      "2024": { "privateSalesEur": "900", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "3000" },
+      "2025": { "privateSalesEur": "1500", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "1500" }
+    },
+    "sales": {
+      "sell-1": { "gainEur": "-3000", "taxableGainEur": "-3000" },
+      "sell-2": { "gainEur": "900", "taxableGainEur": "900" },
+      "sell-3": { "gainEur": "1500", "taxableGainEur": "1500" }
+    },
+    "balances": { "Exchange": { "EUR": "24400" } },
+    "issues": []
+  }
+}

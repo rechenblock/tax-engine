@@ -1,0 +1,36 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A gift sent and coins lost are no sales",
+  "about": "Coins given away and coins lost leave with their cost, without gain or loss, and they leave in the order of purchase. The other view of lost coins (a disposal for 0 €) changes nothing here: the coins lost were held for more than a year.",
+  "rules": ["DE.GIFT", "DE.LOST", "DE.23.FIFO_PER_WALLET"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "1517.24", "privateSalesTaxableEur": "1517.24", "taxFreeGainEur": "5732.76" } },
+    "sales": {
+      "sell": {
+        "gainEur": "7250",
+        "taxableGainEur": "1517.24",
+        "lots": [{ "amount": "0.19", "acquired": "2023-06-02" }, { "amount": "0.1", "acquired": "2024-02-02" }]
+      }
+    },
+    "balances": { "Wallet": { "EUR": "24500" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Lost coins as a disposal for 0 €",
+      "settings": { "lostCoins": "loss" },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "1517.24", "privateSalesTaxableEur": "1517.24", "taxFreeGainEur": "5482.76" } },
+        "sales": {
+          "lost": { "gainEur": "-250", "taxableGainEur": "0", "lots": [{ "amount": "0.01", "acquired": "2023-06-02" }] },
+          "sell": {
+            "gainEur": "7250",
+            "taxableGainEur": "1517.24",
+            "lots": [{ "amount": "0.19", "acquired": "2023-06-02" }, { "amount": "0.1", "acquired": "2024-02-02" }]
+          }
+        },
+        "issues": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Four years below, at and above 600 € and 256 €",
+  "about": "2019: a gain of 599 € and income of 249.56 € stay tax-free. 2020: a gain of exactly 600 € and income of 272.86 € are taxable in full. 2021: a loss, carried back into 2020. 2022: a reward credited at 23:30 UTC on 31 December 2021 belongs to 2022, because in Germany the year had changed.",
+  "rules": ["DE.23.FREIGRENZE", "DE.22.3.FREIGRENZE", "DE.23.LOSS_CARRYOVER"],
+  "prices": {
+    "USDC": { "2019-03-01": "0.891286", "2020-03-01": "0.910933", "2020-04-01": "0.908133", "2022-06-10": "0.950333" },
+    "ETH": { "2022-01-01": "3237.78" }
+  },
+  "expect": {
+    "years": {
+      "2019": { "privateSalesEur": "599", "privateSalesTaxableEur": "0", "otherIncomeEur": "249.56", "otherIncomeTaxableEur": "0" },
+      "2020": { "privateSalesEur": "600", "privateSalesTaxableEur": "100", "otherIncomeEur": "272.86", "otherIncomeTaxableEur": "272.86" },
+      "2021": { "privateSalesEur": "-500", "privateSalesTaxableEur": "0" },
+      "2022": { "privateSalesEur": "700", "privateSalesTaxableEur": "700", "otherIncomeEur": "332.95", "otherIncomeTaxableEur": "332.95" }
+    },
+    "sales": {
+      "sell-1": { "gainEur": "599", "taxableGainEur": "599" },
+      "sell-2": { "gainEur": "600", "taxableGainEur": "600" },
+      "sell-3": { "gainEur": "-500", "taxableGainEur": "-500" },
+      "sell-4": { "gainEur": "700", "taxableGainEur": "700" }
+    },
+    "income": {
+      "interest-1": { "valueEur": "249.56", "category": "interest" },
+      "staking-1": { "valueEur": "136.64", "category": "staking" },
+      "bounty": { "valueEur": "136.22", "category": "bounty" },
+      "staking-2": { "valueEur": "161.89", "category": "staking" },
+      "interest-2": { "valueEur": "171.06", "category": "interest" }
+    },
+    "balances": { "Exchange": { "ETH": "0.05", "EUR": "91399", "USDC": "760" } },
+    "issues": []
+  }
+}

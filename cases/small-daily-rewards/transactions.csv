@@ -1,0 +1,11 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-03-01 09:00,Staking,staking,0.0015,ETH,,,staking-1
+2024-03-02 09:00,Staking,staking,0.0015,ETH,,,staking-2
+2024-03-03 09:00,Staking,staking,0.0015,ETH,,,staking-3
+2024-03-04 09:00,Staking,staking,0.0015,ETH,,,staking-4
+2024-03-05 09:00,Staking,staking,0.0015,ETH,,,staking-5
+2024-03-06 09:00,Staking,staking,0.0015,ETH,,,staking-6
+2024-03-07 09:00,Staking,staking,0.0015,ETH,,,staking-7
+2024-03-08 09:00,Staking,staking,0.0015,ETH,,,staking-8
+2024-03-09 09:00,Staking,staking,0.0015,ETH,,,staking-9
+2024-03-10 09:00,Staking,staking,0.0015,ETH,,,staking-10

@@ -1,0 +1,23 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Two exchanges, two queues",
+  "about": "An old bitcoin lies on exchange A, a young one on exchange B. What is sold on B was bought on B: 23,000 € are taxable. One queue for all wallets would sell the old one, tax-free; the letter of the ministry asks for a queue per wallet.",
+  "rules": ["DE.23.FIFO_PER_WALLET"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "23000", "privateSalesTaxableEur": "23000" } },
+    "sales": { "sell": { "gainEur": "23000", "taxableGainEur": "23000", "lots": [{ "amount": "1", "acquired": "2024-01-10" }] } },
+    "balances": { "Exchange A": { "BTC": "1" }, "Exchange B": { "EUR": "64000" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "One queue for all wallets",
+      "settings": { "costBasisScope": "universal" },
+      "expect": {
+        "years": { "2024": { "taxFreeGainEur": "27000" } },
+        "sales": { "sell": { "gainEur": "27000", "taxableGainEur": "0", "lots": [{ "amount": "1", "acquired": "2022-01-10" }] } },
+        "issues": []
+      }
+    }
+  ]
+}

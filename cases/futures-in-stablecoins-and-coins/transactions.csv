@@ -1,0 +1,16 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,fee_amount,fee_asset,id
+2024-02-01 10:00,Futures account,deposit,3000,EUR,,,,,deposit
+2024-02-01 10:30,Futures account,buy,3000,USDT,2760,EUR,3,USDT,buy
+2024-02-02 11:00,Futures account,swap,0.01,BTC,430,USDT,,,swap
+2024-03-01 10:10,Futures account,derivative-fee,,,,,2.5,USDT,derivative-fee-1
+2024-03-01 17:00,Futures account,derivative-loss,,,0.8,USDT,,,derivative-loss-1
+2024-03-02 01:00,Futures account,derivative-profit,0.3,USDT,,,,,derivative-profit-1
+2024-03-02 11:00,Futures account,derivative-profit,150,USDT,,,,,derivative-profit-2
+2024-03-02 11:00,Futures account,derivative-fee,,,,,3,USDT,derivative-fee-2
+2024-04-03 13:00,Futures account,derivative-loss,,,400,USDT,,,derivative-loss-2
+2024-04-03 13:00,Futures account,derivative-loss,,,12,USDT,,,derivative-loss-3
+2024-04-04 10:00,Futures account,derivative-profit,0.1,USDT,,,,,derivative-profit-3
+2024-04-04 11:00,Futures account,income-other,1.2,USDT,,,,,income-other
+2024-04-07 14:00,Futures account,unsupported,5,USDT,,,,,unsupported
+2024-05-03 12:00,Futures account,derivative-fee,,,,,0.0001,BTC,derivative-fee-3
+2024-05-06 14:00,Futures account,derivative-profit,0.002,BTC,,,,,derivative-profit-4

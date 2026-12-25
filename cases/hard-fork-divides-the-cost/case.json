@@ -1,0 +1,21 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Bitcoin Cash takes a share of what the bitcoin cost",
+  "about": "Two bitcoin were bought before the fork of 1 August 2017. The forked coins take over both purchase days and a share of the cost in the ratio of the two prices at the fork: 200 of 2,500 €, 8 %. Sold in February and March 2018, one BCH is tax-free and one taxable; the bitcoin keep the other 92 %.",
+  "rules": ["DE.HARD_FORK"],
+  "prices": { "BTC": { "2017-08-01": "2300" }, "BCH": { "2017-08-01": "200" } },
+  "expect": {
+    "years": { "2018": { "privateSalesEur": "5800", "privateSalesTaxableEur": "5800", "taxFreeGainEur": "7500" } },
+    "sales": {
+      "sell-1": { "gainEur": "828", "taxableGainEur": "0", "lots": [{ "amount": "1", "acquired": "2017-01-10" }] },
+      "sell-2": { "gainEur": "692", "taxableGainEur": "692", "lots": [{ "amount": "1", "acquired": "2017-06-10" }] },
+      "sell-3": {
+        "gainEur": "11780",
+        "taxableGainEur": "5108",
+        "lots": [{ "amount": "1", "acquired": "2017-01-10" }, { "amount": "1", "acquired": "2017-06-10" }]
+      }
+    },
+    "balances": { "Wallet": { "EUR": "33300" } },
+    "issues": []
+  }
+}

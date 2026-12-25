@@ -1,0 +1,23 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Stolen coins: no loss, or a loss that saves the year",
+  "about": "Ether bought for 3,000 € is stolen two months later; bitcoin is sold with a gain of 3,500 €. By the prevailing view a theft is no sale and deducts nothing: 3,500 € are taxable. Seen as a disposal for 0 €, 500 € remain, below the exemption limit: nothing is taxable. The calculation says so and leaves the choice to the person.",
+  "rules": ["DE.LOST", "DE.23.FREIGRENZE"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "3500", "privateSalesTaxableEur": "3500" } },
+    "sales": { "sell": { "gainEur": "3500", "taxableGainEur": "3500" } },
+    "balances": { "Wallet": { "EUR": "43500" } },
+    "issues": ["lost-coins"]
+  },
+  "views": [
+    {
+      "title": "Lost coins as a disposal for 0 €",
+      "settings": { "lostCoins": "loss" },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "500", "privateSalesTaxableEur": "0" } },
+        "sales": { "lost": { "gainEur": "-3000", "taxableGainEur": "-3000" }, "sell": { "gainEur": "3500", "taxableGainEur": "3500" } },
+        "issues": []
+      }
+    }
+  ]
+}

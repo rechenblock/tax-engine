@@ -1,0 +1,18 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Margin positions of which only the result is booked",
+  "about": "No coins change hands, only profits, losses and fees arrive: capital income (§ 20). A loss paid with dollar stablecoins gives those away: a disposal of its own under § 23.",
+  "rules": ["DE.20.DERIVATIVES", "DE.20.SETTLEMENT", "DE.20.COSTS"],
+  "prices": { "USDT": { "2024-05-01": "0.9352", "2024-05-15": "0.92055" } },
+  "expect": {
+    "years": {
+      "2024": { "privateSalesEur": "0.11", "privateSalesTaxableEur": "0", "capitalIncomeEur": "478.89", "capitalIncomeTaxableEur": "0" }
+    },
+    "sales": {
+      "derivative-loss-1": { "gainEur": "0.11", "taxableGainEur": "0.11" },
+      "margin-fee": { "gainEur": "0", "taxableGainEur": "0" }
+    },
+    "balances": { "Margin account": { "EUR": "600", "USDT": "5295" } },
+    "issues": []
+  }
+}

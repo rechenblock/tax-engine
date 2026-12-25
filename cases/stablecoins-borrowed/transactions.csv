@@ -1,0 +1,6 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-01-10 13:00,Exchange,non-taxable-in,20000,EUR,,,bank
+2024-02-01 13:00,Exchange,loan-received,5000,USDT,,,loan-received
+2024-02-02 13:00,Exchange,sell,4600,EUR,5000,USDT,sell
+2024-07-01 14:00,Exchange,buy,5050,USDT,4700,EUR,buy
+2024-07-02 14:00,Exchange,loan-repaid,,,5050,USDT,loan-repaid

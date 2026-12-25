@@ -1,0 +1,235 @@
+import { describe, expect, it } from 'vitest';
+import { calculate } from '../engine.js';
+import { funded, holdings, prices, textOf, ts, tx } from '../../test/helpers.js';
+import { withTokenPrices, withTokenRequests } from '../valuation/token-prices.js';
+
+/** Receipt and wrapped tokens, collateral, liquidity pools. Whole histories with the same mechanics: cases/. */
+
+const at = (asset: string, date: string, eur: string) => ({ asset, date, eur });
+
+describe('collateral with a receipt token (LabColl1: aToken)', () => {
+  const p = prices([at('ETH', '2024-02-01', '2099.29'), at('ETH', '2024-07-01', '3227.62'), at('AETH', '2024-05-01', '2800')]);
+  const transactions = [
+    ...funded('Aave'),
+    tx('2023-06-01', 'Aave', 'trade', { out: '3400 EUR', in: '2 ETH' }),
+    tx('2024-02-01', 'Aave', 'receipt-token', { out: '2 ETH', in: '2 AETH' }),
+    tx('2024-05-01', 'Aave', 'interest', { in: '0.02 AETH' }),
+    tx('2024-07-01', 'Aave', 'receipt-token', { out: '2.02 AETH', in: '2.02 ETH' }),
+    tx('2024-07-10', 'Aave', 'trade', { out: '2.02 ETH', in: '5800 EUR' }),
+  ];
+  const r = calculate({ transactions, prices: p });
+
+  it('date and cost continue through the token and back', () => {
+    expect(r.disposals).toHaveLength(1);
+    expect(r.disposals[0]!.matches.map((m) => [m.amount, m.acquiredDate, m.costEur, m.taxable, m.origin])).toEqual([
+      ['2', '2023-06-01', '3400', false, 'purchase'],
+      ['0.02', '2024-05-01', '56', true, 'income'],
+    ]);
+    expect(r.incomes).toHaveLength(1); // only the interest that was booked; nothing again on the way out
+    expect(r.issues).toEqual([]);
+  });
+
+  it('is explained', () => {
+    const events = r.neutralEvents.filter((n) => n.kind === 'receipt-token');
+    expect(events.map((e) => [e.asset, e.amount])).toEqual([['ETH', '2'], ['AETH', '2.02']]);
+    expect(textOf(events[0]!.explanation)).toContain('One purchase lot keeps its date and cost in the token');
+    expect(events[0]!.explanation.map((s) => s.rule)).toContain('DE.RECEIPT_TOKEN');
+  });
+
+  it('while deposited, the holding period goes on', () => {
+    const open = calculate({ transactions: transactions.slice(0, 3), prices: p }).openLots;
+    expect(open).toMatchObject([{ asset: 'AETH', acquiredDate: '2023-06-01', taxFreeFrom: '2024-06-02', remainingCostEur: '3400' }]);
+  });
+
+  it('setting "swap": both ways are swaps (cost stepped up, new holding period)', () => {
+    const s = calculate({ transactions, prices: p, settings: { receiptTokens: 'swap' } });
+    expect(s.disposals.map((d) => [d.kind, Number(Number(d.gainEur).toFixed(2))])).toEqual([['swap', 798.58], ['swap', 2265.21], ['sale', -719.79]]);
+  });
+});
+
+describe('interest inside the token price (LabColl2: cToken)', () => {
+  const p = prices([at('USDC', '2024-02-01', '0.9253'), at('USDC', '2024-08-01', '0.9262')]);
+  const transactions = [
+    ...funded('Compound'),
+    tx('2024-01-11', 'Compound', 'trade', { out: '2300 EUR', in: '2500 USDC' }),
+    tx('2024-02-01', 'Compound', 'receipt-token', { out: '2500 USDC', in: '100000 CUSDC' }),
+    tx('2024-08-01', 'Compound', 'receipt-token', { out: '100000 CUSDC', in: '2550 USDC' }),
+  ];
+
+  it('the surplus on return is income at market value', () => {
+    const r = calculate({ transactions, prices: p });
+    expect(r.incomes).toMatchObject([{ category: 'defi', asset: 'USDC', amount: '50', valueEur: '46.31' }]);
+    expect(r.incomes[0]!.explanation.map((s) => s.rule)).toContain('DE.22.3.PROTOCOL');
+    expect(holdings(r, 'Compound', 'USDC')).toMatchObject({ lots: 2550, ledger: 2550, cost: 2346.31 });
+    expect(r.disposals).toEqual([]);
+  });
+
+  it('given back in parts: every part brings its share of the surplus', () => {
+    const r = calculate({
+      transactions: [...transactions.slice(0, 3), tx('2024-08-01', 'Compound', 'receipt-token', { out: '40000 CUSDC', in: '1020 USDC' }), tx('2024-08-01T13:00:00Z', 'Compound', 'receipt-token', { out: '60000 CUSDC', in: '1530 USDC' })],
+      prices: prices([at('USDC', '2024-02-01', '0.9253'), at('USDC', '2024-08-01', '1'), at('USDC', '2024-08-01T13:00:00Z', '1')]),
+    });
+    expect(r.incomes.map((i) => i.valueEur)).toEqual(['20', '30']);
+  });
+
+  it('less than deposited comes back: gone without a deductible loss', () => {
+    const r = calculate({ transactions: [...transactions.slice(0, 3), tx('2024-08-01', 'Compound', 'receipt-token', { out: '100000 CUSDC', in: '2000 USDC' })], prices: p });
+    expect(r.disposals).toEqual([]);
+    expect(holdings(r, 'Compound', 'USDC')).toMatchObject({ lots: 2000, cost: 1840 });
+    expect(textOf(r.neutralEvents.at(-1)!.explanation)).toContain('500 USDC less came back');
+  });
+});
+
+describe('wrapped coins', () => {
+  it('ETH → WETH → ETH changes nothing, rounding included', () => {
+    const r = calculate({
+      transactions: [
+        ...funded('MM'),
+        tx('2023-01-11', 'MM', 'trade', { out: '1500 EUR', in: '1.234567891234567891 ETH' }),
+        tx('2023-02-01', 'MM', 'receipt-token', { out: '1.234567891234567891 ETH', in: '1.23456789 WETH' }),
+        tx('2023-03-01', 'MM', 'receipt-token', { out: '1.23456789 WETH', in: '1.23456789 ETH', fee: '0.001 ETH' }),
+      ],
+      prices: prices([at('ETH', '2023-02-01', '1500'), at('ETH', '2023-03-01', '1500')]),
+    });
+    expect(r.incomes).toEqual([]);
+    expect(r.disposals.map((d) => d.kind)).toEqual(['fee']);
+    expect(holdings(r, 'MM', 'ETH').lots).toBeCloseTo(1.23356789, 10);
+    expect(holdings(r, 'MM', 'WETH').lots).toBe(0);
+  });
+
+  it('a token in a token (pool share in a vault) unwraps layer by layer', () => {
+    const r = calculate({
+      transactions: [
+        ...funded('MM'),
+        tx('2023-01-11', 'MM', 'trade', { out: '1500 EUR', in: '1 ETH' }),
+        tx('2023-02-01', 'MM', 'receipt-token', { out: '1 ETH', in: '1 WETH' }),
+        tx('2023-02-02', 'MM', 'receipt-token', { out: '1 WETH', in: '0.9 YVWETH' }),
+        tx('2023-03-01', 'MM', 'receipt-token', { out: '0.9 YVWETH', in: '1.05 WETH' }),
+        tx('2023-03-02', 'MM', 'receipt-token', { out: '1.05 WETH', in: '1.05 ETH' }),
+      ],
+      prices: prices([at('ETH', '2023-02-01', '1500'), at('WETH', '2023-02-02', '1500'), at('WETH', '2023-03-01', '1500'), at('ETH', '2023-03-02', '1500')]),
+    });
+    expect(r.incomes).toMatchObject([{ asset: 'WETH', amount: '0.05' }]);
+    expect(r.openLots.map((l) => [l.asset, l.remainingAmount, l.acquiredDate, l.remainingCostEur])).toEqual([
+      ['ETH', '1', '2023-01-11', '1500'],
+      ['ETH', '0.05', '2023-03-01', '75'],
+    ]);
+  });
+
+  it('a token whose deposit is unknown becomes coins with its own date and cost', () => {
+    const r = calculate({
+      transactions: [...funded('MM'), tx('2023-01-11', 'MM', 'trade', { out: '900 EUR', in: '1 AUSDX' }), tx('2023-02-01', 'MM', 'receipt-token', { out: '1 AUSDX', in: '1000 USDC' })],
+      prices: prices([at('USDC', '2023-02-01', '0.92')]),
+    });
+    expect(r.openLots).toMatchObject([{ asset: 'USDC', remainingAmount: '1000', acquiredDate: '2023-01-11', remainingCostEur: '900' }]);
+    expect(r.incomes).toEqual([]);
+  });
+});
+
+describe('liquidity pools', () => {
+  const when = '2024-06-01';
+  const p = prices([at('ETH', '2024-02-01', '2100'), at('USDC', '2024-02-01', '0.92'), at('ETH', when, '3500'), at('USDC', when, '0.92')]);
+  const enter = [
+    ...funded('Uni'),
+    tx('2023-01-11', 'Uni', 'trade', { out: '1500 EUR', in: '1 ETH' }),
+    tx('2024-01-12', 'Uni', 'trade', { out: '2300 EUR', in: '2500 USDC' }),
+    tx('2024-02-01', 'Uni', 'liquidity-pool', { out: '1 ETH', in: '25 UNIV2' }),
+    tx('2024-02-01', 'Uni', 'liquidity-pool', { out: '2500 USDC', in: '25 UNIV2' }),
+  ];
+
+  it('in: neutral, the pool tokens keep dates and cost of both coins', () => {
+    const r = calculate({ transactions: enter, prices: p });
+    expect(r.openLots.map((l) => [l.asset, l.remainingAmount, l.acquiredDate, l.remainingCostEur])).toEqual([['UNIV2', '25', '2023-01-11', '1500'], ['UNIV2', '25', '2024-01-12', '2300']]);
+    expect(r.disposals).toEqual([]);
+  });
+
+  it('out with another mix: the missing coins were exchanged for the additional ones', () => {
+    const r = calculate({
+      transactions: [...enter, tx(when, 'Uni', 'liquidity-pool', { out: '25 UNIV2', in: '0.8 ETH' }), tx(when, 'Uni', 'liquidity-pool', { out: '25 UNIV2', in: '3400 USDC' })],
+      prices: p,
+    });
+    // 0.2 ETH (bought 2023: tax-free) for 900 USDC = 828 €
+    expect(r.disposals).toHaveLength(1);
+    expect(r.disposals[0]).toMatchObject({ asset: 'ETH', amount: '0.2', kind: 'swap', counterAsset: 'USDC', counterAmount: '900', proceedsEur: '828', costEur: '300', taxFreeGainEur: '528', taxableGainEur: '0' });
+    expect(r.incomes).toEqual([]);
+    expect(holdings(r, 'Uni', 'ETH')).toMatchObject({ lots: 0.8, ledger: 0.8, cost: 1200 });
+    expect(holdings(r, 'Uni', 'USDC')).toMatchObject({ lots: 3400, ledger: 3400, cost: 3128 });
+    expect(holdings(r, 'Uni', 'UNIV2')).toMatchObject({ lots: 0, ledger: 0 });
+    expect(r.openLots.find((l) => l.origin === 'swap')).toMatchObject({ remainingAmount: '900', acquiredDate: when });
+    const exit = r.neutralEvents.at(-1)!;
+    expect(exit.txIds).toHaveLength(2);
+    expect(r.issues).toEqual([]);
+  });
+
+  it('out with more of both: the surplus is income', () => {
+    const r = calculate({
+      transactions: [...enter, tx(when, 'Uni', 'liquidity-pool', { out: '25 UNIV2', in: '1.01 ETH' }), tx(when, 'Uni', 'liquidity-pool', { out: '25 UNIV2', in: '2525 USDC' })],
+      prices: p,
+    });
+    expect(r.incomes.map((i) => [i.asset, i.amount, i.valueEur])).toEqual([['ETH', '0.01', '35'], ['USDC', '25', '23']]);
+    expect(r.disposals).toEqual([]);
+  });
+
+  it('half out, half stays', () => {
+    const r = calculate({
+      transactions: [...enter, tx(when, 'Uni', 'liquidity-pool', { out: '12.5 UNIV2', in: '0.5 ETH' }), tx(when, 'Uni', 'liquidity-pool', { out: '12.5 UNIV2', in: '1250 USDC' })],
+      prices: p,
+    });
+    expect(holdings(r, 'Uni', 'ETH')).toMatchObject({ lots: 0.5, cost: 750 });
+    expect(holdings(r, 'Uni', 'USDC')).toMatchObject({ lots: 1250, cost: 1150 });
+    expect(holdings(r, 'Uni', 'UNIV2')).toMatchObject({ lots: 25, cost: 1900 });
+  });
+
+  it('pool tokens earned as a reward stand for the same mix', () => {
+    const q = prices([at('ETH', '2024-02-01', '2100'), at('USDC', '2024-02-01', '0.92'), at('ETH', when, '3000'), at('USDC', when, '1'), at('UNIV2', '2024-03-01', '100')]);
+    const r = calculate({
+      transactions: [...enter, tx('2024-03-01', 'Uni', 'staking', { in: '5 UNIV2' }), tx(when, 'Uni', 'liquidity-pool', { out: '27.5 UNIV2', in: '1.1 ETH' }), tx(when, 'Uni', 'liquidity-pool', { out: '27.5 UNIV2', in: '2750 USDC' })],
+      prices: q,
+    });
+    expect(r.incomes.map((i) => [i.category, i.valueEur])).toEqual([['staking', '500']]);
+    expect(holdings(r, 'Uni', 'ETH').lots + holdings(r, 'Uni', 'USDC').lots).toBeCloseTo(1.1 + 2750, 12);
+    expect(holdings(r, 'Uni', 'ETH').cost + holdings(r, 'Uni', 'USDC').cost).toBeCloseTo(1500 + 2300 + 500, 10);
+  });
+
+  it('setting "swap": every step a sale and a purchase', () => {
+    const r = calculate({ transactions: [...enter, tx(when, 'Uni', 'liquidity-pool', { out: '25 UNIV2', in: '0.8 ETH' }), tx(when, 'Uni', 'liquidity-pool', { out: '25 UNIV2', in: '3400 USDC' })], prices: p, settings: { liquidityPools: 'swap' } });
+    expect(r.disposals.map((d) => [d.asset, d.proceedsEur])).toEqual([['ETH', '2100'], ['USDC', '2300'], ['UNIV2', '2800'], ['UNIV2', '3128']]);
+  });
+
+  it('2027 draft: pool income is capital income', () => {
+    const y = '2027-03-01';
+    const r = calculate({
+      transactions: [...enter, tx(y, 'Uni', 'liquidity-pool', { out: '25 UNIV2', in: '1.01 ETH' }), tx(y, 'Uni', 'liquidity-pool', { out: '25 UNIV2', in: '2525 USDC' })],
+      prices: prices([at('ETH', '2024-02-01', '2100'), at('USDC', '2024-02-01', '0.92'), at('ETH', y, '3500'), at('USDC', y, '0.92')]),
+      settings: { cryptoReform2027: 'draft' },
+    });
+    expect(r.incomes.map((i) => i.regime)).toEqual(['capital', 'capital']);
+  });
+});
+
+describe('prices of tokens no exchange trades', () => {
+  const book = prices([at('ETH', '2024-04-10', '3000'), at('ETH', '2024-05-10', '3000')]);
+  const transactions = [
+    ...funded('W'),
+    tx('2024-01-10', 'W', 'trade', { out: '4000 EUR', in: '2 ETH' }),
+    tx('2024-02-01', 'W', 'receipt-token', { out: '2 ETH', in: '2 WETH' }),
+    tx('2024-02-02', 'W', 'receipt-token', { out: '2 WETH', in: '100 AWETH' }),
+    tx('2024-04-10', 'W', 'interest', { in: '1 AWETH' }),
+  ];
+
+  it('are those of the coins they give back, and the explanation says so', () => {
+    const r = calculate({ transactions, prices: book });
+    expect(r.issues).toEqual([]);
+    expect(r.incomes[0]!.valueEur).toBe('60');
+    expect(textOf(r.incomes[0]!.explanation)).toContain('1 AWETH is valued as the 0.02 ETH it gives back');
+    expect(r.tokenRates.map((t) => [t.token, t.asset, t.perToken])).toEqual([['WETH', 'ETH', '1'], ['AWETH', 'WETH', '0.02']]);
+  });
+
+  it('are asked for and looked up outside the calculation as well', () => {
+    const { tokenRates } = calculate({ transactions, prices: book });
+    const may = ts('2024-05-10');
+    expect(withTokenRequests([{ asset: 'AWETH', timestamp: may }], tokenRates).map((q) => q.asset)).toEqual(['AWETH', 'WETH', 'ETH']);
+    expect(withTokenRequests([{ asset: 'AWETH', timestamp: ts('2024-01-20') }], tokenRates)).toHaveLength(1); // before the deposit nothing is known
+    expect(withTokenPrices(book, tokenRates).get('AWETH', may)).toMatchObject({ asset: 'AWETH', eur: '60', standsFor: { asset: 'ETH', amount: '0.02' } });
+  });
+});

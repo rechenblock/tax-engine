@@ -1,0 +1,37 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "USDC → cUSDC → more USDC",
+  "about": "Here the number of tokens stays the same and their price grows: 2,500 USDC go in, 2,550 come back. The 50 USDC on top are income on the day they come back.",
+  "rules": ["DE.RECEIPT_TOKEN", "DE.22.3.PROTOCOL"],
+  "prices": { "USDC": { "2024-02-01": "0.925277", "2024-08-01": "0.926224" } },
+  "expect": {
+    "years": {
+      "2024": {
+        "privateSalesEur": "-6.31",
+        "privateSalesTaxableEur": "0",
+        "otherIncomeEur": "46.31",
+        "otherIncomeTaxableEur": "0",
+        "lossCarriedForwardEur": "6.31"
+      }
+    },
+    "sales": { "sell": { "gainEur": "-6.31", "taxableGainEur": "-6.31" } },
+    "income": { "receipt-token-2": { "valueEur": "46.31", "category": "defi" } },
+    "balances": { "Lending protocol": { "EUR": "20040" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Receipt tokens as swaps",
+      "settings": { "receiptTokens": "swap" },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "40", "privateSalesTaxableEur": "0" } },
+        "sales": {
+          "receipt-token-1": { "gainEur": "13.19", "taxableGainEur": "13.19" },
+          "receipt-token-2": { "gainEur": "48.68", "taxableGainEur": "48.68" },
+          "sell": { "gainEur": "-21.87", "taxableGainEur": "-21.87" }
+        },
+        "issues": []
+      }
+    }
+  ]
+}

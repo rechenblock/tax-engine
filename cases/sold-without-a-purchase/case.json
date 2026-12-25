@@ -1,0 +1,12 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Sold more than was ever bought",
+  "about": "Coins without a purchase in the data are never sold tax-free by accident: their cost counts as 0 €, their purchase as today’s, and an error asks for the missing history.",
+  "rules": ["DE.MISSING_HISTORY"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "9000", "privateSalesTaxableEur": "9000" } },
+    "sales": { "sell": { "gainEur": "9000", "taxableGainEur": "9000" } },
+    "balances": { "Exchange": { "EUR": "9000", "SOL": "-100" } },
+    "issues": ["missing-history"]
+  }
+}

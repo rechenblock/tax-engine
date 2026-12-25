@@ -1,0 +1,22 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "NFTs bought and sold for ETH",
+  "about": "An NFT has no market price: it is worth what was given or received for it. Buying it sells the ether, selling it buys ether. One NFT is sold within a year (taxable), one after more than a year (tax-free).",
+  "rules": ["DE.23.NFT", "DE.23.SWAP"],
+  "prices": { "ETH": { "2024-02-10": "2308.33", "2024-02-11": "2342.2", "2024-06-20": "3349.67857", "2025-03-01": "2103.4" } },
+  "expect": {
+    "years": {
+      "2024": { "privateSalesEur": "2381.22", "privateSalesTaxableEur": "2381.22", "taxFreeGainEur": "1379.43" },
+      "2025": { "taxFreeGainEur": "1521.96" }
+    },
+    "sales": {
+      "swap-1": { "gainEur": "908.33", "taxableGainEur": "0" },
+      "swap-2": { "gainEur": "471.1", "taxableGainEur": "0" },
+      "swap-3": { "gainEur": "2381.22", "taxableGainEur": "2381.22" },
+      "swap-4": { "gainEur": "721.96", "taxableGainEur": "0" },
+      "sell": { "gainEur": "800", "taxableGainEur": "0" }
+    },
+    "balances": { "Wallet": { "ETH": "2.8", "EUR": "18000" } },
+    "issues": []
+  }
+}

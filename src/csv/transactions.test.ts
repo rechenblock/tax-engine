@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { TX_LABELS, type TxLabel } from '../model/index.js';
+import { readTransactions, writeTransactions } from './index.js';
+
+const HEADER = 'time,wallet,type,in_amount,in_asset,out_amount,out_asset,fee_amount,fee_asset,value_eur,tx_hash,protocol,note,id';
+const read = (...rows: string[]) => readTransactions([HEADER, ...rows].join('\n'));
+const problemOf = (row: string) => read(row).problems.map((p) => p.message).join();
+const iso = (at: number) => new Date(at).toISOString();
+
+describe('the table of transactions', () => {
+  it('reads every column', () => {
+    const { transactions, valuesEur, problems } = read('2024-01-15 10:30,Exchange,swap,2,eth,0.1,BTC,0.001,BNB,4100.50,0xabc,Alpha,"moved, then swapped",first');
+    expect(problems).toEqual([]);
+    expect(valuesEur).toEqual({ first: '4100.5' });
+    expect(transactions).toEqual([
+      {
+        id: 'first',
+        timestamp: Date.UTC(2024, 0, 15, 9, 30),
+        wallet: 'Exchange',
+        label: 'trade',
+        incoming: { asset: 'ETH', amount: '2' },
+        outgoing: { asset: 'BTC', amount: '0.1' },
+        fee: { asset: 'BNB', amount: '0.001' },
+        externalId: '0xabc',
+        protocol: 'Alpha',
+        comment: 'moved, then swapped',
+        source: { importer: 'csv', fileName: 'transactions.csv', line: 2, rawLabel: 'swap' },
+      },
+    ]);
+  });
+
+  it('needs only seven columns, in any order, separated by commas, semicolons or tabs', () => {
+    for (const mark of [',', ';', '\t']) {
+      const text = `\uFEFF${['type', 'in_asset', 'in_amount', 'out_asset', 'out_amount', 'wallet', 'time'].join(mark)}\r\n${['buy', 'BTC', '1', 'EUR', '40000', 'A', '2024-01-15'].join(mark)}\r\n\r\n`;
+      const { transactions, problems } = readTransactions(text);
+      expect(problems).toEqual([]);
+      expect(transactions.map((t) => [t.id, t.incoming?.amount, t.outgoing?.asset, t.source.line])).toEqual([['row-1', '1', 'EUR', 2]]);
+    }
+  });
+
+  it('reads a time without a zone as a German clock, winter and summer, a day alone as its noon', () => {
+    const at = (time: string) => iso(read(`${time},A,staking,1,ETH`).transactions[0]!.timestamp);
+    expect(at('2024-01-15 10:30')).toBe('2024-01-15T09:30:00.000Z');
+    expect(at('2024-07-15T10:30:05')).toBe('2024-07-15T08:30:05.000Z');
+    expect(at('2024-07-15')).toBe('2024-07-15T10:00:00.000Z');
+    expect(at('2024-07-15T10:30:00Z')).toBe('2024-07-15T10:30:00.000Z');
+    expect(at('2024-07-15T10:30:00+05:30')).toBe('2024-07-15T05:00:00.000Z');
+  });
+
+  it('gives a quoted cell with a line end its place and counts the lines after it', () => {
+    const { transactions } = read('2024-01-15,A,staking,1,ETH,,,,,,,,"two\nlines ""quoted""",a', '2024-01-16,A,staking,1,ETH');
+    expect(transactions.map((t) => [t.id, t.comment, t.source.line])).toEqual([['a', 'two\nlines "quoted"', 2], ['row-2', undefined, 4]]);
+  });
+
+  it.each([
+    ['15.01.2024,A,buy,1,BTC,1,EUR', '"15.01.2024" is no time'],
+    ['2024-02-30,A,buy,1,BTC,1,EUR', '"2024-02-30" is no time'],
+    ['2024-01-15 25:00,A,buy,1,BTC,1,EUR', '"2024-01-15 25:00" is no time'],
+    ['2024-01-15,,buy,1,BTC,1,EUR', 'no wallet'],
+    ['2024-01-15,A,buy,"1,5",BTC,1,EUR', '"1,5" is no number'],
+    ['2024-01-15,A,sell,1,EUR,-1,BTC', '"-1" is below zero'],
+    ['2024-01-15,A,buy,1,,1,EUR', 'the amount 1 without a coin'],
+    ['2024-01-15,A,buy,,BTC,1,EUR', 'BTC without an amount'],
+    ['2024-01-15,A,purchase,1,BTC,1,EUR', '"purchase" is no type'],
+    ['2024-01-15,A,,1,BTC,1,EUR', 'no type'],
+    ['2024-01-15,A,buy,1,BTC', 'does not fit the amounts: it needs both sides'],
+    ['2024-01-15,A,staking,,,1,ETH', 'it needs only something received'],
+    ['2024-01-15,A,transfer,1,BTC,1,BTC', 'a transfer is two rows'],
+    ['2024-01-15,A,buy,1,BTC,1,EUR,,,much', '"much" is no amount of euros'],
+  ])('says what is wrong with %s', (row, message) => {
+    expect(problemOf(row)).toContain(message);
+    expect(read(row).transactions).toEqual([]);
+  });
+
+  it('names the line of each problem and still reads the other rows', () => {
+    const { transactions, problems } = read('2024-01-15,A,staking,1,ETH', '2024-01-16,A,nonsense,1,ETH', '2024-01-17,A,staking,1,ETH,,,,,,,,,row-1');
+    expect(problems.map((p) => p.line)).toEqual([3, 4]);
+    expect(transactions).toHaveLength(1);
+  });
+
+  it('refuses a header it does not know instead of ignoring a column', () => {
+    expect(readTransactions('time,wallet,type,amount\n').problems.map((p) => p.message)).toEqual(['the header lacks in_amount, in_asset, out_amount, out_asset', 'unknown column "amount"']);
+    expect(readTransactions('').problems).toHaveLength(1);
+  });
+
+  it('writes what it reads, for every type a transaction can have', () => {
+    const labels = (Object.keys(TX_LABELS) as TxLabel[]).filter((l) => l !== 'transfer');
+    const rows = labels.map((label, i) => {
+      const { direction } = TX_LABELS[label];
+      const [inn, out] = [direction === 'out' ? ',' : '1.5,ETH', direction === 'in' ? ',' : '0.00000001,BTC'];
+      return `2024-01-15T09:30:0${i % 10}Z,"Wallet, ${i}",${label},${inn},${out},0.1,EUR,${i},,,,id-${i}`;
+    });
+    const first = read(...rows);
+    expect(first.problems).toEqual([]);
+    const text = writeTransactions(first.transactions, first.valuesEur);
+    const second = readTransactions(text);
+    expect(second.problems).toEqual([]);
+    expect(second).toEqual(first);
+    expect(writeTransactions(second.transactions, second.valuesEur)).toBe(text);
+  });
+
+  it('leaves out columns nobody uses', () => {
+    expect(writeTransactions(read('2024-01-15T09:30:00Z,A,staking,1,ETH,,,,,,,,,x').transactions)).toBe('time,wallet,type,in_amount,in_asset,out_amount,out_asset,id\n2024-01-15T09:30:00Z,A,staking,1,ETH,,,x\n');
+  });
+});

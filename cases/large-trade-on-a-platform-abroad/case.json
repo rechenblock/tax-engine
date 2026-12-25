@@ -1,0 +1,7 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A trade above 50,000 € on a platform abroad",
+  "about": "No tax, but perhaps a duty: payments and transfers of more than 50,000 € to or from abroad are reported to the Bundesbank. The calculation names such a trade and leaves the figures alone.",
+  "rules": ["DE.AWV"],
+  "expect": { "years": {}, "balances": { "Binance": { "BTC": "1" } }, "issues": ["reportable-trade"] }
+}

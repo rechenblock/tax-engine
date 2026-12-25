@@ -1,0 +1,7 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2023-06-01 14:00,Wallet,non-taxable-in,20000,EUR,,,bank
+2023-06-02 14:00,Wallet,buy,0.3,BTC,7500,EUR,buy-1
+2024-02-02 13:00,Wallet,buy,0.1,BTC,4000,EUR,buy-2
+2024-05-01 14:00,Wallet,gift-out,,,0.1,BTC,gift-out
+2024-07-01 14:00,Wallet,lost,,,0.01,BTC,lost
+2024-07-15 14:00,Wallet,sell,16000,EUR,0.29,BTC,sell

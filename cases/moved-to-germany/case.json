@@ -1,0 +1,19 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Moved to Germany in the middle of a year",
+  "about": "Resident since 1 July 2024. The sale and the reward before that day are no German income and are in no total. Coins bought abroad keep the day and the cost of their purchase: the bitcoin of January 2023 is sold tax-free in September, the ether of February 2024 is not.",
+  "rules": ["DE.RESIDENCE", "DE.23.HOLDING_PERIOD"],
+  "prices": { "ETH": { "2024-04-02": "3000" } },
+  "settings": { "residentSince": "2024-07-01" },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "1600", "privateSalesTaxableEur": "1600", "taxFreeGainEur": "16000" } },
+    "sales": {
+      "sell-1": { "gainEur": "15000", "taxableGainEur": "0" },
+      "sell-2": { "gainEur": "1600", "taxableGainEur": "1600" },
+      "sell-3": { "gainEur": "16000", "taxableGainEur": "0" }
+    },
+    "income": { "staking": { "valueEur": "300", "category": "staking" } },
+    "balances": { "Exchange": { "ETH": "0.1", "EUR": "54600" } },
+    "issues": []
+  }
+}

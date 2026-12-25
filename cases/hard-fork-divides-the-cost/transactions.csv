@@ -1,0 +1,8 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2017-01-09 13:00,Wallet,non-taxable-in,20000,EUR,,,bank
+2017-01-10 13:00,Wallet,buy,1,BTC,900,EUR,buy-1
+2017-06-10 14:00,Wallet,buy,1,BTC,2600,EUR,buy-2
+2017-08-01 16:00,Wallet,hard-fork,2,BCH,,,hard-fork
+2018-02-01 13:00,Wallet,sell,900,EUR,1,BCH,sell-1
+2018-03-01 13:00,Wallet,sell,900,EUR,1,BCH,sell-2
+2018-05-10 14:00,Wallet,sell,15000,EUR,2,BTC,sell-3

@@ -1,0 +1,7 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2023-06-01 14:00,Lending protocol,non-taxable-in,20000,EUR,,,bank
+2023-06-01 15:00,Lending protocol,buy,2,ETH,3400,EUR,buy
+2024-02-01 13:00,Lending protocol,receipt-token,2,AETH,2,ETH,receipt-token-1
+2024-05-01 14:00,Lending protocol,interest,0.02,AETH,,,interest
+2024-07-01 14:00,Lending protocol,receipt-token,2.02,ETH,2.02,AETH,receipt-token-2
+2024-07-10 14:00,Lending protocol,sell,5800,EUR,2.02,ETH,sell

@@ -1,0 +1,12 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Coins locked without a token and taken out again",
+  "about": "Locking coins in a protocol that gives no token for them is no sale. They keep their purchase dates while they are away and take their old place in the queue when they return.",
+  "rules": ["DE.PROTOCOL", "DE.23.FIFO_PER_WALLET"],
+  "expect": {
+    "years": { "2024": { "taxFreeGainEur": "1900" } },
+    "sales": { "sell": { "gainEur": "1900", "taxableGainEur": "0", "lots": [{ "amount": "1", "acquired": "2023-03-02" }] } },
+    "balances": { "Wallet": { "ETH": "1", "EUR": "19500" } },
+    "issues": []
+  }
+}

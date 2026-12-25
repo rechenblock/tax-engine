@@ -1,0 +1,27 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A stablecoin loan paid back with interest",
+  "about": "5,000 USDT are borrowed and sold for euros; 5,050 USDT are bought later and paid back. What was borrowed costs what the replacement cost, the 50 USDT on top are interest.",
+  "rules": ["DE.LOAN"],
+  "prices": { "USDT": { "2024-02-01": "0.92434", "2024-07-02": "0.930705" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "-53.46", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "53.46" } },
+    "sales": { "sell": { "gainEur": "-53.47", "taxableGainEur": "-53.47" }, "loan-repaid": { "gainEur": "0", "taxableGainEur": "0" } },
+    "balances": { "Exchange": { "EUR": "19900" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Loan as purchase and sale at market value",
+      "settings": { "cryptoLoans": "market-value" },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "-21.64", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "21.64" } },
+        "sales": {
+          "sell": { "gainEur": "-21.7", "taxableGainEur": "-21.7" },
+          "loan-repaid": { "gainEur": "0.06", "taxableGainEur": "0.06" }
+        },
+        "issues": []
+      }
+    }
+  ]
+}

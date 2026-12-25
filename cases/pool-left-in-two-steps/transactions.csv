@@ -1,0 +1,12 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-01-10 13:00,Wallet,non-taxable-in,20000,EUR,,,bank
+2024-01-11 13:00,Wallet,buy,1,ETH,2400,EUR,buy-1
+2024-01-12 13:00,Wallet,buy,2500,USDC,2300,EUR,buy-2
+2024-02-01 13:00,Wallet,liquidity-pool,25,UNIV2,1,ETH,liquidity-pool-1
+2024-02-01 13:00,Wallet,liquidity-pool,25,UNIV2,2500,USDC,liquidity-pool-2
+2024-06-01 14:00,Wallet,liquidity-pool,0.5,ETH,12.5,UNIV2,liquidity-pool-3
+2024-06-01 14:00,Wallet,liquidity-pool,1250,USDC,12.5,UNIV2,liquidity-pool-4
+2024-07-01 14:00,Wallet,liquidity-pool,0.45,ETH,12.5,UNIV2,liquidity-pool-5
+2024-07-01 14:00,Wallet,liquidity-pool,1400,USDC,12.5,UNIV2,liquidity-pool-6
+2024-07-10 14:00,Wallet,sell,2750,EUR,0.95,ETH,sell-1
+2024-07-11 14:00,Wallet,sell,2460,EUR,2650,USDC,sell-2

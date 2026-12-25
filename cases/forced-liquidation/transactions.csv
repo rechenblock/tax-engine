@@ -1,0 +1,7 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-01-09 09:00,Platform,non-taxable-in,40000,EUR,,,bank
+2024-01-10 12:00,Platform,buy,1,BTC,40000,EUR,buy
+2024-02-01 12:00,Platform,loan-received,20000,USDT,,,loan-received
+2024-02-02 12:00,Platform,sell,18400,EUR,20000,USDT,sell
+2024-08-05 12:00,Platform,liquidation,24000,USDT,0.5,BTC,liquidation
+2024-08-05 12:01,Platform,loan-repaid,,,20000,USDT,loan-repaid

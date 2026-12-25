@@ -1,0 +1,21 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Coins moved to another wallet keep their purchase date",
+  "about": "Coins bought in February 2023 move to a second exchange that already holds newer coins. Moving them is no sale. On arrival they stand in the queue by their own purchase date, so the next sale there takes them first and is tax-free. The network fee of the move is paid with coins: a small disposal of its own.",
+  "rules": ["DE.TRANSFER", "DE.23.FIFO_PER_WALLET", "DE.NETWORK_FEE"],
+  "prices": { "BTC": { "2024-02-01": "38973.4" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "5977.77", "privateSalesTaxableEur": "5977.77", "taxFreeGainEur": "27936.02" } },
+    "sales": {
+      "withdrawal": { "gainEur": "3.79", "taxableGainEur": "3.79", "lots": [{ "amount": "0.0002", "acquired": "2023-02-01" }] },
+      "sell-1": { "gainEur": "19960", "taxableGainEur": "0", "lots": [{ "amount": "0.5", "acquired": "2023-02-01" }] },
+      "sell-2": {
+        "gainEur": "13950",
+        "taxableGainEur": "5973.98",
+        "lots": [{ "amount": "0.1998", "acquired": "2023-02-01" }, { "amount": "0.3002", "acquired": "2024-01-15" }]
+      }
+    },
+    "balances": { "Exchange A": { "BTC": "0.1998", "EUR": "34930" }, "Exchange B": { "BTC": "0.5", "EUR": "31970" } },
+    "issues": []
+  }
+}

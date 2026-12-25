@@ -1,0 +1,24 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Gold and crypto share one exemption limit",
+  "about": "A crypto gain of 700 € would be tax-free alone. With 400 € from gold sold within a year the person’s private sales are 1,100 €: above the limit, everything is taxable.",
+  "rules": ["DE.23.FREIGRENZE", "DE.23.LOSSES"],
+  "taxInputs": { "years": { "2024": { "otherPrivateSalesEur": "400" } } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "1100", "privateSalesTaxableEur": "1100" } },
+    "sales": { "sell": { "gainEur": "700", "taxableGainEur": "700" } },
+    "balances": { "Exchange": { "EUR": "3700" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Without the gold",
+      "taxInputs": {},
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "700", "privateSalesTaxableEur": "0" } },
+        "sales": { "sell": { "gainEur": "700", "taxableGainEur": "700" } },
+        "issues": []
+      }
+    }
+  ]
+}

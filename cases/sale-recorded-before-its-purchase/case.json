@@ -1,0 +1,23 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Two clocks: sold a minute before it was bought",
+  "about": "The file of one exchange is a minute behind. As recorded, the coin was sold before it was there, and a missing purchase costs 0 €. The person corrects the time; every result of the row names the recorded one.",
+  "rules": ["DE.MISSING_HISTORY"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "3000", "privateSalesTaxableEur": "3000" } },
+    "sales": { "sell": { "gainEur": "3000", "taxableGainEur": "3000" } },
+    "balances": { "Exchange": { "EUR": "100" } },
+    "issues": ["missing-history"]
+  },
+  "views": [
+    {
+      "title": "The time of the sale corrected",
+      "overrides": { "timestamps": { "sell": 1717401661000 } },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "100", "privateSalesTaxableEur": "0" } },
+        "sales": { "sell": { "gainEur": "100", "taxableGainEur": "100" } },
+        "issues": ["negative-fiat-balance"]
+      }
+    }
+  ]
+}

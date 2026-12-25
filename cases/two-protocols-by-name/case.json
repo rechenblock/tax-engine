@@ -1,0 +1,13 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Two protocols, each returns its own coins",
+  "about": "One ether goes to Alpha, one to Beta. Beta returns 1.02 first: its yield is 0.02 ETH on that day. Alpha returns what it was given. The names in the column `protocol` keep them apart; without them the first return could be either.",
+  "rules": ["DE.PROTOCOL", "DE.22.3.PROTOCOL"],
+  "prices": { "ETH": { "2024-06-03": "3450" } },
+  "expect": {
+    "years": { "2024": { "otherIncomeEur": "69", "otherIncomeTaxableEur": "0" } },
+    "income": { "defi-withdrawal-1": { "valueEur": "69", "category": "defi" } },
+    "balances": { "Wallet": { "ETH": "2.02", "EUR": "600" } },
+    "issues": []
+  }
+}

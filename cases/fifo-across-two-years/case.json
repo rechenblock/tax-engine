@@ -1,0 +1,18 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "First in, first out: one sale over an old and a new purchase",
+  "about": "0.7 BTC are sold; 0.5 BTC bought more than a year before and 0.2 BTC bought five months before. The older coins leave first, so 0.5 BTC are tax-free and 0.2 BTC are taxable. Purchase fees belong to the cost, the selling fee is split over both parts by amount.",
+  "rules": ["DE.23.FIFO_PER_WALLET", "DE.23.HOLDING_PERIOD", "DE.23.GAIN", "DE.23.FEES"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "4836.29", "privateSalesTaxableEur": "4836.29", "taxFreeGainEur": "24102.71" } },
+    "sales": {
+      "sell": {
+        "gainEur": "28939",
+        "taxableGainEur": "4836.29",
+        "lots": [{ "amount": "0.5", "acquired": "2023-01-10" }, { "amount": "0.2", "acquired": "2024-01-10" }]
+      }
+    },
+    "balances": { "Exchange": { "BTC": "0.3", "EUR": "76927" } },
+    "issues": []
+  }
+}

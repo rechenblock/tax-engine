@@ -1,0 +1,41 @@
+name: A new test case
+description: A history nobody has tested yet, with the figures it must give. Deutsch oder Englisch.
+labels: [case]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        What makes a good case: https://github.com/rechenblock/tax-engine/blob/main/docs/cases.md. Invented data only.
+        You can also send a pull request with the folder.
+  - type: textarea
+    id: about
+    attributes:
+      label: What happens, and what must come out?
+      description: With the arithmetic, so that somebody can follow it with pencil and paper.
+    validations:
+      required: true
+  - type: textarea
+    id: transactions
+    attributes:
+      label: transactions.csv
+      render: csv
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: case.json
+      description: The playground writes it. Without it, name the prices here.
+      render: json
+  - type: input
+    id: basis
+    attributes:
+      label: What the expected figures rest on
+      placeholder: § 23 Abs. 1 Satz 1 Nr. 2 EStG; BMF 06.03.2025, Rz. 54
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Data
+      options:
+        - label: Everything here is invented or disguised, and I worked the figures out myself.
+          required: true

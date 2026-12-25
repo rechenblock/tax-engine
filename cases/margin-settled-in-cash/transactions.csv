@@ -1,0 +1,8 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-01-10 13:00,Margin account,non-taxable-in,5000,EUR,,,bank
+2024-01-11 13:00,Margin account,buy,5000,USDT,4600,EUR,buy
+2024-05-01 14:00,Margin account,derivative-profit,500,USDT,,,derivative-profit-1
+2024-05-15 14:00,Margin account,derivative-loss,,,200,USDT,derivative-loss-1
+2024-05-15 14:05,Margin account,margin-fee,,,5,USDT,margin-fee
+2024-06-01 14:00,Margin account,derivative-profit,300,EUR,,,derivative-profit-2
+2024-06-02 14:00,Margin account,derivative-loss,,,100,EUR,derivative-loss-2

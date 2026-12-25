@@ -1,0 +1,5 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-01-08 13:00,Exchange,non-taxable-in,5000,EUR,,,bank
+2024-01-09 13:00,Exchange,buy,1,LTC,1000,EUR,buy
+2024-01-10 13:00,Exchange,sell,1999,EUR,1,LTC,sell
+2024-01-11 13:00,Exchange,bounty,255,EUR,,,bounty

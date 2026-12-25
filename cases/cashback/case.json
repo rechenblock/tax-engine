@@ -1,0 +1,13 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Cashback is a rebate, not income",
+  "about": "Coins given back on purchases are no pay for a service: no income. They count as bought at their value on arrival.",
+  "rules": ["DE.NON_TAXABLE_IN"],
+  "prices": { "ETH": { "2023-05-10": "1707.96", "2024-02-10": "2308.33" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "691.67", "privateSalesTaxableEur": "0", "taxFreeGainEur": "1292.04" } },
+    "sales": { "sell": { "gainEur": "1983.71", "taxableGainEur": "691.67" } },
+    "balances": { "Card": { "EUR": "6000" } },
+    "issues": []
+  }
+}

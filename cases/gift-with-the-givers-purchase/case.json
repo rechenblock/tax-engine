@@ -1,0 +1,13 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A gift takes over the giver’s purchase",
+  "about": "The giver bought the coin in May 2022 for 2,000 €. The recipient takes over that day and that cost, so the gift stands in the queue before the recipient’s own later purchase and is sold tax-free: 3,500 − 2,000 = 1,500 €.",
+  "rules": ["DE.GIFT", "DE.23.FIFO_PER_WALLET"],
+  "overrides": { "giftOrigins": { "gift-in": [{ "amount": "1", "acquiredDate": "2022-05-10", "costEur": "2000" }] } },
+  "expect": {
+    "years": { "2024": { "taxFreeGainEur": "1500" } },
+    "sales": { "sell": { "gainEur": "1500", "taxableGainEur": "0", "lots": [{ "amount": "1", "acquired": "2022-05-10" }] } },
+    "balances": { "Wallet": { "ETH": "1", "EUR": "4400" } },
+    "issues": []
+  }
+}

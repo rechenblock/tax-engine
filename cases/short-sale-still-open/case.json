@@ -1,0 +1,12 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Borrowed coins sold and not replaced yet",
+  "about": "As long as the borrowed ether is not bought back, nobody knows its cost. The result counts as 0 € and an issue says that it is open; it will belong to the year of the sale.",
+  "rules": ["DE.23.SHORT_SALE"],
+  "expect": {
+    "years": {},
+    "sales": { "margin-trade": { "gainEur": "0", "taxableGainEur": "0" } },
+    "balances": { "Margin account": { "ETH": "-1", "EUR": "3000" } },
+    "issues": ["open-short-sale"]
+  }
+}

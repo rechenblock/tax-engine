@@ -1,0 +1,38 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A liquidity pool: 1 ETH and 2,500 USDC in, 0.8 ETH and 3,400 USDC out",
+  "about": "Joining and leaving are neutral by default; only what the pool exchanged is a sale: 0.2 ETH for 900 USDC. The ether of 2023 keeps its date and is sold tax-free. Seen as swaps, both steps are taxable sales.",
+  "rules": ["DE.LIQUIDITY_POOL"],
+  "prices": {
+    "ETH": { "2024-02-01": "2099.289", "2024-06-01": "3497.683" },
+    "USDC": { "2024-02-01": "0.925277", "2024-06-01": "0.921227" }
+  },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "20.9", "privateSalesTaxableEur": "0", "taxFreeGainEur": "2029.1" } },
+    "sales": {
+      "liquidity-pool-3": { "gainEur": "529.1", "taxableGainEur": "0" },
+      "sell-1": { "gainEur": "1500", "taxableGainEur": "0" },
+      "sell-2": { "gainEur": "20.9", "taxableGainEur": "20.9" }
+    },
+    "balances": { "Wallet": { "EUR": "22050" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Joining and leaving a pool as swaps",
+      "settings": { "liquidityPools": "swap" },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "1450.71", "privateSalesTaxableEur": "1450.71", "taxFreeGainEur": "599.29" } },
+        "sales": {
+          "liquidity-pool-1": { "gainEur": "599.29", "taxableGainEur": "0" },
+          "liquidity-pool-2": { "gainEur": "13.19", "taxableGainEur": "13.19" },
+          "liquidity-pool-3": { "gainEur": "698.86", "taxableGainEur": "698.86" },
+          "liquidity-pool-4": { "gainEur": "818.98", "taxableGainEur": "818.98" },
+          "sell-1": { "gainEur": "-98.15", "taxableGainEur": "-98.15" },
+          "sell-2": { "gainEur": "17.83", "taxableGainEur": "17.83" }
+        },
+        "issues": []
+      }
+    }
+  ]
+}

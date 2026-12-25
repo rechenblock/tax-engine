@@ -1,0 +1,37 @@
+name: Legal basis
+
+# A pull request that changes what is calculated names its source and brings a case: CONTRIBUTING.md, "Changing what is calculated".
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+
+permissions: {}
+
+concurrency:
+  group: legal-basis-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  legal-basis:
+    name: Legal basis
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # the check itself comes from the branch the request goes to, not from the request
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Source and case
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PULL/files" > "$RUNNER_TEMP/files.json"
+          node scripts/legal-basis.ts "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/files.json"

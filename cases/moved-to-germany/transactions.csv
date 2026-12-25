@@ -1,0 +1,8 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2023-01-09 09:00,Exchange,non-taxable-in,22000,EUR,,,bank
+2023-01-10 12:00,Exchange,buy,1,BTC,20000,EUR,buy-1
+2024-02-01 12:00,Exchange,buy,1,ETH,2000,EUR,buy-2
+2024-03-01 12:00,Exchange,sell,25000,EUR,0.5,BTC,sell-1
+2024-04-02 12:00,Exchange,staking,0.1,ETH,,,staking
+2024-09-02 12:00,Exchange,sell,3600,EUR,1,ETH,sell-2
+2024-09-10 12:00,Exchange,sell,26000,EUR,0.5,BTC,sell-3

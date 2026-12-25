@@ -1,0 +1,33 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,fee_amount,fee_asset,id
+2023-01-10 13:00,On the ETH row,non-taxable-in,20000,EUR,,,,,bank-1
+2023-01-10 13:00,On the USDC row,non-taxable-in,20000,EUR,,,,,bank-2
+2023-01-10 13:00,As rows,non-taxable-in,20000,EUR,,,,,bank-3
+2023-01-11 13:00,On the ETH row,buy,1,ETH,1500,EUR,,,buy-1
+2023-01-11 13:00,On the USDC row,buy,1,ETH,1500,EUR,,,buy-2
+2023-01-11 13:00,As rows,buy,1,ETH,1500,EUR,,,buy-3
+2024-01-11 13:00,On the ETH row,buy,0.1,ETH,240,EUR,,,buy-4
+2024-01-11 13:00,On the USDC row,buy,0.1,ETH,240,EUR,,,buy-5
+2024-01-11 13:00,As rows,buy,0.1,ETH,240,EUR,,,buy-6
+2024-01-12 13:00,On the ETH row,buy,2500,USDC,2300,EUR,,,buy-7
+2024-01-12 13:00,On the USDC row,buy,2500,USDC,2300,EUR,,,buy-8
+2024-01-12 13:00,As rows,buy,2500,USDC,2300,EUR,,,buy-9
+2024-02-01 13:00,On the ETH row,liquidity-pool,25,UNIV2,1,ETH,0.005,ETH,liquidity-pool-1
+2024-02-01 13:00,On the ETH row,liquidity-pool,25,UNIV2,2500,USDC,,,liquidity-pool-2
+2024-02-01 13:00,On the USDC row,liquidity-pool,25,UNIV2,1,ETH,,,liquidity-pool-3
+2024-02-01 13:00,On the USDC row,liquidity-pool,25,UNIV2,2500,USDC,0.005,ETH,liquidity-pool-4
+2024-02-01 13:00,As rows,liquidity-pool,25,UNIV2,1,ETH,,,liquidity-pool-5
+2024-02-01 13:00,As rows,liquidity-pool,25,UNIV2,2500,USDC,,,liquidity-pool-6
+2024-02-01 13:05,As rows,fee,,,0.005,ETH,,,fee-1
+2024-06-01 14:00,On the ETH row,liquidity-pool,0.8,ETH,25,UNIV2,0.004,ETH,liquidity-pool-7
+2024-06-01 14:00,On the ETH row,liquidity-pool,3400,USDC,25,UNIV2,,,liquidity-pool-8
+2024-06-01 14:00,On the USDC row,liquidity-pool,0.8,ETH,25,UNIV2,,,liquidity-pool-9
+2024-06-01 14:00,On the USDC row,liquidity-pool,3400,USDC,25,UNIV2,0.004,ETH,liquidity-pool-10
+2024-06-01 14:00,As rows,liquidity-pool,0.8,ETH,25,UNIV2,,,liquidity-pool-11
+2024-06-01 14:00,As rows,liquidity-pool,3400,USDC,25,UNIV2,,,liquidity-pool-12
+2024-06-01 14:05,As rows,fee,,,0.004,ETH,,,fee-2
+2024-06-10 14:00,On the ETH row,sell,3000,EUR,0.891,ETH,,,sell-1
+2024-06-10 14:00,On the USDC row,sell,3000,EUR,0.891,ETH,,,sell-2
+2024-06-10 14:00,As rows,sell,3000,EUR,0.891,ETH,,,sell-3
+2024-06-11 14:00,On the ETH row,sell,3150,EUR,3400,USDC,,,sell-4
+2024-06-11 14:00,On the USDC row,sell,3150,EUR,3400,USDC,,,sell-5
+2024-06-11 14:00,As rows,sell,3150,EUR,3400,USDC,,,sell-6

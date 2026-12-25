@@ -1,0 +1,715 @@
+import { Decimal, ZERO, berlinDateOf, yearOf, type Transaction } from '../model/index.js';
+import { step, type ExplanationStep } from '../explain/explanation.js';
+import type { MessageParams } from '../explain/messages.js';
+import { jurisdictionFor } from '../jurisdictions/registry.js';
+import type { Jurisdiction } from '../jurisdictions/types.js';
+import type {
+  BalanceCheck,
+  CapitalIncomeRecord,
+  Disposal,
+  EngineResult,
+  EngineSettings,
+  Issue,
+  IssueCode,
+  IssueEffect,
+  IssueImpact,
+  IssueImpactLevel,
+  IncomeRecord,
+  LotMatch,
+  LotOrigin,
+  NeutralEvent,
+  PriceBook,
+  TaxPot,
+  TaxYearReport,
+  UserOverrides,
+  YearRange,
+} from '../types.js';
+import { priceChoiceKey } from '../types.js';
+import { isPriced, manualValuation, valueAmount } from '../valuation/valuate.js';
+import { movesOf, yearRanges, type OpenQuestion, type PartChange } from './result-range.js';
+
+/**
+ * Rates every data issue by what it can do to the tax result.
+ *
+ * The generic part (here) finds the euro amount behind an issue: the gain that rests on an
+ * assumption ("bought for 0 €"), the income a deposit would be if it was a reward, the taxable
+ * gain a withdrawal would be if it was a sale. Whether that amount changes what is taxable is law
+ * (exemption limits, allowances) and asked from the jurisdiction (`taxEffect`).
+ *
+ *   'changes-tax'  an assumption the engine made moves a taxable amount
+ *   'may-change'   the assumption creates no tax, but the real facts would move a taxable amount
+ *   'unknown'      the amount is not known (missing price, transaction not calculated)
+ *   'none'         no tax amount moves, whatever the facts
+ *
+ * A doubtful price ('uncertain-price') is a possibility too: the other exchange's price would
+ * change the proceeds, an income or the purchase price of coins sold later.
+ *
+ * A rating names the parts of the result its answer would change (`PartChange`), and nothing else: the
+ * effects per year and pot are their sums, and result-range.ts makes the range of each year's result of them.
+ */
+
+export type PendingIssue = Omit<Issue, 'impact'>;
+
+export interface ImpactContext {
+  jurisdiction: Jurisdiction;
+  settings: EngineSettings;
+  years: TaxYearReport[];
+  disposals: Disposal[];
+  incomes: IncomeRecord[];
+  capital: CapitalIncomeRecord[];
+  neutral: NeutralEvent[];
+  transactions: Map<string, Transaction>;
+  prices: PriceBook;
+  overrides: UserOverrides;
+  balanceChecks: BalanceCheck[];
+}
+
+/** Strength of a level, for "the strongest effect" and sorting. */
+export const IMPACT_ORDER: Record<IssueImpactLevel, number> = { 'changes-tax': 3, unknown: 2, 'may-change': 1, none: 0 };
+
+export function assessIssues(issues: PendingIssue[], ctx: ImpactContext): { issues: Issue[]; ranges: YearRange[] } {
+  const years = new Map(ctx.years.map((y) => [y.year, y]));
+  // Deposits that probably are the coins of a purchase paid from another wallet (cross-wallet trade suggestion).
+  const purchased = new Set(issues.filter((i) => i.code === 'possible-cross-wallet-trade').map((i) => i.txIds[1]!));
+  const questions = issues.map((issue): OpenQuestion => {
+    const { impact, changes } = new IssueRating(issue, ctx, years, purchased).rate();
+    return { issue: { ...issue, impact }, changes };
+  });
+  return { issues: questions.map((q) => q.issue), ranges: yearRanges(questions, ctx) };
+}
+
+/**
+ * The impact of several issues taken together — e.g. 52 weekly deposits that may all be rewards:
+ * each alone stays below an exemption limit, together they may not. Deltas are added per year, pot
+ * and basis and rated again; without effects the strongest level of the issues counts.
+ */
+export function combineImpacts(issues: Pick<Issue, 'impact'>[], result: Pick<EngineResult, 'years' | 'settings'>): IssueImpact {
+  const j = jurisdictionFor(result.settings);
+  const reports = new Map(result.years.map((y) => [y.year, y]));
+  const sums = new Map<string, { year: number; pot: TaxPot; basis: Basis; delta: Decimal }>();
+  for (const e of issues.flatMap((i) => i.impact.effects)) {
+    const key = `${e.year}|${e.pot}|${e.basis}`;
+    const prev = sums.get(key);
+    sums.set(key, { year: e.year, pot: e.pot, basis: e.basis, delta: (prev?.delta ?? ZERO).plus(e.deltaEur) });
+  }
+  const effects: IssueEffect[] = [...sums.values()]
+    .filter((s) => !s.delta.isZero())
+    .map((s) => effectOf(j, s.year, reports.get(s.year), s.pot, s.delta, s.basis))
+    .sort((a, b) => a.year - b.year);
+  const strongest = (levels: IssueImpactLevel[]) => levels.reduce<IssueImpactLevel>((l, x) => (IMPACT_ORDER[x] > IMPACT_ORDER[l] ? x : l), 'none');
+  const amounts = issues.map((i) => i.impact.amountEur).filter((a): a is string => a !== undefined);
+  const amount = effects.length > 0 ? largestChange(effects) : amounts.length > 0 ? amounts.reduce((s, a) => s.plus(a), ZERO) : undefined;
+  return {
+    level: effects.length > 0 ? strongest(effects.map((e) => e.level)) : strongest(issues.map((i) => i.impact.level)),
+    ...(amount !== undefined ? { amountEur: amount.toString() } : {}),
+    effects,
+    explanation: effects.flatMap((e) => e.explanation),
+  };
+}
+
+function effectOf(j: Jurisdiction, year: number, report: TaxYearReport | undefined, pot: TaxPot, delta: Decimal, basis: Basis): IssueEffect {
+  const t = j.taxEffect(year, report, pot, delta);
+  return {
+    year,
+    pot,
+    basis,
+    deltaEur: delta.toString(),
+    level: !t.changes ? 'none' : basis === 'assumption' ? 'changes-tax' : 'may-change',
+    taxableBeforeEur: t.taxableBefore.toString(),
+    taxableAfterEur: t.taxableAfter.toString(),
+    explanation: [t.explanation],
+  };
+}
+
+function largestChange(effects: IssueEffect[]): Decimal | undefined {
+  return effects.reduce<Decimal | undefined>((m, e) => {
+    const a = new Decimal(e.deltaEur).abs();
+    return m === undefined || a.greaterThan(m) ? a : m;
+  }, undefined);
+}
+
+type Basis = IssueEffect['basis'];
+
+/** The pot a sold lot counts in; undefined if it is tax-free. */
+const potOf = (m: LotMatch): TaxPot | undefined => (m.regime === 'capital' ? 'capital-income' : m.taxable ? 'private-sales' : undefined);
+
+const incomePotOf = (r: IncomeRecord): TaxPot => (r.regime === 'capital' ? 'capital-income' : 'other-income');
+
+/** Questions about an assumption that is in the result already; the others ask about something that is not in it. */
+const ASSUMED: ReadonlySet<IssueCode> = new Set(['missing-history', 'gift-received', 'hard-fork-simplified', 'transfer-loss', 'protocol-surplus', 'unknown-loan']);
+
+/** With the other answer these lots of a sale would give no result. */
+function gone(d: Disposal, lots: readonly LotMatch[]): PartChange[] {
+  return lots.flatMap((m) => {
+    const pot = potOf(m);
+    return pot ? [{ year: d.taxYear, pot, part: m, now: new Decimal(m.gainEur), change: 'gone' as const }] : [];
+  });
+}
+
+/** The gain that falls away with these parts, per year; a year without any is left out. */
+function gainsOf(lost: readonly PartChange[]): Map<number, Decimal> {
+  const years = new Map<number, Decimal>();
+  for (const m of movesOf(lost)) years.set(m.year, (years.get(m.year) ?? ZERO).minus(m.delta));
+  return years;
+}
+
+const sum = (amounts: Iterable<Decimal>): Decimal => [...amounts].reduce((s, a) => s.plus(a), ZERO);
+
+class IssueRating {
+  private readonly about: ExplanationStep[] = [];
+  /** What the other answer would change in the result. */
+  private readonly changes: PartChange[] = [];
+
+  constructor(
+    private readonly issue: PendingIssue,
+    private readonly ctx: ImpactContext,
+    private readonly years: Map<number, TaxYearReport>,
+    private readonly purchased: ReadonlySet<string>,
+  ) {}
+
+  rate(): { impact: IssueImpact; changes: PartChange[] } {
+    const fallback = this.assess();
+    const basis = ASSUMED.has(this.issue.code) ? 'assumption' : 'possibility';
+    const effects = movesOf(this.changes).map((m) => effectOf(this.ctx.jurisdiction, m.year, this.years.get(m.year), m.pot, m.delta, basis));
+    const level = effects.length > 0 ? effects.reduce<IssueImpactLevel>((l, e) => (IMPACT_ORDER[e.level] > IMPACT_ORDER[l] ? e.level : l), 'none') : fallback.level;
+    const amount = largestChange(effects) ?? fallback.amount;
+    return {
+      impact: {
+        level,
+        ...(amount !== undefined ? { amountEur: amount.toString() } : {}),
+        effects,
+        explanation: [...this.about, ...effects.flatMap((e) => e.explanation)],
+      },
+      changes: this.changes,
+    };
+  }
+
+  /** Records what the other answer would change; returns the level and amount to use when that is nothing. */
+  private assess(): { level: IssueImpactLevel; amount?: Decimal } {
+    const i = this.issue;
+    switch (i.code) {
+      case 'missing-history':
+        return this.missingHistory();
+      case 'gift-received':
+      case 'hard-fork-simplified':
+        return this.zeroCostLots(i.code === 'gift-received' ? 'gift' : 'hard-fork');
+      case 'unmatched-deposit':
+        return this.unmatchedDeposit();
+      case 'airdrop-question':
+        return this.airdropQuestion();
+      case 'security-token':
+        return this.securityToken();
+      case 'lost-coins':
+        return this.lostCoins();
+      case 'forced-liquidation':
+        return this.forcedLiquidation();
+      case 'prediction-market':
+        return this.prediction();
+      case 'unmatched-withdrawal':
+        return this.unmatchedWithdrawal();
+      case 'possible-cross-wallet-trade':
+        return this.crossWalletTrade();
+      case 'possible-delisting-trade':
+        return this.delistingTrade();
+      case 'ambiguous-transfer':
+        return this.ambiguousTransfer();
+      case 'unusual-trade-price': {
+        // which number is wrong is not known: what is at stake is the gap between the two sides
+        const difference = new Decimal(i.amount ?? 0);
+        this.about.push(step('fact', 'impact.unusualTradePrice', { difference: difference.toString() }));
+        return { level: 'may-change', amount: difference };
+      }
+      case 'missing-price':
+        this.about.push(step('fact', 'impact.unknownValue', {}));
+        return { level: 'unknown' };
+      case 'money-interest':
+      case 'unsupported-transaction': {
+        const value = this.sideValue(i.txIds[0]);
+        this.about.push(step('fact', 'impact.notCalculated', { value: value?.toString() ?? null }));
+        return { level: 'unknown', amount: value };
+      }
+      case 'label-correction-ignored':
+        this.about.push(step('fact', 'impact.labelIgnored', {}));
+        return { level: 'unknown' };
+      case 'protocol-surplus':
+        return this.protocolSurplus();
+      case 'protocol-mix':
+        return this.protocolMix();
+      case 'transfer-loss':
+        return this.transferLoss();
+      case 'same-coin-trade':
+        this.about.push(step('fact', 'impact.sameCoinTrade', { value: this.sideValue(i.txIds[0])?.toString() ?? '0' }));
+        return { level: 'unknown' };
+      case 'business-question':
+        return this.business();
+      case 'balance-mismatch':
+        return this.balanceMismatch();
+      case 'uncertain-price':
+        return this.priceDoubt();
+      case 'open-short-sale':
+        return this.openShort();
+      case 'unknown-loan':
+        return this.unknownLoan();
+      case 'negative-fiat-balance':
+      case 'foreign-currency':
+      case 'reportable-trade':
+      case 'protocol-rest':
+        this.about.push(step('fact', 'impact.noTaxEffect', {}));
+        return { level: 'none' };
+    }
+  }
+
+  /* -- assumptions in the result ------------------------------------------- */
+
+  /** Sold more than held: the missing units count as bought for 0 € on the day of sale. */
+  private missingHistory() {
+    const i = this.issue;
+    const disposal = this.ctx.disposals.find(
+      (d) => d.txId === i.txIds[0] && d.asset === i.asset && d.matches.some((m) => m.origin === 'missing-history' && m.amount === i.amount),
+    );
+    if (!disposal) {
+      // Coins that left without a sale (transfer, gift, lost): the missing purchase changes no result.
+      this.about.push(step('fact', 'impact.noDisposal', {}));
+      return { level: 'none' as const };
+    }
+    const lost = gone(disposal, disposal.matches.filter((m) => m.origin === 'missing-history'));
+    const gains = gainsOf(lost);
+    if (gains.size === 0) {
+      this.about.push(step('fact', 'impact.noGainAssumed', {}));
+      return { level: 'none' as const };
+    }
+    this.about.push(step('assumption', 'impact.missingHistory', { gain: sum(gains.values()).toString(), year: disposal.taxYear }));
+    this.changes.push(...lost);
+    return { level: 'none' as const };
+  }
+
+  /** Borrowed coins sold and not replaced: the result counts as 0 € until it is known. */
+  private openShort() {
+    const open = this.ctx.disposals.filter((d) => d.txId === this.issue.txIds[0]).flatMap((d) => d.matches.filter((m) => m.short === 'open'));
+    const proceeds = open.reduce((s, m) => s.plus(m.proceedsEur), ZERO);
+    this.about.push(step('fact', 'impact.openShort', { proceeds: proceeds.toString() }));
+    return { level: 'unknown' as const, amount: proceeds };
+  }
+
+  /** A repayment without its loan counts as a sale; with the loan it would be none. */
+  private unknownLoan() {
+    const disposal = this.ctx.disposals.find((d) => d.txId === this.issue.txIds[0] && d.kind === 'payment');
+    const lost = disposal ? gone(disposal, disposal.matches) : [];
+    this.about.push(step('assumption', 'impact.unknownLoan', { gain: sum(gainsOf(lost).values()).toString() }));
+    this.changes.push(...lost);
+    return { level: 'none' as const };
+  }
+
+  /** As a business's, the rewards and the sales of their coins would leave this calculation: what they are, not what they cost. */
+  private business() {
+    const i = this.issue;
+    const own = this.ctx.disposals.flatMap((d) => d.matches.filter((m) => m.origin === 'income' && i.txIds.includes(m.originTxId)));
+    const gain = own.reduce((s, m) => s.plus(m.gainEur), ZERO);
+    this.about.push(step('fact', 'impact.businessQuestion', { value: i.amount ?? '0', year: yearOf(berlinDateOf(i.timestamp)), gain: gain.toString(), sold: own.length > 0 }));
+    return { level: 'unknown' as const };
+  }
+
+  /** The coins that did not arrive count as sold for the network fee; moved on or lost, they would not be sold. */
+  private transferLoss() {
+    const i = this.issue;
+    const fee = this.ctx.disposals.find((d) => d.txId === i.txIds[0] && d.kind === 'fee' && d.asset === i.asset && d.amount === i.amount);
+    const lost = fee ? gone(fee, fee.matches) : [];
+    const gains = gainsOf(lost);
+    if (!fee || gains.size === 0) {
+      this.about.push(step('fact', 'impact.noTaxEffect', {}));
+      return { level: 'none' as const };
+    }
+    this.about.push(step('assumption', 'impact.transferLoss', { gain: sum(gains.values()).toString(), year: fee.taxYear }));
+    this.changes.push(...lost);
+    return { level: 'none' as const };
+  }
+
+  /** What came back on top counts as income; with the missing deposit in the data it would be the user's own coins. */
+  private protocolSurplus() {
+    const incomes = this.ctx.incomes.filter((r) => this.issue.txIds.includes(r.txId) && r.category === 'defi' && r.asset === this.issue.asset);
+    const value = incomes.reduce((s, r) => s.plus(r.valueEur), ZERO);
+    const year = yearOf(berlinDateOf(this.issue.timestamp));
+    this.about.push(step('assumption', 'impact.protocolSurplus', { value: value.toString(), year }));
+    for (const r of incomes) {
+      this.changes.push({ year: r.taxYear, pot: incomePotOf(r), part: r, now: new Decimal(r.valueEur), change: 'gone' });
+    }
+    return { level: 'none' as const, amount: value };
+  }
+
+  /** Gift or hard fork without the original data: 0 € cost, acquired on the day of receipt. Matters only once sold. */
+  private zeroCostLots(origin: Extract<LotOrigin, 'gift' | 'hard-fork'>) {
+    const lost = this.soldLots(this.issue.txIds[0]!, origin);
+    const gains = gainsOf(lost);
+    if (gains.size === 0) {
+      this.about.push(step('fact', 'impact.zeroCostNotSold', {}));
+      return { level: 'none' as const };
+    }
+    this.about.push(step('assumption', 'impact.zeroCostSold', { gain: sum(gains.values()).toString(), years: [...gains.keys()].join(', ') }));
+    this.changes.push(...lost);
+    return { level: 'none' as const };
+  }
+
+  /* -- possibilities that are not in the result ------------------------------ */
+
+  /** Counted as one protocol. Had one deposit come back in full, what came on top would be income now, and so much less later. */
+  private protocolMix() {
+    const { explanation, timestamp } = this.issue;
+    const asked = explanation.map((s) => s.message).find((m) => m.key === 'issue.protocolMix');
+    if (!asked) {
+      this.about.push(step('fact', 'impact.protocolMixPool', {}));
+      return { level: 'unknown' as const };
+    }
+    const { value: known } = asked.params as MessageParams['issue.protocolMix'];
+    if (known === null) {
+      this.about.push(step('fact', 'impact.unknownValue', {}));
+      return { level: 'unknown' as const };
+    }
+    const value = new Decimal(known);
+    const date = berlinDateOf(timestamp);
+    const abroad = this.ctx.jurisdiction.outsideLiability?.(date, this.ctx.settings);
+    if (abroad) this.about.push(abroad);
+    else {
+      const year = yearOf(date);
+      this.about.push(step('fact', 'impact.protocolMix', { value: value.toString(), year }));
+      this.added(year, 'other-income', value);
+    }
+    return { level: 'none' as const, amount: value };
+  }
+
+  /** Counted as a purchase at market value. Could be a reward (income) or own coins from elsewhere (other cost and date). */
+  private unmatchedDeposit() {
+    const txId = this.issue.txIds[0]!;
+    const event = this.ctx.neutral.find((n) => n.kind === 'unmatched-deposit' && n.txIds.includes(txId));
+    const value = this.knownValue(txId, event?.valueEur);
+    if (value === undefined) {
+      this.about.push(step('fact', 'impact.unknownValue', {}));
+      return { level: 'unknown' as const };
+    }
+    if (this.purchased.has(txId)) {
+      // The cross-wallet trade entry covers it: linking uses the price paid instead of the market value.
+      this.about.push(step('fact', 'impact.purchasedElsewhere', { value: value.toString() }));
+      return { level: 'none' as const, amount: value };
+    }
+    const date = berlinDateOf(this.issue.timestamp);
+    const abroad = this.ctx.jurisdiction.outsideLiability?.(date, this.ctx.settings);
+    if (abroad) this.about.push(abroad);
+    else {
+      const year = yearOf(date);
+      this.about.push(step('fact', 'impact.possibleIncome', { value: value.toString(), year }));
+      this.added(year, 'other-income', value);
+    }
+    const lost = this.soldLots(txId, 'deposit-unknown');
+    for (const [year, gain] of gainsOf(lost)) this.about.push(step('fact', 'impact.depositSold', { gain: gain.toString(), year }));
+    this.changes.push(...lost);
+    return { level: 'none' as const, amount: value };
+  }
+
+  /** Counted as received without a service. Had the user done something for it, its value would be income (and its cost). */
+  private airdropQuestion() {
+    const txId = this.issue.txIds[0]!;
+    const event = this.ctx.neutral.find((n) => n.kind === 'airdrop' && n.txIds.includes(txId));
+    if (event?.valueEur === undefined) {
+      this.about.push(step('fact', 'impact.unknownValue', {}));
+      return { level: 'unknown' as const };
+    }
+    const value = new Decimal(event.valueEur);
+    const year = yearOf(berlinDateOf(this.issue.timestamp));
+    this.about.push(step('fact', 'impact.airdropService', { value: value.toString(), year }));
+    this.added(year, 'other-income', value);
+    this.airdropCost(txId, value);
+    return { level: 'none' as const, amount: value };
+  }
+
+  /**
+   * Received for a service, the coins cost their value on arrival instead of 0 €: the gain of those sold within a year is
+   * lower — or counts at all, where the settings leave the sale of an airdrop untaxed.
+   */
+  private airdropCost(txId: string, value: Decimal): void {
+    const received = new Decimal(this.ctx.transactions.get(txId)?.incoming?.amount ?? 0);
+    if (received.isZero()) return;
+    for (const d of this.ctx.disposals) {
+      for (const m of d.matches) {
+        if (m.originTxId !== txId || m.origin !== 'airdrop') continue;
+        const holding = this.ctx.jurisdiction.assessHolding({ acquiredDate: m.acquiredDate, origin: 'income', asset: d.asset }, d.date, this.ctx.settings);
+        const pot = holding.regime === 'capital' ? 'capital-income' : holding.taxable ? 'private-sales' : undefined;
+        if (!pot) continue;
+        const now = potOf(m) ? new Decimal(m.gainEur) : ZERO;
+        const change = value.times(m.amount).dividedBy(received).negated().plus(m.gainEur).minus(now);
+        this.changes.push({ year: d.taxYear, pot, part: m, now, change });
+      }
+    }
+  }
+
+  /**
+   * Counted as a security: its sales are capital income. Were it a crypto asset, the units held one year or less would
+   * give private sales instead, the others nothing.
+   */
+  private securityToken() {
+    const asset = this.issue.asset!;
+    const settings = this.ctx.settings;
+    const asCrypto = { ...settings, securityTokens: { ...settings.securityTokens, [asset]: false } };
+    const sales = this.ctx.disposals.filter((d) => d.asset === asset && !d.outsideLiability);
+    for (const d of sales) {
+      const lots = d.matches.filter((m) => m.regime === 'capital');
+      this.changes.push(...gone(d, lots));
+      for (const m of lots) {
+        const holding = m.short
+          ? this.ctx.jurisdiction.assessShortSale({ acquiredDate: m.acquiredDate, asset }, d.date, asCrypto)
+          : this.ctx.jurisdiction.assessHolding({ acquiredDate: m.acquiredDate, origin: m.origin, asset }, d.date, asCrypto);
+        if (holding.taxable) this.changes.push({ year: d.taxYear, pot: 'private-sales', part: m, now: ZERO, change: new Decimal(m.gainEur) });
+      }
+    }
+    this.about.push(step('fact', sales.length === 0 ? 'impact.securityNotSold' : 'impact.securityToken', {}));
+    return { level: 'none' as const };
+  }
+
+  /**
+   * A year's prediction-market results: under the view of the settings they count in one pot (or none, as bets). What
+   * the next view would change: from private sales to capital income, from there back to private sales; bets would be
+   * private sales again (the default).
+   */
+  private prediction() {
+    const result = new Decimal(this.issue.amount ?? 0);
+    // one question per year: its first result's day gives the year
+    const taxYear = yearOf(berlinDateOf(this.issue.timestamp));
+    this.about.push(step('fact', 'impact.prediction', { result: result.toString(), year: taxYear }));
+    const view = this.ctx.settings.predictionMarkets;
+    const moves: [TaxPot, Decimal][] =
+      view === 'private-sale'
+        ? [['private-sales', result.negated()], ['capital-income', result]]
+        : view === 'derivative'
+          ? [['capital-income', result.negated()], ['private-sales', result]]
+          : [['private-sales', result]];
+    for (const [pot, delta] of moves) this.added(taxYear, pot, delta);
+    return { level: 'none' as const, amount: result.abs() };
+  }
+
+  /** Coins lost within their holding period: the other view deducts what they cost as a loss in the year of the loss. */
+  private lostCoins() {
+    const event = this.ctx.neutral.find((n) => n.kind === 'lost' && n.txIds.includes(this.issue.txIds[0]!));
+    if (!event) return { level: 'none' as const };
+    let privateLoss = ZERO;
+    let capitalLoss = ZERO;
+    for (const lot of event.lots ?? []) {
+      const holding = this.ctx.jurisdiction.assessHolding({ acquiredDate: lot.acquiredDate, origin: lot.origin, asset: event.asset }, event.date, this.ctx.settings);
+      if (holding.regime === 'capital') capitalLoss = capitalLoss.plus(lot.costEur);
+      else if (holding.taxable) privateLoss = privateLoss.plus(lot.costEur);
+    }
+    const loss = privateLoss.plus(capitalLoss);
+    this.about.push(step('fact', 'impact.lostCoins', { loss: loss.toString(), year: event.taxYear }));
+    this.added(event.taxYear, 'private-sales', privateLoss.negated());
+    this.added(event.taxYear, 'capital-income', capitalLoss.negated());
+    return { level: 'none' as const, amount: loss };
+  }
+
+  /** Collateral sold by the platform: in the other view it is no sale, and its result counts nowhere. */
+  private forcedLiquidation() {
+    const disposal = this.ctx.disposals.find((d) => d.kind === 'liquidation' && d.txId === this.issue.txIds[0]);
+    if (!disposal) return { level: 'none' as const };
+    const lost = gone(disposal, disposal.matches);
+    const total = sum(gainsOf(lost).values());
+    this.about.push(step('fact', 'impact.liquidation', { gain: total.toString(), year: disposal.taxYear }));
+    this.changes.push(...lost);
+    return { level: 'none' as const, amount: total.abs() };
+  }
+
+  /** Counted as a move to an own wallet. Had it been a sale, the units held one year or less would give a taxable gain. */
+  private unmatchedWithdrawal() {
+    const i = this.issue;
+    const tx = this.ctx.transactions.get(i.txIds[0]!);
+    const event = this.ctx.neutral.find((n) => n.kind === 'unmatched-withdrawal' && n.txIds.includes(i.txIds[0]!));
+    if (!tx?.outgoing || !event) return { level: 'unknown' as const };
+    const value = this.knownValue(tx.id, undefined, tx.outgoing, tx.timestamp);
+    if (value === undefined) {
+      this.about.push(step('fact', 'impact.unknownValue', {}));
+      return { level: 'unknown' as const };
+    }
+    if ((event.lots ?? []).length === 0) {
+      // The wallet held none of these coins according to the data: there is no purchase to compute a gain from.
+      this.about.push(step('fact', 'impact.withdrawalWithoutHoldings', {}));
+      return { level: 'unknown' as const, amount: value };
+    }
+    const date = berlinDateOf(tx.timestamp);
+    const total = new Decimal(tx.outgoing.amount);
+    let taxable = ZERO;
+    let capital = ZERO;
+    let anyTaxable = false;
+    for (const lot of event.lots ?? []) {
+      const holding = this.ctx.jurisdiction.assessHolding({ acquiredDate: lot.acquiredDate, origin: lot.origin, asset: tx.outgoing.asset }, date, this.ctx.settings);
+      const gain = value.times(lot.amount).dividedBy(total).minus(lot.costEur);
+      if (holding.regime === 'capital') capital = capital.plus(gain);
+      else if (holding.taxable) {
+        taxable = taxable.plus(gain);
+        anyTaxable = true;
+      }
+    }
+    if (!anyTaxable && capital.isZero()) {
+      this.about.push(step('fact', 'impact.possibleSaleTaxFree', { value: value.toString() }));
+      return { level: 'none' as const, amount: value };
+    }
+    const year = yearOf(date);
+    this.about.push(step('fact', 'impact.possibleSale', { value: value.toString(), gain: taxable.plus(capital).toString(), year }));
+    this.added(year, 'private-sales', taxable);
+    this.added(year, 'capital-income', capital);
+    return { level: 'none' as const, amount: value };
+  }
+
+  /** Fiat left one wallet and coins arrived in another at once: the coins count at market value, not at the price paid. */
+  private crossWalletTrade() {
+    const [outId, inId] = this.issue.txIds;
+    const out = this.ctx.transactions.get(outId!);
+    const inn = this.ctx.transactions.get(inId!);
+    if (!out?.outgoing || !inn?.incoming) return { level: 'unknown' as const };
+    const paid = this.knownValue(out.id, undefined, out.outgoing, out.timestamp);
+    const market = this.knownValue(inn.id, undefined, inn.incoming, inn.timestamp);
+    if (paid === undefined || market === undefined) {
+      this.about.push(step('fact', 'impact.unknownValue', {}));
+      return { level: 'unknown' as const };
+    }
+    const difference = paid.minus(market);
+    this.about.push(step('fact', 'impact.crossWalletPrice', { paid: paid.toString(), market: market.toString() }));
+    // A higher purchase price lowers the gain of the units sold since, where it counts (and the other way round).
+    for (const d of this.ctx.disposals) {
+      for (const m of d.matches) {
+        if (m.originTxId === inn.id && m.origin === 'deposit-unknown') this.changed(d, m, difference.times(m.amount).dividedBy(inn.incoming.amount).negated());
+      }
+    }
+    return { level: difference.abs().lessThan('0.01') ? ('none' as const) : ('may-change' as const), amount: difference.abs() };
+  }
+
+  /** Taken on delisting, the coin counts as sold at its market value; linked, it is sold for what was paid for it. */
+  private delistingTrade() {
+    const [outId, inId] = this.issue.txIds;
+    const out = this.ctx.transactions.get(outId!);
+    const inn = this.ctx.transactions.get(inId!);
+    if (!out?.outgoing || !inn?.incoming) return { level: 'unknown' as const };
+    const market = this.knownValue(out.id, undefined, out.outgoing, out.timestamp);
+    const paid = this.knownValue(inn.id, undefined, inn.incoming, inn.timestamp);
+    if (paid === undefined || market === undefined) {
+      this.about.push(step('fact', 'impact.unknownValue', {}));
+      return { level: 'unknown' as const };
+    }
+    const difference = paid.minus(market);
+    this.about.push(step('fact', 'impact.delistingPrice', { paid: paid.toString(), market: market.toString() }));
+    // The proceeds of the units whose gain counts change by the difference.
+    for (const d of this.ctx.disposals) {
+      if (d.txId !== out.id) continue;
+      const units = new Decimal(d.amount);
+      if (units.isZero()) continue;
+      for (const m of d.matches) this.changed(d, m, difference.times(m.amount).dividedBy(units));
+    }
+    return { level: difference.abs().lessThan('0.01') ? ('none' as const) : ('may-change' as const), amount: difference.abs() };
+  }
+
+  /** A withdrawal was linked to one deposit, another fits too and counts as a purchase at market value. */
+  private ambiguousTransfer() {
+    const other = this.ctx.transactions.get(this.issue.txIds[2]!);
+    if (!other?.incoming) return { level: 'unknown' as const };
+    const value = this.knownValue(other.id, undefined, other.incoming, other.timestamp);
+    this.about.push(step('fact', 'impact.ambiguousDeposit', { value: value?.toString() ?? null }));
+    return { level: value === undefined ? ('unknown' as const) : ('may-change' as const), amount: value };
+  }
+
+  /** The real balance differs: incoming coins (rewards? purchases?) or outgoing ones (sales?) are missing. */
+  private balanceMismatch() {
+    const i = this.issue;
+    const check = this.ctx.balanceChecks.find((c) => c.wallet === i.wallet && c.asset === i.asset && c.at === i.timestamp && c.status !== 'match');
+    const value = check?.differenceEur ?? null;
+    this.about.push(step('fact', check?.status === 'more' ? 'impact.balanceMore' : 'impact.balanceLess', { value }));
+    return value === null ? { level: 'unknown' as const } : { level: 'may-change' as const, amount: new Decimal(value) };
+  }
+
+  /**
+   * Two exchanges disagree about the price used. With the other price: proceeds change the
+   * gain of the coins disposed of, an income its amount, a purchase price the gain of the
+   * coins sold later (in the tax year of each sale); a derivative result its capital income.
+   */
+  private priceDoubt() {
+    const i = this.issue;
+    const doubt = i.price;
+    if (!doubt) return { level: 'unknown' as const };
+    const txId = i.txIds[0]!;
+    const delta = new Decimal(doubt.checkValueEur).minus(doubt.valueEur);
+    const perUnit = new Decimal(doubt.point.check.eur).minus(doubt.point.eur);
+    this.about.push(step('fact', 'impact.priceDoubt', { value: doubt.valueEur, checkValue: doubt.checkValueEur }));
+    const tx = this.ctx.transactions.get(txId);
+    const received = tx?.incoming ? new Decimal(tx.incoming.amount) : ZERO;
+    for (const use of doubt.uses) {
+      switch (use.kind) {
+        case 'proceeds':
+          for (const d of this.ctx.disposals) {
+            if (d.txId !== txId || d.asset !== use.asset) continue;
+            // the coins valued are the ones disposed of (payment, fee): per unit; else (a trade) the whole value
+            const change = use.asset === i.asset ? perUnit.times(d.amount) : delta;
+            const total = new Decimal(d.amount);
+            if (total.isZero()) continue;
+            for (const m of d.matches) this.changed(d, m, change.times(m.amount).dividedBy(total));
+          }
+          break;
+        case 'income':
+          for (const r of this.ctx.incomes) {
+            if (r.txId !== txId) continue;
+            this.changes.push({ year: r.taxYear, pot: incomePotOf(r), part: r, now: new Decimal(r.valueEur), change: delta });
+          }
+          if (tx?.incoming) this.costChange(txId, tx.incoming.asset, delta, received);
+          break;
+        case 'cost':
+          this.costChange(txId, use.asset, delta, received);
+          break;
+        case 'derivative':
+          for (const c of this.ctx.capital) {
+            if (c.txId !== txId) continue;
+            this.changes.push({ year: c.taxYear, pot: 'capital-income', part: c, now: new Decimal(c.netEur), change: delta.times(use.sign) });
+          }
+          break;
+      }
+    }
+    return { level: 'none' as const, amount: delta.abs() };
+  }
+
+  /** A different purchase price of the coins `txId` brought in: the opposite change of the gain of each taxable sale of them. */
+  private costChange(txId: string, asset: string, delta: Decimal, received: Decimal): void {
+    if (received.isZero()) return;
+    for (const d of this.ctx.disposals) {
+      if (d.asset !== asset) continue;
+      for (const m of d.matches) if (m.originTxId === txId) this.changed(d, m, delta.times(m.amount).dividedBy(received).negated());
+    }
+  }
+
+  /* -- helpers ---------------------------------------------------------------- */
+
+  /** What falls away if the lots `txId` created with `origin` would give no result when sold. */
+  private soldLots(txId: string, origin: LotOrigin): PartChange[] {
+    return this.ctx.disposals.flatMap((d) => gone(d, d.matches.filter((m) => m.originTxId === txId && m.origin === origin)));
+  }
+
+  /** With the other answer the gain of a sold lot would change by `change`. */
+  private changed(d: Disposal, m: LotMatch, change: Decimal): void {
+    const pot = potOf(m);
+    if (pot) this.changes.push({ year: d.taxYear, pot, part: m, now: new Decimal(m.gainEur), change });
+  }
+
+  /** With the other answer the issue itself would bring `amount` into the result. */
+  private added(year: number, pot: TaxPot, amount: Decimal): void {
+    if (!amount.isZero()) this.changes.push({ year, pot, part: this.issue.id, now: ZERO, change: amount });
+  }
+
+  /** Euro value of a transaction side: the user's manual value, a value already computed, or the market price. */
+  private knownValue(txId: string, computed?: string, side?: { asset: string; amount: string }, timestamp?: number): Decimal | undefined {
+    const tx = this.ctx.transactions.get(txId);
+    const amount = side ?? tx?.incoming ?? tx?.outgoing;
+    if (!amount) return undefined;
+    const manual = this.ctx.overrides.transactionValuesEur?.[txId];
+    if (manual !== undefined) return manualValuation(amount, manual).eur;
+    if (computed !== undefined && !new Decimal(computed).isZero()) return new Decimal(computed);
+    const v = valueAmount(amount, timestamp ?? tx!.timestamp, this.ctx.prices, this.ctx.overrides.priceChoices?.[priceChoiceKey(txId, amount.asset)]);
+    return isPriced(v) ? v.eur : undefined;
+  }
+
+  /** Value of the side a not-calculated transaction moves (incoming first). */
+  private sideValue(txId: string | undefined): Decimal | undefined {
+    const tx = txId ? this.ctx.transactions.get(txId) : undefined;
+    const side = tx?.incoming ?? tx?.outgoing;
+    return tx && side ? this.knownValue(tx.id, undefined, side, tx.timestamp) : undefined;
+  }
+}

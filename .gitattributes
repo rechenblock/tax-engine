@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# written by npm run cases; the explained.md files stay open in a diff on purpose: they show what a change does
+cases/README.md linguist-generated=true
+package-lock.json linguist-generated=true

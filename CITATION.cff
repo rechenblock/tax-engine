@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: Rechenblock Tax Engine
+message: If you use this software in published work, please cite it as below.
+type: software
+authors:
+  - given-names: Igor
+    family-names: Isaev
+  - name: The Rechenblock contributors
+abstract: >-
+  German crypto tax for private investors (§§ 20, 22, 23 EStG), calculated from a list of transactions and explained down to
+  purchase, price and rule.
+repository-code: https://github.com/rechenblock/tax-engine
+url: https://rechenblock.de
+license: Apache-2.0
+version: 0.1.0
+date-released: 2026-12-26
+keywords: [crypto, tax, Germany, EStG, FIFO]

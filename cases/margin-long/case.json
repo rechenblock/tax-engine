@@ -1,0 +1,15 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A leveraged purchase beside own coins",
+  "about": "Coins bought with borrowed money are bought like any others and stand in the same queue as the own ones. The interest of 12 € for the position is a cost of the margin sale.",
+  "rules": ["DE.23.MARGIN", "DE.23.FIFO_PER_WALLET"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "3988", "privateSalesTaxableEur": "3988" } },
+    "sales": {
+      "margin-trade-2": { "gainEur": "1988", "taxableGainEur": "1988", "lots": [{ "amount": "0.1", "acquired": "2024-01-15" }] },
+      "sell": { "gainEur": "2000", "taxableGainEur": "2000", "lots": [{ "amount": "0.1", "acquired": "2024-02-10" }] }
+    },
+    "balances": { "Margin account": { "EUR": "23988" } },
+    "issues": []
+  }
+}

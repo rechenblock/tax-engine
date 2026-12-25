@@ -1,0 +1,44 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Futures: results, funding, fees, a rebate, collateral in BTC",
+  "about": "Profits, losses, funding in both directions, trading fees, a rebated fee and a referral rebate on one account. Results and fees are capital income (−137.28 €); every coin that pays a loss or a fee is a small disposal; the referral rebate is other income. A voucher cannot be calculated and is named.",
+  "rules": ["DE.20.DERIVATIVES", "DE.20.COSTS", "DE.20.SETTLEMENT", "DE.22.3.INCOME"],
+  "prices": {
+    "USDT": {
+      "2024-02-02T10:00:00Z": "0.918372",
+      "2024-03-01T09:10:00Z": "0.924",
+      "2024-03-01T16:00:00Z": "0.925",
+      "2024-03-02T00:00:00Z": "0.923",
+      "2024-03-02T10:00:00Z": "0.923067",
+      "2024-04-03T11:00:00Z": "0.928025",
+      "2024-04-04T08:00:00Z": "0.92",
+      "2024-04-04T09:00:00Z": "0.92",
+      "2024-04-07T12:00:00Z": "0.922"
+    },
+    "BTC": { "2024-02-02T10:00:00Z": "39490", "2024-05-03T10:00:00Z": "54860.16", "2024-05-06T12:00:00Z": "58772.52" }
+  },
+  "expect": {
+    "years": {
+      "2024": {
+        "privateSalesEur": "3.39",
+        "privateSalesTaxableEur": "0",
+        "otherIncomeEur": "1.1",
+        "otherIncomeTaxableEur": "0",
+        "capitalIncomeEur": "-137.28",
+        "capitalIncomeTaxableEur": "0"
+      }
+    },
+    "sales": {
+      "swap": { "gainEur": "-1.1", "taxableGainEur": "-1.1" },
+      "derivative-fee-1": { "gainEur": "0.01", "taxableGainEur": "0.01" },
+      "derivative-loss-1": { "gainEur": "0", "taxableGainEur": "0" },
+      "derivative-fee-2": { "gainEur": "0.01", "taxableGainEur": "0.01" },
+      "derivative-loss-2": { "gainEur": "2.84", "taxableGainEur": "2.84" },
+      "derivative-loss-3": { "gainEur": "0.09", "taxableGainEur": "0.09" },
+      "derivative-fee-3": { "gainEur": "1.54", "taxableGainEur": "1.54" }
+    },
+    "income": { "income-other": { "valueEur": "1.1", "category": "other" } },
+    "balances": { "Futures account": { "BTC": "0.0119", "EUR": "240", "USDT": "2300.3" } },
+    "issues": ["unsupported-transaction"]
+  }
+}

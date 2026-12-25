@@ -1,0 +1,13 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Less arrives than a network fee explains",
+  "about": "1 BTC leaves, 0.95 arrive. The rest counts as the fee of the move, paid with coins: 0.05 × 39,000 − 1,000 = 950 €, tax-free after a year. Five percent are far more than a fee, so the calculation asks whether it was something else.",
+  "rules": ["DE.TRANSFER", "DE.NETWORK_FEE"],
+  "prices": { "BTC": { "2024-02-01": "39000" } },
+  "expect": {
+    "years": { "2024": { "taxFreeGainEur": "950" } },
+    "sales": { "withdrawal": { "gainEur": "950", "taxableGainEur": "0" } },
+    "balances": { "Wallet": { "BTC": "0.95" } },
+    "issues": ["transfer-loss"]
+  }
+}

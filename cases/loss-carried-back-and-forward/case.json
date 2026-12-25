@@ -1,0 +1,39 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A loss goes back one year, the rest forward",
+  "about": "2022: +2,000 €. 2023: −5,000 €. 2024: +4,000 €. The loss of 2023 first goes back into 2022 and takes away its 2,000 €; 3,000 € go forward and leave 1,000 € taxable in 2024. Whoever waives the carry-back pays for 2022 and has 5,000 € for later: 2024 becomes 0 €, 1,000 € are left.",
+  "rules": ["DE.23.LOSS_CARRYOVER", "DE.23.LOSSES", "DE.23.FREIGRENZE"],
+  "expect": {
+    "years": {
+      "2022": { "privateSalesEur": "2000", "privateSalesTaxableEur": "0" },
+      "2023": { "privateSalesEur": "-5000", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "3000" },
+      "2024": { "privateSalesEur": "4000", "privateSalesTaxableEur": "1000" }
+    },
+    "sales": {
+      "sell-1": { "gainEur": "2000", "taxableGainEur": "2000" },
+      "sell-2": { "gainEur": "-5000", "taxableGainEur": "-5000" },
+      "sell-3": { "gainEur": "4000", "taxableGainEur": "4000" }
+    },
+    "balances": { "Exchange": { "EUR": "44000" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Carry-back waived for the loss of 2023",
+      "taxInputs": { "years": { "2023": { "waiveLossCarryBack": true } } },
+      "expect": {
+        "years": {
+          "2022": { "privateSalesEur": "2000", "privateSalesTaxableEur": "2000" },
+          "2023": { "privateSalesEur": "-5000", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "5000" },
+          "2024": { "privateSalesEur": "4000", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "1000" }
+        },
+        "sales": {
+          "sell-1": { "gainEur": "2000", "taxableGainEur": "2000" },
+          "sell-2": { "gainEur": "-5000", "taxableGainEur": "-5000" },
+          "sell-3": { "gainEur": "4000", "taxableGainEur": "4000" }
+        },
+        "issues": []
+      }
+    }
+  ]
+}

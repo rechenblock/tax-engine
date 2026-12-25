@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A question about using the engine
+    url: https://github.com/rechenblock/tax-engine/discussions
+    about: How to build something with it, what a result means, what you have built
+  - name: The app rechenblock.de
+    url: https://rechenblock.de
+    about: Files that are not read, prices, the report. Use "Write to us" in the app.
+  - name: A weakness, or somebody's real data
+    url: https://github.com/rechenblock/tax-engine/security/advisories/new
+    about: Privately, please

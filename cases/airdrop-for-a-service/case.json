@@ -1,0 +1,28 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Tokens for tasks and posts",
+  "about": "The same row of a file can be a gift from heaven or pay. Here the person answered that they did something for the airdrop: it is other income at its value on arrival (500 €), and that value is its cost.",
+  "rules": ["DE.AIRDROP", "DE.22.3.INCOME", "DE.22.3.ACQUISITION"],
+  "prices": { "XYZ": { "2024-03-01": "0.5" } },
+  "overrides": { "airdropAnswers": { "airdrop": "service" } },
+  "expect": {
+    "years": {
+      "2024": { "privateSalesEur": "150", "privateSalesTaxableEur": "0", "otherIncomeEur": "500", "otherIncomeTaxableEur": "500" }
+    },
+    "sales": { "sell": { "gainEur": "150", "taxableGainEur": "150" } },
+    "income": { "airdrop": { "valueEur": "500", "category": "bounty" } },
+    "balances": { "Wallet": { "EUR": "650" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Something was done, but a draw decided",
+      "overrides": { "airdropAnswers": { "airdrop": "raffle" } },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "650", "privateSalesTaxableEur": "0" } },
+        "sales": { "sell": { "gainEur": "650", "taxableGainEur": "650" } },
+        "issues": []
+      }
+    }
+  ]
+}

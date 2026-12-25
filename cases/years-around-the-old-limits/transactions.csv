@@ -1,0 +1,15 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2019-01-10 13:00,Exchange,non-taxable-in,90000,EUR,,,bank
+2019-02-01 13:00,Exchange,buy,1,BTC,3000,EUR,buy-1
+2019-03-01 13:00,Exchange,interest,280,USDC,,,interest-1
+2019-06-01 14:00,Exchange,sell,3599,EUR,1,BTC,sell-1
+2020-02-01 13:00,Exchange,buy,1,BTC,8500,EUR,buy-2
+2020-03-01 13:00,Exchange,staking,150,USDC,,,staking-1
+2020-04-01 14:00,Exchange,bounty,150,USDC,,,bounty
+2020-06-01 14:00,Exchange,sell,9100,EUR,1,BTC,sell-2
+2021-02-01 13:00,Exchange,buy,1,BTC,28000,EUR,buy-3
+2021-06-01 14:00,Exchange,sell,27500,EUR,1,BTC,sell-3
+2022-01-01 00:30,Exchange,staking,0.05,ETH,,,staking-2
+2022-02-01 13:00,Exchange,buy,1,BTC,34000,EUR,buy-4
+2022-05-02 14:00,Exchange,sell,34700,EUR,1,BTC,sell-4
+2022-06-10 14:00,Exchange,interest,180,USDC,,,interest-2

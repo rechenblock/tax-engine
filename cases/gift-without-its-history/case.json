@@ -1,0 +1,12 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A gift received, the giver’s purchase not stated",
+  "about": "Who receives a gift takes over the day and the cost of the giver’s purchase. As long as nobody states them, the coins count as received for 0 € on the day they arrived, and the calculation asks.",
+  "rules": ["DE.GIFT"],
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "3000", "privateSalesTaxableEur": "3000", "taxFreeGainEur": "3000" } },
+    "sales": { "sell": { "gainEur": "6000", "taxableGainEur": "3000" } },
+    "balances": { "Wallet": { "EUR": "6000" } },
+    "issues": ["gift-received"]
+  }
+}

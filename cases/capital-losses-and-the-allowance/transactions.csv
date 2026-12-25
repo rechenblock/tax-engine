@@ -1,0 +1,4 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2023-04-03 12:00,Broker,non-taxable-in,10000,EUR,,,non-taxable-in
+2023-05-02 12:00,Broker,derivative-loss,,,3000,EUR,derivative-loss
+2024-05-02 12:00,Broker,derivative-profit,5000,EUR,,,derivative-profit

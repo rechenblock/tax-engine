@@ -1,0 +1,13 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "1 BTC for 0.999 BTC is no swap",
+  "about": "A file writes a move as a trade. The same coin on both sides is no exchange into another crypto asset: the lots stay, and the 0.001 BTC that did not come back count as a fee paid with coins.",
+  "rules": ["DE.23.SWAP", "DE.NETWORK_FEE"],
+  "prices": { "BTC": { "2024-02-01": "39000" } },
+  "expect": {
+    "years": { "2024": { "taxFreeGainEur": "25039" } },
+    "sales": { "swap": { "gainEur": "2", "taxableGainEur": "0" }, "sell": { "gainEur": "25037", "taxableGainEur": "0" } },
+    "balances": { "Exchange": { "EUR": "62000" } },
+    "issues": ["same-coin-trade"]
+  }
+}

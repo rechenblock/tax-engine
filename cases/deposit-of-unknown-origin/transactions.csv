@@ -1,0 +1,4 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-03-01 13:00,Exchange,deposit,0.2,BTC,,,deposit
+2024-09-02 14:00,Exchange,sell,5000,EUR,0.1,BTC,sell
+2024-10-01 14:00,Exchange,withdrawal,,,0.1,BTC,withdrawal

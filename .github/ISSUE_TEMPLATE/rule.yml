@@ -1,0 +1,39 @@
+name: A rule is read wrongly, or the law has changed
+description: With the source it follows from. Deutsch oder Englisch.
+labels: [law]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      description: "Its id: https://github.com/rechenblock/tax-engine/blob/main/docs/rules-de.md"
+      placeholder: DE.23.HOLDING_PERIOD
+  - type: textarea
+    id: now
+    attributes:
+      label: What the engine does now, and what it should do
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: A link to the statute, the official letter or the ruling, and the sentence that matters. Articles and commentaries help beside it, not instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: state
+    attributes:
+      label: How certain is it?
+      options:
+        - Settled (statute, letter of the ministry, ruling of the BFH)
+        - Disputed, and the engine shows only one view
+        - New, not in force or not published yet
+        - I do not know
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: An example with figures
+      description: Two or three transactions, and what they must give

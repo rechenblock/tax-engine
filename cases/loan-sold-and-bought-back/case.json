@@ -1,0 +1,28 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Borrowed coins sold, bought back dearer, repaid with interest",
+  "about": "Borrowing is no purchase and paying back is no sale. Selling the borrowed coin is a sale before the purchase: its cost is what the replacement cost. The 0.02 ETH of interest are paid with own coins, a disposal. The other view treats the loan as a purchase and a sale at market value.",
+  "rules": ["DE.LOAN", "DE.23.SHORT_SALE"],
+  "prices": { "ETH": { "2024-02-01": "2099.289", "2024-06-01": "3497.683" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "-1300.05", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "1300.05" } },
+    "sales": { "sell": { "gainEur": "-1300", "taxableGainEur": "-1300" }, "payment": { "gainEur": "-0.05", "taxableGainEur": "-0.05" } },
+    "balances": { "Exchange": { "EUR": "18630" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Loan as purchase and sale at market value",
+      "settings": { "cryptoLoans": "market-value" },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "98.35", "privateSalesTaxableEur": "0" } },
+        "sales": {
+          "sell": { "gainEur": "100.71", "taxableGainEur": "100.71" },
+          "loan-repaid": { "gainEur": "-2.32", "taxableGainEur": "-2.32" },
+          "payment": { "gainEur": "-0.05", "taxableGainEur": "-0.05" }
+        },
+        "issues": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A perpetual: the collateral goes in, what is left of it comes back",
+  "about": "Two positions with 1,000 USDT of collateral each: 1,300 USDT come back from the first, 600 USDT from the second. The results are capital income; the USDT given as collateral are disposed of at market value (two-level model), unless the setting lets them leave without a sale.",
+  "rules": ["DE.20.DERIVATIVES", "DE.20.SETTLEMENT", "DE.20.LOSSES"],
+  "prices": { "USDT": { "2024-03-01": "0.92263", "2024-03-20": "0.922015", "2024-04-01": "0.92798", "2024-04-20": "0.93815" } },
+  "expect": {
+    "years": {
+      "2024": { "privateSalesEur": "10.61", "privateSalesTaxableEur": "0", "capitalIncomeEur": "-89.1", "capitalIncomeTaxableEur": "0" }
+    },
+    "sales": {
+      "derivative-loss-1": { "gainEur": "2.63", "taxableGainEur": "2.63" },
+      "derivative-loss-2": { "gainEur": "7.98", "taxableGainEur": "7.98" }
+    },
+    "balances": { "Exchange": { "EUR": "15400", "USDT": "4900" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Collateral leaves without a sale",
+      "settings": { "derivativeLossSettlement": "neutral" },
+      "expect": { "years": { "2024": { "capitalIncomeEur": "-89.1", "capitalIncomeTaxableEur": "0" } }, "issues": [] }
+    }
+  ]
+}

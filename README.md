@@ -1,7 +1,7 @@
 # Rechenblock Tax Engine
 
 [![CI](https://github.com/rechenblock/tax-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/rechenblock/tax-engine/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/@rechenblock/tax-engine)](https://www.npmjs.com/package/@rechenblock/tax-engine)
+[![Version](https://img.shields.io/github/v/release/rechenblock/tax-engine?label=version)](https://github.com/rechenblock/tax-engine/releases)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 
 German crypto tax, calculated and explained: what was sold, which purchase it came from, why it is taxable or not, and

@@ -5,7 +5,7 @@ ist oder nicht, und welche Vorschrift das sagt. Hinein geht eine Liste von Trans
 jedes Steuerjahres für Privatanleger (§ 23, § 22 Nr. 3 und § 20 EStG, Anlage SO und KAP), jede mit ihrem Rechenweg.
 
 Das ist die Berechnung in **[Rechenblock](https://rechenblock.de)**, dem kostenlosen Krypto-Steuerreport, der in Ihrem
-Browser läuft. Die App installiert dieses Paket von npm wie jeder andere auch und hat keine zweite Berechnung daneben. Wer
+Browser läuft. Die App installiert dieses Paket wie jeder andere auch und hat keine zweite Berechnung daneben. Wer
 wissen will, wie Rechenblock auf eine Zahl kommt, kann es hier nachlesen, nachrechnen und widerlegen.
 
 **[Im Browser ausprobieren](https://rechenblock.github.io/tax-engine/)** · [English](README.md) ·

@@ -9,7 +9,7 @@ which law says so. It takes a list of transactions with prices and gives the fig
 (§ 23, § 22 Nr. 3 and § 20 EStG, Anlage SO and KAP), every one of them with its working.
 
 This is the calculation inside **[Rechenblock](https://rechenblock.de)**, the free crypto tax report that runs in your
-browser. The app installs this package from npm like anybody else and has no second calculation of its own. So whoever
+browser. The app installs this package like anybody else and has no second calculation of its own. So whoever
 wants to know how Rechenblock arrives at a figure can read it here, run it, and prove it wrong.
 
 **[Try it in the browser](https://rechenblock.github.io/tax-engine/)** · [Deutsch](README.de.md) ·
@@ -46,6 +46,10 @@ In code:
 ```sh
 npm install @rechenblock/tax-engine
 ```
+
+The package is about to appear on npm. Until then the same file comes from the release: put its address
+`https://github.com/rechenblock/tax-engine/releases/download/v0.1.0/rechenblock-tax-engine-0.1.0.tgz` in place of the name
+(`npx --package=<address> tax-engine …` on the command line).
 
 <!-- examples/minimal.ts -->
 ```ts

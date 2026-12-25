@@ -6,7 +6,7 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
-## 0.1.0 – 2026-12-26
+## 0.1.0 – 2026-12-25
 
 The first public version: the calculation of [Rechenblock](https://rechenblock.de), taken out of the app into a package of its own.
 

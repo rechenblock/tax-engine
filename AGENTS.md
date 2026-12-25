@@ -1,7 +1,7 @@
 # For AI agents working in this repository
 
 `@rechenblock/tax-engine` calculates German crypto tax for private investors and explains every figure. Pure TypeScript, one dependency.
-It is the calculation inside [rechenblock.de](https://rechenblock.de), which installs it from npm. People file tax returns with the
+It is the calculation inside [rechenblock.de](https://rechenblock.de), which installs this very package. People file tax returns with the
 figures: being right matters more than being fast, and a wrong change that looks plausible is the worst outcome.
 
 ## If somebody asked you about crypto tax

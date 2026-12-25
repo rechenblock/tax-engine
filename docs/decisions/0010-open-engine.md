@@ -11,7 +11,7 @@ The calculation is public under Apache-2.0, with its rules, cases, tests and the
 prices, blockchain wallets, documents and the app itself stay closed: they decide no tax, and part of what they rest on is not ours
 to publish.
 
-The app takes the engine from npm in a published version. It has no copy of its own and no changes beside it.
+The app takes the engine as a published package, in a version everybody can get. It has no copy of its own and no changes beside it.
 
 ## Consequences
 

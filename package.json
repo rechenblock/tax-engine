@@ -77,7 +77,7 @@
     "cases": "tsx scripts/cases.ts",
     "playground": "npm run build && npm --prefix playground install && npm --prefix playground run dev",
     "playground:build": "npm run build && npm --prefix playground ci && npm --prefix playground run build",
-    "playground:check": "npm run playground:build && npm --prefix playground run check",
+    "playground:check": "npm run playground:build && npm --prefix playground run check && knip --directory playground",
     "check:package": "npm run build && publint --strict && attw --pack . --profile esm-only && knip",
     "check": "npm run typecheck && npm run lint && npm test && npm run cases -- check && npm run check:package",
     "preversion": "npm run check",

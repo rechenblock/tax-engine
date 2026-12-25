@@ -37,6 +37,8 @@ Every arrow adds steps to an explanation. At the end `checks/` and `impact/` say
 | `text/` | A whole result as Markdown |
 | `csv/`, `cases/`, `cli/` | Around the engine: the table, the test cases, the command line. Only `cli/` may touch Node. |
 
+What the parts do beyond that, and why: [modules.md](modules.md).
+
 ## Law and mechanics
 
 `engine.ts` and the mechanics know how coins move between queues. They do not know Germany. Whenever a decision is law, they ask

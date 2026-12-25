@@ -1,0 +1,153 @@
+# The parts in detail
+
+What the parts do beyond their first sentence, and why they are as they are. [architecture.md](architecture.md) is the map.
+
+## Before the run: `prepare/`
+
+**`input.ts`** makes `PreparedInput`: the transactions as the calculation sees them, without what the person left out or called spam,
+with corrected fees, types and times, without commissions a validator kept back from rewards (`withheld-fees.ts`) and without
+amounts none can have (`amounts.ts`). It remembers what it changed and puts it before every result made of such a transaction
+(`explain`). What can be applied at all is decided in `corrections.ts` (`usableOverrides`, `isPossible…`).
+
+**`transfers.ts`** finds transfers between a person's own wallets:
+
+- The same blockchain transaction hash first, whatever the clocks say; then time window and received ratio, nearest first, never two
+  different hashes. Links by hand win, rejected pairs are skipped. Deposits are kept by coin and time, so the work grows with
+  the number of transfers and not with its square.
+- What arrived may be less than what left (a network fee, down to `transferMinReceivedRatio`), or more by less than
+  `ROUNDING_EXCESS` (0.00000001: exchanges show eight decimals, a blockchain up to eighteen). The engine moves what left and lets the
+  excess join the last lot that arrived (`LotBook.grow`, no cost), so that lots and balances agree at both ends.
+- One transaction with one end on one side and several on the other (a withdrawal paying two own wallets) is linked as a whole when
+  the several together fit the one (`splitByHash`): a pair per end; the largest also carries the network fee.
+- Coins that arrive in a wallet shortly after it sold them are named in the issue (`issue.arrivedLater`), because two records' clocks
+  may differ. The order of the data is never changed by itself.
+- `findAmbiguousTransfers`: when another deposit of almost the same amount in a third wallet fits an automatic link just as well, the
+  engine asks instead of guessing. `findTransferCandidates` proposes partners for linking by hand.
+- Pairs are listed by the time of the withdrawal, ties by id: the order of the input decides nothing.
+
+**`events.ts`** builds the ordered events (a transaction, a transfer, a trade linked from two rows) and suggests what may belong
+together: money leaving one wallet while coins arrive in another, and the two halves of a delisting (`Transaction.delisting`).
+
+**`ledger.ts`** keeps running balances per wallet and coin; **`balance-checks.ts`** compares them with balances somebody stated
+(`UserOverrides.statedBalances`) or a file states (`EngineInput.fileBalances`). The tolerance is half a unit of the last digit
+given. A difference becomes a `balance-mismatch` with the moment it begins (`since`).
+
+## Queues: `lots/`
+
+**`lot-book.ts`**: first in, first out per (wallet, coin), or per coin with a pooled cost basis. Consume, move, add; no tax
+knowledge. It records the life of every lot (`EngineResult.lotHistory`: arrival, the pieces that left, `movedFrom` and `movedTo` of a
+transfer), so an application can show the way of a coin.
+
+**`loan-book.ts`**: what is owed per (wallet, coin): borrowed coins, short sales waiting for the purchase that covers them.
+
+**`positions.ts`**: `lotPositionsAt(lotHistory, timestamps)` gives amounts and cost at any past moment, replayed from the lot history
+with the lot book's own split of costs. It ends exactly at the open lots.
+
+## What happens to coins: `mechanics/`
+
+| File | Handles |
+| --- | --- |
+| `margin.ts`, `loans.ts` | Margin trades, short sales, loans and their repayment |
+| `receipts.ts`, `pool-exchange.ts` | Receipt and wrapped tokens, liquidity pools |
+| `protocols.ts` | Coins locked in a protocol. The place is a wallet of its own, `"<wallet> · DeFi: <protocol>"`; a return is looked for under its own name, then without one, then in the other places of that wallet. |
+| `token-sales.ts` | Coins paid for now and delivered later: the payment is a swap, each delivery its share of the price |
+| `forks.ts` | Hard forks: the cost of the holdings is divided at the moment of the fork (`LotBook.moveCost`); the credited rows take their part later |
+| `settled-result.ts` | Positions known only by their result: futures, prediction markets, bets |
+| `run.ts` | What a mechanic may use of the running calculation |
+
+Forced liquidations are in `engine.ts` (`trade` with `forced`: the platform's price for both sides, pledged coins first).
+Whether a type goes to a mechanic or is a plain trade is decided by the jurisdiction (`treatment.ts`).
+
+## Values: `valuation/`
+
+Euro values with their source, in this order: a value by hand, the euro side of the trade, the price book. `token-prices.ts` values
+tokens no exchange trades as the coins they give back, at rates taken from the deposits and withdrawals in the data
+(`EngineResult.tokenRates`). `price-requests.ts` says which prices a calculation needs, by a dry run.
+
+## Shares in token form: `securities.ts`
+
+`isSecurityToken(asset, settings)` is the person's answer per coin (`EngineSettings.securityTokens`), or else the list of tokens known by
+name (`knownTokenisedSecurity`). It is a fact about the coin and no law; the jurisdiction says what it means. A known one without an
+answer raises the issue `security-token` once.
+
+## Questions: `checks/`
+
+None of them changes a figure.
+
+- `rows.ts`: transactions that cannot be right as they stand: an amount none can have, a type that does not fit, a price by hand far
+  from the market
+- `links.ts`: two that may belong together
+- `balances.ts`: a stated balance that differs, money below zero
+- `questions.ts`: results that rest on a view, or on a fact only the person knows: lost coins, liquidations, prediction markets, a
+  possible business, security tokens; and trades to be reported beside the tax
+
+Each is a function of the running calculation; `execute` in `engine.ts` calls them. What comes up while a transaction is
+calculated (a missing price, a shortfall) is raised there.
+
+## What a question could change: `impact/`
+
+**`issue-impact.ts`** rates every issue by what it can do to the tax: the euro amount behind it, one effect per year and pot, and a level.
+`changes-tax`: an assumption moves a taxable amount. `may-change`: the real facts would. `unknown`: no price, or not calculated.
+`none`. Whether an amount moves what is taxable is asked from the jurisdiction (`taxEffect`), which knows the limits. A rating only
+names the parts of the result its answer changes (`PartChange`); the effects are their sums and are never written down a second time.
+
+**`result-range.ts`** brings the open issues of a year together: the lowest and the highest result other answers could give, and what
+each question adds to either end. It is made of the same parts. Each end takes the answers that move the result that way, the
+weightiest first, and a part two questions share counts once, so both ends are results that answers really give. Issues without an
+amount are listed beside it (`unrated`).
+
+## Where the money came from: `funds/`
+
+No tax law. `traceFunds(input, target)` follows one outflow back to where its money entered the data.
+
+- `pieces.ts` sees the holdings as pieces. Coins are the engine's own lots, so the trace uses the same queues as the tax; euros and
+  other money get a queue per account, built from the ledger; shortfalls become missing pieces. Coins received free of charge are
+  valued on the day they came in: their tax cost of 0 € means nothing to a bank.
+- `trace.ts` walks segments of pieces. A moved lot leads to its parent; a piece a trade brought in leads to the same share of everything
+  the trade gave, fees included; everything else is an origin: bank deposit, reward, airdrop, gift, from outside, derivative, missing.
+
+## Planning: `planning/`
+
+What if, without any effect on the calculation:
+
+- `simulateSale` adds a sale for euros, calculates again and returns the difference: the lots used, the taxable and the tax-free part, the
+  year against its limit, other years changed by losses. It rejects selling more than is held, or before the last transaction.
+- `taxFreeSchedule`: when the coins still held become tax-free. `thresholdHeadroom`: how much gain a year can still take.
+- `planLossHarvest` walks each queue, oldest first, and finds the cheapest sales whose loss reaches the jurisdiction's `lossTarget`.
+
+## Why another calculation says something else: `compare/`
+
+A table says 2,900 €, the engine 2,300 €: which of the two does what? The format of such a table and its author's method are
+unknown, so nothing of it is read. One enters figures (`OwnFigures`: the year, a coin, a month, a sale), and the engine looks for the
+difference in the method.
+
+- **Ways** (`ways.ts`): what people do differently, each as a change of the engine's *input* (other types, a setting, `EngineInput.lotOrder`,
+  transactions left out) or of how the result is read (tax-free gains counted, rewards added). So "what would it give then?" is
+  answered by the same engine, and every step from one figure to the other is exact. `lotOrder` (`lifo`, `average`) exists only for
+  this: it is no setting, and no result of it may be shown as somebody's tax.
+- **Search** (`search.ts`): every way alone, then the best together, at most three. A set is rated by how near it comes to all figures
+  (halvings of the distance, so that one mistyped figure does not decide) plus a price per reason. Two calculations with other price
+  sources never meet to the cent: a figure counts as met within 1 % of what rests on market prices in it.
+- **What it may say.** One figure is met by several ways easily. On random histories with a known difference the reason found first was
+  the right one in 86 % (one figure, same prices), 95 % (figures per coin) and 96 % (per sale); with prices up to 0.5 % off in 52, 69
+  and 72 %. In most other cases nothing was found, a wrong reason in 6 % or less (two differences at once and one figure: up to 20 %).
+  Hence `alternatives` stand beside the best, a rest stays visible, and one figure alone must be explained to 90 %.
+- What the law says about a way is `Jurisdiction.explainWay` (`de/other-ways.ts`). Average cost is not called wrong there
+  ([rules-de.md](rules-de.md)).
+
+`coinsLeftAt` compares the coins left at the end of a year and names a transaction, a wallet or the fees of exactly the difference.
+
+## Corrections: `corrections.ts`
+
+`correctionsOf(transactions, overrides)` lists each stored correction as a fact: its kind, the transactions it is about, what was said and
+why. A document or a screen only puts it into words. The list holds the corrections that count: about transactions that are there; none
+that says what the file says anyway, that the engine does not apply, or that was made for a transaction another one replaces. `FACTS` is
+typed over `keyof Required<UserOverrides>`, so a new kind does not compile until it says something about it.
+
+- *Types* are applied first (transfer matching depends on them), and only when they fit the sides of the transaction (`compatibleLabels`).
+- *A fee* is applied before transfers are matched and prices are asked, so the disposal of the fee, the balance and the amounts of the
+  transfer follow.
+- *A replacement* leaves the original out (`leftOutIds`: ignored and replaced; ask that, never `ignoredTransactionIds` alone).
+- *A trade link* joins an outgoing and an incoming transaction into one trade, dated when the coins given left: from then on the coins
+  received were owed. Both sides are valued on that day.
+- *Impossible values* (no number, below zero, a year beyond 2999) are not applied.

@@ -96,6 +96,7 @@ jobs:
       - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
           advanced-security: false
+          version: 1.33.1 # a new one can find something new: then in a pull request of its own
 
   # The one check the branch rule asks for, so that the list above can change without it.
   ok:

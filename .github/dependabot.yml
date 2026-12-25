@@ -8,6 +8,11 @@ updates:
     groups:
       tools: { dependency-type: development, update-types: [minor, patch] }
       runtime: { dependency-type: production, update-types: [minor, patch] }
+    ignore:
+      # the types of the oldest Node the package runs on: newer ones would allow what is not there
+      - { dependency-name: '@types/node', update-types: ['version-update:semver-major'] }
+      # a new compiler is taken by hand, together with typescript-eslint
+      - { dependency-name: typescript, update-types: ['version-update:semver-major'] }
     commit-message: { prefix: Dependencies }
   - package-ecosystem: github-actions
     directory: /

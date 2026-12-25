@@ -6,6 +6,10 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+- On npm: `npm install @rechenblock/tax-engine`. From this version on the workflow of this repository publishes, with a signed
+  statement of where the package comes from; the release on GitHub carries the same file and the statement.
+- No figure changes.
+
 ## 0.1.0 – 2026-12-25
 
 The first public version: the calculation of [Rechenblock](https://rechenblock.de), taken out of the app into a package of its own.

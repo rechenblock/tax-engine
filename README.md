@@ -1,7 +1,7 @@
 # Rechenblock Tax Engine
 
 [![CI](https://github.com/rechenblock/tax-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/rechenblock/tax-engine/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/github/v/release/rechenblock/tax-engine?label=version)](https://github.com/rechenblock/tax-engine/releases)
+[![npm](https://img.shields.io/npm/v/@rechenblock/tax-engine)](https://www.npmjs.com/package/@rechenblock/tax-engine)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 
 German crypto tax, calculated and explained: what was sold, which purchase it came from, why it is taxable or not, and
@@ -46,10 +46,6 @@ In code:
 ```sh
 npm install @rechenblock/tax-engine
 ```
-
-The package is about to appear on npm. Until then the same file comes from the release: put its address
-`https://github.com/rechenblock/tax-engine/releases/download/v0.1.0/rechenblock-tax-engine-0.1.0.tgz` in place of the name
-(`npx --package=<address> tax-engine …` on the command line).
 
 <!-- examples/minimal.ts -->
 ```ts

@@ -53,9 +53,7 @@ jobs:
       - name: Publish on npm
         run: |
           version="${GITHUB_REF_NAME#v}"
-          if ! npm view @rechenblock/tax-engine name >/dev/null 2>&1; then
-            echo "::warning::The package is not on npm yet: its first version is published by hand, from the file of this release"
-          elif npm view "@rechenblock/tax-engine@$version" version >/dev/null 2>&1; then
+          if npm view "@rechenblock/tax-engine@$version" version >/dev/null 2>&1; then
             echo "$version is on npm already"
           else
             npm publish "$RUNNER_TEMP"/package/*.tgz --access public --provenance

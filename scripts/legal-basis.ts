@@ -53,8 +53,8 @@ export function sourcesIn(text: string): string[] {
     });
 }
 
-/** What the template asks for in comments does not count as written. */
-const written = (body: string | null) => (body ?? '').replace(/<!--[\s\S]*?-->/g, '');
+/** What the template asks for in comments does not count as written; a comment nobody closed hides everything after it, as on GitHub. */
+const written = (body: string | null) => (body ?? '').replace(/<!--[\s\S]*?(?:-->|$)/g, '');
 
 const noFigure = (body: string) => /^\s*[-*] \[[xX]\] This changes no figure/m.test(body);
 

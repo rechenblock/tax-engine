@@ -27,6 +27,12 @@ describe('the legal basis of a pull request', () => {
     expect(request(TEMPLATE, file('src/engine.ts'), file('cases/new/case.json', 'added')).ok).toBe(false);
   });
 
+  it('does not count what a comment hides, closed or not', () => {
+    const files = [file('src/engine.ts'), file('cases/new/case.json', 'added')];
+    expect(request(`<!-- ${LAW} --> as said`, ...files).message).toContain('Missing: a link');
+    expect(request(`As said <!-- ${LAW}`, ...files).message).toContain('Missing: a link');
+  });
+
   it('believes "no figure changes" as long as the cases are untouched', () => {
     const body = TEMPLATE.replace('- [ ] This changes no figure', '- [x] This changes no figure');
     expect(body).not.toBe(TEMPLATE);

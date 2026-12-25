@@ -147,14 +147,17 @@ export function isManualEntry(tx: Pick<Transaction, 'source'>): boolean {
  * the data name has a place of its own; `no` tells apart places that would be called the same.
  */
 export function protocolWallet(wallet: WalletId, protocol?: string, no = 1): WalletId {
-  return `${wallet} · DeFi${no > 1 ? ` (${no})` : ''}${protocol ? `: ${shortAddress(protocol)}` : ''}`;
+  return `${wallet}${PLACE}${no > 1 ? ` (${no})` : ''}${protocol ? `: ${shortAddress(protocol)}` : ''}`;
 }
 
-const PROTOCOL_PLACE = / · DeFi(?: \(\d+\))?(?:: .+)?$/;
+const PLACE = ' · DeFi';
 
 /** The wallet a protocol place belongs to; any other wallet is its own. */
 export function homeWallet(wallet: WalletId): WalletId {
-  return wallet.replace(PROTOCOL_PLACE, '');
+  for (let at = wallet.indexOf(PLACE); at >= 0; at = wallet.indexOf(PLACE, at + 1)) {
+    if (/^(?: \(\d+\))?(?:: .+)?$/.test(wallet.slice(at + PLACE.length))) return wallet.slice(0, at);
+  }
+  return wallet;
 }
 
 /** A blockchain address as people compare it, "0xC364…FE88"; a name stays as it is. */

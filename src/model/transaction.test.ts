@@ -53,5 +53,7 @@ describe('the place of coins in a protocol', () => {
   it('leads back to the wallet', () => {
     for (const place of [protocolWallet('MM'), protocolWallet('MM', 'Aave'), protocolWallet('MM', 'Aave', 2), protocolWallet('MM', undefined, 2), 'MM']) expect(homeWallet(place)).toBe('MM');
     expect(homeWallet(protocolWallet('MM · DeFi', 'Aave'))).toBe('MM · DeFi');
+    expect(homeWallet('MM · DeFi stuff')).toBe('MM · DeFi stuff');
+    expect(homeWallet(protocolWallet('MM · DeFi stuff', 'Aave'))).toBe('MM · DeFi stuff');
   });
 });

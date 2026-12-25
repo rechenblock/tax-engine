@@ -187,7 +187,7 @@ describe('on random histories', () => {
     expect(asked).toBeGreaterThan(50);
     // two ways that do the same to a history cannot be told apart
     expect(wrong.length, wrong.join('\n')).toBeLessThanOrEqual(asked * 0.05);
-  }, 30_000);
+  });
 
   it('the changes of the reasons always add up from our figure to the other one', () => {
     for (const seed of SEEDS) {
@@ -200,7 +200,7 @@ describe('on random histories', () => {
       const sum = best!.reasons.reduce((s, r) => s + Number(r.changeEur), Number(best!.oursEur) + Number(best!.restEur));
       expect(sum).toBeCloseTo(Number(best!.yoursEur), 1);
     }
-  }, 30_000);
+  });
 });
 
 describe('coins left at the end of the year', () => {

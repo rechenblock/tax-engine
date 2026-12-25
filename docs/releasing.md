@@ -30,4 +30,5 @@ The tag starts [`release.yml`](../.github/workflows/release.yml): the checks aga
 from, then a release on GitHub with the same package attached. No npm password or token is kept in this
 repository. The very first version is published by hand from the file of its release, since npm trusts a workflow only for a package it knows.
 
-To check a package you have: `npm audit signatures`.
+To check a package you have: `npm audit signatures`, or for the file of a release
+`gh attestation verify <file> --repo rechenblock/tax-engine`.

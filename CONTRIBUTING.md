@@ -12,6 +12,9 @@ Thank you for looking closer. This project gets better mainly through people who
 - **A text is unclear or a translation wrong** (German, English, Russian, Turkish): change it in `src/explain/messages*.ts` or
   `src/jurisdictions/de/rules*.ts`, or open an issue.
 
+Looking for something to begin with? [These](https://github.com/rechenblock/tax-engine/labels/good%20first%20issue) are small and described in full,
+[these](https://github.com/rechenblock/tax-engine/labels/help%20wanted) need knowledge we lack.
+
 **Never your own data.** Invent the history, or disguise it ([how](docs/cases.md#from-your-own-data)). A date and an amount are enough
 to find a wallet on a public blockchain.
 

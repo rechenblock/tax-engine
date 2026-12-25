@@ -20,8 +20,11 @@ npm test                               # everything, a few seconds
 npx vitest run test/rules/gift.test.ts # one file
 npm run test:watch
 npm run test:coverage                  # with the lower limits CI holds
-npm run check                          # what CI runs
+npm run check                          # what CI runs, without the playground
 ```
+
+Once a week [`weekly.yml`](../.github/workflows/weekly.yml) runs them on macOS and on the newest Node, too, and asks every page of law the rules
+point to whether it is still there (`npm run links`).
 
 ## What a change does
 

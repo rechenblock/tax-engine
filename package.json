@@ -75,6 +75,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && markdownlint-cli2",
     "cases": "tsx scripts/cases.ts",
+    "links": "tsx scripts/links.ts",
     "playground": "npm run build && npm --prefix playground install && npm --prefix playground run dev",
     "playground:build": "npm run build && npm --prefix playground ci && npm --prefix playground run build",
     "playground:check": "npm run playground:build && npm --prefix playground run check && knip --directory playground",

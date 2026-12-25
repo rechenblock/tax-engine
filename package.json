@@ -1,6 +1,6 @@
 {
   "name": "@rechenblock/tax-engine",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "German crypto tax calculation that shows its working: FIFO lots, § 23, § 22 Nr. 3 and § 20 EStG, Anlage SO and KAP, every figure explained down to purchase, price and rule. Pure TypeScript, no I/O.",
   "keywords": [
     "crypto",

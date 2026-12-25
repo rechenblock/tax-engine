@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.1.1 – 2026-12-25
+
 - On npm: `npm install @rechenblock/tax-engine`. From this version on the workflow of this repository publishes, with a signed
   statement of where the package comes from; the release on GitHub carries the same file and the statement.
 - No figure changes.

@@ -6,7 +6,7 @@ import { disguisedCase, emptyForm, issueLink, randomFactor, type CaseText } from
 import { Dialog } from './Dialog';
 
 /** What is on the screen as a case for the repository, disguised and shown before it goes anywhere. */
-export function MakeCase({ input, outcome, version, onClose }: { input: PlaygroundInput; outcome: Outcome; version: string; onClose: () => void }) {
+export function MakeCase({ input, outcome, onClose }: { input: PlaygroundInput; outcome: Outcome; onClose: () => void }) {
   const { words } = usePage();
   const [kind, setKind] = useState<'wrong-figure' | 'case'>('wrong-figure');
   const [about, setAbout] = useState('');
@@ -22,7 +22,7 @@ export function MakeCase({ input, outcome, version, onClose }: { input: Playgrou
     }
   }, [input, outcome, factor, about]);
   const text = made && { ...made, ...edited };
-  const link = text && issueLink(kind, text, about, version);
+  const link = text && issueLink(kind, text, about);
 
   return (
     <Dialog title={words.caseTitle} onClose={onClose}>

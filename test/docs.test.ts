@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readCase } from '../scripts/case-files.js';
 import { runCase, type TaxCase } from '../src/cases/index.js';
 import { CSV_COLUMNS, PRICE_COLUMNS, readTransactions } from '../src/csv/index.js';
-import { DE_RULES, DEFAULT_SETTINGS, describeResult, type EngineSettings, type RuleDefinition } from '../src/index.js';
+import { DE_RULES, DEFAULT_SETTINGS, describeResult, ENGINE_VERSION, type EngineSettings, type RuleDefinition } from '../src/index.js';
 import { TX_LABELS } from '../src/model/index.js';
 
 /** The documents say what the code does. */
@@ -97,9 +97,10 @@ describe('what the documents show', () => {
     expect((JSON.parse(blocks('docs/cases.md', 'json')[0]!) as TaxCase).rules.every((id) => id in DE_RULES)).toBe(true);
   });
 
-  it('CHANGELOG.md, CITATION.cff and package.json name the same version', () => {
+  it('CHANGELOG.md, CITATION.cff, src/version.ts and package.json name the same version', () => {
     const { version } = JSON.parse(read('package.json')) as { version: string };
     expect(/^## (\d+\.\d+\.\d+)/m.exec(read('CHANGELOG.md'))?.[1]).toBe(version);
     expect(/^version: (.+)$/m.exec(read('CITATION.cff'))?.[1]).toBe(version);
+    expect(ENGINE_VERSION).toBe(version);
   });
 });

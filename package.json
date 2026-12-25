@@ -81,7 +81,7 @@
     "check:package": "npm run build && publint --strict && attw --pack . --profile esm-only && knip",
     "check": "npm run typecheck && npm run lint && npm test && npm run cases -- check && npm run check:package",
     "preversion": "npm run check",
-    "version": "tsx scripts/changelog.ts release && git add CHANGELOG.md CITATION.cff"
+    "version": "tsx scripts/changelog.ts release && git add CHANGELOG.md CITATION.cff src/version.ts"
   },
   "dependencies": {
     "decimal.js": "^10.6.0"

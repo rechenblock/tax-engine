@@ -3,6 +3,7 @@
  * pipeline, docs/rules-de.md the German rules, docs/integration.md how an application uses this module.
  */
 export { calculate } from './engine.js';
+export { ENGINE_VERSION } from './version.js';
 export { UNUSUAL_PRICE_MIN_EUR, UNUSUAL_PRICE_RATIO } from './checks/rows.js';
 export { combineImpacts, IMPACT_ORDER } from './impact/issue-impact.js';
 export { collectPriceRequests } from './price-requests.js';

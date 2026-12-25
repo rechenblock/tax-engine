@@ -161,7 +161,7 @@ const de: Words = {
   whatWasIt: 'Was war es?',
   asRecorded: 'wie in der Tabelle',
 
-  sales: 'Verkäufe, Tausche und ausgegebene Coins',
+  sales: 'Verkäufe, Tauschgeschäfte und ausgegebene Coins',
   incomes: 'Rewards',
   results: 'Abgerechnete Ergebnisse',
   gain: 'Gewinn',

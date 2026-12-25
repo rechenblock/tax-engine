@@ -1,4 +1,4 @@
-import { LANGUAGES, type Language } from '@rechenblock/tax-engine';
+import { ENGINE_VERSION, LANGUAGES, type Language } from '@rechenblock/tax-engine';
 import { usePage } from '../context';
 import { LANGUAGE_NAMES } from '../text';
 
@@ -64,12 +64,12 @@ export function Promo() {
   );
 }
 
-export function Footer({ version }: { version: string }) {
+export function Footer() {
   const { words } = usePage();
   return (
     <footer>
       <span>{words.noAdvice}</span>
-      <a href={`${REPOSITORY}/releases`}>{words.version(version)}</a>
+      <a href={`${REPOSITORY}/releases`}>{words.version(ENGINE_VERSION)}</a>
       <a href={`${REPOSITORY}/blob/main/LICENSE`}>Apache-2.0</a>
       <a href="https://rechenblock.de">rechenblock.de</a>
       <a href={`${import.meta.env.BASE_URL}imprint.html`}>{words.imprint}</a>

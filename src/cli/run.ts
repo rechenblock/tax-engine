@@ -8,6 +8,7 @@ import { parseDecimal, TX_LABELS } from '../model/index.js';
 import { collectPriceRequests } from '../price-requests.js';
 import { describeResult } from '../text/describe.js';
 import type { EngineInput, EngineSettings, TaxInputs, UserOverrides } from '../types.js';
+import { ENGINE_VERSION } from '../version.js';
 import { createPriceTable, type PriceTable } from '../valuation/price-table.js';
 
 /**
@@ -32,7 +33,7 @@ Options
   --short             only the totals of each year
   --json              the whole result as JSON
   --factor <number>   disguise: multiply every amount by this number, which you keep to yourself
-  -h, --help
+  -h, --help          -v, --version
 
 A file named - is read from the standard input. The table: https://github.com/rechenblock/tax-engine/blob/main/docs/csv-format.md
 The same in a browser, without installing anything: https://rechenblock.github.io/tax-engine/
@@ -63,6 +64,7 @@ const OPTIONS = {
   json: { type: 'boolean', default: false },
   factor: { type: 'string' },
   help: { type: 'boolean', short: 'h', default: false },
+  version: { type: 'boolean', short: 'v', default: false },
 } as const;
 
 /** What `--input` may hold. */
@@ -119,6 +121,7 @@ export function run(args: string[], files: Files): CommandResult {
     const { values, positionals } = parse(args);
     const language = languageOf(values.lang);
     const [first, second] = positionals;
+    if (values.version) return done(`${ENGINE_VERSION}\n`);
     if (values.help || first === undefined) return done(HELP);
     if (first === 'types') return done(types());
     if (first === 'rules') return done(rules(second, language));

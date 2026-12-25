@@ -9,6 +9,7 @@ exports[`the public names > @rechenblock/tax-engine 1`] = `
   "DE_RULE_TEXTS_RU",
   "DE_RULE_TEXTS_TR",
   "EMPTY_PRICE_BOOK",
+  "ENGINE_VERSION",
   "HOLDING_PERIOD_YEARS",
   "IMPACT_ORDER",
   "LANGUAGES",

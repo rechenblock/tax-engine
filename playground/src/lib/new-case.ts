@@ -1,4 +1,4 @@
-import type { PriceTable } from '@rechenblock/tax-engine';
+import { ENGINE_VERSION, type PriceTable } from '@rechenblock/tax-engine';
 import { figuresOf, type TaxCase } from '@rechenblock/tax-engine/cases';
 import { disguise, writeTransactions } from '@rechenblock/tax-engine/csv';
 import { calculateAll, type Outcome, type PlaygroundInput } from './calculate';
@@ -44,8 +44,8 @@ export function disguisedCase(input: PlaygroundInput, outcome: Outcome, factor: 
 }
 
 /** A GitHub form with everything filled in; undefined when it is too much for a link and has to be pasted. */
-export function issueLink(kind: 'wrong-figure' | 'case', { csv, json }: CaseText, about: string, version: string): string | undefined {
-  const fields = { template: `${kind}.yml`, [kind === 'case' ? 'about' : 'wrong']: about, transactions: csv, case: json, ...(kind === 'case' ? {} : { version }) };
+export function issueLink(kind: 'wrong-figure' | 'case', { csv, json }: CaseText, about: string): string | undefined {
+  const fields = { template: `${kind}.yml`, [kind === 'case' ? 'about' : 'wrong']: about, transactions: csv, case: json, ...(kind === 'case' ? {} : { version: ENGINE_VERSION }) };
   const link = `${ISSUES}?${new URLSearchParams(fields).toString()}`;
   return link.length > LONGEST_LINK ? undefined : link;
 }

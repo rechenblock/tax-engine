@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { run } from './run.js';
+import { ENGINE_VERSION } from '../version.js';
 
 const TABLE = 'time,wallet,type,in_amount,in_asset,out_amount,out_asset,id\n2024-01-10,A,buy,1,ETH,2200,EUR,buy\n2024-03-01,A,staking,0.1,ETH,,,reward\n2025-02-03,A,sell,3400,EUR,1,ETH,sell\n';
 const FILES: Record<string, string> = {
@@ -24,6 +25,10 @@ const cli = (...args: string[]) =>
   });
 
 describe('the command line', () => {
+  it('says its version', () => {
+    expect(cli('--version')).toMatchObject({ code: 0, out: `${ENGINE_VERSION}\n` });
+  });
+
   it('helps when asked, and when nothing is said', () => {
     expect(cli('--help')).toEqual(cli());
     expect(cli().out).toContain('rechenblock.de');

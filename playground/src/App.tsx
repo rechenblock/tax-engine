@@ -60,7 +60,7 @@ export function App() {
           <ResultColumn input={calculated} outcome={outcome} onChange={change} sample={sample} year={year} onYear={setYear} />
         </div>
       </main>
-      <Footer version={__ENGINE_VERSION__} />
+      <Footer />
       {rule && <RuleDialog key={rule} id={rule} onClose={() => setRule(undefined)} />}
     </PageContext>
   );
@@ -125,7 +125,7 @@ function ResultColumn({ input, outcome, onChange, sample, year, onYear }: Result
           </button>
         </div>
       </section>
-      {making && <MakeCase input={input} outcome={outcome} version={__ENGINE_VERSION__} onClose={() => setMaking(false)} />}
+      {making && <MakeCase input={input} outcome={outcome} onClose={() => setMaking(false)} />}
     </div>
   );
 }

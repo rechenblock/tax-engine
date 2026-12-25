@@ -40,7 +40,7 @@ export const WORDS: Record<Language, Words> = {
     otherIncome: 'Einkünfte aus Leistungen (§ 22 Nr. 3 EStG)',
     capitalIncome: 'Einkünfte aus Kapitalvermögen (§ 20 EStG)',
     formLines: 'Zeilen der Steuererklärung',
-    sales: 'Verkäufe, Tausche und ausgegebene Coins',
+    sales: 'Verkäufe, Tauschgeschäfte und ausgegebene Coins',
     income: 'Erhaltene Einkünfte',
     events: 'Ergebnisse aus Derivaten',
     issues: 'Offene Punkte',

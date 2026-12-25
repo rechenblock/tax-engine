@@ -127,7 +127,7 @@ const overrides: UserOverrides = {
 - **Do not recalculate a figure.** If you need a sum the result does not have, use `Decimal` on its strings, and tell us: perhaps it
   belongs into the result.
 - **Versions.** Pin one exactly. A minor version can change figures; the changelog says so under "Figures"
-  ([releasing.md](releasing.md)). Keep the version next to every result you store.
+  ([releasing.md](releasing.md)). Keep the version (`ENGINE_VERSION`) next to every result you store.
 - **Say what it is.** The engine is no tax advice, and an application built on it is not either. In Germany advising individuals on
   their taxes is reserved to certain professions (StBerG); calculating and explaining is not advice, recommending what somebody
   should do may be.

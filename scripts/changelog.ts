@@ -2,7 +2,7 @@
  * CHANGELOG.md for a release:
  *
  *   node scripts/changelog.ts release         what is under "Unreleased" gets the version of package.json and today's date,
- *                                              CITATION.cff as well (npm version runs this)
+ *                                              CITATION.cff and src/version.ts as well (npm version runs this)
  *   node scripts/changelog.ts notes 1.2.3     the text of one version, for the release on GitHub
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -36,6 +36,7 @@ if (process.argv[1]?.endsWith('changelog.ts')) {
     writeFileSync(at('CHANGELOG.md'), released(changelog, version, date));
     const citation = readFileSync(at('CITATION.cff'), 'utf8');
     writeFileSync(at('CITATION.cff'), citation.replace(/^version: .*$/m, `version: ${version}`).replace(/^date-released: .*$/m, `date-released: ${date}`));
+    writeFileSync(at('src/version.ts'), readFileSync(at('src/version.ts'), 'utf8').replace(/ENGINE_VERSION = '[^']*'/, `ENGINE_VERSION = '${version}'`));
   } else {
     console.error('release, or notes <version>');
     process.exit(1);

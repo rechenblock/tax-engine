@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.3.0 – 2026-12-26
+
 ### Figures
 
 - A short sale closed before the move to Germany (`residentSince`) no longer counts as taxable in its own figures (`taxableGainEur`) and

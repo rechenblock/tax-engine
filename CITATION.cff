@@ -12,6 +12,6 @@ abstract: >-
 repository-code: https://github.com/rechenblock/tax-engine
 url: https://rechenblock.de
 license: Apache-2.0
-version: 0.1.1
-date-released: 2026-12-25
+version: 0.2.0
+date-released: 2026-12-26
 keywords: [crypto, tax, Germany, EStG, FIFO]

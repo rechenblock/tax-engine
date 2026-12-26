@@ -6,14 +6,17 @@ A wrong figure in a tax return costs somebody money or trouble, so several indep
 | --- | --- | --- |
 | Cases | [`cases/`](../cases/README.md), run by `test/cases.test.ts` | Whole histories with figures worked out by hand; every rule has one, or a reason why it cannot |
 | Tests of rules and parts | `test/rules/`, `src/**/*.test.ts` | One rule or one function each, limits and odd input included |
-| A second calculation | `test/properties/reference.test.ts` | The same tax calculated again by code that shares nothing with the engine, on random histories: every sale, every year and every coin left agree to the cent. A mistake would have to be made twice. |
+| A second calculation | `test/properties/reference.test.ts` | The same tax calculated again by code that shares nothing with the engine, on random histories: every sale, every year and every coin left agree to the cent. Ordinary trades, and what is harder: loans, margin, derivatives, forced liquidations, tokens for coins, pools, protocols, under every view of the settings. A mistake would have to be made twice. |
+| A second calculation of the years | `test/properties/years.test.ts` | Limits, losses carried back and forward, the allowance, one person and two assessed together: again from the text of the law alone, for random results around the limits |
 | Properties | `test/properties/invariants.test.ts` | What must be true of any history: a year is the sum of its sales, the coins left are the balance, the order of the input does not matter, a transfer to oneself changes nothing, twice the amounts give twice the gains |
 | Purity | ESLint, `test/purity.test.ts` | No clock, no chance, no network; the same bytes every time |
 | Languages | `test/languages.test.ts` | Every sentence the cases produce, in every language, without holes |
 | Public names | `test/public-api.test.ts` | What other programs import does not disappear unnoticed |
 | Documents | `test/docs.test.ts` | Settings, types, rules and columns in the documents are those of the code; the examples run; links lead somewhere |
 
-The random histories are made from fixed seeds: a failure repeats, and its message names the seed.
+The random histories are made from fixed seeds: a failure repeats, and its message names the seed. After a change of `src/mechanics/`
+let the second calculation run on more of them once (`SEEDS` in `reference.test.ts`): some mix-ups take a thousand histories to happen.
+When the two disagree, either may be wrong; the rules decide, not the engine.
 
 ```sh
 npm test                               # everything, a few seconds

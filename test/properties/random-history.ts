@@ -43,7 +43,13 @@ export function random(seed: number): () => number {
 /** Euro price of a coin: a smooth curve, to the cent. */
 export function priceOf(asset: string, at: number): Decimal {
   const days = (at - START) / DAY;
-  const base = asset === 'BTC' ? 30000 : asset === 'ETH' ? 2000 : 300;
+  if (asset === 'EUR') return new Decimal(1);
+  // money and what follows it moves little
+  if (asset === 'USD' || asset === 'USDT') return new Decimal(0.9 + 0.05 * Math.sin(days / 110) + (asset === 'USDT' ? 0.004 * Math.sin(days / 7) : 0)).toDecimalPlaces(5);
+  // tokens for coins, and shares of a pool
+  if (asset === 'WETH' || asset === 'AETH') return priceOf('ETH', at);
+  if (asset === 'CUSDT') return priceOf('USDT', at).times(0.02);
+  const base = asset === 'BTC' ? 30000 : asset === 'ETH' ? 2000 : asset === 'LP' ? 100 : 300;
   return new Decimal(base * (1 + 0.6 * Math.sin(days / 97) + 0.2 * Math.sin(days / 13))).toDecimalPlaces(2);
 }
 

@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest';
+import { calculate } from '../../src/engine.js';
+import { assessJointly, personFigures } from '../../src/jurisdictions/de/joint.js';
+import { Decimal, type Transaction } from '../../src/model/index.js';
+import type { EngineResult, TaxInputs, TaxYearInput } from '../../src/types.js';
+import { prices, tx } from '../helpers.js';
+import { random } from './random-history.js';
+import { taxedYears, type PersonResults, type YearResults } from './reference-years.js';
+
+/*
+ * What is taxable of each year, against a second calculation (reference-years.ts): random results around the limits,
+ * years without any, figures entered by the user, losses that go back and forward, a notice of the tax office, one
+ * person or two assessed together from some year on. The transactions are as plain as they can be: what matters here
+ * is what comes after the sales.
+ */
+
+const FIRST = 2019;
+const LAST = 2026;
+const SEEDS = Array.from({ length: 300 }, (_, i) => 77 + i * 6151);
+
+interface Person {
+  transactions: Transaction[];
+  inputs: TaxInputs;
+  /** What the years come to, for the second calculation. */
+  results: PersonResults;
+}
+
+function person(seed: number): Person {
+  const rnd = random(seed);
+  const pick = <T,>(xs: readonly T[]): T => xs[Math.floor(rnd() * xs.length)]!;
+  const cents = (max: number) => new Decimal(rnd() * max).toDecimalPlaces(2);
+  /** Amounts at a limit, one cent beside it, or anywhere. */
+  const around = (limits: number[], max: number) => (rnd() < 0.5 ? new Decimal(pick(limits)).plus(pick(['-0.01', '0', '0.01'])) : cents(max));
+  const signed = (limits: number[], max: number) => {
+    const op = rnd();
+    return op < 0.15 ? new Decimal(0) : op < 0.5 ? around(limits, max).negated() : around(limits, max);
+  };
+  /** `x` as two parts, the second entered by the user. */
+  const split = (x: Decimal): [Decimal, Decimal | undefined] => {
+    if (rnd() < 0.6) return [x, undefined];
+    const own = signed([1000], 3000);
+    return [own, x.minus(own)];
+  };
+
+  const transactions: Transaction[] = [];
+  const years: Record<number, TaxYearInput> = {};
+  const results: YearResults[] = [];
+  for (let year = FIRST; year <= LAST; year++) {
+    if (rnd() < 0.2) continue;
+    const input: TaxYearInput = {};
+    const [sales, otherSales] = split(signed([600, 1000, 2000], 6000));
+    const [income, otherIncome] = split(around([256], 700));
+    const [capital, otherCapital] = split(signed([801, 1000, 1602, 2000], 5000));
+    if (!sales.isZero()) {
+      const cost = sales.isNegative() ? sales.negated().plus(500) : new Decimal(500);
+      transactions.push(tx(`${year}-03-01`, 'Exchange', 'trade', { out: `${cost.toFixed()} EUR`, in: '1 ETH' }));
+      transactions.push(tx(`${year}-05-01`, 'Exchange', 'trade', { out: '1 ETH', in: `${cost.plus(sales).toFixed()} EUR` }));
+    }
+    if (otherSales) input.otherPrivateSalesEur = otherSales.toFixed();
+    // a reward cannot be negative: what is missing are costs
+    const reward = Decimal.max(0, income);
+    if (reward.greaterThan(0)) transactions.push(tx(`${year}-06-01`, 'Wallet', 'staking', { in: `${reward.toFixed()} SOL` }));
+    const rest = income.plus(otherIncome ?? 0).minus(reward);
+    const costs = rnd() < 0.3 ? cents(200) : new Decimal(0);
+    if (rest.plus(costs).greaterThan(0)) input.otherServicesIncomeEur = rest.plus(costs).toFixed();
+    const allCosts = rest.plus(costs).isNegative() ? rest.negated() : costs;
+    if (allCosts.greaterThan(0)) input.servicesCostsEur = allCosts.toFixed();
+    if (!capital.isZero()) {
+      const amount = `${capital.abs().toFixed()} EUR`;
+      transactions.push(capital.isNegative() ? tx(`${year}-07-01`, 'Broker', 'derivative-loss', { out: amount }) : tx(`${year}-07-01`, 'Broker', 'derivative-profit', { in: amount }));
+    }
+    if (otherCapital) input.otherCapitalIncomeEur = otherCapital.toFixed();
+    if (rnd() < 0.2) input.waiveLossCarryBack = true;
+    years[year] = input;
+    results.push({
+      year,
+      sales: sales.plus(otherSales ?? 0),
+      waived: input.waiveLossCarryBack === true,
+      income: income.plus(otherIncome ?? 0),
+      capital: capital.plus(otherCapital ?? 0),
+    });
+  }
+  const notice = rnd() < 0.3 ? { year: FIRST - 1 + Math.floor(rnd() * 7), amount: cents(4000) } : undefined;
+  return {
+    transactions,
+    inputs: { years, ...(notice ? { lossCarryForward: { year: notice.year, amountEur: notice.amount.toFixed() } } : {}) },
+    results: { years: results, ...(notice ? { notice } : {}) },
+  };
+}
+
+const euro = prices(Array.from({ length: LAST - FIRST + 1 }, (_, i) => ({ asset: 'SOL', date: `${FIRST + i}-06-01`, eur: '1' })));
+const calculated = (p: Person): EngineResult => calculate({ transactions: p.transactions, prices: euro, taxInputs: p.inputs });
+/** A year in which nothing happened is in no result. */
+const isEmpty = (y: YearResults) => y.sales.isZero() && y.income.isZero() && y.capital.isZero();
+const show = (figures: Record<string, Decimal | string>) => Object.entries(figures).map(([k, v]) => `${k} ${new Decimal(v).toFixed()}`).join(', ');
+
+describe('what is taxable of every year, calculated twice', () => {
+  it('the random years hold what they are made for', () => {
+    const results = SEEDS.map((seed) => calculated(person(seed)));
+    const count = (f: (y: EngineResult['years'][number]) => boolean) => results.flatMap((r) => r.years).filter(f).length;
+    expect(count((y) => y.privateSales.totalNetEur === '1000' || y.privateSales.totalNetEur === '600')).toBeGreaterThan(20);
+    expect(count((y) => y.privateSales.freigrenze.belowLimit && y.privateSales.losses.broughtForwardEur !== '0')).toBeGreaterThan(50);
+    expect(count((y) => y.privateSales.losses.carriedBackInEur !== '0')).toBeGreaterThan(50);
+    expect(count((y) => y.privateSales.losses.usedEur !== '0')).toBeGreaterThan(50);
+    expect(count((y) => y.otherIncome.netEur === '256')).toBeGreaterThan(20);
+    expect(count((y) => y.capitalIncome.lossUsedEur !== '0')).toBeGreaterThan(50);
+  });
+
+  it('for one person', () => {
+    const differences: string[] = [];
+    for (const seed of SEEDS) {
+      const p = person(seed);
+      const result = calculated(p);
+      const [reference] = taxedYears([p.results]);
+      for (const r of reference!) {
+        const y = result.years.find((x) => x.year === r.year);
+        if (!y) {
+          if (!isEmpty(p.results.years.find((x) => x.year === r.year)!)) differences.push(`seed ${seed} ${r.year}: no such year`);
+          continue;
+        }
+        const engine = show({
+          sales: y.privateSales.losses.taxableEur,
+          salesLossLeft: y.privateSales.losses.remainingEur,
+          income: y.otherIncome.freigrenze.taxableEur,
+          capital: y.capitalIncome.taxableEur,
+          capitalLossLeft: y.capitalIncome.lossRemainingEur,
+          allowance: y.capitalIncome.allowanceUsedEur,
+        });
+        const { year: _, ...figures } = r;
+        if (engine !== show(figures)) differences.push(`seed ${seed} ${r.year}\n  engine    ${engine}\n  reference ${show(figures)}`);
+      }
+    }
+    expect(differences.slice(0, 5).join('\n')).toBe('');
+  });
+
+  it('for two assessed together, from the first year on or from a later one', () => {
+    const differences: string[] = [];
+    for (const seed of SEEDS) {
+      const [a, b] = [person(seed), person(seed + 1)];
+      const from = seed % 3 === 0 ? FIRST : FIRST + (seed % (LAST - FIRST));
+      const years = assessJointly({ name: 'Alex', figures: personFigures(calculated(a)) }, { name: 'Kim', figures: personFigures(calculated(b)) }, { from });
+      const both = taxedYears([a.results, b.results], from);
+      for (const y of years) {
+        (['a', 'b'] as const).forEach((who, i) => {
+          const r = both[i]!.find((x) => x.year === y.year);
+          if (!r) return;
+          const engine = show({
+            sales: y.sales[who].taxableEur,
+            salesLossLeft: y.sales[who].remainingEur,
+            income: y.income[who].taxableEur,
+            capital: y.capital[who].taxableEur,
+            capitalLossLeft: y.capital[who].remainingEur,
+            allowance: y.capital[who].allowanceEur,
+          });
+          const { year: _, ...figures } = r;
+          if (engine !== show(figures)) differences.push(`seed ${seed} from ${from}, ${y.year} ${who}\n  engine    ${engine}\n  reference ${show(figures)}`);
+        });
+      }
+    }
+    expect(differences.slice(0, 5).join('\n')).toBe('');
+  });
+});

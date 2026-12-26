@@ -1,0 +1,16 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Short sales before and after moving to Germany",
+  "about": "Resident since 1 July 2024. Borrowed ether sold in April and bought back three weeks later gained 400 €: no German income, whoever lent the coins. The same in August is a private sale without a holding period: 3,200 − 2,000 = 1,200 €.",
+  "rules": ["DE.RESIDENCE", "DE.23.SHORT_SALE"],
+  "settings": { "residentSince": "2024-07-01" },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "1200", "privateSalesTaxableEur": "1200", "taxFreeGainEur": "0" } },
+    "sales": {
+      "short-abroad": { "gainEur": "400", "taxableGainEur": "0" },
+      "short-here": { "gainEur": "1200", "taxableGainEur": "1200" }
+    },
+    "balances": { "Margin account": { "EUR": "11600" } },
+    "issues": []
+  }
+}

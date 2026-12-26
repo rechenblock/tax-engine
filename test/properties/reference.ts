@@ -520,6 +520,7 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
         payFee(t, t.fee!);
         return;
       case 'gift-out':
+      case 'redeemed':
         take(t.wallet, outgoing!.asset, out!);
         return;
       case 'lost':

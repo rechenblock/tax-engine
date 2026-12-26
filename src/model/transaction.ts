@@ -67,6 +67,7 @@ export const TX_LABELS = {
   payment: { direction: 'out', description: 'Paid for goods or services with crypto.' },
   fee: { direction: 'out', description: 'Standalone network or platform fee.' },
   'gift-out': { direction: 'out', description: 'Gave assets away as a gift.' },
+  redeemed: { direction: 'out', description: 'Gave a utility token back for the product or service it was issued for (spent as money: a payment).' },
   lost: { direction: 'out', description: 'Assets lost (forgotten keys, theft, scam, …).' },
   'loan-repaid': { direction: 'out', description: 'Paid back borrowed assets (with interest, if more than was borrowed).' },
   'defi-deposit': { direction: 'out', description: 'Coins locked in a protocol (staking, lending, pool) that gives no token for them. They stay yours.' },

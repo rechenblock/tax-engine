@@ -717,6 +717,8 @@ export interface NeutralEvent {
     | 'hard-fork'
     | 'gift-in'
     | 'gift-out'
+    /** Utility tokens given back for the product or service they were issued for. */
+    | 'redeemed'
     | 'lost'
     | 'unmatched-withdrawal'
     | 'unmatched-deposit'

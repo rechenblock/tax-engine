@@ -1,0 +1,31 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Utility tokens redeemed for what they were issued for",
+  "about": "A concert hall issues tokens, each good for one evening. 100 are bought for 10 € each, 100 more for 20 € each. 120 are given back at the door within the year: no sale (BMF, Rz. 79), so their cost of 1,000 + 400 = 1,400 € leaves without a gain, though a token is worth 30 € by then. The 80 left are sold for 3,200 €: 3,200 − 1,600 = 1,600 €. Had the tokens been spent as money, say on a meal somewhere else, that would be a sale at their value (Rz. 80): 120 × 30 − 1,400 = 2,200 € more.",
+  "rules": ["DE.UTILITY_TOKEN", "DE.23.FIFO_PER_WALLET"],
+  "prices": { "HALL": { "2024-06-01": "30" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "1600", "privateSalesTaxableEur": "1600", "taxFreeGainEur": "0" } },
+    "sales": { "sell": { "gainEur": "1600", "taxableGainEur": "1600", "lots": [{ "amount": "80", "acquired": "2024-03-01" }] } },
+    "balances": { "Wallet": { "EUR": "5200" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Spent as money",
+      "overrides": { "labels": { "redeem": "payment" } },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "3800", "privateSalesTaxableEur": "3800" } },
+        "sales": {
+          "redeem": {
+            "gainEur": "2200",
+            "taxableGainEur": "2200",
+            "lots": [{ "amount": "100", "acquired": "2024-02-01" }, { "amount": "20", "acquired": "2024-03-01" }]
+          },
+          "sell": { "gainEur": "1600" }
+        },
+        "issues": []
+      }
+    }
+  ]
+}

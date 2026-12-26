@@ -64,6 +64,7 @@ export const TX_LABEL_NAMES_EN: Record<TxLabel, string> = {
   'payment': 'Payment (spent)',
   'fee': 'Fee',
   'gift-out': 'Gift given',
+  'redeemed': 'Utility token redeemed',
   'lost': 'Lost / stolen',
   'loan-received': 'Loan received',
   'loan-repaid': 'Loan repaid',
@@ -377,6 +378,10 @@ export const en = {
     `Fee of ${f.amount(p.amount)} left “${p.wallet}” without being treated as a sale (setting).`,
   'neutral.giftOut': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `Gave away ${f.amount(p.amount)} from “${p.wallet}”. A gift is not a sale.`,
+  'neutral.redeemed': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
+    `Redeemed ${f.amount(p.amount)} from “${p.wallet}” for the product or service the token was issued for. That is not a sale, so there is neither a gain nor a loss.`,
+  'neutral.redeemedBasis': () =>
+    'This rests on the type chosen for this transaction: the issuer promised exactly this product or service for the token. Spending a token as a means of payment or exchanging it for another coin is a sale.',
   'neutral.lost': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `Lost ${f.amount(p.amount)} from “${p.wallet}”. Not a sale, so no deductible loss (prevailing view).`,
   'issue.lostCoins': (p: { amount: AssetAmount; wallet: string; date: LocalDate; inPeriod: AssetAmount; costEur: string }, f: Formatter) =>
@@ -996,6 +1001,8 @@ export const en = {
     `Taxable together: ${p.nameA} ${f.eur(p.a)} + ${p.nameB} ${f.eur(p.b)} = ${f.eur(p.total)}.`,
   'joint.remaining': (p: { name: string; year: number; amount: string }, f: Formatter) =>
     `${p.name}: loss carry-forward at 31.12.${p.year} ${f.eur(p.amount)}. The tax office records it for each spouse separately.`,
+  'joint.restDivided': () =>
+    'Both spouses had losses, and a part of them is left. At each step this calculation uses each spouse’s own losses before the other’s. How the rest is divided between the two is for the tax office to decide: the amounts in its notices (Verlustfeststellungsbescheid) count.',
   'joint.capitalOwn': (p: { name: string; crypto: string; other: string; total: string }, f: Formatter) =>
     p.other === '0' ? `${p.name}: capital income ${f.eur(p.total)}.` : `${p.name}: capital income ${f.eur(p.crypto)} from the data and ${f.eur(p.other)} entered by hand = ${f.eur(p.total)}.`,
   'joint.allowance': (p: { limit: string; nameA: string; a: string; nameB: string; b: string }, f: Formatter) =>

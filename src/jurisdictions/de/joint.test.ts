@@ -87,6 +87,20 @@ describe('spouses assessed together: private sales (BMF 05.10.2000, Rz. 41, 42)'
     expect(of(years, 2024).sales).toMatchObject({ taxableEur: '1000', a: { ownLossesEur: '1000', spouseLossesEur: '3000' } });
   });
 
+  it('says that the notices decide how the rest of both losses is divided, and only then', () => {
+    const said = (years: JointYear[], year: number) => of(years, year).sales.explanation.some((s) => s.message.key === 'joint.restDivided');
+    const carried = (amountEur: string) => ({ lossCarryForward: { year: 2023, amountEur } });
+    // 300,000 € of gains, 500,000 € of losses from both
+    expect(said(joint([y(2024, { sales: 250_000 })], [y(2024, { sales: 50_000 })], undefined, { a: carried('50000'), b: carried('450000') }), 2024)).toBe(true);
+    // both lose, and a part goes back to the one gain of the year before
+    expect(said(joint([y(2023, { sales: 2000 }), y(2024, { sales: -1000 })], [y(2023), y(2024, { sales: -3000 })]), 2024)).toBe(true);
+    // the losses of one only: the rest is theirs
+    expect(said(joint([y(2024, { sales: 3000 })], [y(2024, { sales: -5000 })]), 2024)).toBe(false);
+    // nothing used, or nothing left: nothing to divide
+    expect(said(joint([y(2024, { sales: -1000 })], [y(2024, { sales: -3000 })]), 2024)).toBe(false);
+    expect(said(joint([y(2024, { sales: 9000 })], [y(2024)], undefined, { a: carried('1000'), b: carried('2000') }), 2024)).toBe(false);
+  });
+
   it('no loss is lost or used twice', () => {
     let seed = 7;
     const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;

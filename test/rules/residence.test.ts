@@ -46,6 +46,23 @@ describe('moving to Germany', () => {
     expect(y.beforeResidence!.explanation[1]!.message.key).toBe('report.beforeResidenceEarlier');
   });
 
+  it('counts a short sale before the day as little as any other sale, also while it is open', () => {
+    const history = [
+      tx('2024-01-10', 'Margin', 'non-taxable-in', { in: '10000 EUR' }),
+      tx('2024-04-01', 'Margin', 'margin-trade', { in: '3000 EUR', out: '1 ETH' }),
+      tx('2024-04-20', 'Margin', 'margin-trade', { in: '1 ETH', out: '2600 EUR' }),
+      tx('2024-06-01', 'Margin', 'margin-trade', { in: '3100 EUR', out: '1 ETH' }),
+    ];
+    const [closed, open] = calculate({ transactions: history, prices: prices([]), settings: { residentSince: '2024-07-01' } }).disposals;
+    expect(closed).toMatchObject({ gainEur: '400', taxableGainEur: '0', outsideLiability: true });
+    expect(closed!.matches).toMatchObject([{ short: 'covered', taxable: false, holding: { rule: 'DE.RESIDENCE', message: { key: 'holding.beforeResidence' } } }]);
+    expect(open!.matches).toMatchObject([{ short: 'open', taxable: false }]);
+    // the day of the sale counts: moved before it, it is taxable without a holding period
+    const here = calculate({ transactions: history, prices: prices([]), settings: { residentSince: '2024-04-01' } }).disposals[0]!;
+    expect(here).toMatchObject({ gainEur: '400', taxableGainEur: '400' });
+    expect(here.matches[0]!.holding.message.key).toBe('holding.short');
+  });
+
   it('changes nothing without the day', () => {
     const y = run().years.find((r) => r.year === 2024)!;
     expect(y.privateSales.netEur).toBe('10000');

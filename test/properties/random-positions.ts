@@ -94,7 +94,7 @@ export function positions(seed: number): Transaction[] {
     else if (op < 0.65) sellSome(wallet, coin);
     else if (op < 0.8) swapSome(wallet, coin, pick(coins.filter((c) => c !== coin)));
     else if (op < 0.85 && has(wallet, coin)) add(wallet, 'fee', { fee: [balances.of(wallet, coin).times('0.001').toDecimalPlaces(8), coin] });
-    else if (op < 0.9 && has(wallet, coin)) add(wallet, pick(['payment', 'gift-out', 'lost'] as const), { out: [down(balances.of(wallet, coin).times('0.05')), coin] });
+    else if (op < 0.9 && has(wallet, coin)) add(wallet, pick(['payment', 'gift-out', 'redeemed', 'lost'] as const), { out: [down(balances.of(wallet, coin).times('0.05')), coin] });
     else add(wallet, pick(['cashback', 'staking', 'airdrop', 'salary', 'bounty'] as const), { in: [amountFor(between(5, 400), coin), coin] });
   };
 

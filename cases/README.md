@@ -2,7 +2,7 @@
 
 # Cases
 
-76 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
+78 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
 
 | Case | Shows |
 | --- | --- |
@@ -67,6 +67,7 @@
 | [same-coin-on-both-sides](same-coin-on-both-sides/explained.md) | 1 BTC for 0.999 BTC is no swap |
 | [savings-plan](savings-plan/explained.md) | Forty weekly purchases, one sale |
 | [share-as-a-token](share-as-a-token/explained.md) | A tracker certificate on a share, traded as a token |
+| [short-sale-before-the-move](short-sale-before-the-move/explained.md) | Short sales before and after moving to Germany |
 | [short-sale-still-open](short-sale-still-open/explained.md) | Borrowed coins sold and not replaced yet |
 | [small-daily-rewards](small-daily-rewards/explained.md) | Ten days of small rewards |
 | [sold-at-a-loss-and-bought-back](sold-at-a-loss-and-bought-back/explained.md) | A loss realised, the coin bought back at once |
@@ -80,6 +81,7 @@
 | [transfer-keeps-purchase-dates](transfer-keeps-purchase-dates/explained.md) | Coins moved to another wallet keep their purchase date |
 | [transfer-that-lost-five-percent](transfer-that-lost-five-percent/explained.md) | Less arrives than a network fee explains |
 | [two-protocols-by-name](two-protocols-by-name/explained.md) | Two protocols, each returns its own coins |
+| [utility-token-redeemed](utility-token-redeemed/explained.md) | Utility tokens redeemed for what they were issued for |
 | [wrapped-token-bought-and-unwrapped](wrapped-token-bought-and-unwrapped/explained.md) | A wrapped token bought, unwrapped and wrapped again |
 | [years-around-the-old-limits](years-around-the-old-limits/explained.md) | Four years below, at and above 600 € and 256 € |
 
@@ -89,7 +91,7 @@
 | --- | --- | --- |
 | `DE.23.DISPOSAL` | Private sale (§ 23 EStG) | [swaps-and-their-fees](swaps-and-their-fees/explained.md) |
 | `DE.23.SWAP` | Crypto-to-crypto swap | [a-price-nobody-has](a-price-nobody-has/explained.md), [nft-paid-with-ether](nft-paid-with-ether/explained.md), [ruling-bitcoin-ether-monero](ruling-bitcoin-ether-monero/explained.md), [same-coin-on-both-sides](same-coin-on-both-sides/explained.md), [swaps-and-their-fees](swaps-and-their-fees/explained.md) |
-| `DE.23.FIFO_PER_WALLET` | First in, first out — per wallet | [coins-locked-in-a-protocol](coins-locked-in-a-protocol/explained.md), [fifo-across-two-years](fifo-across-two-years/explained.md), [gift-sent-and-coins-lost](gift-sent-and-coins-lost/explained.md), [gift-with-the-givers-purchase](gift-with-the-givers-purchase/explained.md), [letter-change-of-a-bitcoin-payment](letter-change-of-a-bitcoin-payment/explained.md), [margin-long](margin-long/explained.md), [one-queue-per-wallet](one-queue-per-wallet/explained.md), [savings-plan](savings-plan/explained.md), [transfer-keeps-purchase-dates](transfer-keeps-purchase-dates/explained.md) |
+| `DE.23.FIFO_PER_WALLET` | First in, first out — per wallet | [coins-locked-in-a-protocol](coins-locked-in-a-protocol/explained.md), [fifo-across-two-years](fifo-across-two-years/explained.md), [gift-sent-and-coins-lost](gift-sent-and-coins-lost/explained.md), [gift-with-the-givers-purchase](gift-with-the-givers-purchase/explained.md), [letter-change-of-a-bitcoin-payment](letter-change-of-a-bitcoin-payment/explained.md), [margin-long](margin-long/explained.md), [one-queue-per-wallet](one-queue-per-wallet/explained.md), [savings-plan](savings-plan/explained.md), [transfer-keeps-purchase-dates](transfer-keeps-purchase-dates/explained.md), [utility-token-redeemed](utility-token-redeemed/explained.md) |
 | `DE.23.HOLDING_PERIOD` | One-year holding period | [fifo-across-two-years](fifo-across-two-years/explained.md), [last-day-of-the-holding-period](last-day-of-the-holding-period/explained.md), [letter-change-of-a-bitcoin-payment](letter-change-of-a-bitcoin-payment/explained.md), [loan-repaid-with-the-same-coins](loan-repaid-with-the-same-coins/explained.md), [losses-within-and-after-a-year](losses-within-and-after-a-year/explained.md), [moved-to-germany](moved-to-germany/explained.md), [planned-reform-of-2027](planned-reform-of-2027/explained.md), [ruling-bitcoin-ether-monero](ruling-bitcoin-ether-monero/explained.md), [savings-plan](savings-plan/explained.md), [sold-at-a-loss-and-bought-back](sold-at-a-loss-and-bought-back/explained.md), [wrapped-token-bought-and-unwrapped](wrapped-token-bought-and-unwrapped/explained.md) |
 | `DE.23.GAIN` | Gain = sale price − purchase cost − selling costs | [billions-of-a-cheap-coin](billions-of-a-cheap-coin/explained.md), [fifo-across-two-years](fifo-across-two-years/explained.md), [ruling-bitcoin-ether-monero](ruling-bitcoin-ether-monero/explained.md), [ruling-sold-and-bought-back-the-same-day](ruling-sold-and-bought-back-the-same-day/explained.md) |
 | `DE.23.FEES` | Trading fees | [fifo-across-two-years](fifo-across-two-years/explained.md), [network-fee-of-a-reward](network-fee-of-a-reward/explained.md) |
@@ -112,8 +114,9 @@
 | `DE.AIRDROP` | Airdrops | [airdrop-for-a-service](airdrop-for-a-service/explained.md), [airdrop-without-a-service](airdrop-without-a-service/explained.md), [network-fee-of-a-reward](network-fee-of-a-reward/explained.md) |
 | `DE.HARD_FORK` | Hard forks | [hard-fork-divides-the-cost](hard-fork-divides-the-cost/explained.md) |
 | `DE.GIFT` | Gifts | [gift-sent-and-coins-lost](gift-sent-and-coins-lost/explained.md), [gift-with-the-givers-purchase](gift-with-the-givers-purchase/explained.md), [gift-without-its-history](gift-without-its-history/explained.md) |
-| `DE.RESIDENCE` | Moving to Germany | [moved-to-germany](moved-to-germany/explained.md) |
+| `DE.RESIDENCE` | Moving to Germany | [moved-to-germany](moved-to-germany/explained.md), [short-sale-before-the-move](short-sale-before-the-move/explained.md) |
 | `DE.23.LIQUIDATION` | Forced liquidation of collateral | [forced-liquidation](forced-liquidation/explained.md) |
+| `DE.UTILITY_TOKEN` | Utility tokens redeemed | [utility-token-redeemed](utility-token-redeemed/explained.md) |
 | `DE.LOST` | Lost or stolen coins, insolvency, worthless tokens | [gift-sent-and-coins-lost](gift-sent-and-coins-lost/explained.md), [lost-coins-within-a-year](lost-coins-within-a-year/explained.md) |
 | `DE.PREDICTION` | Prediction markets | [prediction-market](prediction-market/explained.md) |
 | `DE.PAY` | Paid in crypto for work (wages, invoices) | [paid-in-coins-for-work](paid-in-coins-for-work/explained.md) |
@@ -122,7 +125,7 @@
 | `DE.UNKNOWN_DEPOSIT` | Deposits of unknown origin | [deposit-of-unknown-origin](deposit-of-unknown-origin/explained.md) |
 | `DE.MISSING_HISTORY` | Sold more than known holdings | [sale-recorded-before-its-purchase](sale-recorded-before-its-purchase/explained.md), [sold-without-a-purchase](sold-without-a-purchase/explained.md) |
 | `DE.23.MARGIN` | Margin trades with real coins | [margin-long](margin-long/explained.md), [margin-short](margin-short/explained.md) |
-| `DE.23.SHORT_SALE` | Sold before bought (short sale) | [loan-sold-and-bought-back](loan-sold-and-bought-back/explained.md), [margin-short](margin-short/explained.md), [short-sale-still-open](short-sale-still-open/explained.md) |
+| `DE.23.SHORT_SALE` | Sold before bought (short sale) | [loan-sold-and-bought-back](loan-sold-and-bought-back/explained.md), [margin-short](margin-short/explained.md), [short-sale-before-the-move](short-sale-before-the-move/explained.md), [short-sale-still-open](short-sale-still-open/explained.md) |
 | `DE.LOAN` | Crypto loans: borrowing and paying back | [forced-liquidation](forced-liquidation/explained.md), [loan-repaid-with-the-same-coins](loan-repaid-with-the-same-coins/explained.md), [loan-sold-and-bought-back](loan-sold-and-bought-back/explained.md), [stablecoins-borrowed](stablecoins-borrowed/explained.md) |
 | `DE.RECEIPT_TOKEN` | Receipt and wrapped tokens, collateral | [interest-in-tokens-returned-first](interest-in-tokens-returned-first/explained.md), [receipt-token-with-growing-balance](receipt-token-with-growing-balance/explained.md), [receipt-token-with-growing-price](receipt-token-with-growing-price/explained.md), [wrapped-token-bought-and-unwrapped](wrapped-token-bought-and-unwrapped/explained.md) |
 | `DE.LIQUIDITY_POOL` | Liquidity pools | [pool-fees-written-three-ways](pool-fees-written-three-ways/explained.md), [pool-left-in-two-steps](pool-left-in-two-steps/explained.md), [pool-returns-another-mix](pool-returns-another-mix/explained.md), [pool-returns-more-of-both](pool-returns-more-of-both/explained.md) |

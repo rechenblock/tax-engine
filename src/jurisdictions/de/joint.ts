@@ -225,6 +225,10 @@ function salesTogether(year: number, persons: readonly [JointPerson, JointPerson
   states.forEach((s, i) => {
     if (s.remaining.greaterThan(0)) ex.push(step('calculation', 'joint.remaining', { name: names[i]!, year, amount: s.remaining.toString() }, SALES));
   });
+  // Both brought losses and only a part of them was used: whose, no source found says (docs/rules-de.md, DE.JOINT.SALES).
+  const brought = states.map((s) => s.broughtForward.plus(s.position.loss));
+  const left = states[0].remaining.plus(states[1].remaining);
+  if (brought.every((x) => x.greaterThan(0)) && left.greaterThan(0) && left.lessThan(brought[0]!.plus(brought[1]!))) ex.push(step('assumption', 'joint.restDivided', {}, SALES));
   if (states.some((s) => [s.used, s.spouseLoss, s.spouseForward, s.carriedBackIn, s.spouseBack, s.remaining].some((x) => x.greaterThan(0)))) {
     ex.push(step('assumption', 'losses.estimate', {}, 'DE.23.LOSS_CARRYOVER'));
     if (states.some((s) => s.position.taxableGain.greaterThan(MILLION) || s.position.loss.greaterThan(MILLION))) ex.push(step('warning', 'losses.limit', {}, 'DE.23.LOSS_CARRYOVER'));

@@ -49,6 +49,7 @@ export const TX_LABEL_NAMES_TR: Record<TxLabel, string> = {
   'payment': 'Ödeme (harcandı)',
   'fee': 'İşlem ücreti',
   'gift-out': 'Verilen hediye',
+  'redeemed': 'Utility token kullanıldı',
   'lost': 'Kaybedildi / çalındı',
   'loan-received': 'Alınan kredi',
   'loan-repaid': 'Geri ödenen kredi',
@@ -244,6 +245,10 @@ export const tr: Messages = {
     `${f.amount(p.sent)} çıktı, ${f.amount(p.received)} geldi: ${f.amount(p.excess)} fazla. Fark sekizinci ondalık basamaktan küçük, çünkü iki kayıt tutarı farklı yuvarlıyor. Fazla birimler, taşınan coinlere onların alış tarihiyle ve maliyetsiz olarak eklenir.`,
   'neutral.feeNeutral': (p, f) => `“${p.wallet}” cüzdanından çıkan ücret (${f.amount(p.amount)}) satış sayılmadı (ayar).`,
   'neutral.giftOut': (p, f) => `“${p.wallet}” cüzdanından ${f.amount(p.amount)} hediye edildi. Hediye satış değildir.`,
+  'neutral.redeemed': (p, f) =>
+    `“${p.wallet}” cüzdanından ${f.amount(p.amount)}, tokenın çıkarılma amacı olan ürün veya hizmet karşılığında geri verildi. Bu bir satış değildir; bu yüzden ne kazanç ne de zarar doğar.`,
+  'neutral.redeemedBasis': () =>
+    'Dayanak, bu işlem için seçilen türdür: tokenı çıkaran taraf, token karşılığında tam olarak bu ürünü veya hizmeti vaat etmiştir. Token ödeme aracı olarak harcanırsa veya başka bir coinle takas edilirse bu bir satıştır.',
   'neutral.lost': (p, f) => `“${p.wallet}” cüzdanından ${f.amount(p.amount)} kaybedildi. Satış değildir, bu yüzden indirilebilir bir zarar doğmaz (yaygın görüş).`,
   'issue.lostCoins': (p, f) =>
     `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından ${f.amount(p.amount)} kaybedildi; bunun ${f.amount(p.inPeriod)} kadarı bir yıl veya daha kısa süre elde tutulmuştu ve maliyeti ${f.eur(p.costEur)} idi.`,
@@ -771,6 +776,8 @@ export const tr: Messages = {
   'joint.spouseBack': (p, f) => `Mahsup: ${p.spouse} için ${p.fromYear} zararının ${f.eur(p.amount)} kadarı bu yıla geri taşınır ve ${p.name} için hesaplanan kazançtan düşülür.`,
   'joint.total': (p, f) => `Birlikte vergiye tabi: ${p.nameA} ${f.eur(p.a)} + ${p.nameB} ${f.eur(p.b)} = ${f.eur(p.total)}.`,
   'joint.remaining': (p, f) => `${p.name}: 31.12.${p.year} itibarıyla devreden zarar ${f.eur(p.amount)}. Finanzamt bunu her eş için ayrı tespit eder.`,
+  'joint.restDivided': () =>
+    'Her iki eşin de zararı vardı ve bunun bir kısmı kaldı. Bu hesaplama her adımda önce kişinin kendi zararlarını, sonra diğer eşinkini kullanır. Kalanın iki eş arasında nasıl bölüneceğine Finanzamt karar verir: geçerli olan, onun zarar tespit bildirimlerindeki (Verlustfeststellungsbescheid) tutarlardır.',
   'joint.capitalOwn': (p, f) =>
     p.other === '0'
       ? `${p.name}: sermaye geliri ${f.eur(p.total)}.`

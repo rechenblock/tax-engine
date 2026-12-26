@@ -251,6 +251,17 @@ export const DE_RULES = {
     ],
     disputed: true,
   },
+  'DE.UTILITY_TOKEN': {
+    id: 'DE.UTILITY_TOKEN',
+    title: 'Utility tokens redeemed',
+    summary:
+      'A utility token gives the right to use something, or to exchange it for a certain product or service. Giving it back for exactly that is not a sale: the holder gets no more than the token already stood for. The BFH ruled so on a security that stands for gold, also within a year of buying it. The tokens leave with what they cost, and there is neither a gain nor a loss. Selling or swapping a utility token is a private sale like any other, and so is spending it as a means of payment, which some of these tokens also are. What a token does decides, not what it is called; paying with bitcoin or ether is always a sale. Neither a file nor a blockchain shows what a token was issued for, so this rests on the type you chose: keep the terms it was issued under. What becomes of the product afterwards is not calculated here.',
+    refs: [
+      { label: '§ 23 Abs. 1 Satz 1 Nr. 2 EStG', url: ESTG_23.url },
+      bmf('3, 4, 79, 80'),
+      { label: 'BFH 06.02.2018, IX R 33/17 (a security redeemed for gold: no sale)', url: 'https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE201810039/' },
+    ],
+  },
   'DE.LOST': {
     id: 'DE.LOST',
     title: 'Lost or stolen coins, insolvency, worthless tokens',

@@ -1134,12 +1134,16 @@ class CalculationRun implements EngineRun {
     const { slices, steps } = this.removeNeutral(tx.wallet, out, tx.id, tx.timestamp);
     const key = ({
       'gift-out': 'neutral.giftOut',
+      redeemed: 'neutral.redeemed',
       lost: 'neutral.lost',
       'unmatched-withdrawal': 'neutral.unmatchedWithdrawal',
       'non-taxable-out': 'neutral.nonTaxableOut',
     } as const)[kind];
-    const rule = kind === 'gift-out' ? this.m.gift : kind === 'lost' ? this.m.lost : isFiat(out.asset) ? this.m.foreignCurrency : this.m.transfer;
-    this.neutralEvent({ ...eventOf(tx), kind, amount: out, explanation: [step('rule', key, { amount: out, wallet: tx.wallet }, rule), ...steps], slices });
+    const own: Partial<Record<typeof kind, string>> = { 'gift-out': this.m.gift, redeemed: this.m.redeemed, lost: this.m.lost };
+    const rule = own[kind] ?? (isFiat(out.asset) ? this.m.foreignCurrency : this.m.transfer);
+    // No file says what a token was issued for: only the person knows.
+    const basis = kind === 'redeemed' ? [step('assumption', 'neutral.redeemedBasis', {}, rule)] : [];
+    this.neutralEvent({ ...eventOf(tx), kind, amount: out, explanation: [step('rule', key, { amount: out, wallet: tx.wallet }, rule), ...basis, ...steps], slices });
     if (kind === 'unmatched-withdrawal' && !isFiat(out.asset)) {
       this.issue('unmatched-withdrawal', 'warning', [tx.id], tx.timestamp, [
         step('warning', 'issue.unmatchedWithdrawal', { amount: out, wallet: tx.wallet, date }, this.m.transfer),

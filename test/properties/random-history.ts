@@ -160,7 +160,7 @@ export function history(seed: number, variant: Variant = {}): Transaction[] {
       const choice = holders(WALLETS);
       if (choice.length === 0) return;
       const [from, coin] = pick(choice);
-      const label = pick(['payment', 'gift-out', 'fee'] as const);
+      const label = pick(['payment', 'gift-out', 'redeemed', 'fee'] as const);
       const amount = label === 'fee' ? new Decimal('0.0001') : part(holding(from, coin));
       add(at, from, label, label === 'fee' ? { fee: [amount, coin] } : { out: [amount, coin] });
       change(from, coin, amount.negated());

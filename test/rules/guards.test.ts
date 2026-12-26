@@ -72,6 +72,7 @@ describe('a fee in coins beside any kind of transaction (BMF Rz. 54, 60)', () =>
   const cases: [string, Transaction[], object?][] = [
     ['the deposit of a transfer', [tx('2024-02-01', 'W', 'withdrawal', { out: '1 ETH' }), tx('2024-02-01', 'V', 'deposit', { in: '1 ETH' }), tx('2024-02-01', 'V', 'withdrawal', { out: '0.5 ETH' }), tx('2024-02-01T12:30:00Z', 'W', 'deposit', { in: '0.5 ETH', fee })]],
     ['a gift given', [tx('2024-02-01', 'W', 'gift-out', { out: '1 ETH', fee })]],
+    ['a utility token redeemed', [tx('2024-02-01', 'W', 'redeemed', { out: '1 ETH', fee })]],
     ['a withdrawal without counterpart', [tx('2024-02-01', 'W', 'withdrawal', { out: '1 ETH', fee })]],
     ['lost coins', [tx('2024-02-01', 'W', 'lost', { out: '1 ETH', fee })]],
     ['lost coins as a loss', [tx('2024-02-01', 'W', 'lost', { out: '1 ETH', fee })], { lostCoins: 'loss' }],

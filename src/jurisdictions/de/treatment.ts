@@ -47,6 +47,8 @@ const BY_LABEL: Record<TxLabel, Treatment> = {
   payment: { kind: 'disposal', disposalKind: 'payment' },
   fee: { kind: 'disposal', disposalKind: 'fee' },
   'gift-out': { kind: 'neutral-outflow', neutralKind: 'gift-out' },
+  // BMF Rz. 79; spent as a means of exchange, a utility token is sold (Rz. 80): that is a payment.
+  redeemed: { kind: 'neutral-outflow', neutralKind: 'redeemed' },
   lost: { kind: 'neutral-outflow', neutralKind: 'lost' },
 
   // Termingeschäfte (§ 20 Abs. 2 S. 1 Nr. 3 EStG); `lossSettlement` is filled in from the settings below.

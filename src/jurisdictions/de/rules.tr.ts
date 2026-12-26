@@ -141,6 +141,11 @@ export const DE_RULE_TEXTS_TR: Record<DeRuleId, { title: string; summary: string
     summary:
       'Teminat olarak verilen coinler çok değer kaybederse platform onları satar veya alıkoyar ve borcu bunlarla kapatır; sahibi ne günü ne fiyatı seçer. Bu bir satış mıdır (§ 23)? Taşınmazlar için BFH evet diyor: cebri açık artırma özel satıştır, çünkü sahibi alacaklıya ödeme yaparak bunu önleyebilirdi; neden yapmadığı önemli değildir. Aynısı, likidasyona kadar teminat eklenebilen ve borcun ödenebildiği bir krediye veya marjin hesabına da uyar. Bu yüzden varsayılan olarak coinler, getirdikleri tutara, yani kapattıkları borca satılmış sayılır; bir yıldan uzun süre elde tutulan coinler vergisizdir ve platformun ücreti satış gideridir. Diğer görüş (bir ayar), taşınmazın sahibinin isteği dışında elinden çıktığı ve hiçbir şeyin satılmadığı kamulaştırma kararını izler: ne kazanç ne zarar sayılır. İki karar da taşınmazlarla ilgilidir; kripto varlıklar hakkında bilinen bir karar yoktur ve BFH’nin başka bir dairesinde cebri açık artırmayla ilgili bir dava hâlâ sürüyor (VIII R 25/24). Borcu bu gelirle ödemek, kredinin geri ödenmesidir.',
   },
+  'DE.UTILITY_TOKEN': {
+    title: 'Utility tokenların kullanılması',
+    summary:
+      'Utility token, bir şeyi kullanma hakkı veya onu belirli bir ürün ya da hizmetle değiştirme hakkı verir. Tam olarak bunun için geri verilmesi satış değildir: sahibi, tokenın zaten vaat ettiğinden fazlasını almaz. BFH, altını temsil eden bir menkul kıymet için böyle karar verdi; bu, alıştan sonraki bir yıl içinde de geçerlidir. Tokenlar maliyetleriyle birlikte çıkar; ne kazanç ne de zarar doğar. Utility tokenın satılması veya takas edilmesi diğerleri gibi özel bir satıştır; bazı tokenların izin verdiği gibi ödeme aracı olarak harcanması da öyle. Belirleyici olan tokenın adı değil, işlevidir; bitcoin veya ether ile ödeme her zaman satıştır. Bir tokenın ne için çıkarıldığını ne dosya ne de blokzincir gösterir; bu yüzden dayanak, seçtiğiniz türdür: tokenın çıkarılma koşullarını saklayın. Ürüne sonradan ne olduğu burada hesaplanmaz.',
+  },
   'DE.LOST': {
     title: 'Kaybolan veya çalınan coinler, iflas, değersiz tokenlar',
     summary:

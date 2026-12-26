@@ -6,6 +6,19 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+- A short sale closed before the move to Germany (`residentSince`) no longer counts as taxable in its own figures (`taxableGainEur`) and
+  explanation. It was in no total of a year before either (`DE.RESIDENCE`).
+
+### Added
+
+- A type `redeemed`: a utility token given back for the product or service it was issued for. No sale, so neither a gain nor a loss;
+  spending a token as money stays a `payment` (`DE.UTILITY_TOKEN`, BMF 06.03.2025, Rz. 79, 80). A program that lists every type
+  (`TxLabel`) or every kind of `NeutralEvent` adds it there.
+- Spouses assessed together who both had losses, of which a part is left: the explanation says that the tax office's notices decide
+  how the rest is divided between the two (`DE.JOINT.SALES`).
+
 ## 0.2.0 – 2026-12-26
 
 ### Figures

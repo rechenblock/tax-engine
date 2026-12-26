@@ -57,6 +57,7 @@ export const TX_LABEL_NAMES_DE: Record<TxLabel, string> = {
   'payment': 'Zahlung (ausgegeben)',
   'fee': 'Gebühr',
   'gift-out': 'Schenkung (gegeben)',
+  'redeemed': 'Utility Token eingelöst',
   'lost': 'Verlust / Diebstahl',
   'loan-received': 'Darlehen erhalten',
   'loan-repaid': 'Darlehen zurückgezahlt',
@@ -256,6 +257,10 @@ export const de: Messages = {
     `${f.amount(p.sent)} gingen ab und ${f.amount(p.received)} kamen an: ${f.amount(p.excess)} mehr, weniger als die achte Nachkommastelle, weil die beiden Einträge den Betrag verschieden runden. Die zusätzlichen Einheiten gehören zu den übertragenen Coins, mit deren Anschaffungsdatum und ohne Kosten.`,
   'neutral.feeNeutral': (p, f) => `Gebühr von ${f.amount(p.amount)} aus „${p.wallet}“ ohne Veräußerung ausgebucht (Einstellung).`,
   'neutral.giftOut': (p, f) => `${f.amount(p.amount)} aus „${p.wallet}“ verschenkt. Eine Schenkung ist keine Veräußerung.`,
+  'neutral.redeemed': (p, f) =>
+    `${f.amount(p.amount)} aus „${p.wallet}“ gegen die Ware oder Dienstleistung eingelöst, für die der Token ausgegeben wurde. Das ist keine Veräußerung; es entsteht weder ein Gewinn noch ein Verlust.`,
+  'neutral.redeemedBasis': () =>
+    'Grundlage ist die für diesen Vorgang gewählte Art: Der Emittent hat genau diese Ware oder Dienstleistung für den Token zugesagt. Wird ein Token als Zahlungsmittel verwendet oder gegen einen anderen Coin getauscht, ist das eine Veräußerung.',
   'neutral.lost': (p, f) =>
     `${f.amount(p.amount)} aus „${p.wallet}“ verloren. Keine Veräußerung, daher kein abzugsfähiger Verlust (h. M.).`,
   'issue.lostCoins': (p, f) =>
@@ -809,6 +814,8 @@ export const de: Messages = {
   'joint.spouseBack': (p, f) => `Vom Verlust des Jahres ${p.fromYear} (${p.spouse}) werden ${f.eur(p.amount)} in dieses Jahr zurückgetragen und mit dem Gewinn von ${p.name} verrechnet.`,
   'joint.total': (p, f) => `Zusammen steuerpflichtig: ${p.nameA} ${f.eur(p.a)} + ${p.nameB} ${f.eur(p.b)} = ${f.eur(p.total)}.`,
   'joint.remaining': (p, f) => `${p.name}: Verlustvortrag zum 31.12.${p.year} ${f.eur(p.amount)}. Das Finanzamt stellt ihn für jeden Ehegatten getrennt fest.`,
+  'joint.restDivided': () =>
+    'Beide Ehegatten hatten Verluste, und ein Teil davon bleibt übrig. Diese Berechnung verbraucht in jedem Schritt zuerst die eigenen Verluste, dann die des anderen. Wie sich der Rest auf die beiden verteilt, entscheidet das Finanzamt: Maßgeblich sind die Beträge in seinen Verlustfeststellungsbescheiden.',
   'joint.capitalOwn': (p, f) =>
     p.other === '0' ? `${p.name}: Kapitalerträge ${f.eur(p.total)}.` : `${p.name}: Kapitalerträge ${f.eur(p.crypto)} aus den Daten und ${f.eur(p.other)} laut eigener Angabe = ${f.eur(p.total)}.`,
   'joint.allowance': (p, f) =>

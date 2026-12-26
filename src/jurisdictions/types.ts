@@ -68,7 +68,7 @@ export type Treatment =
    * taken by the platform, what it brought not in the data.
    */
   | { kind: 'disposal'; disposalKind: 'payment' | 'fee' | 'lost' | 'liquidation' }
-  | { kind: 'neutral-outflow'; neutralKind: Extract<NeutralEvent['kind'], 'gift-out' | 'lost' | 'liquidation' | 'unmatched-withdrawal' | 'non-taxable-out'> }
+  | { kind: 'neutral-outflow'; neutralKind: Extract<NeutralEvent['kind'], 'gift-out' | 'redeemed' | 'lost' | 'liquidation' | 'unmatched-withdrawal' | 'non-taxable-out'> }
   /**
    * Settled result of a derivative position (capital income). A profit paid out in
    * coins is an acquisition at market value; coins given up for a loss or fee
@@ -114,6 +114,8 @@ export interface MechanicsRules {
   airdrop: string;
   hardFork: string;
   gift: string;
+  /** Utility tokens given back for what they were issued for. */
+  redeemed: string;
   lost: string;
   liquidation: string;
   missingHistory: string;

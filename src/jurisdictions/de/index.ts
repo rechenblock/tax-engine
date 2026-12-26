@@ -44,6 +44,7 @@ export const germany: Jurisdiction = {
     airdrop: 'DE.AIRDROP',
     hardFork: 'DE.HARD_FORK',
     gift: 'DE.GIFT',
+    redeemed: 'DE.UTILITY_TOKEN',
     lost: 'DE.LOST',
     liquidation: 'DE.23.LIQUIDATION',
     missingHistory: 'DE.MISSING_HISTORY',
@@ -144,7 +145,7 @@ export const germany: Jurisdiction = {
     };
   },
 
-  // § 23 Abs. 1 S. 1 Nr. 3 EStG: sold before bought — always taxable, there is no holding period.
+  // § 23 Abs. 1 S. 1 Nr. 3 EStG: sold before bought — taxable, there is no holding period.
   assessShortSale(lot, disposalDate, settings) {
     const days = daysHeld(disposalDate, lot.acquiredDate);
     if (isSecurityToken(lot.asset, settings)) return securityHolding(lot.asset, 0, settings);
@@ -155,6 +156,15 @@ export const germany: Jurisdiction = {
         taxFreeFrom: null,
         daysHeld: 0,
         explanation: step('rule', 'holding.newHolding', { acquired: lot.acquiredDate, from: REFORM_2027_NEW_HOLDINGS_FROM, days: 0 }, 'DE.REFORM_2027'),
+      };
+    }
+    // sold before the move to Germany: no German income, as with coins that were owned
+    if (settings.residentSince !== undefined && disposalDate < settings.residentSince) {
+      return {
+        taxable: false,
+        taxFreeFrom: null,
+        daysHeld: 0,
+        explanation: step('rule', 'holding.beforeResidence', { disposed: disposalDate, residentSince: settings.residentSince }, 'DE.RESIDENCE'),
       };
     }
     return {

@@ -128,7 +128,7 @@ describe('hard forks', () => {
         const cost = (r: ReturnType<typeof run>, coin: string) =>
           [
             ...r.disposals.filter((d) => d.asset === coin).map((d) => d.costEur),
-            ...r.neutralEvents.filter((n) => n.asset === coin && n.kind === 'gift-out').flatMap((n) => n.lots ?? []).map((l) => l.costEur),
+            ...r.neutralEvents.filter((n) => n.asset === coin && (n.kind === 'gift-out' || n.kind === 'redeemed')).flatMap((n) => n.lots ?? []).map((l) => l.costEur),
             ...r.openLots.filter((l) => l.asset === coin).map((l) => l.remainingCostEur),
           ].reduce<Decimal>((s, c) => s.plus(c), ZERO);
         const [a, b] = [run(plain, scope), run([...plain, credit], scope)];

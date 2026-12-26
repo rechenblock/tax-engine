@@ -70,6 +70,7 @@ The type decides which rule applies, so it matters more than anything else in th
 | `payment` | out | Paid for goods or services with crypto. |
 | `fee` | out | Standalone network or platform fee. |
 | `gift-out` | out | Gave assets away as a gift. |
+| `redeemed` | out | Gave a utility token back for the product or service it was issued for (spent as money: a payment). |
 | `lost` | out | Assets lost (forgotten keys, theft, scam, …). |
 | `loan-repaid` | out | Paid back borrowed assets (with interest, if more than was borrowed). |
 | `defi-deposit` | out | Coins locked in a protocol (staking, lending, pool) that gives no token for them. They stay yours. |

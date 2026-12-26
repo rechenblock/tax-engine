@@ -11,7 +11,7 @@ named at the top of [rules-de.md](rules-de.md).
 | Limits and losses of a year | Exemption limits of every year, losses carried back and forward, a waiver, figures from a tax office's notice, other private sales | `DE.23.FREIGRENZE`, `DE.23.LOSS_CARRYOVER`, [a loss carried back](../cases/loss-carried-back-and-forward/explained.md) |
 | Rewards | Staking, lending, mining, masternodes, bounties as income at the value on arrival; costs; the coins count as bought that day | `DE.22.3.INCOME`, [rewards of every kind](../cases/rewards-of-every-kind/explained.md) |
 | Own wallets | Transfers found by hash, time and amount; purchase date and cost move along; a network fee is a sale of its own | `DE.TRANSFER`, [a transfer](../cases/transfer-keeps-purchase-dates/explained.md) |
-| Airdrops, hard forks, gifts, migrations, lost coins, cashback, pay | Each by its own rule | `DE.AIRDROP`, `DE.HARD_FORK`, `DE.GIFT`, `DE.LOST` … |
+| Airdrops, hard forks, gifts, migrations, utility tokens redeemed, lost coins, cashback, pay | Each by its own rule | `DE.AIRDROP`, `DE.HARD_FORK`, `DE.GIFT`, `DE.UTILITY_TOKEN`, `DE.LOST` … |
 | Margin and short sales | With real coins: private sales, bought back later or still open | `DE.23.MARGIN`, `DE.23.SHORT_SALE` |
 | Loans, collateral, forced liquidations | Borrowing is no purchase, paying back no sale | `DE.LOAN`, `DE.23.LIQUIDATION` |
 | Protocols | Liquidity pools, receipt and wrapped tokens, coins locked and returned with a yield | `DE.LIQUIDITY_POOL`, `DE.RECEIPT_TOKEN`, `DE.PROTOCOL` |

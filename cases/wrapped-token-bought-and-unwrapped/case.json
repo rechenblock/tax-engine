@@ -1,0 +1,22 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A wrapped token bought, unwrapped and wrapped again",
+  "about": "The token was bought, not received for a deposit: 10 wstETH for 23,000 €. Unwrapped they are 11.5 stETH, half a year later the same coins are 9.6 wstETH, because one token stands for more coins now. Nothing was lost: the 9.6 wstETH cost what the 10 did, and the sale for 24,960 € brings 1,960 €.",
+  "rules": ["DE.RECEIPT_TOKEN", "DE.23.HOLDING_PERIOD"],
+  "prices": {
+    "WSTETH": { "2025-03-01": "2415", "2025-09-01": "2635.42" },
+    "STETH": { "2025-03-01": "2100", "2025-09-01": "2200" }
+  },
+  "expect": {
+    "years": {
+      "2025": {
+        "privateSalesEur": "1960",
+        "privateSalesTaxableEur": "1960",
+        "otherIncomeEur": "0"
+      }
+    },
+    "sales": { "sell": { "gainEur": "1960", "taxableGainEur": "1960" } },
+    "balances": { "Wallet": { "EUR": "31960" } },
+    "issues": []
+  }
+}

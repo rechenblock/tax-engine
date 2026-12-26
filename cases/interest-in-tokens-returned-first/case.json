@@ -1,0 +1,25 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Interest paid in tokens, given back alone",
+  "about": "0.1 aETH of interest, 200 € on the day they came, stay when the deposit goes back. Later 2 other ETH go in, and 0.1 aETH back: the oldest tokens first, so it is the interest. It was income once, on the day it came; the 0.1 ETH keep that day and the 200 € as their cost, and bring 300 − 200 = 100 € when sold.",
+  "rules": ["DE.RECEIPT_TOKEN", "DE.22.3.LENDING", "DE.22.3.ACQUISITION"],
+  "prices": {
+    "ETH": { "2025-01-11": "2000", "2025-02-01": "2000", "2025-03-01": "2000", "2025-04-02": "2000", "2025-06-01": "3000" }
+  },
+  "expect": {
+    "years": {
+      "2025": {
+        "privateSalesEur": "100",
+        "privateSalesTaxableEur": "0",
+        "otherIncomeEur": "200"
+      }
+    },
+    "sales": {
+      "sell-deposit": { "gainEur": "0", "taxableGainEur": "0" },
+      "sell-interest": { "gainEur": "100", "taxableGainEur": "100" }
+    },
+    "income": { "interest": { "valueEur": "200", "category": "interest" } },
+    "balances": { "Lending protocol": { "EUR": "6300", "AETH": "2" } },
+    "issues": []
+  }
+}

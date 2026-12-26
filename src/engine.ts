@@ -152,7 +152,7 @@ class CalculationRun implements EngineRun {
   private readonly loans = new Loans(this);
   private readonly margin = new MarginCosts(this, this.loans);
   private readonly settled = new SettledResults(this);
-  private receipts = new Receipts(this, new Map());
+  private receipts = new Receipts(this, []);
   private protocols = new Protocols(this, new Map());
   private sales = new TokenSales(this, [], []);
   private forks = new Forks(this, []);
@@ -207,7 +207,7 @@ class CalculationRun implements EngineRun {
     flagUnusualManualPrices(this, transactions, this.overrides);
     this.marginWallets = new Set(transactions.filter((t) => t.label === 'margin-trade').map((t) => t.wallet));
     this.arrivals = arrivalsOf(transactions);
-    this.receipts = new Receipts(this, groupRows(transactions, (t) => (t.label === 'liquidity-pool' && t.outgoing && t.incoming ? Receipts.rowKey(t) : undefined)));
+    this.receipts = new Receipts(this, transactions);
     this.protocols = new Protocols(this, groupRows(transactions, (t) => (t.label === 'defi-withdrawal' && t.incoming && this.tracked(t.incoming.asset) ? Protocols.rowKey(t) : undefined)), new Set(transactions.map((t) => t.wallet)), (txId) => this.overrides.protocols?.[txId]);
     this.forks = new Forks(this, free.filter((t) => t.incoming && this.jurisdiction.treatment(t, this.settings).kind === 'hard-fork'));
     for (const event of events) {

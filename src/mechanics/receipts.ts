@@ -25,14 +25,20 @@ const EPSILON = new Decimal('1e-18');
  */
 export class Receipts {
   private readonly done = new Set<string>();
+  /** The rows of a pool that leave it together, by {@link exitKey}. */
+  private readonly exits: ReadonlyMap<string, Transaction[]>;
+  private readonly poolTokens: ReadonlySet<AssetSymbol>;
 
   constructor(
     private readonly run: EngineRun,
-    /** Rows by {@link rowKey}. */
-    private readonly rows: ReadonlyMap<string, Transaction[]>,
-  ) {}
+    transactions: readonly Transaction[],
+  ) {
+    const rows = transactions.filter((t) => t.label === 'liquidity-pool' && t.outgoing && t.incoming);
+    this.exits = groupRows(rows, Receipts.exitKey);
+    this.poolTokens = poolTokensOf(rows, this.exits);
+  }
 
-  static rowKey(tx: Transaction): string {
+  private static exitKey(tx: Transaction): string {
     return `${tx.wallet}\u0000${tx.timestamp}\u0000${tx.outgoing!.asset}`;
   }
 
@@ -44,13 +50,25 @@ export class Receipts {
     if (out.asset === inn.asset) return;
     const returning = run.lots.lotsOf(tx.wallet, out.asset).some((l) => l.wraps && l.wraps.pool === pool && (pool || l.wraps.asset === inn.asset));
     if (returning) {
-      const rows = pool ? (this.rows.get(Receipts.rowKey(tx)) ?? [tx]) : [tx];
+      const rows = pool ? (this.exits.get(Receipts.exitKey(tx)) ?? [tx]) : [tx];
       this.giveBack(rows, pool, regime);
       return;
     }
-    // A token whose deposit is not in the data goes back: a thing without a price for a coin with one.
-    const unknownDeposit = !isPriced(run.market(out, tx.timestamp, tx.id)) && isPriced(run.market(inn, tx.timestamp, tx.id));
-    this.convert(tx, pool, unknownDeposit);
+    // a token that goes back without a deposit in the data was bought, or the data begin later
+    this.convert(tx, pool, this.isToken(out, inn, tx));
+  }
+
+  /**
+   * Whether the thing given is the token and the other the coin it stands for. Taken the wrong way round, the coins would
+   * later be measured by a rate that changes: wrapping them again would seem to lose or to earn some.
+   */
+  private isToken(given: AssetAmount, other: AssetAmount, tx: Transaction): boolean {
+    if (this.poolTokens.has(given.asset) !== this.poolTokens.has(other.asset)) return this.poolTokens.has(given.asset);
+    // a token carries the name of its coin: WETH, aUSDC, wstETH
+    const [a, b] = [given.asset.toUpperCase(), other.asset.toUpperCase()];
+    if (a.length !== b.length && (a.includes(b) || b.includes(a))) return a.length > b.length;
+    // a thing without a price for a coin with one
+    return !isPriced(this.run.market(given, tx.timestamp, tx.id)) && isPriced(this.run.market(other, tx.timestamp, tx.id));
   }
 
   /** Coins → token: the lots go on as token lots. */
@@ -71,7 +89,7 @@ export class Receipts {
         wraps: unknownDeposit ? undefined : { asset: out.asset, coins, tokens, pool, ...(s.lot.wraps ? { inner: s.lot.wraps } : {}) },
       });
     });
-    if (!pool) run.tokenRate(inn, out, tx.timestamp);
+    if (!pool) run.tokenRate(...(unknownDeposit ? ([out, inn] as const) : ([inn, out] as const)), tx.timestamp);
     this.record([tx], pool, out, slices, [
       step('fact', unknownDeposit ? 'receipt.returnedUnknown' : 'receipt.entered', { given: out, received: inn, wallet: tx.wallet, lots: slices.length }),
       ...steps,
@@ -88,7 +106,7 @@ export class Receipts {
     const taken = rows.flatMap((row) => this.takeTokens(row, pool));
     run.lots.setContext({ txId: first.id, timestamp });
 
-    const parts = this.expected(taken, timestamp, first.id);
+    const parts = this.expected(taken, run.lots.lotsOf(wallet, given.asset).filter((l) => l.wraps?.pool === pool), timestamp, first.id);
     const received = new Map<AssetSymbol, { amount: Decimal; row: Transaction }>();
     for (const row of rows) {
       const { asset, amount } = row.incoming!;
@@ -190,17 +208,24 @@ export class Receipts {
     return slices;
   }
 
-  /** The coins each token lot stands for. Lots that do not know (a reward in tokens, bought tokens) stand for the same mix as the others. */
-  private expected(taken: LotSlice[], timestamp: number, txId: string): Map<AssetSymbol, { slice: LotSlice; units: Decimal }[]> {
+  /**
+   * The coins each token lot stands for. Lots that do not know (a reward in tokens, bought tokens) stand for the same mix as
+   * the others: those that go back with them or, where only such lots go back, those that stay (`others`).
+   */
+  private expected(taken: LotSlice[], others: readonly InternalLot[], timestamp: number, txId: string): Map<AssetSymbol, { slice: LotSlice; units: Decimal }[]> {
     const parts = new Map<AssetSymbol, { slice: LotSlice; units: Decimal }[]>();
     const add = (asset: AssetSymbol, slice: LotSlice, units: Decimal) => pushTo(parts, asset, { slice, units });
     const known = taken.filter((s) => s.lot.wraps);
     for (const s of known) add(s.lot.wraps!.asset, s, exact(s.amount.times(s.lot.wraps!.coins).dividedBy(s.lot.wraps!.tokens)));
     const plain = taken.filter((s) => !s.lot.wraps);
-    if (plain.length === 0 || known.length === 0) return parts;
+    if (plain.length === 0) return parts;
 
-    const tokens = sum(known.map((s) => s.amount));
-    const mix = [...parts].map(([asset, list]) => ({ asset, perToken: sum(list.map((p) => p.units)).dividedBy(tokens) }));
+    const model = known.length > 0 ? known.map((s) => ({ amount: s.amount, wraps: s.lot.wraps! })) : others.flatMap((l) => (l.wraps ? [{ amount: l.remaining, wraps: l.wraps }] : []));
+    if (model.length === 0) return parts;
+    const tokens = sum(model.map((s) => s.amount));
+    const units = new Map<AssetSymbol, Decimal>();
+    for (const { amount, wraps } of model) units.set(wraps.asset, (units.get(wraps.asset) ?? ZERO).plus(amount.times(wraps.coins).dividedBy(wraps.tokens)));
+    const mix = [...units].map(([asset, all]) => ({ asset, perToken: all.dividedBy(tokens) }));
     const worth = mix.map((x) => (mix.length === 1 ? new Decimal(1) : this.run.market(amt(x.asset, x.perToken), timestamp, txId).eur));
     const total = sum(worth);
     const shares = worth.map((w) => (worth.some((x) => x.isZero()) ? new Decimal(1).dividedBy(mix.length) : w.dividedBy(total)));
@@ -245,6 +270,16 @@ function shareOut(total: Decimal, weights: Decimal[]): Decimal[] {
     left = left.minus(part);
     return part;
   });
+}
+
+/** Tokens of pools: what was given for two coins at once, or came for two. */
+function poolTokensOf(rows: readonly Transaction[], exits: ReadonlyMap<string, Transaction[]>): Set<AssetSymbol> {
+  const entries = groupRows(rows, (t) => `${t.wallet}\u0000${t.timestamp}\u0000${t.incoming!.asset}`);
+  const several = (group: Transaction[], side: 'outgoing' | 'incoming') => new Set(group.map((t) => t[side]!.asset)).size > 1;
+  return new Set([
+    ...[...exits.values()].filter((g) => several(g, 'incoming')).map((g) => g[0]!.outgoing!.asset),
+    ...[...entries.values()].filter((g) => several(g, 'outgoing')).map((g) => g[0]!.incoming!.asset),
+  ]);
 }
 
 /** Groups rows that belong to one action. */

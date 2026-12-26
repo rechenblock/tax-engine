@@ -6,6 +6,16 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+- Interest paid in tokens for coins (aETH and the like) that is given back alone, after the deposit it was earned on had left, was income a
+  second time when it became coins again. It is income once, on the day it came; that day and its value then continue in the coins
+  (`DE.RECEIPT_TOKEN`).
+- A token that was bought, not received for a deposit (wstETH from an exchange), then unwrapped and wrapped again at another rate: part of its
+  cost was taken for coins lost on the way, or part of the tokens for income. Its cost and date stay whole now. The same for a
+  pool left without its entry in the data and joined again (`DE.RECEIPT_TOKEN`, `DE.LIQUIDITY_POOL`).
+- Tokens without a market price are valued by the coins they gave back also where no deposit is in the data; so far they had no value.
+
 ## 0.1.1 – 2026-12-25
 
 - On npm: `npm install @rechenblock/tax-engine`. From this version on the workflow of this repository publishes, with a signed

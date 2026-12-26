@@ -436,6 +436,10 @@ the surplus of the other at market value; only a rest that replaces nothing is i
 to one step when they carry the same time; at different times nothing connects them, and what is missing stays in the
 protocol. A token no exchange trades is valued as the coins it gives back
 (`valuation/token-prices.ts`, rate from the deposits and withdrawals in the data).
+A token need not come from a deposit. Bought or earned, it stands for as many coins as the tokens it goes back with, or, going
+back alone, as those that stay: interest in tokens is income once, on the day it came. Without any deposit in the data its date and
+cost continue in the coins, whatever the rate. Which of the two is the token: what a pool takes or gives for two coins at once; else
+the one that carries the name of the other (WETH, aUSDC, wstETH); else the one without a price.
 
 **Tokens whose balance grows by itself** (rebasing: stETH, eETH, Aave's aTokens, Compound v3, reflection tokens). The
 growth is income when it arrives — staking rewards (`DE.22.3.INCOME`, Rz. 48: rewards for passive staking are § 22 Nr. 3 at

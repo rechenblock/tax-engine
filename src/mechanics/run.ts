@@ -45,7 +45,7 @@ export interface EngineRun {
 }
 
 /** What an issue is about besides its transactions. */
-export type IssueDetails = Pick<Issue, 'wallet' | 'asset' | 'amount' | 'since' | 'price' | 'laterArrival' | 'deposits'>;
+export type IssueDetails = Pick<Issue, 'wallet' | 'asset' | 'amount' | 'since' | 'price' | 'sides' | 'laterArrival' | 'deposits'>;
 
 export interface DisposalInput {
   txId: string;

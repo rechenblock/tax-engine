@@ -2,7 +2,7 @@
 
 # Cases
 
-78 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
+79 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
 
 | Case | Shows |
 | --- | --- |
@@ -74,6 +74,7 @@
 | [sold-without-a-purchase](sold-without-a-purchase/explained.md) | Sold more than was ever bought |
 | [stablecoins-borrowed](stablecoins-borrowed/explained.md) | A stablecoin loan paid back with interest |
 | [stake-returned-with-its-yield](stake-returned-with-its-yield/explained.md) | 1 ETH staked, 1.01 ETH back |
+| [swap-with-the-price-of-another-coin](swap-with-the-price-of-another-coin/explained.md) | A swap valued with the price of another coin of the same name |
 | [swaps-and-their-fees](swaps-and-their-fees/explained.md) | Swaps with the fee in the coin given, the coin received and a third coin |
 | [token-moved-to-a-new-version](token-moved-to-a-new-version/explained.md) | An old token exchanged for its new version |
 | [tokens-bought-and-delivered-later](tokens-bought-and-delivered-later/explained.md) | A token sale: paid once, delivered in two parts |
@@ -90,7 +91,7 @@
 | Rule | | Cases |
 | --- | --- | --- |
 | `DE.23.DISPOSAL` | Private sale (§ 23 EStG) | [swaps-and-their-fees](swaps-and-their-fees/explained.md) |
-| `DE.23.SWAP` | Crypto-to-crypto swap | [a-price-nobody-has](a-price-nobody-has/explained.md), [nft-paid-with-ether](nft-paid-with-ether/explained.md), [ruling-bitcoin-ether-monero](ruling-bitcoin-ether-monero/explained.md), [same-coin-on-both-sides](same-coin-on-both-sides/explained.md), [swaps-and-their-fees](swaps-and-their-fees/explained.md) |
+| `DE.23.SWAP` | Crypto-to-crypto swap | [a-price-nobody-has](a-price-nobody-has/explained.md), [nft-paid-with-ether](nft-paid-with-ether/explained.md), [ruling-bitcoin-ether-monero](ruling-bitcoin-ether-monero/explained.md), [same-coin-on-both-sides](same-coin-on-both-sides/explained.md), [swap-with-the-price-of-another-coin](swap-with-the-price-of-another-coin/explained.md), [swaps-and-their-fees](swaps-and-their-fees/explained.md) |
 | `DE.23.FIFO_PER_WALLET` | First in, first out — per wallet | [coins-locked-in-a-protocol](coins-locked-in-a-protocol/explained.md), [fifo-across-two-years](fifo-across-two-years/explained.md), [gift-sent-and-coins-lost](gift-sent-and-coins-lost/explained.md), [gift-with-the-givers-purchase](gift-with-the-givers-purchase/explained.md), [letter-change-of-a-bitcoin-payment](letter-change-of-a-bitcoin-payment/explained.md), [margin-long](margin-long/explained.md), [one-queue-per-wallet](one-queue-per-wallet/explained.md), [savings-plan](savings-plan/explained.md), [transfer-keeps-purchase-dates](transfer-keeps-purchase-dates/explained.md), [utility-token-redeemed](utility-token-redeemed/explained.md) |
 | `DE.23.HOLDING_PERIOD` | One-year holding period | [fifo-across-two-years](fifo-across-two-years/explained.md), [last-day-of-the-holding-period](last-day-of-the-holding-period/explained.md), [letter-change-of-a-bitcoin-payment](letter-change-of-a-bitcoin-payment/explained.md), [loan-repaid-with-the-same-coins](loan-repaid-with-the-same-coins/explained.md), [losses-within-and-after-a-year](losses-within-and-after-a-year/explained.md), [moved-to-germany](moved-to-germany/explained.md), [planned-reform-of-2027](planned-reform-of-2027/explained.md), [ruling-bitcoin-ether-monero](ruling-bitcoin-ether-monero/explained.md), [savings-plan](savings-plan/explained.md), [sold-at-a-loss-and-bought-back](sold-at-a-loss-and-bought-back/explained.md), [wrapped-token-bought-and-unwrapped](wrapped-token-bought-and-unwrapped/explained.md) |
 | `DE.23.GAIN` | Gain = sale price − purchase cost − selling costs | [billions-of-a-cheap-coin](billions-of-a-cheap-coin/explained.md), [fifo-across-two-years](fifo-across-two-years/explained.md), [ruling-bitcoin-ether-monero](ruling-bitcoin-ether-monero/explained.md), [ruling-sold-and-bought-back-the-same-day](ruling-sold-and-bought-back-the-same-day/explained.md) |
@@ -109,7 +110,7 @@
 | `DE.22.3.FREIGRENZE` | Exemption limit for other income (256 €) | [costs-keep-rewards-below-the-limit](costs-keep-rewards-below-the-limit/explained.md), [exactly-at-both-limits](exactly-at-both-limits/explained.md), [just-below-both-limits](just-below-both-limits/explained.md), [rewards-of-every-kind](rewards-of-every-kind/explained.md), [small-daily-rewards](small-daily-rewards/explained.md), [years-around-the-old-limits](years-around-the-old-limits/explained.md) |
 | `DE.22.3.ACQUISITION` | Rewards count as a purchase | [airdrop-for-a-service](airdrop-for-a-service/explained.md), [interest-in-tokens-returned-first](interest-in-tokens-returned-first/explained.md), [rewards-of-every-kind](rewards-of-every-kind/explained.md), [stake-returned-with-its-yield](stake-returned-with-its-yield/explained.md) |
 | `DE.TRANSFER` | Transfers between your own wallets | [deposit-of-unknown-origin](deposit-of-unknown-origin/explained.md), [transfer-keeps-purchase-dates](transfer-keeps-purchase-dates/explained.md), [transfer-that-lost-five-percent](transfer-that-lost-five-percent/explained.md) |
-| `DE.VALUATION` | Euro values and price sources | [a-price-nobody-has](a-price-nobody-has/explained.md), [nft-for-an-nft](nft-for-an-nft/explained.md), [trading-in-dollars](trading-in-dollars/explained.md) |
+| `DE.VALUATION` | Euro values and price sources | [a-price-nobody-has](a-price-nobody-has/explained.md), [nft-for-an-nft](nft-for-an-nft/explained.md), [swap-with-the-price-of-another-coin](swap-with-the-price-of-another-coin/explained.md), [trading-in-dollars](trading-in-dollars/explained.md) |
 | `DE.FOREIGN_CURRENCY` | Foreign currency (USD, …) | [ruling-dollars-spent-and-earned-again](ruling-dollars-spent-and-earned-again/explained.md), [trading-in-dollars](trading-in-dollars/explained.md) |
 | `DE.AIRDROP` | Airdrops | [airdrop-for-a-service](airdrop-for-a-service/explained.md), [airdrop-without-a-service](airdrop-without-a-service/explained.md), [network-fee-of-a-reward](network-fee-of-a-reward/explained.md) |
 | `DE.HARD_FORK` | Hard forks | [hard-fork-divides-the-cost](hard-fork-divides-the-cost/explained.md) |

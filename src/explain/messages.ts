@@ -684,12 +684,20 @@ export const en = {
   ) =>
     `Entered by hand: ${f.amount(p.out)} (about ${f.eur(p.outEur)} at the market) for ${f.amount(p.inn)} (about ${f.eur(p.innEur)}) in “${p.wallet}” on ${f.date(p.date)} — ` +
     `${p.times === null ? 'one side is worth next to nothing' : `one side is worth ${p.times} times the other`}. A misplaced decimal point or a coin on the wrong side looks like this.`,
+  'issue.unusualSwapPrices': (
+    p: { out: AssetAmount; outEur: string; outSource: string | null; inn: AssetAmount; innEur: string; innSource: string | null; wallet: string; date: LocalDate; times: number | null },
+    f: Formatter,
+  ) =>
+    `Swapped in “${p.wallet}” on ${f.date(p.date)}: ${f.amount(p.out)}, at the market ${f.eur(p.outEur)}${p.outSource === null ? '' : ` (${p.outSource})`}, for ${f.amount(p.inn)}, at the market ${f.eur(p.innEur)}${p.innSource === null ? '' : ` (${p.innSource})`}. ` +
+    `${p.times === null ? 'One side is worth next to nothing' : `One side is worth ${p.times} times the other`}, so one of the two prices is probably wrong: that of another coin with the same ticker, for example, or of a market with hardly any trading.`,
   'issue.fiatExchange': (p: { out: AssetAmount; inn: AssetAmount }, f: Formatter) =>
     `Currency exchange ${f.amount(p.out)} → ${f.amount(p.inn)} is not tracked (foreign-currency tracking is off).`,
   /** What the calculation took for granted while data is missing; part of every document. */
   'issue.assumedOwnWallet': () => 'Assumed: the coins are still yours, moved to a wallet not in the data; no sale.',
   'issue.assumedMarketPurchase': (p: { value: string | null }, f: Formatter) =>
     `Assumed: bought at the market value on the day they arrived${p.value === null ? '' : ` (${f.eur(p.value)})`}.`,
+  'issue.assumedSwapPrices': (p: { out: AssetAmount; proceeds: string; inn: AssetAmount; cost: string }, f: Formatter) =>
+    `Assumed: both prices are right; ${f.amount(p.out)} were sold for ${f.eur(p.proceeds)}, ${f.amount(p.inn)} cost ${f.eur(p.cost)}.`,
   'issue.assumedZeroCost': () => 'Assumed: acquired on the day of the sale for 0 €; the whole proceeds are taxable.',
   'issue.assumedNoCurrencyGain': () => 'Assumed: no currency gain on this part.',
   'issue.assumedGift': () => 'Assumed: cost 0 € and the day of arrival as the day of purchase.',
@@ -715,6 +723,7 @@ export const en = {
       'transfer-loss': 'You confirmed: the difference was the fee of this transfer.',
       'business-question': 'You stated: done now and then, no business.',
       'same-coin-trade': 'You confirmed: the coins were only moved.',
+      'unusual-trade-price': 'You confirmed: the two sides are right, although they are worth very different amounts.',
       'protocol-mix': 'You confirmed: all these deposits are in one protocol.',
       'protocol-rest': 'You confirmed: the rest is still in the protocol.',
       'protocol-gone': 'You stated: the rest will not come back.',
@@ -769,6 +778,8 @@ export const en = {
   'advice.moneyInterest': () => 'If no German tax was withheld, add it under “Other capital income” in the report of the year. If it is a reward for coins, set its type to staking.',
   'advice.ambiguousTransfer': () => 'Check which wallet really received the coins.',
   'advice.unusualTradePrice': () => 'If the numbers are right (a P2P or OTC price, for example), confirm the value of the trade.',
+  'advice.unusualSwapPrices': () =>
+    'State what the swap was worth: as a rule the value of the better-known coin of the two. If both prices are right (a coin with a wild price, a large order in a small market), confirm that.',
 
   /* what an issue means for the tax ------------------------------------------ */
   'impact.missingHistory': (p: { gain: string; year: number }, f: Formatter) =>
@@ -812,7 +823,7 @@ export const en = {
       ? 'The other deposit counts as a purchase at market value; its value is not known.'
       : `The other deposit counts as a purchase at market value (${f.eur(p.value)}). If both are the same coins, they are counted twice.`,
   'impact.unusualTradePrice': (p: { difference: string }, f: Formatter) =>
-    `The calculation uses the numbers as entered. If one of them is wrong, a sale price or a purchase price changes by up to ${f.eur(p.difference)}.`,
+    `The calculation uses these numbers. If one of them is wrong, a sale price or a purchase price changes by up to ${f.eur(p.difference)}.`,
   'impact.unknownValue': () => 'The value is not known, so its effect on the tax cannot be computed; it counts as 0 € until you enter it.',
   'impact.priceDoubt': (p: { value: string; checkValue: string }, f: Formatter) =>
     `At the other exchange’s price the value would be ${f.eur(p.checkValue)} instead of ${f.eur(p.value)}.`,

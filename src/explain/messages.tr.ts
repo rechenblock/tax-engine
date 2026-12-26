@@ -489,9 +489,13 @@ export const tr: Messages = {
   'issue.unusualTradePrice': (p, f) =>
     `Elle girildi: ${f.date(p.date)} tarihinde “${p.wallet}” cüzdanında ${f.amount(p.out)} (piyasada yaklaşık ${f.eur(p.outEur)}) karşılığında ${f.amount(p.inn)} (yaklaşık ${f.eur(p.innEur)}). ` +
     `${p.times === null ? 'Bir tarafın neredeyse hiç değeri yok' : `Bir tarafın değeri diğerinin ${p.times} katı`}. Yanlış yere konmuş bir ondalık virgül veya yanlış tarafa yazılmış bir coin böyle görünür.`,
+  'issue.unusualSwapPrices': (p, f) =>
+    `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanında takas: piyasada ${f.eur(p.outEur)} eden ${f.amount(p.out)}${p.outSource === null ? '' : ` (${p.outSource})`} karşılığında piyasada ${f.eur(p.innEur)} eden ${f.amount(p.inn)}${p.innSource === null ? '' : ` (${p.innSource})`}. ` +
+    `${p.times === null ? 'Bir tarafın neredeyse hiç değeri yok' : `Bir tarafın değeri diğerinin ${p.times} katı`}; bu yüzden iki fiyattan biri büyük olasılıkla yanlış: örneğin aynı sembolü taşıyan başka bir coinin ya da neredeyse hiç işlem görmeyen bir piyasanın fiyatı.`,
   'issue.fiatExchange': (p, f) => `Döviz bozdurma ${f.amount(p.out)} → ${f.amount(p.inn)} izlenmiyor (yabancı para takibi kapalı).`,
   'issue.assumedOwnWallet': () => 'Varsayım: coinler hâlâ sizin, verilerde olmayan bir cüzdana taşındı; satış yok.',
   'issue.assumedMarketPurchase': (p, f) => `Varsayım: geldiği gün piyasa değerinden alındı${p.value === null ? '' : ` (${f.eur(p.value)})`}.`,
+  'issue.assumedSwapPrices': (p, f) => `Varsayım: iki fiyat da doğru; ${f.amount(p.out)}, ${f.eur(p.proceeds)} karşılığında satıldı, ${f.amount(p.inn)} için ${f.eur(p.cost)} ödendi.`,
   'issue.assumedZeroCost': () => 'Varsayım: satış günü 0 € karşılığında edinildi; satış bedelinin tamamı vergiye tabi.',
   'issue.assumedNoCurrencyGain': () => 'Varsayım: bu kısımda kur kazancı yok.',
   'issue.assumedGift': () => 'Varsayım: maliyet 0 €, alış günü olarak geldiği gün.',
@@ -516,6 +520,7 @@ export const tr: Messages = {
       'transfer-loss': 'Farkın bu transferin ücreti olduğunu onayladınız.',
       'business-question': 'Bunun ara sıra yapıldığını, işletme olmadığını belirttiniz.',
       'same-coin-trade': 'Coinlerin yalnızca taşındığını onayladınız.',
+      'unusual-trade-price': 'İki tarafın da doğru olduğunu, değerleri çok farklı olsa da onayladınız.',
       'protocol-mix': 'Tüm bu yatırmaların tek bir protokolde olduğunu onayladınız.',
       'protocol-rest': 'Kalanın hâlâ protokolde olduğunu onayladınız.',
       'protocol-gone': 'Kalanın geri gelmeyeceğini belirttiniz.',
@@ -570,6 +575,8 @@ export const tr: Messages = {
   'advice.moneyInterest': () => 'Almanya’da vergi kesilmediyse bunu o yılın raporunda “Diğer sermaye geliri” altına ekleyin. Coinler için bir ödülse türünü staking yapın.',
   'advice.ambiguousTransfer': () => 'Coinlerin gerçekte hangi cüzdana geldiğine bakın.',
   'advice.unusualTradePrice': () => 'Rakamlar doğruysa (örneğin bir P2P veya OTC fiyatı) işlemin değerini onaylayın.',
+  'advice.unusualSwapPrices': () =>
+    'Takasın değerini belirtin: genellikle iki coinden daha tanınmış olanın değeridir. İki fiyat da doğruysa (fiyatı sert dalgalanan bir coin, küçük bir piyasada büyük bir emir) bunu onaylayın.',
 
   /* what an issue means for the tax ------------------------------------------ */
   'impact.missingHistory': (p, f) =>
@@ -613,7 +620,7 @@ export const tr: Messages = {
       ? 'Diğer giriş piyasa değerinden alım sayılır; değeri bilinmiyor.'
       : `Diğer giriş piyasa değerinden (${f.eur(p.value)}) alım sayılır. İkisi aynı coinlerse iki kez sayılıyor.`,
   'impact.unusualTradePrice': (p, f) =>
-    `Hesapta rakamlar girildiği gibi kullanılır. Biri yanlışsa bir satış bedeli veya alış fiyatı en fazla ${f.eur(p.difference)} değişir.`,
+    `Hesapta bu rakamlar kullanılır. Biri yanlışsa bir satış bedeli veya alış fiyatı en fazla ${f.eur(p.difference)} değişir.`,
   'impact.unknownValue': () => 'Değeri bilinmiyor, bu yüzden vergiye etkisi hesaplanamaz; siz girene kadar 0 € sayılır.',
   'impact.priceDoubt': (p, f) => `Diğer borsanın fiyatıyla değer ${f.eur(p.value)} yerine ${f.eur(p.checkValue)} olurdu.`,
   'impact.notCalculated': (p, f) =>

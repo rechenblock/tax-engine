@@ -523,9 +523,13 @@ export const de: Messages = {
   'issue.unusualTradePrice': (p, f) =>
     `Von Hand erfasst: ${f.amount(p.out)} (zum Marktpreis etwa ${f.eur(p.outEur)}) für ${f.amount(p.inn)} (etwa ${f.eur(p.innEur)}) in „${p.wallet}“ am ${f.date(p.date)} – ` +
     `${p.times === null ? 'eine Seite ist so gut wie nichts wert' : `eine Seite ist ${p.times}-mal so viel wert wie die andere`}. So sieht ein verrutschtes Komma oder ein Coin auf der falschen Seite aus.`,
+  'issue.unusualSwapPrices': (p, f) =>
+    `Tausch in „${p.wallet}“ am ${f.date(p.date)}: ${f.amount(p.out)}, zum Marktpreis ${f.eur(p.outEur)}${p.outSource === null ? '' : ` (${p.outSource})`}, gegen ${f.amount(p.inn)}, zum Marktpreis ${f.eur(p.innEur)}${p.innSource === null ? '' : ` (${p.innSource})`}. ` +
+    `${p.times === null ? 'Eine Seite ist so gut wie nichts wert' : `Eine Seite ist ${p.times}-mal so viel wert wie die andere`}; wahrscheinlich ist einer der beiden Kurse falsch, etwa der eines anderen Coins mit demselben Kürzel oder der eines Marktes fast ohne Handel.`,
   'issue.fiatExchange': (p, f) => `Währungstausch ${f.amount(p.out)} → ${f.amount(p.inn)} wird nicht erfasst (Fremdwährungen nicht als Wirtschaftsgut geführt).`,
   'issue.assumedOwnWallet': () => 'Annahme: Die Coins sind weiter im eigenen Besitz, übertragen auf eine nicht erfasste eigene Wallet; keine Veräußerung.',
   'issue.assumedMarketPurchase': (p, f) => `Annahme: Anschaffung zum Marktwert am Tag des Zugangs${p.value === null ? '' : ` (${f.eur(p.value)})`}.`,
+  'issue.assumedSwapPrices': (p, f) => `Annahme: Beide Kurse stimmen; ${f.amount(p.out)} wurden für ${f.eur(p.proceeds)} veräußert, ${f.amount(p.inn)} für ${f.eur(p.cost)} angeschafft.`,
   'issue.assumedZeroCost': () => 'Annahme: Anschaffung am Veräußerungstag zu 0 €; der gesamte Erlös ist steuerpflichtig.',
   'issue.assumedNoCurrencyGain': () => 'Annahme: kein Währungsgewinn auf diesen Teil.',
   'issue.giftOriginNotApplied': () =>
@@ -552,6 +556,7 @@ export const de: Messages = {
       'transfer-loss': 'Nach Ihrer Angabe war der Unterschied die Gebühr dieser Übertragung.',
       'business-question': 'Nach Ihrer Angabe gelegentlich betrieben, kein Gewerbebetrieb.',
       'same-coin-trade': 'Nach Ihrer Angabe wurden die Einheiten nur bewegt.',
+      'unusual-trade-price': 'Nach Ihrer Angabe stimmen beide Seiten, obwohl sie sehr verschieden viel wert sind.',
       'protocol-mix': 'Nach Ihrer Angabe liegen alle diese Einzahlungen in einem Protokoll.',
       'protocol-rest': 'Nach Ihrer Angabe liegt der Rest noch im Protokoll.',
       'protocol-gone': 'Nach Ihrer Angabe kommt der Rest nicht zurück.',
@@ -606,6 +611,8 @@ export const de: Messages = {
   'advice.moneyInterest': () => 'Wurde keine deutsche Steuer einbehalten, tragen Sie sie im Bericht des Jahres unter „Weitere Kapitalerträge“ ein. Sind sie eine Belohnung für Coins, ändern Sie die Art auf Staking.',
   'advice.ambiguousTransfer': () => 'Prüfen Sie, welche Wallet die Coins tatsächlich erhalten hat.',
   'advice.unusualTradePrice': () => 'Stimmen die Zahlen (etwa ein P2P- oder OTC-Preis), bestätigen Sie den Wert des Tauschs.',
+  'advice.unusualSwapPrices': () =>
+    'Geben Sie an, was der Tausch wert war: in der Regel den Wert des bekannteren der beiden Coins. Stimmen beide Kurse (ein Coin mit stark schwankendem Kurs, ein großer Auftrag in einem kleinen Markt), bestätigen Sie das.',
 
   /* was ein Hinweis für die Steuer bedeutet ------------------------------------- */
   'impact.missingHistory': (p, f) =>
@@ -649,7 +656,7 @@ export const de: Messages = {
       ? 'Die andere Einzahlung gilt als Kauf zum Marktwert; ihr Wert ist unbekannt.'
       : `Die andere Einzahlung gilt als Kauf zum Marktwert (${f.eur(p.value)}). Sind beide dieselben Coins, werden sie doppelt gezählt.`,
   'impact.unusualTradePrice': (p, f) =>
-    `Gerechnet wird mit den erfassten Zahlen. Ist eine davon falsch, ändert sich ein Veräußerungs- oder Anschaffungspreis um bis zu ${f.eur(p.difference)}.`,
+    `Gerechnet wird mit diesen Zahlen. Ist eine davon falsch, ändert sich ein Veräußerungs- oder Anschaffungspreis um bis zu ${f.eur(p.difference)}.`,
   'impact.unknownValue': () => 'Der Wert ist unbekannt, deshalb lässt sich die Wirkung auf die Steuer nicht berechnen; er zählt mit 0 €, bis Sie ihn eingeben.',
   'impact.priceDoubt': (p, f) => `Mit dem Kurs der anderen Börse wäre der Wert ${f.eur(p.checkValue)} statt ${f.eur(p.value)}.`,
   'impact.notCalculated': (p, f) => (p.value === null ? 'Nicht berechnet; der Wert ist unbekannt.' : `Nicht berechnet: ${f.eur(p.value)} sind nirgends enthalten.`),

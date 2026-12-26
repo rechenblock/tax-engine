@@ -6,6 +6,19 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+No figure changes.
+
+### Added
+
+- A question at swaps of coins from files and wallets whose two sides are worth very different amounts at the market (at least 3 times,
+  the larger side at least 10 €), so far asked only for trades entered by hand: one of the two prices is probably that of another coin
+  with the same ticker. The issue is the same, `unusual-trade-price`, with a message of its own (`issue.unusualSwapPrices`) and the assumption the
+  calculation rests on (`DE.VALUATION`, BMF 06.03.2025, Rz. 58, 59). A program that takes this issue for a mistake in
+  typing should look at the message.
+- `Issue.sides` of that issue: what the coins given and the coins received were worth.
+- The answer that both sides are right, `confirmed` with `unusual-trade-price`: the question goes, the figures stay. A program that lists
+  every `ConfirmedAssumption` adds it there.
+
 ## 0.3.0 – 2026-12-26
 
 ### Figures

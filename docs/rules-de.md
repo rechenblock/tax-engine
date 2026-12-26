@@ -560,13 +560,22 @@ valuation step says it was set by the user and why.
 Rz. 90 allows changes by hand when they are marked and reasoned; Rz. 91 still asks for one consistent method, so this
 is for gaps and documented exceptions, not for picking the convenient price.
 
-**A price entered by hand far from the market.** A trade entered by hand (not an import: the exchange did what it
-did) whose two sides are worth very different amounts at the market — one at least 3 times the other, the larger at
-least 10 € (`UNUSUAL_PRICE_RATIO`, `UNUSUAL_PRICE_MIN_EUR` in `checks/rows.ts` — generic, not law) → issue
+**A price entered by hand far from the market.** A trade entered by hand whose two sides are worth very different amounts
+at the market — one at least 3 times the other, the larger at least 10 € (`UNUSUAL_PRICE_RATIO`, `UNUSUAL_PRICE_MIN_EUR` in `checks/rows.ts` — generic, not law) → issue
 `unusual-trade-price`; a misplaced decimal point or a coin on the wrong side looks like this. The calculation keeps
 the numbers entered; at stake is the gap between the two sides (`may-change`). The user corrects the entry, or
 confirms the price: the value of the trade is then the euros paid or received (else what arrived, at the market) as a
 `transactionValuesEur` correction (Rz. 90).
+
+**A swap whose two sides are worth very different amounts.** The same bounds for a swap of coins from a file or a wallet →
+the same issue with other words: the amounts are what happened, so one of the two *prices* is hardly that of these coins — that of
+another coin with the same ticker (anybody can name a token), or of a market with next to no trading. It matters because
+what was given counts as sold for the market value of what came (Rz. 58) and what came costs that of what was given (Rz. 59): a wrong price
+on one side makes a gain or a loss nobody had. The calculation keeps both prices and names the assumption. The user states what
+the swap was worth (`transactionValuesEur`, Rz. 90), or confirms that both prices are right (`confirmed`,
+`unusual-trade-price`): a coin with a wild price within the hour, a large order in a small market. A swap with a side in
+money is not asked about: the money is its price. Where two exchanges disagree about one of the coins (`uncertain-price`), that is
+asked first.
 
 ## Anlage SO lines (verified against the official PDFs)
 

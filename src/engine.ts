@@ -4,6 +4,7 @@ import {
   ZERO,
   berlinDateOf,
   isFiat,
+  isManualEntry,
   isNft,
   yearOf,
   type AssetAmount,
@@ -16,7 +17,7 @@ import { usableOverrides, validGiftOrigins } from './corrections.js';
 import { flagBalanceMismatches, flagNegativeFiat } from './checks/balances.js';
 import { flagAmbiguousTransfers, flagCrossWalletTrades, flagDelistingTrades } from './checks/links.js';
 import { flagBusiness, flagLiquidations, flagLostCoins, flagPredictions, flagReportableTrades, flagSecurityTokens } from './checks/questions.js';
-import { flagImpossibleLabels, flagUnusable, flagUnusualManualPrices } from './checks/rows.js';
+import { flagImpossibleLabels, flagUnusable, flagUnusualManualPrices, flagUnusualSwapPrices } from './checks/rows.js';
 import { step, type Explanation, type ExplanationStep } from './explain/explanation.js';
 import { assessIssues, type PendingIssue } from './impact/issue-impact.js';
 import { jurisdictionFor } from './jurisdictions/registry.js';
@@ -110,6 +111,8 @@ interface TradeInput {
   margin: boolean;
   /** A forced liquidation: the coins given are sold, or leave without a sale. */
   forced?: 'disposal' | 'neutral';
+  /** Entered by hand: its prices were looked at before (`flagUnusualManualPrices`). */
+  byHand?: boolean;
   /** Steps that come before the valuation (how the trade was put together). */
   steps?: ExplanationStep[];
 }
@@ -455,6 +458,7 @@ class CalculationRun implements EngineRun {
           // A liquidation closes what was traded on margin in the same wallet: its interest belongs to this sale.
           margin: t.margin === true || (t.forced !== undefined && this.marginWallets.has(tx.wallet)),
           ...(t.forced ? { forced: t.forced } : {}),
+          byHand: isManualEntry(tx) && tx.label === 'trade',
         });
       case 'income':
         return this.income(tx, t.category, t.regime);
@@ -786,6 +790,9 @@ class CalculationRun implements EngineRun {
       : undefined;
     let proceedsV: Valuation; // what the disposed asset was sold for (BMF Rz. 58: market value of what was received)
     let costV: Valuation; // what the acquired asset cost (BMF Rz. 59: market value of what was given)
+    // the user says that the two sides are right although they are worth very different amounts
+    const kept = () => [step('fact', 'issue.confirmed', { what: 'unusual-trade-price' })];
+    let looked: ExplanationStep[] = p.byHand && !manual && this.confirmed(p.primaryId, 'unusual-trade-price') ? kept() : [];
     if (manual) {
       proceedsV = costV = manual;
     } else if (eurLeg || fiatLeg) {
@@ -809,9 +816,16 @@ class CalculationRun implements EngineRun {
         if (v === costV && inTracked) uses.push({ kind: 'cost', asset: inn.asset });
         this.doubt(v, p.primaryId, timestamp, uses);
       }
+      // two exchanges that disagree about one of the coins are asked about first: the answer may settle this, too
+      const doubted = [out, inn].some((a) => this.doubts.has(priceChoiceKey(p.primaryId, a.asset)));
+      if (!p.forced && !doubted) {
+        const unusual = p.byHand ? undefined : flagUnusualSwapPrices(this, { txIds: p.txIds, timestamp, wallet: p.outWallet, out: outMarket, inn: inMarket });
+        if (unusual === 'confirmed') looked = kept();
+      }
     }
     const valuationSteps: ExplanationStep[] = [...(p.steps ?? []), valuationStep(proceedsV, this.m.valuation)];
     if (costV !== proceedsV) valuationSteps.push(valuationStep(costV, this.m.valuation));
+    valuationSteps.push(...looked);
     if (p.forced && !manual && !eurLeg && !fiatLeg) valuationSteps.push(step('rule', 'liquidation.price', {}, this.m.liquidation));
     if (!manual && (isNft(out.asset) || isNft(inn.asset))) valuationSteps.push(step('rule', 'trade.nft', { asset: isNft(inn.asset) ? inn.asset : out.asset }, this.m.nft));
 

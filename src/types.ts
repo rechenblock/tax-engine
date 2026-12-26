@@ -173,7 +173,7 @@ export interface UserOverrides {
  * An assumption the user can confirm (`UserOverrides.confirmed`), named like the issue that asks about it. The other answer
  * to "protocol-rest" is "protocol-gone": what the protocol kept will not come back, the coins are lost.
  */
-export type ConfirmedAssumption = 'protocol-surplus' | 'transfer-loss' | 'business-question' | 'same-coin-trade' | 'protocol-mix' | 'protocol-rest' | 'protocol-gone';
+export type ConfirmedAssumption = 'protocol-surplus' | 'transfer-loss' | 'business-question' | 'same-coin-trade' | 'unusual-trade-price' | 'protocol-mix' | 'protocol-rest' | 'protocol-gone';
 
 /** Key of `UserOverrides.confirmed`: one answer per transaction and assumption. */
 export const confirmKey = (txId: string, what: ConfirmedAssumption): string => `${txId}|${what}`;
@@ -831,7 +831,10 @@ export type IssueCode =
   | 'open-short-sale'
   /** Coins were paid back for a loan that is not in the data. */
   | 'unknown-loan'
-  /** A trade entered by hand whose two sides are worth very different amounts at the market: probably a typo. */
+  /**
+   * A trade whose two sides are worth very different amounts at the market: entered by hand probably a typo, else a price
+   * that is hardly that of these coins.
+   */
   | 'unusual-trade-price'
   /** A coin known as a security in token form (a share or ETF certificate): counted as one until the user answers. */
   | 'security-token'
@@ -872,6 +875,8 @@ export interface Issue {
   amount?: DecimalString;
   /** The two prices of an "uncertain-price" issue. */
   price?: PriceDoubt;
+  /** What was given and what was received, at the market, of an "unusual-trade-price" issue. */
+  sides?: { givenEur: DecimalString; receivedEur: DecimalString };
   /**
    * A "missing-history" issue whose coins arrived in the wallet soon after (two records' clocks may differ): the arrivals
    * that cover the shortfall and a moment just after them, to calculate the transaction at ({@link UserOverrides.timestamps}).

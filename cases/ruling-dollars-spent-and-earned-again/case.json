@@ -1,0 +1,50 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The dollars of BFH IX R 11/13: spent on a fund, earned again by its sale",
+  "about": "Figures of the ruling, Rn. 2–6, with coins for the fund, euros for marks and every date 26 years later. 600 million dollars bought at 1.81463 are all spent the same day. Its sale brings 380 million new dollars at 1.68180; 310 million leave, 70 million are changed back at 1.68000. The loss counts from the new dollars: 70,000,000 × (1.68000 − 1.68180) = −126,000, with another gain of 34,674 that is −91,326; not the 9,389,426 counted from the first purchase.",
+  "rules": [
+    "DE.FOREIGN_CURRENCY"
+  ],
+  "basis": [
+    "BFH 21.01.2014, IX R 11/13 (BStBl II 2014 S. 385)"
+  ],
+  "prices": {
+    "USD": {
+      "2024-01-12": "1.81463",
+      "2024-12-28": "1.68180",
+      "2025-01-11": "1.68000"
+    }
+  },
+  "taxInputs": {
+    "years": {
+      "2025": {
+        "otherPrivateSalesEur": "34674"
+      }
+    }
+  },
+  "expect": {
+    "years": {
+      "2025": {
+        "privateSalesEur": "-91326",
+        "privateSalesTaxableEur": "0"
+      }
+    },
+    "sales": {
+      "change-back": {
+        "asset": "USD",
+        "amount": "70000000",
+        "proceedsEur": "117600000",
+        "costEur": "117726000",
+        "gainEur": "-126000",
+        "taxableGainEur": "-126000",
+        "lots": [
+          {
+            "amount": "70000000",
+            "acquired": "2024-12-28"
+          }
+        ]
+      }
+    },
+    "issues": []
+  }
+}

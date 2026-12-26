@@ -144,6 +144,24 @@ describe('spouses assessed together: capital income (§ 20 Abs. 6, 9 EStG)', () 
   });
 });
 
+/** The sums stand in the texts themselves; nothing here is calculated by us. */
+describe('spouses assessed together: capital income in the figures of rulings and letters', () => {
+  it('BFH 23.11.2021, VIII R 22/18, Rn. 4, 5, 29, 30, 33 (2010): a loss of 273,040 € stays whole beside 31,782 € of the spouse', () => {
+    const { capital } = of(joint([y(2010, { capital: 1_470_475 - 1_738 - 1_741_777 })], [y(2010, { capital: 31_782 })]), 2010);
+    expect(capital).toMatchObject({ a: { totalEur: '-273040', remainingEur: '273040' }, b: { spouseLossesEur: '0' } });
+  });
+
+  it('BMF 14.05.2025, Rn. 275, example 1: 10,000 € and −15,000 € leave 0 € and a loss of 7,000 €', () => {
+    const { capital } = of(joint([y(2024, { capital: 10_000 })], [y(2024, { capital: -15_000 })]), 2024);
+    expect(capital).toMatchObject({ taxableEur: '0', a: { allowanceEur: '2000', spouseLossesEur: '8000', remainingEur: '0' }, b: { remainingEur: '7000' } });
+  });
+
+  it('BFH 17.11.2020, VIII R 11/18 (2012): 2,092 € and 1,289 € less 801 € each are 1,291 € and 488 €, together 1,779 €', () => {
+    const { capital } = of(joint([y(2012, { capital: 2_092 })], [y(2012, { capital: 1_289 })]), 2012);
+    expect(capital).toMatchObject({ taxableEur: '1779', a: { taxableEur: '1291' }, b: { taxableEur: '488' } });
+  });
+});
+
 describe('one Anlage SO for both', () => {
   const a = y(2025, { sales: 1000.2, proceeds: '5000.90', cost: '3990.40', fees: '10.30', income: 400.7 });
   const b = y(2025, { sales: -500.5, proceeds: '1000.99', cost: '1500.10', fees: '1.39' });

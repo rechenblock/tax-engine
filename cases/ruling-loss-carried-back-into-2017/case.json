@@ -1,0 +1,39 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The assessment of FG Nürnberg 3 K 760/22: sales, a loss carried back, other income",
+  "about": "Figures of the ruling, Rn. 3 and 276 (2017). Proceeds 566,995 − cost 464,854 = 102,141 €; less the loss of 2018 carried back, 28,228 €, leaves 73,913 €. Coins received for services, 8,395 €, are income of their own that the loss does not touch. Together 82,308 €, the ruling’s sum. The hundreds of trades behind the figures are one purchase and one sale here.",
+  "rules": [
+    "DE.23.LOSS_CARRYOVER",
+    "DE.23.LOSSES",
+    "DE.22.3.INCOME"
+  ],
+  "basis": [
+    "FG Nürnberg 22.01.2025, 3 K 760/22"
+  ],
+  "expect": {
+    "years": {
+      "2017": {
+        "privateSalesEur": "102141",
+        "privateSalesTaxableEur": "73913",
+        "otherIncomeEur": "8395",
+        "otherIncomeTaxableEur": "8395"
+      },
+      "2018": {
+        "privateSalesEur": "-28228",
+        "privateSalesTaxableEur": "0",
+        "lossCarriedForwardEur": "0"
+      }
+    },
+    "sales": {
+      "sell-1": {
+        "proceedsEur": "566995",
+        "costEur": "464854",
+        "gainEur": "102141"
+      },
+      "sell-2": {
+        "gainEur": "-28228"
+      }
+    },
+    "issues": []
+  }
+}

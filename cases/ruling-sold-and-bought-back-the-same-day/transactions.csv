@@ -1,0 +1,9 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2020-02-03 09:00,Exchange,non-taxable-in,150000,EUR,,,bank
+2020-02-03 12:00,Exchange,buy,50,SOLD,115784,EUR,buy-s
+2020-02-04 12:00,Exchange,buy,100,XY,23958,EUR,buy-xy
+2020-04-01 12:00,Exchange,token-migration,150,S,50,SOLD,split
+2020-12-01 12:00,Exchange,sell,10708,EUR,150,S,sell-s
+2020-12-01 13:00,Exchange,buy,150,S,10913,EUR,back-s
+2020-12-01 14:00,Exchange,sell,1329,EUR,100,XY,sell-xy
+2020-12-01 15:00,Exchange,buy,100,XY,1486,EUR,back-xy

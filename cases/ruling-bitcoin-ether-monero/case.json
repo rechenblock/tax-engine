@@ -1,0 +1,48 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The coins of BFH IX R 3/22: bitcoin for ether, ether for monero",
+  "about": "Figures of the ruling, Rn. 2 (2017). 24.75825 BTC are swapped for ether worth 25,005.83 € and those, five months later, for monero worth 1,039,487.67 €. The second gain is 1,039,487.67 − 25,005.83 = 1,014,481.84 € (the ruling prints 1,014,481.83). The first, 25,005.83 − 22,585.96 = 2,419.87 €, stayed out because a purchase within the year could not be shown; here the bitcoin were bought long before (the day is invented).",
+  "rules": [
+    "DE.23.SWAP",
+    "DE.23.HOLDING_PERIOD",
+    "DE.23.GAIN"
+  ],
+  "basis": [
+    "BFH 14.02.2023, IX R 3/22 (BStBl II 2023 S. 571)"
+  ],
+  "expect": {
+    "years": {
+      "2017": {
+        "privateSalesEur": "1014481.84",
+        "privateSalesTaxableEur": "1014481.84",
+        "taxFreeGainEur": "2419.87"
+      }
+    },
+    "sales": {
+      "btc-eth": {
+        "proceedsEur": "25005.83",
+        "costEur": "22585.96",
+        "gainEur": "2419.87",
+        "taxableGainEur": "0"
+      },
+      "eth-xmr": {
+        "proceedsEur": "1039487.67",
+        "costEur": "25005.83",
+        "gainEur": "1014481.84",
+        "taxableGainEur": "1014481.84",
+        "lots": [
+          {
+            "amount": "2660.19",
+            "acquired": "2017-01-03"
+          }
+        ]
+      }
+    },
+    "balances": {
+      "Exchange": {
+        "XMR": "20678.09"
+      }
+    },
+    "issues": []
+  }
+}

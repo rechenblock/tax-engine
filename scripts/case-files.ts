@@ -77,7 +77,7 @@ export function index(cases: readonly CaseFile[]): string {
     '',
     '# Cases',
     '',
-    `${cases.length} histories with the figures they must give, all invented. Each folder holds the transactions, the prices with the expected figures, and \`explained.md\`: what the engine says about every figure. They are run by \`npm test\` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).`,
+    `${cases.length} histories with the figures they must give. They are invented; \`ruling-…\` and \`letter-…\` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and \`explained.md\`: what the engine says about every figure. They are run by \`npm test\` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).`,
     '',
     '| Case | Shows |',
     '| --- | --- |',

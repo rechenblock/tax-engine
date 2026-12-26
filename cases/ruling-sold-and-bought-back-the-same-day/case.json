@@ -1,0 +1,45 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The shares of BFH IX R 60/07 as coins: sold at a loss, bought back the same day",
+  "about": "Figures of the ruling, Rn. 1–3, with coins for the shares, euros for marks and every date 20 years later. 50 units bought for 115,784 become 150 by a split and bring 10,708; 100 units bought for 23,958 bring 1,329. Both losses count, 105,076 and 22,629, though the same number is bought again that day. With gains of 22,748 from other sales the year ends at −104,957, the figure of the return.",
+  "rules": [
+    "DE.23.LOSSES",
+    "DE.23.GAIN"
+  ],
+  "basis": [
+    "BFH 25.08.2009, IX R 60/07 (BStBl II 2009 S. 999)"
+  ],
+  "taxInputs": {
+    "years": {
+      "2020": {
+        "otherPrivateSalesEur": "22748"
+      }
+    }
+  },
+  "expect": {
+    "years": {
+      "2020": {
+        "privateSalesEur": "-104957",
+        "privateSalesTaxableEur": "0",
+        "lossCarriedForwardEur": "104957"
+      }
+    },
+    "sales": {
+      "sell-s": {
+        "gainEur": "-105076",
+        "taxableGainEur": "-105076"
+      },
+      "sell-xy": {
+        "gainEur": "-22629",
+        "taxableGainEur": "-22629"
+      }
+    },
+    "balances": {
+      "Exchange": {
+        "S": "150",
+        "XY": "100"
+      }
+    },
+    "issues": []
+  }
+}

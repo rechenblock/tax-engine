@@ -1,0 +1,26 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The option of the BMF letter on capital income, Rn. 24",
+  "about": "Example of the letter: ten call options for a premium of 20,400 € and 250 € of costs, closed a month later for 50,000 € less 500 €. 50,000 − 500 − 20,400 − 250 = 28,850 €. A record of results shows the same as the fee of the opening and a profit of 29,600 € with the fee of the closing.",
+  "rules": [
+    "DE.20.DERIVATIVES",
+    "DE.20.COSTS"
+  ],
+  "basis": [
+    "BMF 14.05.2025, Einzelfragen zur Abgeltungsteuer, Rn. 24"
+  ],
+  "expect": {
+    "years": {
+      "2024": {
+        "capitalIncomeEur": "28850",
+        "capitalIncomeTaxableEur": "27850"
+      }
+    },
+    "balances": {
+      "Broker": {
+        "EUR": "58850"
+      }
+    },
+    "issues": []
+  }
+}

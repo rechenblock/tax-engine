@@ -1,0 +1,28 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The losses of the BMF letter on capital income, Rn. 119",
+  "about": "Example of the letter for 2024: gains from forward transactions 10,000 € at one bank, losses from them 2,000 € at another, a loss of 2,000 € from bonds (entered by the person; the shares of the example cancel out). 8,000 − 2,000 = 6,000 €, less the allowance of 1,000 € leaves 5,000 €. The forward losses count in full.",
+  "rules": [
+    "DE.20.LOSSES",
+    "DE.20.ALLOWANCE"
+  ],
+  "basis": [
+    "BMF 14.05.2025, Einzelfragen zur Abgeltungsteuer, Rn. 119"
+  ],
+  "taxInputs": {
+    "years": {
+      "2024": {
+        "otherCapitalIncomeEur": "-2000"
+      }
+    }
+  },
+  "expect": {
+    "years": {
+      "2024": {
+        "capitalIncomeEur": "6000",
+        "capitalIncomeTaxableEur": "5000"
+      }
+    },
+    "issues": []
+  }
+}

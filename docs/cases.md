@@ -1,6 +1,6 @@
 # Cases
 
-A case is a short invented history with the figures it must give. It is the unit in which this project discusses what is right:
+A case is a short invented history with the figures it must give. (`ruling-…` and `letter-…` take their figures from a court ruling or an official letter, named in `basis`.) It is the unit in which this project discusses what is right:
 a wrong result is reported as a case, a legal question is settled with one, and all of them are run with every change. You can
 write one without knowing the code.
 

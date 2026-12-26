@@ -1,0 +1,7 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,value_eur,id
+2017-01-01 10:00,Exchange,non-taxable-in,464854,EUR,,,,bank
+2017-01-01 12:00,Exchange,buy,100,WAVES,464854,EUR,,buy-1
+2017-08-01 12:00,Exchange,bounty,10,WCT,,,8395,services
+2017-12-31 12:00,Exchange,sell,566995,EUR,100,WAVES,,sell-1
+2018-02-01 12:00,Exchange,buy,100,WAVES,100000,EUR,,buy-2
+2018-06-01 12:00,Exchange,sell,71772,EUR,100,WAVES,,sell-2

@@ -1,0 +1,5 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,value_eur,id
+2015-06-01 12:00,Exchange,non-taxable-in,22585.96,EUR,,,,bank
+2015-06-01 13:00,Exchange,buy,24.75825,BTC,22585.96,EUR,,buy
+2017-01-03 12:00,Exchange,swap,2660.19,ETH,24.75825,BTC,25005.83,btc-eth
+2017-06-13 12:00,Exchange,swap,20678.09,XMR,2660.19,ETH,1039487.67,eth-xmr

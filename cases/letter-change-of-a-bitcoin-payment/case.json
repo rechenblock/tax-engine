@@ -1,0 +1,39 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The bitcoin payment of the BMF letter on crypto assets, Rz. 23 and 56",
+  "about": "Example of the letter: 0.01 and 0.02 BTC bought, 0.025 sold, 0.001 paid to the network. The change of 0.004 BTC that comes back is no purchase: it keeps the day it was bought (Rz. 56). Prices and days are invented: the day of the second purchase makes the rest, sold in February 2025, tax-free.",
+  "rules": [
+    "DE.23.FIFO_PER_WALLET",
+    "DE.23.HOLDING_PERIOD"
+  ],
+  "basis": [
+    "BMF 06.03.2025, Einzelfragen zur ertragsteuerrechtlichen Behandlung bestimmter Kryptowerte, Rz. 23, 56"
+  ],
+  "expect": {
+    "sales": {
+      "sell": {
+        "lots": [
+          {
+            "amount": "0.01",
+            "acquired": "2024-01-10"
+          },
+          {
+            "amount": "0.016",
+            "acquired": "2024-02-01"
+          }
+        ]
+      },
+      "rest": {
+        "amount": "0.004",
+        "taxableGainEur": "0",
+        "lots": [
+          {
+            "amount": "0.004",
+            "acquired": "2024-02-01"
+          }
+        ]
+      }
+    },
+    "issues": []
+  }
+}

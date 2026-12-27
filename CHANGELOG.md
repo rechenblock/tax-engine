@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.7.0 – 2026-12-27
+
 ### Figures
 
 - A transfer in which much less arrived than had left (`transfer-loss`: more than 1 % of the coins and more than 10 €): the coins that did

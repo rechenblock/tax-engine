@@ -31,7 +31,6 @@ const RULES: Record<WayId, DeRuleId | undefined> = {
 const ADVISED: Record<AdvisedWay, true> = {
   'transfers-sold': true,
   'transfers-new-purchase': true,
-  'one-queue': true,
   'queue-per-wallet': true,
   'fee-coins-not-sold': true,
   'swap-fee-in-cost': true,

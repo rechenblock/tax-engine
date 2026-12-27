@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from '../../src/engine.js';
+import { germanTaxEffect } from '../../src/jurisdictions/de/impact.js';
+import { Decimal } from '../../src/model/index.js';
 import { prices, tx } from '../helpers.js';
 import type { EngineResult } from '../../src/types.js';
 
@@ -135,6 +137,7 @@ describe('capital income per year (§ 20 EStG)', () => {
       prices: prices([]),
     });
     expect(res.years[0]!.capitalIncome.formLines.map((l) => [l.line, l.valueEur])).toEqual([
+      ['Zeile 17', '0'],
       ['Zeile 19', '495'],
       ['Zeile 21', '495'],
       ['Zeile 24', '203'],
@@ -145,10 +148,44 @@ describe('capital income per year (§ 20 EStG)', () => {
     const res = calculate({ transactions: [eurProfit('2025-03-01', '500'), eurLoss('2025-04-01', '800')], prices: prices([]) });
     const lines = res.years[0]!.capitalIncome.formLines;
     expect(lines.map((l) => [l.line, l.valueEur])).toEqual([
+      ['Zeile 17', '0'],
       ['Zeile 19', '-300'],
       ['Zeile 22', '800'],
     ]);
-    expect(lines[0]!.explanation.map((s) => s.message.key)).toEqual(expect.arrayContaining(['kap.allowanceLine', 'kap.favourableTest']));
+    expect(lines[1]!.explanation.map((s) => s.message.key)).toContain('kap.favourableTest');
+  });
+
+  describe('the allowance banks used for income that is not declared (§ 20 Abs. 9, § 44a EStG; Anlage KAP, Kz 218)', () => {
+    const futures = (year: number, used?: string) =>
+      calculate({ transactions: [eurProfit(`${year}-03-01`, '3000')], prices: prices([]), ...(used === undefined ? {} : { taxInputs: { years: { [year]: { allowanceUsedElsewhereEur: used } } } }) }).years[0]!.capitalIncome;
+
+    it('only the rest of the allowance is deducted, and the form has the amount', () => {
+      const income = futures(2025, '600.40');
+      // 3,000 − (1,000 − 600.40) = 2,600.40; 25 % + 5.5 % of it = 685.86
+      expect(income).toMatchObject({ allowanceEur: '1000', allowanceUsedElsewhereEur: '600.4', allowanceUsedEur: '399.6', taxableEur: '2600.4', estimatedTaxEur: '685.86' });
+      expect(income.explanation.map((s) => s.message.key)).toContain('capital.allowanceElsewhere');
+      const [line] = income.formLines;
+      expect([line!.line, line!.valueEur, line!.entryEur]).toEqual(['Zeile 17', '600.4', '600']);
+      expect(line!.explanation.map((s) => s.message.key)).toEqual(['kap.allowanceLine', 'kap.allowanceEntered']);
+    });
+
+    it('line 14 from 2026 on; more than the whole allowance counts as all of it', () => {
+      expect(futures(2026, '600').formLines[0]!.line).toBe('Zeile 14');
+      expect(futures(2025, '1500')).toMatchObject({ allowanceUsedElsewhereEur: '1000', allowanceUsedEur: '0', taxableEur: '3000' });
+    });
+
+    it('nothing said: a 0 to enter, named as an assumption; a 0 entered is a fact', () => {
+      const keys = (used?: string) => futures(2025, used).formLines[0]!.explanation.map((s) => [s.kind, s.message.key]);
+      expect(keys()).toEqual([['fact', 'kap.allowanceLine'], ['assumption', 'kap.allowanceAssumed']]);
+      expect(keys('0')).toEqual([['fact', 'kap.allowanceLine'], ['fact', 'kap.allowanceEntered']]);
+      expect(futures(2025, '0').explanation.map((s) => s.message.key)).not.toContain('capital.allowanceElsewhere');
+    });
+
+    it('what an open question may change is measured against the rest of the allowance', () => {
+      const year = calculate({ transactions: [eurProfit('2025-03-01', '300')], prices: prices([]), taxInputs: { years: { 2025: { allowanceUsedElsewhereEur: '1000' } } } }).years[0]!;
+      const effect = germanTaxEffect(2025, year, 'capital-income', new Decimal(200));
+      expect([effect.changes, effect.taxableBefore.toString(), effect.taxableAfter.toString()]).toEqual([true, '300', '500']);
+    });
   });
 
   it('notes the repealed loss cap for 2021–2023 losses', () => {

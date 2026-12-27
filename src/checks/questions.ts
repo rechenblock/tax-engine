@@ -58,6 +58,10 @@ export function flagLostCoins(run: EngineRun, events: readonly NeutralEvent[]): 
       cost = cost.plus(lot.costEur);
     }
     if (!cost.greaterThan(0)) continue;
+    if (run.confirmed(event.txIds[0]!, 'lost-coins')) {
+      event.explanation.push(step('fact', 'issue.confirmed', { what: 'lost-coins' }));
+      continue;
+    }
     const lost = { asset: event.asset, amount: event.amount };
     run.issue('lost-coins', 'info', event.txIds, event.timestamp, [
       step('fact', 'issue.lostCoins', { amount: lost, wallet: event.wallet, date: event.date, inPeriod: { asset: event.asset, amount: amount.toString() }, costEur: cost.toString() }),

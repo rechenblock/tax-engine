@@ -39,10 +39,13 @@ export type WayId =
   /** One wallet is missing. */
   | 'wallet-left-out';
 
-/** Ways the user can choose in the settings instead, or that depend on something they can check. */
+/**
+ * Ways the user can choose in the settings instead, or that depend on something they can check. One queue for all wallets
+ * is a setting too, but no advice: the calculation it differs from follows the BMF letter.
+ */
 export type AdvisedWay = Extract<
   WayId,
-  'transfers-sold' | 'transfers-new-purchase' | 'one-queue' | 'queue-per-wallet' | 'fee-coins-not-sold' | 'swap-fee-in-cost' | 'swap-fee-in-sale' | 'wallet-left-out'
+  'transfers-sold' | 'transfers-new-purchase' | 'queue-per-wallet' | 'fee-coins-not-sold' | 'swap-fee-in-cost' | 'swap-fee-in-sale' | 'wallet-left-out'
 >;
 
 /**

@@ -8,7 +8,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 
 Rules shown:
 
-- `DE.23.LOSS_CARRYOVER` Loss carry-back and carry-forward: [§ 23 Abs. 3 Satz 8 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [§ 10d Abs. 1 Satz 6, Abs. 2, Abs. 4 EStG (losses up to 2021: Abs. 1 Satz 5, 6 a. F.; § 52 Abs. 18b EStG)](https://www.gesetze-im-internet.de/estg/__10d.html), BFH 11.01.2005, IX R 27/04 (Freigrenze before loss carry-back)
+- `DE.23.LOSS_CARRYOVER` Loss carry-back and carry-forward: [§ 23 Abs. 3 Satz 8 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [§ 10d Abs. 1 Satz 6, Abs. 2, Abs. 4 EStG (Verluste bis 2021: Abs. 1 Satz 5, 6 a. F.; § 52 Abs. 18b EStG)](https://www.gesetze-im-internet.de/estg/__10d.html), BFH 11.01.2005, IX R 27/04 (Freigrenze vor dem Verlustrücktrag)
 - `DE.23.LOSSES` Losses from private sales: [§ 23 Abs. 3 Satz 7 EStG](https://www.gesetze-im-internet.de/estg/__23.html)
 - `DE.22.3.INCOME` Income from staking, lending & co. (§ 22 Nr. 3 EStG): [§ 22 Nr. 3 EStG](https://www.gesetze-im-internet.de/estg/__22.html), [§ 2 Abs. 2 Satz 1 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__2.html), [BMF 06.03.2025, Rz. 45, 47, 48, 48a, 65](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 

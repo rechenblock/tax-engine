@@ -88,7 +88,7 @@ export const DE_RULES = {
     title: 'Fees paid in crypto',
     summary:
       'Paying a fee with coins (e.g. a network fee when moving coins between your own wallets) is treated as a disposal of those coins at market value. The BMF letter does not address this explicitly; the alternative view (no disposal) can be selected in the settings.',
-    refs: [bmf('54, 60 (analogous)')],
+    refs: [bmf('54, 60 (entsprechend)')],
     disputed: true,
   },
   'DE.23.FREIGRENZE': {
@@ -112,8 +112,8 @@ export const DE_RULES = {
       'A private-sale loss that is not used within its year is first carried back to the previous year (only one year) and offset against that year’s taxable private-sale gain; the rest is carried forward without time limit. The exemption limit is tested before losses are offset: a gain below the limit is tax-free and does not use up losses, and a gain at or above the limit stays taxable after the offset even if the rest is below the limit (BFH IX R 27/04). You can waive the carry-back: for losses from 2022 on only completely, for earlier ones also in part, with the amount named in the application. The tax office determines the remaining loss in a separate notice.',
     refs: [
       { label: '§ 23 Abs. 3 Satz 8 EStG', url: ESTG_23.url },
-      { label: '§ 10d Abs. 1 Satz 6, Abs. 2, Abs. 4 EStG (losses up to 2021: Abs. 1 Satz 5, 6 a. F.; § 52 Abs. 18b EStG)', url: ESTG_10D.url },
-      { label: 'BFH 11.01.2005, IX R 27/04 (Freigrenze before loss carry-back)' },
+      { label: '§ 10d Abs. 1 Satz 6, Abs. 2, Abs. 4 EStG (Verluste bis 2021: Abs. 1 Satz 5, 6 a. F.; § 52 Abs. 18b EStG)', url: ESTG_10D.url },
+      { label: 'BFH 11.01.2005, IX R 27/04 (Freigrenze vor dem Verlustrücktrag)' },
     ],
   },
   'DE.23.LOSS_REALISATION': {
@@ -124,7 +124,7 @@ export const DE_RULES = {
     refs: [
       { label: '§ 23 Abs. 3 Satz 7 EStG', url: ESTG_23.url },
       { label: '§ 42 AO', url: 'https://www.gesetze-im-internet.de/ao_1977/__42.html' },
-      { label: 'BFH 25.08.2009, IX R 60/07 (shares, sale and buy-back on the same day)' },
+      { label: 'BFH 25.08.2009, IX R 60/07 (Aktien, Verkauf und Rückkauf am selben Tag)' },
     ],
     disputed: true,
   },
@@ -158,7 +158,7 @@ export const DE_RULES = {
       ESTG_22,
       bmf('65'),
       { label: 'FG Köln 10.09.2025, 3 K 194/23' },
-      { label: 'BFH VIII R 23/25 (pending)' },
+      { label: 'BFH VIII R 23/25 (anhängig)' },
       { label: '§ 363 Abs. 2 Satz 2 AO', url: 'https://www.gesetze-im-internet.de/ao_1977/__363.html' },
     ],
     disputed: true,
@@ -213,7 +213,7 @@ export const DE_RULES = {
     title: 'Airdrops',
     summary:
       'Airdrops you received without doing anything for them are not income. They get a cost basis of 0 € and a new holding period from the day of receipt. If you had to do something in return (posts, tasks, uploads, personal data beyond your address), the airdrop is § 22 Nr. 3 income at its value on arrival, which is also its cost. If a draw decided who received it, the link between what you did and the coins is broken: no income. The calculation asks this once per airdrop and names the answer. Whether selling coins from an airdrop you did nothing for is taxable within a year is disputed: § 23 needs a purchase, the BMF letter names one only for coins received for a service, and for coins received free of charge the purchase of the person who gave them counts (Rz. 75). The tax court of Nuremberg saw no purchase in coins from an airdrop without conditions: then neither a gain nor a loss counts. The sale counts as taxable unless you choose the other view in the settings: the cautious side towards the tax office.',
-    refs: [bmf('70–75'), { label: 'FG Nürnberg 22.01.2025, 3 K 760/22 (no purchase; appeal allowed)', url: 'https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-7241' }],
+    refs: [bmf('70–75'), { label: 'FG Nürnberg 22.01.2025, 3 K 760/22 (keine Anschaffung; Revision zugelassen)', url: 'https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-7241' }],
     disputed: true,
   },
   'DE.HARD_FORK': {
@@ -245,9 +245,9 @@ export const DE_RULES = {
       'When pledged coins lose too much value, the platform sells or keeps them and pays the debt back with them; the owner chooses neither the day nor the price. Is that a sale (§ 23)? For land the BFH says yes: a forced auction is a private sale, because the owner could have prevented it by paying the creditor, and it does not matter why they did not. The same fits a loan or a margin account, where collateral can be added and the debt be paid until the liquidation. So by default the coins count as sold for what they brought, i.e. the debt they paid off; coins held for more than a year are tax-free, and the platform’s fee is a cost of the sale. The other view (a setting) follows the ruling on expropriation, where land is lost against the owner’s will and nothing is sold: neither a gain nor a loss counts. Both rulings are about land; a ruling on crypto assets is not known, and another senate of the BFH still has a case on forced auctions to decide (VIII R 25/24). Paying the debt with the proceeds is the repayment of a loan.',
     refs: [
       { label: '§ 23 Abs. 1 Satz 1 Nr. 2 EStG', url: ESTG_23.url },
-      { label: 'BFH 12.11.2024, IX R 6/24 (forced auction of land: a sale)' },
-      { label: 'BFH 23.07.2019, IX R 28/18 (expropriation: no sale)' },
-      { label: 'BFH VIII R 25/24 (pending; forced auction, appeal from FG Niedersachsen 07.12.2023, 10 K 239/20)' },
+      { label: 'BFH 12.11.2024, IX R 6/24 (Zwangsversteigerung eines Grundstücks: Veräußerung)' },
+      { label: 'BFH 23.07.2019, IX R 28/18 (Enteignung: keine Veräußerung)' },
+      { label: 'BFH VIII R 25/24 (anhängig; Zwangsversteigerung, Revision gegen FG Niedersachsen 07.12.2023, 10 K 239/20)' },
     ],
     disputed: true,
   },
@@ -259,7 +259,7 @@ export const DE_RULES = {
     refs: [
       { label: '§ 23 Abs. 1 Satz 1 Nr. 2 EStG', url: ESTG_23.url },
       bmf('3, 4, 79, 80'),
-      { label: 'BFH 06.02.2018, IX R 33/17 (a security redeemed for gold: no sale)', url: 'https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE201810039/' },
+      { label: 'BFH 06.02.2018, IX R 33/17 (Einlösung eines Wertpapiers gegen Gold: keine Veräußerung)', url: 'https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE201810039/' },
     ],
   },
   'DE.LOST': {
@@ -269,8 +269,8 @@ export const DE_RULES = {
       'Losing coins — lost keys, a hack, theft, a scam, a platform gone bankrupt — is no sale: nothing is handed over for a price. So by the prevailing view no loss arises; the tax administration answered so in 2022 for coins that can no longer be sold, and no court has ruled. Another view deducts what coins held one year or less cost (a setting). Coins held longer would have been tax-free: their loss counts under neither view. A loss counts for sure once it is realised by a sale to someone else, also for a small price (for shares the BFH accepted any price; the transfer has to be real); sending tokens to a burn address is no sale. A platform in insolvency: the same coins handed back are no sale, their holding period goes on; for a payout in money there are two readings — the coins became a money claim when the proceedings opened (a disposal then), or the payout repays a claim (no sale) — which differ only for coins bought within a year. Keep the records: the platform’s statements, the claim filed in the proceedings, what was paid out.',
     refs: [
       { label: '§ 23 Abs. 1 Satz 1 Nr. 2, Abs. 3 EStG', url: ESTG_23.url },
-      { label: 'BFH 12.06.2018, VIII R 32/16 (shares sold for any price)' },
-      { label: 'BMF answer to a press request (test.de, 14.11.2022)', url: 'https://www.test.de/Kryptoanlagen-Kryptoboerse-FTX-friert-Kundengelder-ein-5938967-0/' },
+      { label: 'BFH 12.06.2018, VIII R 32/16 (Veräußerung von Aktien zu jedem Preis)' },
+      { label: 'BMF, Antwort auf eine Presseanfrage (test.de, 14.11.2022)', url: 'https://www.test.de/Kryptoanlagen-Kryptoboerse-FTX-friert-Kundengelder-ein-5938967-0/' },
     ],
     disputed: true,
   },
@@ -283,7 +283,7 @@ export const DE_RULES = {
       { label: '§ 23 Abs. 1 Satz 1 Nr. 2 EStG', url: ESTG_23.url },
       { label: '§ 20 Abs. 2 Satz 1 Nr. 3 EStG', url: ESTG_20.url },
       { label: '§ 762 BGB', url: 'https://www.gesetze-im-internet.de/bgb/__762.html' },
-      { label: 'BFH 16.09.2015, X R 43/12 (gambling as a business)' },
+      { label: 'BFH 16.09.2015, X R 43/12 (Glücksspiel als Gewerbebetrieb)' },
     ],
     disputed: true,
   },
@@ -304,7 +304,7 @@ export const DE_RULES = {
     title: 'Token migration',
     summary:
       'Swapping an old token version 1:1 for a new version of the same project is treated as tax-neutral: the new tokens keep the purchase dates and cost of the old ones.',
-    refs: [{ label: 'no explicit BMF guidance' }],
+    refs: [{ label: 'keine ausdrückliche Aussage des BMF' }],
     disputed: true,
   },
   'DE.NON_TAXABLE_IN': {
@@ -504,7 +504,7 @@ export const DE_RULES = {
     title: 'Spouses assessed together: capital income',
     summary:
       'Spouses assessed together share one saver’s allowance of 2.000 € a year (1.602 € up to 2022): half for each, and what one does not need goes to the other. After it, a loss of the one reduces capital income of the other in the same year (since 2022). Only what is still left is carried forward, by the one who made it. Each files their own Anlage KAP.',
-    refs: [{ label: '§ 20 Abs. 6 Satz 3, Abs. 9 Satz 2, 3 EStG', url: ESTG_20.url }, bmfKap('274, 275'), { label: 'BFH 23.11.2021, VIII R 22/18 (years before 2022)' }],
+    refs: [{ label: '§ 20 Abs. 6 Satz 3, Abs. 9 Satz 2, 3 EStG', url: ESTG_20.url }, bmfKap('274, 275'), { label: 'BFH 23.11.2021, VIII R 22/18 (Jahre vor 2022)' }],
   },
   'DE.REFORM_2027': {
     id: 'DE.REFORM_2027',

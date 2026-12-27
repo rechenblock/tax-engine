@@ -8,7 +8,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 
 Rules shown:
 
-- `DE.AIRDROP` Airdrops: [BMF 06.03.2025, Rz. 70–75](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf), [FG Nürnberg 22.01.2025, 3 K 760/22 (no purchase; appeal allowed)](https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-7241)
+- `DE.AIRDROP` Airdrops: [BMF 06.03.2025, Rz. 70–75](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf), [FG Nürnberg 22.01.2025, 3 K 760/22 (keine Anschaffung; Revision zugelassen)](https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-7241)
 - `DE.22.3.INCOME` Income from staking, lending & co. (§ 22 Nr. 3 EStG): [§ 22 Nr. 3 EStG](https://www.gesetze-im-internet.de/estg/__22.html), [§ 2 Abs. 2 Satz 1 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__2.html), [BMF 06.03.2025, Rz. 45, 47, 48, 48a, 65](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 - `DE.22.3.ACQUISITION` Rewards count as a purchase: [BMF 06.03.2025, Rz. 54, 65, 75](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 

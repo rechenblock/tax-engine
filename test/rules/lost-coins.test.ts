@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from '../../src/engine.js';
 import { prices, tx } from '../helpers.js';
-import type { EngineSettings } from '../../src/types.js';
+import { confirmKey, type EngineSettings } from '../../src/types.js';
 
 /**
  * Lost or stolen coins (DE.LOST): by default no sale and no loss, with a question when coins of the holding period
@@ -45,6 +45,15 @@ describe('lost coins, the prevailing view (default)', () => {
     expect(issue!.explanation[0]!.message.params).toMatchObject({ inPeriod: { asset: 'ETH', amount: '1' }, costEur: '2500' });
     expect(issue!.impact.effects.map((e) => [e.year, e.pot, e.deltaEur, e.basis])).toEqual([[2025, 'private-sales', '-2500', 'possibility']]);
     expect(issue!.impact.amountEur).toBe('2500');
+  });
+
+  it('the answer "they are lost" settles the question and changes no figure', () => {
+    const r = calculate({ transactions: history, prices: PRICES, overrides: { confirmed: { [confirmKey(stolen.id, 'lost-coins')]: true } } });
+    expect(r.issues.filter((i) => i.code === 'lost-coins')).toEqual([]);
+    expect(r.neutralEvents.find((n) => n.kind === 'lost')!.explanation.at(-1)).toMatchObject({ kind: 'fact', message: { key: 'issue.confirmed', params: { what: 'lost-coins' } } });
+    // the same years, but for the question they no longer name
+    const figures = (result: typeof r) => result.years.map((y) => ({ ...y, issueIds: [] }));
+    expect(figures(r)).toEqual(figures(run()));
   });
 
   it('no question when every lost coin was held more than a year: no view deducts that loss', () => {

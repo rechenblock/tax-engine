@@ -8,7 +8,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 
 Rules shown:
 
-- `DE.23.LIQUIDATION` Forced liquidation of collateral: [§ 23 Abs. 1 Satz 1 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__23.html), BFH 12.11.2024, IX R 6/24 (forced auction of land: a sale), BFH 23.07.2019, IX R 28/18 (expropriation: no sale), BFH VIII R 25/24 (pending; forced auction, appeal from FG Niedersachsen 07.12.2023, 10 K 239/20)
+- `DE.23.LIQUIDATION` Forced liquidation of collateral: [§ 23 Abs. 1 Satz 1 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__23.html), BFH 12.11.2024, IX R 6/24 (Zwangsversteigerung eines Grundstücks: Veräußerung), BFH 23.07.2019, IX R 28/18 (Enteignung: keine Veräußerung), BFH VIII R 25/24 (anhängig; Zwangsversteigerung, Revision gegen FG Niedersachsen 07.12.2023, 10 K 239/20)
 - `DE.LOAN` Crypto loans: borrowing and paying back: [BFH 30.11.2010, VIII R 58/07 (Fremdwährungsdarlehen)](https://lexetius.com/2010,6946), [§ 23 Abs. 1 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [§ 607 BGB (Sachdarlehen)](https://www.gesetze-im-internet.de/bgb/__607.html)
 
 ## Tax year 2024

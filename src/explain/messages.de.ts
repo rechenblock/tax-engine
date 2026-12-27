@@ -292,7 +292,7 @@ export const de: Messages = {
   'advice.businessPay': () =>
     'Im Betrieb behaltene Einheiten werden mit dem Betrieb berechnet, nicht hier: Lassen Sie diese Wallet in diesem Profil weg. War es Arbeitslohn oder eine private Zahlung, ändern Sie die Art.',
   'advice.lostCoins': () =>
-    'Wurden sie verkauft oder getauscht, ändern Sie die Art. Sicher zählt ein Verlust erst, wenn er durch eine Veräußerung an einen anderen realisiert wird, auch zu einem geringen Preis. Um Verluste verlorener Kryptowerte doch zu berücksichtigen, wählen Sie die andere Ansicht in den Einstellungen.',
+    'Sind sie verloren, bestätigen Sie es. Wurden sie verkauft oder getauscht, ändern Sie die Art. Sicher zählt ein Verlust erst, wenn er durch eine Veräußerung an einen anderen realisiert wird, auch zu einem geringen Preis. Um Verluste verlorener Kryptowerte doch zu berücksichtigen, wählen Sie die andere Ansicht in den Einstellungen.',
   'issue.prediction': (p, f) =>
     `${p.count === 1 ? 'Ein Ergebnis' : `${p.count} Ergebnisse`} von Positionen am Prognosemarkt ${p.year}: insgesamt ${f.eur(p.result)} (Marktwert des Ausgezahlten oder Verlorenen).`,
   'issue.predictionView': (p) =>
@@ -595,6 +595,7 @@ export const de: Messages = {
       'protocol-mix': 'Nach Ihrer Angabe liegen alle diese Einzahlungen in einem Protokoll.',
       'protocol-rest': 'Nach Ihrer Angabe liegt der Rest noch im Protokoll.',
       'protocol-gone': 'Nach Ihrer Angabe kommt der Rest nicht zurück.',
+      'lost-coins': 'Nach Ihrer Angabe sind diese Coins verloren; ein Verlust wird nicht abgezogen.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p, f) =>
@@ -750,7 +751,7 @@ export const de: Messages = {
     ({
       'transfers-sold': 'Eine Übertragung zwischen eigenen Wallets ist kein Verkauf: Die Coins behalten Datum und Preis ihres Kaufs.',
       'transfers-new-purchase': 'Eine Übertragung zwischen eigenen Wallets ist kein neuer Kauf: Die Coins behalten Datum und Preis des ersten.',
-      'one-queue': 'Hier hat jede Wallet ihre eigene Reihe, wie im BMF-Schreiben: Ein Verkauf nimmt die ältesten Coins der Wallet, aus der sie abgehen.',
+      'one-queue': 'Hier hat jede Wallet ihre eigene Reihe, wie im BMF-Schreiben: Ein Verkauf nimmt die ältesten Coins der Wallet, aus der sie abgehen. Hier ist nichts zu ändern.',
       'queue-per-wallet': 'Hier zählen alle Wallets als eine Reihe: So steht es in Ihren Einstellungen. Das BMF-Schreiben betrachtet jede Wallet für sich.',
       'last-in-first-out': 'Hier werden die zuerst gekauften Coins zuerst verkauft, wie im BMF-Schreiben.',
       'average-cost': 'Für die Anschaffungskosten lässt das BMF-Schreiben beides zu: den Durchschnittspreis einer Wallet oder First in, first out. Diese Berechnung ermittelt Kosten und Haltefrist nach First in, first out. Eine Methode gilt für einen Coin in einer Wallet, bis er dort ganz verkauft ist: Haben frühere Erklärungen den Durchschnittspreis verwendet, passen die Jahre nicht zusammen.',
@@ -769,7 +770,6 @@ export const de: Messages = {
     ({
       'transfers-sold': 'Ging eine dieser Übertragungen an jemand anderen? Dann lösen Sie die Verknüpfung in ihren Details.',
       'transfers-new-purchase': 'Kam eine dieser Übertragungen von jemand anderem? Dann lösen Sie die Verknüpfung in ihren Details.',
-      'one-queue': 'Eine Reihe für alle Wallets lässt sich in den Einstellungen wählen.',
       'queue-per-wallet': 'Eine Reihe je Wallet lässt sich in den Einstellungen wählen.',
       'fee-coins-not-sold': 'Die andere Auffassung lässt sich in den Einstellungen wählen.',
       'swap-fee-in-cost': 'Die andere Auffassung lässt sich in den Einstellungen wählen.',
@@ -870,6 +870,8 @@ export const de: Messages = {
     p.other === '0' ? `${p.name}: Kapitalerträge ${f.eur(p.total)}.` : `${p.name}: Kapitalerträge ${f.eur(p.crypto)} aus den Daten und ${f.eur(p.other)} laut eigener Angabe = ${f.eur(p.total)}.`,
   'joint.allowance': (p, f) =>
     `Gemeinsamer Sparer-Pauschbetrag von ${f.eur(p.limit)}, je zur Hälfte, der nicht benötigte Teil geht auf den anderen über: abgezogen ${f.eur(p.a)} bei ${p.nameA} und ${f.eur(p.b)} bei ${p.nameB}.`,
+  'joint.allowanceElsewhere': (p, f) =>
+    `Banken haben einen Teil des gemeinsamen Sparer-Pauschbetrags schon für Erträge genutzt, die hier nicht erfasst sind (${p.nameA}: ${f.eur(p.a)}, ${p.nameB}: ${f.eur(p.b)}): Es bleiben ${f.eur(p.left)}.`,
   'joint.capitalLoss': (p, f) => `Vom Verlust dieses Jahres (${p.spouse}) werden ${f.eur(p.amount)} mit den nach dem Pauschbetrag verbleibenden Kapitalerträgen von ${p.name} verrechnet.`,
   'joint.capitalLossBefore': (p) => `Der Verlust (${p.spouse}) wird nicht mit den Kapitalerträgen des anderen verrechnet: Das Gesetz erlaubt es erst ab ${p.from}.`,
   'joint.capitalForwardOwn': (p, f) =>
@@ -904,6 +906,8 @@ export const de: Messages = {
     `Alle Kapitalerträge des Jahres werden miteinander verrechnet: Krypto ${f.eur(p.crypto)} + weitere ${f.eur(p.other)} = ${f.eur(p.total)}.`,
   'capital.noOther': () =>
     'Für dieses Jahr sind keine weiteren Kapitalerträge erfasst. Zinsen, Dividenden sowie Fonds- und Aktiengewinne teilen sich den Sparer-Pauschbetrag und die Verlustverrechnung; diese Schätzung enthält nur, was hier erfasst ist.',
+  'capital.allowanceElsewhere': (p, f) =>
+    `Banken haben vom Sparer-Pauschbetrag von ${f.eur(p.limit)} schon ${f.eur(p.elsewhere)} für Erträge genutzt, die hier nicht erfasst sind: Davon bleiben ${f.eur(p.left)}.`,
   'capital.allowance': (p, f) =>
     `Sparer-Pauschbetrag von ${f.eur(p.limit)}: ${f.eur(p.used)} davon werden abgezogen, ${f.eur(p.rest)} bleiben. Tatsächliche Werbungskosten sind nicht abziehbar.`,
   'capital.loss': (p, f) =>
@@ -930,8 +934,11 @@ export const de: Messages = {
     `Gewinne ${f.eur(p.gains)} − Verluste ${f.eur(p.losses)} (jedes Derivate-Ergebnis und jede Veräußerung nach ihren Gebühren) = ${f.eur(p.net)}. Ein negatives Ergebnis mit Minuszeichen eintragen.`,
   'kap.foreignIncomeWhy': () =>
     'Kapitalerträge einer ausländischen Plattform ohne deutschen Steuerabzug gehören in den Abschnitt „Kapitalerträge, die nicht dem inländischen Steuerabzug unterlegen haben“ (ausländische Kapitalerträge).',
-  'kap.allowanceLine': (p) =>
-    `In Zeile ${p.line} den Teil des Sparer-Pauschbetrags eintragen, den Banken bereits für nicht erklärte Kapitalerträge genutzt haben (Freistellungsaufträge) – „0“, wenn keiner. Den Rest zieht das Finanzamt ab.`,
+  'kap.allowanceLine': () =>
+    'Diese Zeile fragt, welchen Teil des Sparer-Pauschbetrags Banken bereits für nicht erklärte Kapitalerträge genutzt haben (Freistellungsaufträge), „0“, wenn keinen. Den Rest zieht das Finanzamt ab.',
+  'kap.allowanceEntered': (p, f) => `Eingetragen sind ${f.eur(p.elsewhere)}.`,
+  'kap.allowanceAssumed': () =>
+    'Hier ist nichts eingetragen, deshalb gilt 0 als Annahme. Liegt einer Bank ein Freistellungsauftrag vor, nennt ihre Jahressteuerbescheinigung den genutzten Betrag: Tragen Sie ihn ein, sonst ist die geschätzte Steuer zu niedrig.',
   'kap.favourableTest': (p) =>
     `Liegt Ihr persönlicher Steuersatz unter 25 %, beantragen Sie in Zeile ${p.line} die Günstigerprüfung: Das Finanzamt besteuert die Kapitalerträge dann mit dem niedrigeren persönlichen Satz.`,
   'kap.derivativeGains': (p) => `Derselbe Betrag wie in Zeile ${p.line}: Er besteht aus Gewinnen aus Termingeschäften.`,

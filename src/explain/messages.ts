@@ -415,7 +415,7 @@ export const en = {
   'advice.businessPay': () =>
     'Coins kept in the business are calculated with the business, not here: leave that wallet out of this profile. If the coins were wages or a private payment, change the type.',
   'advice.lostCoins': () =>
-    'If they were sold or swapped, change the type. A loss counts for sure only when it is realised by a sale to someone else, also for a small price. To deduct losses of lost coins after all, choose the other view in the settings.',
+    'If they are lost, confirm it. If they were sold or swapped, change the type. A loss counts for sure only when it is realised by a sale to someone else, also for a small price. To deduct losses of lost coins after all, choose the other view in the settings.',
   'issue.prediction': (p: { count: number; year: number; result: string }, f: Formatter) =>
     `${p.count === 1 ? 'One result' : `${p.count} results`} of prediction-market positions in ${p.year}: ${f.eur(p.result)} in all (market value of what was paid out or lost).`,
   'issue.predictionView': (p: { view: 'private-sale' | 'derivative' | 'bet' }) =>
@@ -764,6 +764,7 @@ export const en = {
       'protocol-mix': 'You confirmed: all these deposits are in one protocol.',
       'protocol-rest': 'You confirmed: the rest is still in the protocol.',
       'protocol-gone': 'You stated: the rest will not come back.',
+      'lost-coins': 'You confirmed: these coins are lost, and no loss is deducted.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p: { amount: AssetAmount; most: AssetAmount; place: string; value: string }, f: Formatter) =>
@@ -922,7 +923,7 @@ export const en = {
     ({
       'transfers-sold': 'Moving coins between your own wallets is no sale: they keep the date and the price of their purchase.',
       'transfers-new-purchase': 'Moving coins between your own wallets is no new purchase: they keep the date and the price of the first one.',
-      'one-queue': 'Here every wallet has a queue of its own, as in the BMF letter: a sale takes the oldest coins of the wallet they leave.',
+      'one-queue': 'Here every wallet has a queue of its own, as in the BMF letter: a sale takes the oldest coins of the wallet they leave. Nothing needs to be changed here.',
       'queue-per-wallet': 'Here all wallets count as one queue: that is what your settings say. The BMF letter looks at every wallet by itself.',
       'last-in-first-out': 'Here the coins bought first are sold first, as in the BMF letter.',
       'average-cost': 'For the cost the BMF letter allows both: the average price of a wallet or first in, first out. This calculation uses first in, first out for cost and holding period. A method stays with a coin in a wallet until all of it is sold: if earlier returns used the average price, the years do not fit together.',
@@ -941,7 +942,6 @@ export const en = {
     ({
       'transfers-sold': 'Did one of these moves go to somebody else? Then undo the link in its details.',
       'transfers-new-purchase': 'Did one of these moves come from somebody else? Then undo the link in its details.',
-      'one-queue': 'One queue for all wallets is an option in the settings.',
       'queue-per-wallet': 'Queues per wallet are an option in the settings.',
       'fee-coins-not-sold': 'The other view is an option in the settings.',
       'swap-fee-in-cost': 'The other view is an option in the settings.',
@@ -1063,6 +1063,8 @@ export const en = {
     p.other === '0' ? `${p.name}: capital income ${f.eur(p.total)}.` : `${p.name}: capital income ${f.eur(p.crypto)} from the data and ${f.eur(p.other)} entered by hand = ${f.eur(p.total)}.`,
   'joint.allowance': (p: { limit: string; nameA: string; a: string; nameB: string; b: string }, f: Formatter) =>
     `Joint saver’s allowance of ${f.eur(p.limit)}, half for each, the unused part passes to the other: deducted ${f.eur(p.a)} for ${p.nameA} and ${f.eur(p.b)} for ${p.nameB}.`,
+  'joint.allowanceElsewhere': (p: { nameA: string; a: string; nameB: string; b: string; left: string }, f: Formatter) =>
+    `Banks already used part of the joint saver’s allowance for income that is not entered here (${p.nameA}: ${f.eur(p.a)}, ${p.nameB}: ${f.eur(p.b)}): ${f.eur(p.left)} of it are left.`,
   'joint.capitalLoss': (p: { name: string; spouse: string; amount: string }, f: Formatter) =>
     `${f.eur(p.amount)} of ${p.spouse}’s loss of this year are offset against what is left of ${p.name}’s capital income after the allowance.`,
   'joint.capitalLossBefore': (p: { spouse: string; from: number }) =>
@@ -1102,6 +1104,8 @@ export const en = {
     `All capital income of the year is offset against each other: crypto ${f.eur(p.crypto)} + other ${f.eur(p.other)} = ${f.eur(p.total)}.`,
   'capital.noOther': () =>
     'No other capital income is entered for this year. Interest, dividends and fund or share gains share the saver’s allowance and the loss offset; this estimate holds only what is entered here.',
+  'capital.allowanceElsewhere': (p: { limit: string; elsewhere: string; left: string }, f: Formatter) =>
+    `Banks already used ${f.eur(p.elsewhere)} of the saver’s allowance of ${f.eur(p.limit)} for income that is not entered here: ${f.eur(p.left)} of it are left.`,
   'capital.allowance': (p: { limit: string; used: string; rest: string }, f: Formatter) =>
     `Saver’s allowance (Sparer-Pauschbetrag) of ${f.eur(p.limit)}: ${f.eur(p.used)} of it is deducted, ${f.eur(p.rest)} remain. Actual expenses are not deductible.`,
   'capital.loss': (p: { loss: string }, f: Formatter) =>
@@ -1131,8 +1135,11 @@ export const en = {
     `Profits ${f.eur(p.gains)} − losses ${f.eur(p.losses)} (each derivative result and each sale after its fees) = ${f.eur(p.net)}. Enter a negative result with a minus sign.`,
   'kap.foreignIncomeWhy': () =>
     'Capital income from a platform abroad without German tax withheld goes into the section “Kapitalerträge, die nicht dem inländischen Steuerabzug unterlegen haben” as foreign income.',
-  'kap.allowanceLine': (p: { line: string }) =>
-    `In line ${p.line} enter how much of your saver’s allowance banks already used for income you do not declare (exemption orders, Freistellungsaufträge) — “0” if none. The tax office then deducts the rest of the allowance.`,
+  'kap.allowanceLine': () =>
+    'This line asks how much of your saver’s allowance banks already used for income you do not declare (exemption orders, Freistellungsaufträge), “0” if none. The tax office then deducts the rest of the allowance.',
+  'kap.allowanceEntered': (p: { elsewhere: string }, f: Formatter) => `You entered ${f.eur(p.elsewhere)}.`,
+  'kap.allowanceAssumed': () =>
+    'Nothing is entered here, so 0 is assumed. If a bank has an exemption order from you, its yearly tax statement (Jahressteuerbescheinigung) names the amount it used: enter it, else too little tax is estimated.',
   'kap.favourableTest': (p: { line: string }) =>
     `If your personal income tax rate is below 25 %, apply for the Günstigerprüfung in line ${p.line}: the tax office then taxes the capital income at your personal rate if that is lower.`,
   'kap.derivativeGains': (p: { line: string }) =>

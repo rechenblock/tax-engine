@@ -8,7 +8,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 
 Rules shown:
 
-- `DE.LOST` Lost or stolen coins, insolvency, worthless tokens: [§ 23 Abs. 1 Satz 1 Nr. 2, Abs. 3 EStG](https://www.gesetze-im-internet.de/estg/__23.html), BFH 12.06.2018, VIII R 32/16 (shares sold for any price), [BMF answer to a press request (test.de, 14.11.2022)](https://www.test.de/Kryptoanlagen-Kryptoboerse-FTX-friert-Kundengelder-ein-5938967-0/)
+- `DE.LOST` Lost or stolen coins, insolvency, worthless tokens: [§ 23 Abs. 1 Satz 1 Nr. 2, Abs. 3 EStG](https://www.gesetze-im-internet.de/estg/__23.html), BFH 12.06.2018, VIII R 32/16 (Veräußerung von Aktien zu jedem Preis), [BMF, Antwort auf eine Presseanfrage (test.de, 14.11.2022)](https://www.test.de/Kryptoanlagen-Kryptoboerse-FTX-friert-Kundengelder-ein-5938967-0/)
 - `DE.23.FREIGRENZE` Exemption limit for private sales (Freigrenze): [§ 23 Abs. 3 Satz 5 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 53](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 
 ## Tax year 2024

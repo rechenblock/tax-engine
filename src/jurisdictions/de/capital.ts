@@ -21,6 +21,8 @@ import { FLAT_TAX_RATE, saverAllowance, SOLIDARITY_SURCHARGE_RATE } from './thre
  *      (§ 20 Abs. 6 S. 3).
  *   3. Only what is still positive is reduced by the saver's allowance
  *      (Sparer-Pauschbetrag, § 20 Abs. 9); actual expenses are not deductible.
+ *      There is one for all capital income of the year: what banks used for
+ *      income left out here (exemption orders, § 44a) is not available again.
  *   4. A negative result is carried forward without time limit; no carry-back,
  *      no offset against other kinds of income (§ 20 Abs. 6 S. 1).
  *   5. The rest is taxed at 25 % plus solidarity surcharge (§ 32d Abs. 1, 3
@@ -136,6 +138,7 @@ function capitalYear(
   const other = new Decimal(inputs.years?.[year]?.otherCapitalIncomeEur ?? 0);
   const total = net.plus(other);
   const limit = saverAllowance(year);
+  const elsewhere = Decimal.min(limit, new Decimal(inputs.years?.[year]?.allowanceUsedElsewhereEur ?? 0));
 
   let used = ZERO;
   let remaining = broughtForward;
@@ -145,7 +148,7 @@ function capitalYear(
     used = Decimal.min(broughtForward, total);
     remaining = broughtForward.minus(used);
     const afterLosses = total.minus(used);
-    allowanceUsed = Decimal.min(limit, afterLosses);
+    allowanceUsed = Decimal.min(limit.minus(elsewhere), afterLosses);
     taxable = afterLosses.minus(allowanceUsed);
   } else if (total.lessThan(0)) {
     remaining = broughtForward.plus(total.negated());
@@ -206,6 +209,9 @@ function capitalYear(
         : step('rule', 'capital.forwardKept', { available: broughtForward.toString() }, LOSSES),
     );
   }
+  if (active && elsewhere.greaterThan(0)) {
+    explanation.push(step('fact', 'capital.allowanceElsewhere', { limit: limit.toString(), elsewhere: elsewhere.toString(), left: limit.minus(elsewhere).toString() }, ALLOWANCE));
+  }
   if (allowanceUsed.greaterThan(0)) {
     explanation.push(step('rule', 'capital.allowance', { limit: limit.toString(), used: allowanceUsed.toString(), rest: taxable.toString() }, ALLOWANCE));
   }
@@ -231,9 +237,10 @@ function capitalYear(
     lossRemainingEur: remaining.toString(),
     allowanceEur: limit.toString(),
     allowanceUsedEur: allowanceUsed.toString(),
+    allowanceUsedElsewhereEur: elsewhere.toString(),
     taxableEur: taxable.toString(),
     estimatedTaxEur: tax.toString(),
-    formLines: hasCrypto ? kapLines(year, { records, disposals: newHoldings, incomes }, securities) : [],
+    formLines: hasCrypto ? kapLines(year, { records, disposals: newHoldings, incomes }, securities, inputs.years?.[year]?.allowanceUsedElsewhereEur === undefined ? undefined : elsewhere) : [],
     explanation,
   };
   return { figure, remaining };
@@ -253,9 +260,10 @@ function lossCapNote(year: number, records: CapitalIncomeRecord[]): Explanation 
  * Anlage KAP lines for capital income of a foreign platform (no German tax
  * withheld). Gains and losses per item after its fees: a fee belongs to the
  * position (or sale) it was charged for (§ 20 Abs. 4 S. 1, 5 EStG).
- * `sources.disposals`: new holdings (reform draft); `securities`: sales of security tokens.
+ * `sources.disposals`: new holdings (reform draft); `securities`: sales of security tokens; `elsewhere`: the allowance
+ * banks used for income not declared, undefined if the user has not said.
  */
-function kapLines(year: number, sources: CapitalSources, securities: Disposal[]): FormLine[] {
+function kapLines(year: number, sources: CapitalSources, securities: Disposal[], elsewhere: Decimal | undefined): FormLine[] {
   const layout = anlageKapLayout(year);
   if (!layout) return [];
   const derivativeOnly = layout.derivativeLosses.mode === 'separate';
@@ -283,6 +291,11 @@ function kapLines(year: number, sources: CapitalSources, securities: Disposal[])
     entryEur: wholeEuros(value, side).toString(),
     explanation: layout.provisional ? [...explanation, step('warning', 'form.provisionalKap', { year, basedOn: layout.basedOn })] : explanation,
   });
+  // the form asks for it in any case: „ggf. „0““
+  const allowance = line(layout.allowanceUsedElsewhere, 'In Anspruch genommener Sparer-Pauschbetrag für nicht erklärte Kapitalerträge', elsewhere ?? ZERO, 'income', [
+    step('fact', 'kap.allowanceLine', {}, ALLOWANCE),
+    elsewhere ? step('fact', 'kap.allowanceEntered', { elsewhere: elsewhere.toString() }, ALLOWANCE) : step('assumption', 'kap.allowanceAssumed', {}, ALLOWANCE),
+  ]);
   const hints = [...formHints(layout), ...(reformItems ? [step('warning', 'kap.reformDraft', {}, REFORM)] : [])];
   const d = layout.derivativeLosses;
   if (d.mode === 'separate') {
@@ -291,6 +304,7 @@ function kapLines(year: number, sources: CapitalSources, securities: Disposal[])
     const securityNet = securityItems.reduce((a, v) => a.plus(v), ZERO);
     const securityLosses = securityItems.filter((v) => v.lessThan(0)).reduce((a, v) => a.minus(v), ZERO);
     const lines: FormLine[] = [
+      allowance,
       line(layout.foreignIncome, 'Ausländische Kapitalerträge', gains.plus(securityNet), 'income', [
         step('calculation', 'kap.foreignGains', { gains: gains.toString(), lossLine: d.losses.line }, DERIVATIVES),
         ...(securityItems.length > 0 ? [step('calculation', 'kap.securityNet', { net: securityNet.toString() }, SECURITY)] : []),
@@ -304,6 +318,7 @@ function kapLines(year: number, sources: CapitalSources, securities: Disposal[])
     return lines;
   }
   const lines: FormLine[] = [
+    allowance,
     line(layout.foreignIncome, 'Ausländische Kapitalerträge', net, 'income', [
       step('calculation', 'kap.foreignNet', { gains: gains.toString(), losses: losses.toString(), net: net.toString() }, DERIVATIVES),
       ...hints,
@@ -317,7 +332,6 @@ function kapLines(year: number, sources: CapitalSources, securities: Disposal[])
 function formHints(layout: AnlageKapLayout): Explanation {
   return [
     step('fact', 'kap.foreignIncomeWhy', {}, FLAT_TAX),
-    step('fact', 'kap.allowanceLine', { line: layout.allowanceUsedElsewhere.line }, ALLOWANCE),
     step('fact', 'kap.favourableTest', { line: layout.favourableTest.line }, FLAT_TAX),
   ];
 }

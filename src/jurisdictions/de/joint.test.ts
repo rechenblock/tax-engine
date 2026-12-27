@@ -4,7 +4,7 @@ import { createFormatter, LANGUAGES, renderExplanation } from '../../index.js';
 import { assessJointly, type JointYear, type PersonFigures, type PersonYear } from './joint.js';
 
 /** Figures of a year; what is left out is 0. */
-const y = (year: number, p: { sales?: number; other?: number; income?: number; capital?: number; proceeds?: string; cost?: string; fees?: string; waive?: true } = {}): PersonYear => ({
+const y = (year: number, p: { sales?: number; other?: number; income?: number; capital?: number; proceeds?: string; cost?: string; fees?: string; waive?: true; usedElsewhere?: string } = {}): PersonYear => ({
   year,
   sales: {
     count: p.sales === undefined ? 0 : 1,
@@ -16,7 +16,7 @@ const y = (year: number, p: { sales?: number; other?: number; income?: number; c
     ...(p.waive ? { waiveLossCarryBack: true as const } : {}),
   },
   income: { count: p.income === undefined ? 0 : 1, totalEur: String(p.income ?? 0), otherEur: '0', costsEur: '0' },
-  capital: { netEur: String(p.capital ?? 0), otherNetEur: '0' },
+  capital: { netEur: String(p.capital ?? 0), otherNetEur: '0', ...(p.usedElsewhere ? { allowanceUsedElsewhereEur: p.usedElsewhere } : {}) },
 });
 const joint = (a: PersonYear[], b: PersonYear[], from?: number, more: { a?: Partial<PersonFigures>; b?: Partial<PersonFigures> } = {}) =>
   assessJointly({ name: 'Alex', figures: { years: a, ...more.a } }, { name: 'Kim', figures: { years: b, ...more.b } }, from === undefined ? {} : { from });
@@ -159,6 +159,21 @@ describe('spouses assessed together: capital income (§ 20 Abs. 6, 9 EStG)', () 
 });
 
 /** The sums stand in the texts themselves; nothing here is calculated by us. */
+describe('spouses assessed together: the allowance banks used for income that is not declared (§ 20 Abs. 9 Satz 2, 3 EStG)', () => {
+  it('what is left of both halves counts, wherever the income is', () => {
+    // 2,000 − 800 = 1,200 left: 5,000 − 1,200
+    const { capital } = of(joint([y(2025, { capital: 5000 })], [y(2025, { usedElsewhere: '800' })]), 2025);
+    expect(capital).toMatchObject({ allowanceEur: '2000', taxableEur: '3800', a: { allowanceEur: '1200' } });
+    expect(text(capital.explanation)).toMatch(/Kim: 800,00\s€/);
+  });
+
+  it('a joint exemption order that used more than one half takes the rest from the other', () => {
+    // 2,000 − 1,500 = 500 left
+    expect(of(joint([y(2025, { capital: 5000, usedElsewhere: '1500' })], [y(2025, { capital: 400 })]), 2025).capital).toMatchObject({ taxableEur: '4900', a: { allowanceEur: '100' }, b: { allowanceEur: '400' } });
+    expect(of(joint([y(2025, { capital: 5000, usedElsewhere: '2500' })], [y(2025)]), 2025).capital).toMatchObject({ taxableEur: '5000' });
+  });
+});
+
 describe('spouses assessed together: capital income in the figures of rulings and letters', () => {
   it('BFH 23.11.2021, VIII R 22/18, Rn. 4, 5, 29, 30, 33 (2010): a loss of 273,040 € stays whole beside 31,782 € of the spouse', () => {
     const { capital } = of(joint([y(2010, { capital: 1_470_475 - 1_738 - 1_741_777 })], [y(2010, { capital: 31_782 })]), 2010);

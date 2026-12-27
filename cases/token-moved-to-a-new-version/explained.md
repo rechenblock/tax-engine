@@ -8,7 +8,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 
 Rules shown:
 
-- `DE.TOKEN_MIGRATION` Token migration: no explicit BMF guidance
+- `DE.TOKEN_MIGRATION` Token migration: keine ausdrückliche Aussage des BMF
 
 ## Tax year 2024
 

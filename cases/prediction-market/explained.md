@@ -8,7 +8,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 
 Rules shown:
 
-- `DE.PREDICTION` Prediction markets: [§ 23 Abs. 1 Satz 1 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [§ 20 Abs. 2 Satz 1 Nr. 3 EStG](https://www.gesetze-im-internet.de/estg/__20.html), [§ 762 BGB](https://www.gesetze-im-internet.de/bgb/__762.html), BFH 16.09.2015, X R 43/12 (gambling as a business)
+- `DE.PREDICTION` Prediction markets: [§ 23 Abs. 1 Satz 1 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [§ 20 Abs. 2 Satz 1 Nr. 3 EStG](https://www.gesetze-im-internet.de/estg/__20.html), [§ 762 BGB](https://www.gesetze-im-internet.de/bgb/__762.html), BFH 16.09.2015, X R 43/12 (Glücksspiel als Gewerbebetrieb)
 
 ## Tax year 2024
 

@@ -60,7 +60,7 @@ case and this page together, and needs a legal basis: [CONTRIBUTING.md](../CONTR
 | `DE.20.COSTS` | Fees directly connected with a position reduce its result, when paid; no other Werbungskosten | § 20 Abs. 4 S. 5, Abs. 9 EStG; BMF-KAP Rz. 21, 47 | record `feesEur` |
 | `DE.20.SETTLEMENT` ⚠ | Coins a result is settled in: payout = acquisition at market value (new lot, origin `derivative`); loss/fee paid from coin collateral = § 23 disposal of the collateral at market value (default, two-level model) or neutral outflow (setting) | § 20 Abs. 3, 4 S. 1 EStG; § 23 Abs. 1 S. 1 Nr. 2 EStG; BMF Rz. 54, 55, 60 | setting `derivativeLossSettlement`; disposal kind `settlement` |
 | `DE.20.FLAT_TAX` | 25 % Abgeltungsteuer + 5.5 % Soli (no Soli-Freigrenze for § 32d Abs. 3 tax), church tax not estimated; foreign platforms withhold nothing → declare in Anlage KAP; Günstigerprüfung on request | § 32d Abs. 1, 3, 6 EStG; § 3 Abs. 3 S. 2, § 4 S. 4 SolZG | `estimatedTaxEur` |
-| `DE.20.ALLOWANCE` | Sparer-Pauschbetrag 1,000 € (from 2023; 801 € before), shared by all capital income, only on what is positive after *all* loss offsets | § 20 Abs. 9 EStG; BMF-KAP Rz. 119b | `thresholds.ts`, input `otherCapitalIncomeEur` |
+| `DE.20.ALLOWANCE` | Sparer-Pauschbetrag 1,000 € (from 2023; 801 € before), shared by all capital income, only on what is positive after *all* loss offsets; what banks used of it for income not declared (Freistellungsauftrag) is gone | § 20 Abs. 9, § 44a Abs. 1, 2 EStG; BMF-KAP Rz. 119b | `thresholds.ts`, inputs `otherCapitalIncomeEur`, `allowanceUsedElsewhereEur` |
 | `DE.20.LOSSES` | Losses: same year first (share losses only against share gains), then loss carry-forwards, rest carried forward without limit; no carry-back, no offset against other income. The Termingeschäft cap (§ 20 Abs. 6 S. 5 a. F., 20,000 €/year) and the Uneinbringlichkeit cap (S. 6 a. F.) are "auf alle offenen Fälle nicht mehr anzuwenden". The share loss pot (S. 4) is unconstitutional but applies until a new law, at the latest until 31.12.2027 (BVerfG 17.11.2026, 2 BvL 3/21; footnote to § 20 on gesetze-im-internet.de): figures unchanged | § 20 Abs. 6 EStG; BVerfG 2 BvL 3/21; § 52 Abs. 28 S. 25, 26 EStG (JStG 2024); BMF-KAP Rz. 118 | `capital.ts` |
 | `DE.23.MARGIN` ⚠ | Margin trades with real coins are trades like any other (§ 23, one year, FIFO per wallet); interest and fees of the position are selling costs of its sales. A position settled only in its result is capital income (`DE.20.DERIVATIVES`) | § 23 Abs. 1 S. 1 Nr. 2, 3, Abs. 3 EStG; Rz. 54, 57; FG RP 1 V 1167/24; the administration reportedly tends to § 20 | `mechanics/margin.ts`; labels `margin-trade`, `margin-fee` |
 | `DE.23.SHORT_SALE` ⚠ | Borrowed coins sold = sold before bought: always § 23, no holding period. Cost = price of the coins that replace them; the result belongs to the year of the **sale**; open until then (0 € + issue `open-short-sale`) | § 23 Abs. 1 S. 1 Nr. 3 EStG | `lots/loan-book.ts`; `LotMatch.short` = `open` / `covered` |
@@ -204,7 +204,8 @@ deposit of BTC from one's own wallet is then a transfer of one's own coins, like
 **Year figure** (`jurisdictions/de/capital.ts`, `TaxYearReport.capitalIncome`, order per BMF-KAP
 Rz. 118, 119b): crypto net (profits − losses − fees) + other capital income entered by the user
 (`TaxYearInput.otherCapitalIncomeEur`) → − loss carry-forward of earlier years → − Sparer-Pauschbetrag
-(only on what is still positive) → taxable → × 26.375 % (estimate, no church tax, no
+(only on what is still positive, less what banks used of it for income that is not entered here:
+`TaxYearInput.allowanceUsedElsewhereEur`, the amount in the bank's Jahressteuerbescheinigung) → taxable → × 26.375 % (estimate, no church tax, no
 Günstigerprüfung). A negative total is carried forward. Years 2021–2023 with derivative losses get
 a note that the 20,000 € cap was repealed for open cases (final assessments may differ).
 
@@ -283,8 +284,8 @@ engine takes the prevailing view; the other one is a setting.
 
 **What is asked.** A lost outflow raises the info issue `lost-coins` when some of the coins were in their holding
 period (taxable if sold) and cost something: the facts (how many, what they cost), the assumption (no loss), what the
-other view would deduct in that year (a possibility). Answers: the other view (the setting, for all lost coins), another
-type (they were sold or swapped). Coins all held longer raise nothing: no view deducts their loss.
+other view would deduct in that year (a possibility). Answers: they are lost (`UserOverrides.confirmed`, `lost-coins`:
+the question is settled, no loss), the other view (the setting, for all lost coins), another type (they were sold or swapped). Coins all held longer raise nothing: no view deducts their loss.
 
 **Realising a loss.** A sale to someone else realises the loss, also for a small price: for shares the BFH accepted a sale
 at any price (12.06.2018, VIII R 32/16; no abuse in selling worthless shares, 29.09.2020, VIII R 9/17); for crypto assets

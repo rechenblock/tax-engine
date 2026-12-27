@@ -10,7 +10,7 @@ Rules shown:
 
 - `DE.TRANSFER` Transfers between your own wallets: [BMF 06.03.2025, Rz. 32, 54](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 - `DE.23.FIFO_PER_WALLET` First in, first out — per wallet: [§ 23 Abs. 1 Satz 1 Nr. 2 Satz 3 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 61–62](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
-- `DE.NETWORK_FEE` Fees paid in crypto: [BMF 06.03.2025, Rz. 54, 60 (analogous)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
+- `DE.NETWORK_FEE` Fees paid in crypto: [BMF 06.03.2025, Rz. 54, 60 (entsprechend)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 
 ## Tax year 2024
 

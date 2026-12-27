@@ -1,0 +1,12 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A bank already used part of the saver’s allowance",
+  "about": "+3,000 € from futures in 2025. The person gave a bank an exemption order (Freistellungsauftrag): it used 600 € of the allowance for interest that is not in the tax return. There is one allowance for all capital income of a year (§ 20 Abs. 9 EStG), so 400 € are left: 2,600 € are taxable, 685.75 € of flat tax with solidarity surcharge. Anlage KAP asks for the 600 € in line 17.",
+  "rules": ["DE.20.DERIVATIVES", "DE.20.ALLOWANCE", "DE.20.FLAT_TAX"],
+  "taxInputs": { "years": { "2025": { "allowanceUsedElsewhereEur": "600" } } },
+  "expect": {
+    "years": { "2025": { "capitalIncomeEur": "3000", "capitalIncomeTaxableEur": "2600" } },
+    "balances": { "Broker": { "EUR": "3000" } },
+    "issues": []
+  }
+}

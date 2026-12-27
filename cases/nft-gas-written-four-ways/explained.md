@@ -10,7 +10,7 @@ Rules shown:
 
 - `DE.23.NFT` NFTs: [§ 23 Abs. 1 Satz 1 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 5 (NFT ausgenommen)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 - `DE.23.SWAP_FEES` Fee of a swap: [BMF 06.03.2025, Rz. 57, 59, 103](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
-- `DE.NETWORK_FEE` Fees paid in crypto: [BMF 06.03.2025, Rz. 54, 60 (analogous)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
+- `DE.NETWORK_FEE` Fees paid in crypto: [BMF 06.03.2025, Rz. 54, 60 (entsprechend)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 
 ## Tax year 2024
 

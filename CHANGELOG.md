@@ -6,6 +6,26 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+- Capital income: a new input for the part of the saver's allowance (Sparer-Pauschbetrag) that banks already used for income outside the
+  tax return. Whoever enters it gets only the rest deducted, so the taxable amount and the estimated flat tax rise. Without it nothing
+  changes, but the engine now says that it assumes 0. § 20 Abs. 9, § 44a EStG; case
+  [allowance-used-by-a-bank](cases/allowance-used-by-a-bank/explained.md).
+
+### Added
+
+- `TaxYearInput.allowanceUsedElsewhereEur`, `CapitalIncomeYear.allowanceUsedElsewhereEur`, `PersonYear.capital.allowanceUsedElsewhereEur`
+  (joint return: what is left of both halves).
+- Anlage KAP: the line "In Anspruch genommener Sparer-Pauschbetrag" (17, from 2026 on 14; Kz 218) is one of `formLines`, the first. The
+  form asks for it also when it is 0.
+- `ConfirmedAssumption` `lost-coins`: "they are lost" settles the question and changes no figure.
+
+### Changed
+
+- Comparing with another calculation: that all wallets are one queue there is no longer followed by the advice to choose the same here.
+- Rules: what stands in brackets behind a ruling or a letter is German in every language, as the references themselves.
+
 ## 0.8.0 – 2026-12-27
 
 ### Figures

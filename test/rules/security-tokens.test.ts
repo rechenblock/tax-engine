@@ -121,10 +121,11 @@ describe('Anlage KAP', () => {
     // TSLAX: 1,204 − 900 = +304; NVDAX: 688 − 900 = −212
     expect(ki.securitySales).toMatchObject({ gainsEur: '304', lossesEur: '212', netEur: '92' });
     expect(ki.formLines.map((l) => [l.line, l.valueEur, l.entryEur])).toEqual([
+      ['Zeile 17', '0', '0'],
       ['Zeile 19', '92', '92'],
       ['Zeile 22', '212', '212'],
     ]);
-    expect(ki.formLines[0]!.explanation.map((s) => s.message.key)).not.toContain('kap.reformDraft');
+    expect(ki.formLines[1]!.explanation.map((s) => s.message.key)).not.toContain('kap.reformDraft');
   });
 
   it('2024: the net in line 19 beside the derivative gains, with a warning on the unverified loss line', () => {
@@ -141,8 +142,8 @@ describe('Anlage KAP', () => {
     const ki = r.years.find((x) => x.year === 2024)!.capitalIncome;
     // 900 × 0.92 = 828 − 920 = −92
     expect(ki.securitySales.netEur).toBe('-92');
-    expect(ki.formLines.map((l) => [l.line, l.valueEur])).toEqual([['Zeile 19', '-92']]);
-    expect(ki.formLines[0]!.explanation.map((s) => s.message.key)).toEqual(expect.arrayContaining(['kap.securityNet', 'kap.securityLossesUnverified']));
+    expect(ki.formLines.map((l) => [l.line, l.valueEur])).toEqual([['Zeile 17', '0'], ['Zeile 19', '-92']]);
+    expect(ki.formLines[1]!.explanation.map((s) => s.message.key)).toEqual(expect.arrayContaining(['kap.securityNet', 'kap.securityLossesUnverified']));
     expect(ki.lossRemainingEur).toBe('92');
   });
 });

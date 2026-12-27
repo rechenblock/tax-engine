@@ -32,7 +32,7 @@ export function germanTaxEffect(year: number, report: TaxYearReport | undefined,
     case 'capital-income': {
       const before = new Decimal(report?.capitalIncome.totalNetEur ?? 0);
       const after = before.plus(delta);
-      const allowance = saverAllowance(year);
+      const allowance = saverAllowance(year).minus(report?.capitalIncome.allowanceUsedElsewhereEur ?? 0);
       const taxable = (x: Decimal) => (x.lessThan(0) ? x : Decimal.max(ZERO, x.minus(allowance)));
       const taxableBefore = taxable(before);
       const taxableAfter = taxable(after);

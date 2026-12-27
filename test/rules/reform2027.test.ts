@@ -57,7 +57,7 @@ describe('switch "draft"', () => {
     expect(y.capitalIncome).toMatchObject({ disposalIds: [d.id], netEur: '4500', allowanceUsedEur: '1000', taxableEur: '3500' });
     expect(y.capitalIncome.cryptoSales).toMatchObject({ gainsEur: '4500', lossesEur: '0', netEur: '4500' });
     // Anlage KAP 2028: provisional 2026 layout, with a warning that these lines exist only under the draft
-    const foreign = y.capitalIncome.formLines[0]!;
+    const foreign = y.capitalIncome.formLines[1]!;
     expect([foreign.line, foreign.valueEur]).toEqual(['Zeile 16', '4500']);
     expect(foreign.explanation.map((s) => s.message.key)).toEqual(expect.arrayContaining(['kap.reformDraft', 'form.provisionalKap']));
   });

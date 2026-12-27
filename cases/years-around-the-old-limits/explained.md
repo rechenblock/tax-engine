@@ -10,7 +10,7 @@ Rules shown:
 
 - `DE.23.FREIGRENZE` Exemption limit for private sales (Freigrenze): [§ 23 Abs. 3 Satz 5 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 53](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 - `DE.22.3.FREIGRENZE` Exemption limit for other income (256 €): [§ 22 Nr. 3 Satz 2–4 EStG](https://www.gesetze-im-internet.de/estg/__22.html), [BMF 06.03.2025, Rz. 45, 47](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
-- `DE.23.LOSS_CARRYOVER` Loss carry-back and carry-forward: [§ 23 Abs. 3 Satz 8 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [§ 10d Abs. 1 Satz 6, Abs. 2, Abs. 4 EStG (losses up to 2021: Abs. 1 Satz 5, 6 a. F.; § 52 Abs. 18b EStG)](https://www.gesetze-im-internet.de/estg/__10d.html), BFH 11.01.2005, IX R 27/04 (Freigrenze before loss carry-back)
+- `DE.23.LOSS_CARRYOVER` Loss carry-back and carry-forward: [§ 23 Abs. 3 Satz 8 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [§ 10d Abs. 1 Satz 6, Abs. 2, Abs. 4 EStG (Verluste bis 2021: Abs. 1 Satz 5, 6 a. F.; § 52 Abs. 18b EStG)](https://www.gesetze-im-internet.de/estg/__10d.html), BFH 11.01.2005, IX R 27/04 (Freigrenze vor dem Verlustrücktrag)
 
 ## Tax year 2019
 

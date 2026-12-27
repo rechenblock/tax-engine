@@ -9,7 +9,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 Rules shown:
 
 - `DE.LIQUIDITY_POOL` Liquidity pools: [IWW Praxisberichte 2026 (vorläufige Auffassung der Finanzverwaltung zum Liquidity Mining)](https://www.iww.de/astw/einkommensteuer/einkommensteuer-steuerliche-behandlung-des-liquidity-mining-f175097), [§ 23 Abs. 1 Satz 1 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 54, 55](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
-- `DE.NETWORK_FEE` Fees paid in crypto: [BMF 06.03.2025, Rz. 54, 60 (analogous)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
+- `DE.NETWORK_FEE` Fees paid in crypto: [BMF 06.03.2025, Rz. 54, 60 (entsprechend)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 
 ## Tax year 2024
 

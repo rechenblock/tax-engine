@@ -8,7 +8,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 
 Rules shown:
 
-- `DE.UTILITY_TOKEN` Utility tokens redeemed: [§ 23 Abs. 1 Satz 1 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 3, 4, 79, 80](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf), [BFH 06.02.2018, IX R 33/17 (a security redeemed for gold: no sale)](https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE201810039/)
+- `DE.UTILITY_TOKEN` Utility tokens redeemed: [§ 23 Abs. 1 Satz 1 Nr. 2 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 3, 4, 79, 80](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf), [BFH 06.02.2018, IX R 33/17 (Einlösung eines Wertpapiers gegen Gold: keine Veräußerung)](https://www.bundesfinanzhof.de/de/entscheidung/entscheidungen-online/detail/STRE201810039/)
 - `DE.23.FIFO_PER_WALLET` First in, first out — per wallet: [§ 23 Abs. 1 Satz 1 Nr. 2 Satz 3 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 61–62](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 
 ## Tax year 2024

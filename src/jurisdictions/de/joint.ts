@@ -54,8 +54,8 @@ export interface PersonYear {
   };
   /** § 22 Nr. 3: the rewards; entered by hand: other income of this kind, costs. */
   income: { count: number; totalEur: string; otherEur: string; costsEur: string };
-  /** § 20: from the data, and entered by hand. */
-  capital: { netEur: string; otherNetEur: string };
+  /** § 20: from the data, and entered by hand; the part of the allowance banks used for income not declared. */
+  capital: { netEur: string; otherNetEur: string; allowanceUsedElsewhereEur?: string };
 }
 
 export interface JointPerson {
@@ -138,7 +138,7 @@ export function personFigures(result: EngineResult): PersonFigures {
           ...(result.taxInputs.years?.[y.year]?.waiveLossCarryBack ? { waiveLossCarryBack: true as const } : {}),
         },
         income: { count: i.incomeIds.length, totalEur: i.totalEur, otherEur: i.otherEur, costsEur: i.costsEur },
-        capital: { netEur: c.netEur, otherNetEur: c.otherNetEur },
+        capital: { netEur: c.netEur, otherNetEur: c.otherNetEur, ...(new Decimal(c.allowanceUsedElsewhereEur).isZero() ? {} : { allowanceUsedElsewhereEur: c.allowanceUsedElsewhereEur }) },
       };
     }),
     ...(official ? { lossCarryForward: official } : {}),
@@ -282,11 +282,14 @@ function capitalTogether(
     const forward = totals.map((t, i) => (t.greaterThan(0) ? Decimal.min(pools[i]!, t) : ZERO));
     const rest = totals.map((t, i) => (t.greaterThan(0) ? t.minus(forward[i]!) : ZERO));
     const loss = totals.map((t) => (t.lessThan(0) ? t.negated() : ZERO));
-    // 2. the allowance: half each, then what one leaves over
+    // 2. the allowance: half each, less what banks used of it (more than one's half: from the other's), then what one leaves over
     const joint = together(year);
     const half = saverAllowance(year);
-    const allowed = rest.map((r) => Decimal.min(half, r));
-    if (joint) for (const [i, j] of pairs) allowed[i] = Decimal.min(rest[i]!, half.plus(half.minus(Decimal.min(half, rest[j]!))));
+    const elsewhere = own.map((c) => new Decimal(c.allowanceUsedElsewhereEur ?? 0));
+    const beyond = (i: number) => (joint ? Decimal.max(ZERO, elsewhere[i]!.minus(half)) : ZERO);
+    const left = [0, 1].map((i) => Decimal.max(ZERO, half.minus(elsewhere[i]!).minus(beyond(1 - i))));
+    const allowed = rest.map((r, i) => Decimal.min(left[i]!, r));
+    if (joint) for (const [i, j] of pairs) allowed[i] = Decimal.min(rest[i]!, left[i]!.plus(left[j]!.minus(Decimal.min(left[j]!, rest[j]!))));
     allowed.forEach((x, i) => (rest[i] = rest[i]!.minus(x)));
     // 3. a loss of this year against the other's income
     const spouse = [ZERO, ZERO];
@@ -310,6 +313,9 @@ function capitalTogether(
       forward.forEach((x, i) => {
         if (x.greaterThan(0)) ex.push(step('rule', 'joint.ownForward', { name: names[i]!, amount: x.toString() }, 'DE.20.LOSSES'));
       });
+      if (elsewhere.some((x) => x.greaterThan(0))) {
+        ex.push(step('fact', 'joint.allowanceElsewhere', { nameA: names[0], a: elsewhere[0]!.toString(), nameB: names[1], b: elsewhere[1]!.toString(), left: left[0]!.plus(left[1]!).toString() }, CAPITAL));
+      }
       if (allowed.some((x) => x.greaterThan(0))) {
         ex.push(step('rule', 'joint.allowance', { limit: jointSaverAllowance(year).toString(), nameA: names[0], a: allowed[0]!.toString(), nameB: names[1], b: allowed[1]!.toString() }, CAPITAL));
       }

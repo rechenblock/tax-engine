@@ -9,7 +9,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 Rules shown:
 
 - `DE.TRANSFER` Transfers between your own wallets: [BMF 06.03.2025, Rz. 32, 54](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
-- `DE.NETWORK_FEE` Fees paid in crypto: [BMF 06.03.2025, Rz. 54, 60 (analogous)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
+- `DE.NETWORK_FEE` Fees paid in crypto: [BMF 06.03.2025, Rz. 54, 60 (entsprechend)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 
 ## Open points
 

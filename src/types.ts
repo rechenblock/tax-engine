@@ -176,8 +176,9 @@ export interface UserOverrides {
  * An assumption the user can confirm (`UserOverrides.confirmed`), named like the issue that asks about it. The other answer
  * to "protocol-rest" is "protocol-gone": what the protocol kept will not come back, the coins are lost. The other answer to
  * "transfer-loss" (what did not arrive was the fee) is "transfer-rest": the coins are somewhere else or lost, and not sold.
+ * "lost-coins": they are lost, and no loss is deducted for them (the default view of `EngineSettings.lostCoins`).
  */
-export type ConfirmedAssumption = 'protocol-surplus' | 'transfer-loss' | 'transfer-rest' | 'came-back' | 'business-question' | 'same-coin-trade' | 'unusual-trade-price' | 'protocol-mix' | 'protocol-rest' | 'protocol-gone';
+export type ConfirmedAssumption = 'protocol-surplus' | 'transfer-loss' | 'transfer-rest' | 'came-back' | 'business-question' | 'same-coin-trade' | 'unusual-trade-price' | 'protocol-mix' | 'protocol-rest' | 'protocol-gone' | 'lost-coins';
 
 /** Key of `UserOverrides.confirmed`: one answer per transaction and assumption. */
 export const confirmKey = (txId: string, what: ConfirmedAssumption): string => `${txId}|${what}`;
@@ -469,6 +470,11 @@ export interface TaxYearInput {
    * dividends, fund and share gains, … Germany: shares the saver's allowance and the loss offset of § 20 EStG.
    */
   otherCapitalIncomeEur?: DecimalString;
+  /**
+   * How much of the saver's allowance banks used for income that is neither in the data nor in `otherCapitalIncomeEur`.
+   * Germany: exemption orders (Freistellungsaufträge, § 44a EStG); the bank's yearly tax statement names the amount.
+   */
+  allowanceUsedElsewhereEur?: DecimalString;
 }
 
 export interface EngineInput {
@@ -1196,6 +1202,8 @@ export interface CapitalIncomeYear {
   /** Saver's allowance (Sparer-Pauschbetrag) of the year and the part used. */
   allowanceEur: DecimalString;
   allowanceUsedEur: DecimalString;
+  /** Part of the allowance that banks used for income not declared here (`TaxYearInput.allowanceUsedElsewhereEur`), at most all of it. */
+  allowanceUsedElsewhereEur: DecimalString;
   /** Taxable capital income after loss offset and allowance. */
   taxableEur: DecimalString;
   /** Flat tax on `taxableEur` (25 % + solidarity surcharge, no church tax) — an estimate. */

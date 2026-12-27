@@ -279,7 +279,7 @@ export const tr: Messages = {
   'advice.businessPay': () =>
     'İşletmede kalan coinler burada değil, işletmenin hesabında yer alır: o cüzdanı bu profile almayın. Coinler maaş veya özel bir ödemeyse türünü değiştirin.',
   'advice.lostCoins': () =>
-    'Satıldılarsa veya takas edildilerse türünü değiştirin. Zarar ancak başka birine satışla, küçük bir bedelle de olsa, gerçekleştiğinde kesin olarak sayılır. Kaybolan coinlerin zararını yine de indirmek için ayarlarda diğer görüşü seçin.',
+    'Kaybolduysalar bunu onaylayın. Satıldılarsa veya takas edildilerse türünü değiştirin. Zarar ancak başka birine satışla, küçük bir bedelle de olsa, gerçekleştiğinde kesin olarak sayılır. Kaybolan coinlerin zararını yine de indirmek için ayarlarda diğer görüşü seçin.',
   'issue.prediction': (p, f) => `${p.year} yılında tahmin piyasası pozisyonlarından ${p.count} sonuç: toplam ${f.eur(p.result)} (ödenen veya kaybedilenin piyasa değeri).`,
   'issue.predictionView': (p) =>
     ({
@@ -559,6 +559,7 @@ export const tr: Messages = {
       'protocol-mix': 'Tüm bu yatırmaların tek bir protokolde olduğunu onayladınız.',
       'protocol-rest': 'Kalanın hâlâ protokolde olduğunu onayladınız.',
       'protocol-gone': 'Kalanın geri gelmeyeceğini belirttiniz.',
+      'lost-coins': 'Bu coinlerin kaybolduğunu onayladınız; zarar indirilmiyor.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p, f) =>
@@ -713,7 +714,7 @@ export const tr: Messages = {
     ({
       'transfers-sold': 'Kendi cüzdanlarınız arasındaki transfer satış değildir: coinler alış tarihini ve fiyatını korur.',
       'transfers-new-purchase': 'Kendi cüzdanlarınız arasındaki transfer yeni bir alım değildir: coinler ilk alımın tarihini ve fiyatını korur.',
-      'one-queue': 'Burada BMF yazısında olduğu gibi her cüzdanın kendi sırası var: satışta, çıktığı cüzdandaki en eski coinler kullanılır.',
+      'one-queue': 'Burada BMF yazısında olduğu gibi her cüzdanın kendi sırası var: satışta, çıktığı cüzdandaki en eski coinler kullanılır. Burada değiştirmeniz gereken bir şey yok.',
       'queue-per-wallet': 'Burada tüm cüzdanlar tek sıra sayılıyor: ayarlarınızda böyle seçilmiş. BMF yazısı her cüzdanı ayrı ele alır.',
       'last-in-first-out': 'Burada BMF yazısında olduğu gibi önce ilk alınan coinler satılır.',
       'average-cost': 'BMF yazısı maliyet için ikisine de izin verir: cüzdandaki ortalama fiyat veya ilk giren ilk çıkar (FIFO). Bu hesaplama hem maliyet hem elde tutma süresi için FIFO kullanır. Seçilen yöntem, bir cüzdandaki coin tamamen satılana kadar geçerlidir: önceki beyannamelerde ortalama fiyat kullanıldıysa yıllar birbirine uymaz.',
@@ -732,7 +733,6 @@ export const tr: Messages = {
     ({
       'transfers-sold': 'Bu transferlerden biri başka birine mi gitti? O zaman ayrıntılarında bağlantıyı kaldırın.',
       'transfers-new-purchase': 'Bu transferlerden biri başka birinden mi geldi? O zaman ayrıntılarında bağlantıyı kaldırın.',
-      'one-queue': 'Tüm cüzdanlar için tek sıra ayarlarda seçilebilir.',
       'queue-per-wallet': 'Her cüzdan için ayrı sıra ayarlarda seçilebilir.',
       'fee-coins-not-sold': 'Diğer görüş ayarlarda seçilebilir.',
       'swap-fee-in-cost': 'Diğer görüş ayarlarda seçilebilir.',
@@ -834,6 +834,8 @@ export const tr: Messages = {
       : `${p.name}: sermaye geliri, verilerden ${f.eur(p.crypto)} ve elle girilen ${f.eur(p.other)} = ${f.eur(p.total)}.`,
   'joint.allowance': (p, f) =>
     `Eşlerin ortak tasarruf istisnası (Sparer-Pauschbetrag, ${f.eur(p.limit)}): yarısı birinin, yarısı diğerinindir, kullanılmayan kısım öbür eşe geçer. İndirilen: ${p.nameA} için ${f.eur(p.a)}, ${p.nameB} için ${f.eur(p.b)}.`,
+  'joint.allowanceElsewhere': (p, f) =>
+    `Bankalar eşlerin ortak tasarruf istisnasının bir kısmını burada girilmeyen gelirler için zaten kullandı (${p.nameA}: ${f.eur(p.a)}, ${p.nameB}: ${f.eur(p.b)}): geriye ${f.eur(p.left)} kalıyor.`,
   'joint.capitalLoss': (p, f) => `Mahsup: ${p.spouse} için bu yılın zararının ${f.eur(p.amount)} kadarı, ${p.name} için istisnadan sonra kalan sermaye gelirinden düşülür.`,
   'joint.capitalLossBefore': (p) => `Burada ${p.spouse} için hesaplanan zarar diğer eşin sermaye gelirinden mahsup edilmez: yasa buna ancak ${p.from} yılından itibaren izin verir.`,
   'joint.capitalForwardOwn': (p, f) =>
@@ -867,6 +869,8 @@ export const tr: Messages = {
   'capital.total': (p, f) => `Yılın tüm sermaye gelirleri birbirinden mahsup edilir: kripto ${f.eur(p.crypto)} + diğer ${f.eur(p.other)} = ${f.eur(p.total)}.`,
   'capital.noOther': () =>
     'Bu yıl için başka sermaye geliri girilmedi. Faiz, temettü ve fon ya da hisse kazançları aynı tasarruf istisnasını ve aynı zarar mahsubunu paylaşır; bu tahmin yalnızca burada girileni içerir.',
+  'capital.allowanceElsewhere': (p, f) =>
+    `Bankalar ${f.eur(p.limit)} tutarındaki tasarruf istisnasının (Sparer-Pauschbetrag) ${f.eur(p.elsewhere)} kadarını burada girilmeyen gelirler için zaten kullandı: geriye ${f.eur(p.left)} kalıyor.`,
   'capital.allowance': (p, f) =>
     `Tasarruf istisnası (Sparer-Pauschbetrag) ${f.eur(p.limit)}: bunun ${f.eur(p.used)} kadarı indirildi, ${f.eur(p.rest)} kaldı. Gerçek giderler indirilemez.`,
   'capital.loss': (p, f) =>
@@ -892,8 +896,11 @@ export const tr: Messages = {
     `Kârlar ${f.eur(p.gains)} − zararlar ${f.eur(p.losses)} (her türev işlem sonucu ve her satış, ücretleri düşülerek) = ${f.eur(p.net)}. Negatif sonucu eksi işaretiyle yazın.`,
   'kap.foreignIncomeWhy': () =>
     "Yurt dışındaki bir platformdan gelen ve Almanya’da vergisi kesilmemiş sermaye geliri, “Kapitalerträge, die nicht dem inländischen Steuerabzug unterlegen haben” bölümüne yurt dışı geliri olarak yazılır.",
-  'kap.allowanceLine': (p) =>
-    `${p.line}. satıra, beyan etmediğiniz gelirler için bankaların tasarruf istisnanızdan zaten ne kadar kullandığını yazın (Freistellungsaufträge); yoksa “0”. Finanzamt o zaman istisnanın kalanını indirir.`,
+  'kap.allowanceLine': () =>
+    'Bu satır, beyan etmediğiniz gelirler için bankaların tasarruf istisnanızdan zaten ne kadar kullandığını sorar (Freistellungsaufträge); yoksa “0”. Finanzamt o zaman istisnanın kalanını indirir.',
+  'kap.allowanceEntered': (p, f) => `Girdiğiniz tutar: ${f.eur(p.elsewhere)}.`,
+  'kap.allowanceAssumed': () =>
+    'Burada bir şey girilmedi, bu yüzden 0 varsayıldı. Bir bankaya Freistellungsauftrag verdiyseniz kullandığı tutar yıllık vergi belgesinde (Jahressteuerbescheinigung) yazar: onu girin, yoksa tahmini vergi olduğundan düşük çıkar.',
   'kap.favourableTest': (p) =>
     `Kişisel gelir vergisi oranınız 25 % altındaysa ${p.line}. satırda Günstigerprüfung için başvurun: daha düşükse Finanzamt sermaye gelirini kişisel oranınızla vergilendirir.`,
   'kap.derivativeGains': (p) => `${p.line}. satırdakiyle aynı tutar: vadeli işlem (Termingeschäfte) kârlarından oluşur.`,

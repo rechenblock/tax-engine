@@ -2,13 +2,14 @@
 
 # Cases
 
-88 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
+89 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
 
 | Case | Shows |
 | --- | --- |
 | [a-price-nobody-has](a-price-nobody-has/explained.md) | Two coins without a price |
 | [airdrop-for-a-service](airdrop-for-a-service/explained.md) | Tokens for tasks and posts |
 | [airdrop-without-a-service](airdrop-without-a-service/explained.md) | An airdrop nothing was done for |
+| [allowance-used-by-a-bank](allowance-used-by-a-bank/explained.md) | A bank already used part of the saver’s allowance |
 | [arrives-thirty-hours-later](arrives-thirty-hours-later/explained.md) | Coins arrive in the other wallet thirty hours later |
 | [back-in-the-wallet-after-two-days](back-in-the-wallet-after-two-days/explained.md) | Coins leave a wallet and are back two days later |
 | [billions-of-a-cheap-coin](billions-of-a-cheap-coin/explained.md) | Billions of a cheap coin, eight decimals |
@@ -143,13 +144,13 @@
 | `DE.22.3.PROTOCOL` | Yield of protocols and pools | [pool-returns-more-of-both](pool-returns-more-of-both/explained.md), [protocol-returns-another-mix](protocol-returns-another-mix/explained.md), [receipt-token-with-growing-price](receipt-token-with-growing-price/explained.md), [stake-returned-with-its-yield](stake-returned-with-its-yield/explained.md), [two-protocols-by-name](two-protocols-by-name/explained.md) |
 | `DE.23.NFT` | NFTs | [nft-for-an-nft](nft-for-an-nft/explained.md), [nft-gas-written-four-ways](nft-gas-written-four-ways/explained.md), [nft-paid-with-ether](nft-paid-with-ether/explained.md) |
 | `DE.23.TOKEN_SALE` | Token sales and vesting: bought now, delivered later | [tokens-bought-and-delivered-later](tokens-bought-and-delivered-later/explained.md) |
-| `DE.20.DERIVATIVES` | Derivatives: capital income (§ 20 EStG) | [capital-losses-and-the-allowance](capital-losses-and-the-allowance/explained.md), [futures-in-stablecoins-and-coins](futures-in-stablecoins-and-coins/explained.md), [letter-option-closed](letter-option-closed/explained.md), [margin-settled-in-cash](margin-settled-in-cash/explained.md), [perpetual-with-coin-collateral](perpetual-with-coin-collateral/explained.md) |
+| `DE.20.DERIVATIVES` | Derivatives: capital income (§ 20 EStG) | [allowance-used-by-a-bank](allowance-used-by-a-bank/explained.md), [capital-losses-and-the-allowance](capital-losses-and-the-allowance/explained.md), [futures-in-stablecoins-and-coins](futures-in-stablecoins-and-coins/explained.md), [letter-option-closed](letter-option-closed/explained.md), [margin-settled-in-cash](margin-settled-in-cash/explained.md), [perpetual-with-coin-collateral](perpetual-with-coin-collateral/explained.md) |
 | `DE.20.SECURITY_TOKEN` | Shares and ETFs in token form (§ 20 EStG) | [share-as-a-token](share-as-a-token/explained.md) |
 | `DE.20.COSTS` | Fees of derivative positions | [futures-in-stablecoins-and-coins](futures-in-stablecoins-and-coins/explained.md), [letter-option-closed](letter-option-closed/explained.md), [margin-settled-in-cash](margin-settled-in-cash/explained.md) |
 | `DE.20.SETTLEMENT` | Coins a derivative result is settled in | [futures-in-stablecoins-and-coins](futures-in-stablecoins-and-coins/explained.md), [margin-settled-in-cash](margin-settled-in-cash/explained.md), [perpetual-with-coin-collateral](perpetual-with-coin-collateral/explained.md) |
-| `DE.20.FLAT_TAX` | Flat tax and tax return (Anlage KAP) | [capital-losses-and-the-allowance](capital-losses-and-the-allowance/explained.md) |
+| `DE.20.FLAT_TAX` | Flat tax and tax return (Anlage KAP) | [allowance-used-by-a-bank](allowance-used-by-a-bank/explained.md), [capital-losses-and-the-allowance](capital-losses-and-the-allowance/explained.md) |
 | `DE.20.MONEY_INTEREST` | Interest on euros and dollars | [rewards-paid-in-money](rewards-paid-in-money/explained.md) |
-| `DE.20.ALLOWANCE` | Saver’s allowance (Sparer-Pauschbetrag) | [capital-losses-and-the-allowance](capital-losses-and-the-allowance/explained.md), [letter-losses-of-two-brokers](letter-losses-of-two-brokers/explained.md), [share-as-a-token](share-as-a-token/explained.md) |
+| `DE.20.ALLOWANCE` | Saver’s allowance (Sparer-Pauschbetrag) | [allowance-used-by-a-bank](allowance-used-by-a-bank/explained.md), [capital-losses-and-the-allowance](capital-losses-and-the-allowance/explained.md), [letter-losses-of-two-brokers](letter-losses-of-two-brokers/explained.md), [share-as-a-token](share-as-a-token/explained.md) |
 | `DE.20.LOSSES` | Losses from capital income | [capital-losses-and-the-allowance](capital-losses-and-the-allowance/explained.md), [letter-losses-of-two-brokers](letter-losses-of-two-brokers/explained.md), [perpetual-with-coin-collateral](perpetual-with-coin-collateral/explained.md) |
 | `DE.JOINT.SALES` | Spouses assessed together: private sales and other income | – (needs the results of two people (src/jurisdictions/de/joint.test.ts)) |
 | `DE.JOINT.CAPITAL` | Spouses assessed together: capital income | – (needs the results of two people (src/jurisdictions/de/joint.test.ts)) |

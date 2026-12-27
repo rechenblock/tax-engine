@@ -8,7 +8,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 
 Rules shown:
 
-- `DE.AIRDROP` Airdrops: [BMF 06.03.2025, Rz. 70–75](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf), [FG Nürnberg 22.01.2025, 3 K 760/22 (no purchase; appeal allowed)](https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-7241)
+- `DE.AIRDROP` Airdrops: [BMF 06.03.2025, Rz. 70–75](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf), [FG Nürnberg 22.01.2025, 3 K 760/22 (keine Anschaffung; Revision zugelassen)](https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-7241)
 
 ## Tax year 2024
 

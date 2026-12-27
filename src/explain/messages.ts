@@ -1179,7 +1179,7 @@ export const en = {
   'form.foreignMoneyDates': (p: { description: string; acquired: string; sold: string; assets: string; firstAcquired: LocalDate; lastSold: LocalDate; count: number }, f: Formatter) =>
     `Foreign money is no crypto asset: it has lines of its own (“Andere Wirtschaftsgüter”). In line ${p.description} write e.g. “Fremdwährung${p.assets ? ` ${p.assets}` : ''} laut Anlage”; in line ${p.acquired} the ${p.count === 1 ? '' : 'earliest '}acquisition (${f.date(p.firstAcquired)}), in line ${p.sold} the ${p.count === 1 ? '' : 'last '}sale (${f.date(p.lastSold)}).`,
   'form.perCoin': (p: { coin: string; platform: string }) =>
-    `The form takes one entry per coin and platform: the name of the coin in line ${p.coin}, the platform in line ${p.platform}. For sales from a wallet of your own (a decentralised exchange, a payment) neither the form nor its instructions say what belongs in line ${p.platform}: enter where you sold, or “eigene Wallet”.`,
+    `The form takes one entry per coin and platform: the name of the coin in line ${p.coin}, the platform in line ${p.platform}, and every amount, a 0 too. For sales from a wallet of your own (a decentralised exchange, a payment) neither the form nor its instructions say what belongs in line ${p.platform}: enter where you sold, or “eigene Wallet”.`,
   'form.afterHoldingPeriod': (p: { value: string }, f: Formatter) =>
     Number(p.value) === 0
       ? 'Nothing of this coin was sold here after more than one year: enter 0.'

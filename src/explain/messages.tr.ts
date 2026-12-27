@@ -932,7 +932,7 @@ export const tr: Messages = {
   'form.foreignMoneyDates': (p, f) =>
     `Döviz kripto varlık değildir; kendi satırları vardır (“Andere Wirtschaftsgüter”). ${p.description}. satıra örneğin “Fremdwährung${p.assets ? ` ${p.assets}` : ''} laut Anlage”, ${p.acquired}. satıra ${p.count === 1 ? '' : 'en erken '}edinme tarihini (${f.date(p.firstAcquired)}), ${p.sold}. satıra ${p.count === 1 ? '' : 'son '}satış tarihini (${f.date(p.lastSold)}) yazın.`,
   'form.perCoin': (p) =>
-    `Form, her coin ve platform için ayrı bir kayıt ister: ${p.coin}. satıra coinin adı, ${p.platform}. satıra platform yazılır. Kendi cüzdanınızdan sattıysanız (merkeziyetsiz borsa, ödeme) ${p.platform}. satıra ne yazılacağını ne form ne de Anleitung söyler: nerede sattığınızı veya “eigene Wallet” yazın.`,
+    `Form, her coin ve platform için ayrı bir kayıt ister: ${p.coin}. satıra coinin adı, ${p.platform}. satıra platform, ayrıca 0 olanlar dahil her tutar yazılır. Kendi cüzdanınızdan sattıysanız (merkeziyetsiz borsa, ödeme) ${p.platform}. satıra ne yazılacağını ne form ne de Anleitung söyler: nerede sattığınızı veya “eigene Wallet” yazın.`,
   'form.afterHoldingPeriod': (p, f) =>
     Number(p.value) === 0
       ? 'Bu coinden burada bir yıldan uzun süre sonra satılan yok: 0 yazın.'

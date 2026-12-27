@@ -971,7 +971,7 @@ export const de: Messages = {
   'form.foreignMoneyDates': (p, f) =>
     `Fremdwährungen sind keine Kryptowerte und haben eigene Zeilen („Andere Wirtschaftsgüter“). In Zeile ${p.description} z. B. „Fremdwährung${p.assets ? ` ${p.assets}` : ''} lt. Anlage“ eintragen, in Zeile ${p.acquired} die ${p.count === 1 ? '' : 'früheste '}Anschaffung (${f.date(p.firstAcquired)}), in Zeile ${p.sold} die ${p.count === 1 ? '' : 'letzte '}Veräußerung (${f.date(p.lastSold)}).`,
   'form.perCoin': (p) =>
-    `Das Formular nimmt je Kryptowert und Handelsplattform einen Eintrag: in Zeile ${p.coin} die Bezeichnung des Kryptowerts, in Zeile ${p.platform} die Plattform. Bei Veräußerungen aus einer eigenen Wallet (dezentrale Börse, Bezahlung) sagen weder Formular noch Anleitung, was in Zeile ${p.platform} gehört: den Ort der Veräußerung oder „eigene Wallet“ eintragen.`,
+    `Das Formular nimmt je Kryptowert und Handelsplattform einen Eintrag: in Zeile ${p.coin} die Bezeichnung des Kryptowerts, in Zeile ${p.platform} die Plattform, dazu jeder Betrag, auch eine 0. Bei Veräußerungen aus einer eigenen Wallet (dezentrale Börse, Bezahlung) sagen weder Formular noch Anleitung, was in Zeile ${p.platform} gehört: den Ort der Veräußerung oder „eigene Wallet“ eintragen.`,
   'form.afterHoldingPeriod': (p, f) =>
     Number(p.value) === 0
       ? 'Von diesem Kryptowert wurde hier nichts nach mehr als einem Jahr veräußert: 0 eintragen.'

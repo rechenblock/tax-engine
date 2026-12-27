@@ -600,6 +600,13 @@ the numbers entered; at stake is the gap between the two sides (`may-change`). T
 confirms the price: the value of the trade is then the euros paid or received (else what arrived, at the market) as a
 `transactionValuesEur` correction (Rz. 90).
 
+**A swap of one stablecoin for another.** Two coins that stand for the same dollar have two market prices a little apart, and both
+count: what was given is sold for the market price of what came (Rz. 58 sentence 2), and what came costs the market price of what
+was given (Rz. 59). So such a swap gives a small gain or loss, and the difference of the two prices stays in the sum of this sale and
+the next. One price for both sides would be simpler, but the letter accepts the price of the coin given only where that of the coin
+received cannot be determined (Rz. 58 sentence 3), and here it can. Whoever knows what a swap was worth can state it
+(`transactionValuesEur`, Rz. 90).
+
 **A swap whose two sides are worth very different amounts.** The same bounds for a swap of coins from a file or a wallet →
 the same issue with other words: the amounts are what happened, so one of the two *prices* is hardly that of these coins — that of
 another coin with the same ticker (anybody can name a token), or of a market with next to no trading. It matters because

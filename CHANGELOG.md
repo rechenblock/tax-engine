@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.8.0 – 2026-12-27
+
 ### Figures
 
 No amount of tax changes, the lines of 2026 do:

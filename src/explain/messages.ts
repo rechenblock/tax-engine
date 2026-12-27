@@ -1079,6 +1079,8 @@ export const en = {
   'joint.attribution': (p: { line: string; gainLine: string }) => `Line ${p.line} says whose the result of line ${p.gainLine} is; the two columns add up to it.`,
   'joint.attributionBoth': (p: { line: string; gainLine: string; otherLine: string }) =>
     `Line ${p.line} says whose the results of lines ${p.gainLine} and ${p.otherLine} are; the two columns add up to them.`,
+  'joint.noAmountsPerCoin': (p: { name: string }) =>
+    `The figures of ${p.name} were taken over before they held the amounts per coin and platform that this form asks for. Take them over again; until then their crypto sales stand here as one sum.`,
   'joint.waived': (p: { name: string; line: string; toYear: number }) => `${p.name} waives the loss carry-back to ${p.toYear}: enter 1 in line ${p.line}, in their column.`,
   'report.income.entered': (p: { other: string; costs: string }, f: Formatter) =>
     `Entered by you for this year: other income of this kind ${f.eur(p.other)}, costs ${f.eur(p.costs)}.`,
@@ -1152,6 +1154,9 @@ export const en = {
   'form.servicesYes': (p: { line: string }) => `Also answer “Ja” (1) in line ${p.line}.`,
   'form.servicesCosts': (p: { costs: string; result: string }) =>
     `Costs of this income (hardware, power, software) go into line ${p.costs}, what is left of it into line ${p.result}.`,
+  'form.servicesCryptoCosts': (p: { line: string }) => `Costs of this income (hardware, power, software) go into line ${p.line}.`,
+  'form.servicesCostsShared': (p: { line: string; otherLine: string }) =>
+    `You entered one amount for the costs of all services. All of it stands here; what belongs to your other services goes into line ${p.otherLine} instead of line ${p.line}. The result is the same.`,
   'form.servicesEntered': () =>
     'Entered by you, not from the imported data.',
   'form.servicesSum': () =>
@@ -1171,6 +1176,20 @@ export const en = {
     `Answer “Ja” (1) in line ${p.line}; in line ${p.description} write e.g. “Kryptowerte laut Anlage”. Line ${p.dates} takes one date each: ${p.count === 1 ? `acquired ${f.date(p.firstAcquired)}, sold ${f.date(p.lastSold)}` : `for ${p.count} disposals the form asks for a separate list, so enter the earliest acquisition (${f.date(p.firstAcquired)}) and the last sale (${f.date(p.lastSold)}); the list gives every date`}.`,
   'form.foreignMoney': (p: { description: string; dates: string; assets: string; firstAcquired: LocalDate; lastSold: LocalDate; count: number }, f: Formatter) =>
     `Foreign money is no crypto asset: it has lines of its own (“Andere Wirtschaftsgüter”). In line ${p.description} write e.g. “Fremdwährung${p.assets ? ` ${p.assets}` : ''} laut Anlage”. Line ${p.dates} takes one date each: ${p.count === 1 ? '' : 'the earliest acquisition and the last sale, '}${f.date(p.firstAcquired)} and ${f.date(p.lastSold)}.`,
+  'form.foreignMoneyDates': (p: { description: string; acquired: string; sold: string; assets: string; firstAcquired: LocalDate; lastSold: LocalDate; count: number }, f: Formatter) =>
+    `Foreign money is no crypto asset: it has lines of its own (“Andere Wirtschaftsgüter”). In line ${p.description} write e.g. “Fremdwährung${p.assets ? ` ${p.assets}` : ''} laut Anlage”; in line ${p.acquired} the ${p.count === 1 ? '' : 'earliest '}acquisition (${f.date(p.firstAcquired)}), in line ${p.sold} the ${p.count === 1 ? '' : 'last '}sale (${f.date(p.lastSold)}).`,
+  'form.perCoin': (p: { coin: string; platform: string }) =>
+    `The form takes one entry per coin and platform: the name of the coin in line ${p.coin}, the platform in line ${p.platform}. For sales from a wallet of your own (a decentralised exchange, a payment) neither the form nor its instructions say what belongs in line ${p.platform}: enter where you sold, or “eigene Wallet”.`,
+  'form.afterHoldingPeriod': (p: { value: string }, f: Formatter) =>
+    Number(p.value) === 0
+      ? 'Nothing of this coin was sold here after more than one year: enter 0.'
+      : `Sale prices of what you had held for more than one year: ${f.eur(p.value)}. They are tax-free and do not change the tax; the form asks for them all the same.`,
+  'form.onlyTaxFree': (p: { value: string; line: string; from: string; to: string }, f: Formatter) =>
+    `Not in the form: ${f.eur(p.value)} from coins sold on their platform only after more than one year. The form asks for line ${p.line} only together with entries in lines ${p.from} to ${p.to}. These sales are in the list you attach.`,
+  'form.noGainLine': (p: { value: string }, f: Formatter) =>
+    `The form has no line for the result of the crypto sales: the tax office calculates it from the entries. By this calculation it is ${f.eur(p.value)}, before rounding to whole euros.`,
+  'form.otherSales': (p: { line: string }) =>
+    `Your own entries of other private sales are not filled in here: other assets have their own lines, from line ${p.line} on.`,
   'form.wholeEuros': () =>
     'The form takes whole euros. The amounts to enter are rounded in your favour, as the Anleitung asks: income down, costs and losses up; a gain or loss is the difference of the rounded amounts.',
   'form.separateList': () => 'Attach the itemised list of disposals (the form asks for a separate explanation of how the gain was calculated).',

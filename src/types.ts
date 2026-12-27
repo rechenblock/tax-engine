@@ -1126,6 +1126,8 @@ export interface FormLine {
   valueEur: DecimalString;
   /** What to type into the form: whole euros (the fields take no cents), rounded in the taxpayer's favour. */
   entryEur: DecimalString;
+  /** The entry the line belongs to where the form wants one per coin and platform (Anlage SO from 2026). Enter a 0, too. */
+  about?: { asset: AssetSymbol; wallet: WalletId };
   explanation: Explanation;
 }
 

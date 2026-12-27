@@ -1,0 +1,10 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,fee_amount,fee_asset,id
+2024-01-09 09:00,Exchange A,non-taxable-in,10000,EUR,,,,,money-a
+2024-01-10 12:00,Exchange A,buy,1,ETH,2000,EUR,,,old-ether
+2024-01-10 13:00,Exchange A,buy,0.1,BTC,4000,EUR,,,old-bitcoin
+2026-02-01 12:00,Exchange A,buy,1,ETH,2400,EUR,,,new-ether
+2026-02-02 09:00,Exchange B,non-taxable-in,3000,EUR,,,,,money-b
+2026-02-02 12:00,Exchange B,buy,1,ETH,2500,EUR,,,other-platform
+2026-05-04 12:00,Exchange A,sell,6200,EUR,2,ETH,10,EUR,sell-both
+2026-05-05 12:00,Exchange A,sell,9000,EUR,0.1,BTC,,,sell-bitcoin
+2026-05-06 12:00,Exchange B,sell,3400,EUR,1,ETH,,,sell-other

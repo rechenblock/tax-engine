@@ -22,8 +22,9 @@ export { DE_RULE_TEXTS_TR } from './rules.tr.js';
 export { deRuleText } from './rule-text.js';
 export { taxFreeFrom, HOLDING_PERIOD_YEARS } from './holding-period.js';
 export { privateSalesLimit, otherIncomeLimit, saverAllowance } from './thresholds.js';
-export { anlageKapLayout, anlageSoLayout, type AnlageKapLayout } from './forms.js';
+export { anlageKapLayout, anlageSoLayout, type AnlageKapLayout, type AnlageSoLayout } from './forms.js';
 export * from './joint.js';
+export type { JointFormLine } from './joint-form.js';
 export { isAfterReformCutoff, isNewHolding, REFORM_2027_DRAFT_URL, REFORM_2027_NEW_HOLDINGS_FROM } from './reform.js';
 
 export const germany: Jurisdiction = {

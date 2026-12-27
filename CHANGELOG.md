@@ -6,6 +6,26 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+No amount of tax changes, the lines of 2026 do:
+
+- Anlage SO 2026 has its own lines instead of those of 2025: an entry per coin and platform (lines 46 to 48), beside it the sale prices
+  after the holding period (line 49), crypto income and its costs in lines 14 and 15, other services in 16, 18 and 19, foreign money in
+  53 to 56. The form has no line for the result of the crypto sales and none that attributes it. Of two spouses each has a column in
+  every line. `docs/rules-de.md`, "Anlage SO 2026".
+- Anlage KAP 2026: lines 14, 16 and 18 instead of 17, 19 and 22.
+- Years after 2026 take the lines of 2026, marked as provisional.
+
+### Added
+
+- `FormLine.about` and `JointFormLine.about`: coin and wallet of the entry a line belongs to. **Several lines of a year can have the same
+  number now**, and a 0 in such an entry is to be entered.
+- `AnlageSoLayout` is a union: `crypto: 'summary'` until 2025, `crypto: 'per-coin'` from 2026. Fields one form lacks
+  (`salesGain`, `salesAllocation`, `servicesResult` …) can be read only after asking for the kind. New: `basedOn`.
+- `PersonYear.sales.perCoin`: what a joint return needs from 2026 on. Figures of a spouse stored by an earlier version have no such amounts:
+  their crypto sales stand as one sum, and a warning asks to take them over again.
+
 ## 0.7.0 – 2026-12-27
 
 ### Figures

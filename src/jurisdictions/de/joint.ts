@@ -1,9 +1,10 @@
-import { Decimal, ZERO, isFiat, sum, type LocalDate } from '../../model/index.js';
-import { step, type Explanation, type ExplanationStep } from '../../explain/explanation.js';
+import { Decimal, ZERO, isFiat, type LocalDate } from '../../model/index.js';
+import { step, type Explanation } from '../../explain/explanation.js';
 import type { Disposal, EngineResult, TaxInputs } from '../../types.js';
-import { anlageSoLayout, wholeEuros } from './forms.js';
+import { anlageSoLayout } from './forms.js';
+import { jointFormLines, type JointFormLine } from './joint-form.js';
 import { lossesOverYears, MILLION, type LossPerson, type YearPosition, type YearState } from './losses.js';
-import { saleDates } from './report.js';
+import { saleDates, salesPerCoin, taxableSales, type SalesPerCoin } from './sales.js';
 import { FLAT_TAX_RATE, jointSaverAllowance, otherIncomeLimit, privateSalesLimit, saverAllowance, SOLIDARITY_SURCHARGE_RATE } from './thresholds.js';
 
 /**
@@ -42,6 +43,8 @@ export interface PersonYear {
     count: number;
     dates?: { firstAcquired: LocalDate; lastSold: LocalDate };
     money?: { count: number; dates: { firstAcquired: LocalDate; lastSold: LocalDate }; proceedsEur: string; costEur: string; feesEur: string };
+    /** The crypto among them per coin and platform, for the years whose form asks for it (from 2026). */
+    perCoin?: SalesPerCoin;
     proceedsEur: string;
     costEur: string;
     feesEur: string;
@@ -97,15 +100,6 @@ export interface JointCapital {
   remainingEur: string;
 }
 
-export interface JointFormLine {
-  form: 'Anlage SO';
-  line: string;
-  label: string;
-  /** Whole euros for the column of each; `both`: a line with one field for the two. */
-  entry: { a?: string; b?: string } | { both: string };
-  explanation: Explanation;
-}
-
 export interface JointYear {
   year: number;
   sales: OfBoth<JointSales> & { taxableEur: string; explanation: Explanation };
@@ -121,9 +115,10 @@ export function personFigures(result: EngineResult): PersonFigures {
     years: result.years.map((y) => {
       const { privateSales: s, otherIncome: i, capitalIncome: c } = y;
       const ids = new Set(s.disposalIds);
-      const taxable = result.disposals.filter((d) => ids.has(d.id) && d.matches.some((m) => m.taxable));
-      const datesOf = (sales: Disposal[]) => {
-        const { firstAcquired, lastSold } = saleDates(sales);
+      const sales = result.disposals.filter((d) => ids.has(d.id));
+      const taxable = taxableSales(sales);
+      const datesOf = (some: Disposal[]) => {
+        const { firstAcquired, lastSold } = saleDates(some);
         return { firstAcquired, lastSold };
       };
       const crypto = taxable.filter((d) => !isFiat(d.asset));
@@ -134,6 +129,7 @@ export function personFigures(result: EngineResult): PersonFigures {
           count: taxable.length,
           ...(crypto.length > 0 ? { dates: datesOf(crypto) } : {}),
           ...(m ? { money: { count: m.count, dates: datesOf(taxable.filter((d) => isFiat(d.asset))), proceedsEur: m.proceedsEur, costEur: m.costEur, feesEur: m.feesEur } } : {}),
+          ...(crypto.length > 0 && anlageSoLayout(y.year)?.crypto === 'per-coin' ? { perCoin: salesPerCoin(sales) } : {}),
           proceedsEur: s.proceedsEur,
           costEur: s.costEur,
           feesEur: s.feesEur,
@@ -176,7 +172,7 @@ export function assessJointly(a: JointPerson, b: JointPerson, scope: { from?: nu
       sales: salesTogether(year, persons, [lossesA!.get(year)!, lossesB!.get(year)!]),
       income: incomeTogether(year, persons, [ya, yb]),
       capital: capital.get(year)!,
-      formLines: formLines(year, persons, [ya, yb]),
+      formLines: jointFormLines(year, persons, [ya, yb]),
     };
   });
 }
@@ -343,119 +339,4 @@ function capitalTogether(
     out.set(year, { a: a!, b: b!, allowanceEur: jointSaverAllowance(year).toString(), taxableEur: taxable.toString(), estimatedTaxEur: tax.toString(), explanation: ex });
   }
   return out;
-}
-
-/* Anlage SO ----------------------------------------------------------------- */
-
-/**
- * The lines of the one Anlage SO of both. The sales of both share the lines of proceeds, cost and fees; the line that
- * attributes the result ("Zurechnung") has a column for each. Every amount is rounded per person, as in their own report,
- * so the columns add up to the line they come from.
- */
-function formLines(year: number, persons: readonly [JointPerson, JointPerson], years: [PersonYear, PersonYear]): JointFormLine[] {
-  const layout = anlageSoLayout(year);
-  if (!layout) return [];
-  const names = { nameA: persons[0].name, nameB: persons[1].name };
-  const provisional: Explanation = layout.provisional ? [step('warning', 'form.provisional', { year, basedOn: 2025 })] : [];
-  const line = (no: string, label: string, entry: JointFormLine['entry'], explanation: Explanation): JointFormLine => ({ form: 'Anlage SO', line: `Zeile ${no}`, label, entry, explanation: [...explanation, ...provisional] });
-  const lines: JointFormLine[] = [];
-
-  if (years.some((y) => y.income.count > 0)) {
-    const [a, b] = years.map((y) => (y.income.count > 0 ? wholeEuros(y.income.totalEur, 'income').toString() : undefined));
-    lines.push(
-      line(layout.servicesCryptoIncome, 'Einnahmen im Zusammenhang mit Kryptowerten (§ 22 Nr. 3 EStG)', { ...(a ? { a } : {}), ...(b ? { b } : {}) }, [
-        step('rule', 'joint.oneForm', names, SALES),
-        step('fact', 'form.servicesYes', { line: layout.servicesYes }),
-        step('fact', 'form.wholeEuros', {}),
-      ]),
-    );
-  }
-  const entered = years.map(services);
-  const isEntered = ({ other, costs }: (typeof entered)[number]) => !other.isZero() || !costs.isZero();
-  if (entered.some(isEntered)) {
-    const each = years.map((y, i) => {
-      const [crypto, other, costs] = [wholeEuros(y.income.totalEur, 'income'), wholeEuros(entered[i]!.other, 'income'), wholeEuros(entered[i]!.costs, 'cost')];
-      return { any: y.income.count > 0 || isEntered(entered[i]!), other, costs, receipts: crypto.plus(other), result: crypto.plus(other).minus(costs) };
-    });
-    const columns = (field: 'other' | 'costs' | 'receipts' | 'result', used: (e: (typeof each)[number]) => boolean) => ({
-      ...(used(each[0]!) ? { a: each[0]![field].toString() } : {}),
-      ...(used(each[1]!) ? { b: each[1]![field].toString() } : {}),
-    });
-    const yours = step('fact', 'form.servicesEntered', {});
-    if (each.some((e) => !e.other.isZero())) lines.push(line(layout.servicesOther, 'Einnahmen aus weiteren Leistungen', columns('other', (e) => !e.other.isZero()), [yours]));
-    lines.push(line(layout.servicesTotal, 'Summe der Einnahmen', columns('receipts', (e) => e.any), [step('fact', 'form.servicesSum', {})]));
-    if (each.some((e) => !e.costs.isZero())) lines.push(line(layout.servicesCosts, 'Werbungskosten zu den Einnahmen', columns('costs', (e) => !e.costs.isZero()), [yours]));
-    lines.push(line(layout.servicesResult, 'Einkünfte aus Leistungen', columns('result', (e) => e.any), [step('fact', 'form.servicesResult', { total: layout.servicesTotal, costs: layout.servicesCosts })]));
-  }
-  if (years.some((y) => y.sales.count > 0)) {
-    /** The lines of one block for both ("Kryptowerte", "Andere Wirtschaftsgüter"), and what each entered. */
-    const block = (each: [Entries, Entries], no: Record<'proceeds' | 'cost' | 'fees' | 'gain', string>, prefix: string, howTo: ExplanationStep): void => {
-      const both = (field: 'proceeds' | 'cost' | 'fees' | 'gain', label: string, more: Explanation = []): JointFormLine => {
-        const total = sum(each.map((e) => e[field]));
-        return line(no[field], `${prefix}${label}`, { both: total.toString() }, [step('calculation', 'joint.formSum', { ...names, a: each[0][field].toString(), b: each[1][field].toString(), total: total.toString() }, SALES), ...more]);
-      };
-      lines.push(both('proceeds', 'Veräußerungspreis'), both('cost', 'Anschaffungskosten'), both('fees', 'Werbungskosten'), both('gain', 'Gewinn / Verlust', [howTo]));
-    };
-    const crypto = years.map((y) => entriesOf(cryptoPart(y))) as [Entries, Entries];
-    const money = years.map((y) => entriesOf(y.sales.money)) as [Entries, Entries];
-    const range = (dates: { firstAcquired: LocalDate; lastSold: LocalDate }[]) => ({ first: dates.map((d) => d.firstAcquired).sort()[0], last: dates.map((d) => d.lastSold).sort().pop() });
-    const hasCrypto = crypto.some((e) => e.sold);
-    const hasMoney = money.some((e) => e.sold);
-    if (hasCrypto) {
-      const { first, last } = range(years.flatMap((y) => y.sales.dates ?? []));
-      block(
-        crypto,
-        { proceeds: layout.salesProceeds, cost: layout.salesCost, fees: layout.salesFees, gain: layout.salesGain },
-        '',
-        step('fact', 'joint.salesYes', { line: layout.salesYes, names: persons.filter((_, i) => crypto[i]!.sold).map((p) => p.name).join(', '), description: layout.salesDescription, ...(first && last ? { dates: { line: layout.salesDates, first, last } } : {}) }),
-      );
-    }
-    if (hasMoney) {
-      const { first, last } = range(years.flatMap((y) => y.sales.money?.dates ?? []));
-      block(
-        money,
-        { proceeds: layout.otherAssetsProceeds, cost: layout.otherAssetsCost, fees: layout.otherAssetsFees, gain: layout.otherAssetsGain },
-        'Andere Wirtschaftsgüter: ',
-        step('fact', 'form.foreignMoney', { description: layout.otherAssetsDescription, dates: layout.otherAssetsDates, assets: '', firstAcquired: first!, lastSold: last!, count: money[0].count + money[1].count }, 'DE.FOREIGN_CURRENCY'),
-      );
-    }
-    const own = [0, 1].map((i) => (years[i]!.sales.count > 0 ? crypto[i]!.gain.plus(money[i]!.gain).toString() : undefined));
-    const waived = persons.filter((_, i) => years[i]!.sales.waiveLossCarryBack).map((p) => p.name);
-    lines.push(
-      line(layout.salesAllocation, 'Zurechnung', { ...(own[0] !== undefined ? { a: own[0] } : {}), ...(own[1] !== undefined ? { b: own[1] } : {}) }, [
-        step('rule', 'joint.oneForm', names, SALES),
-        hasCrypto && hasMoney
-          ? step('fact', 'joint.attributionBoth', { line: layout.salesAllocation, gainLine: layout.salesGain, otherLine: layout.otherAssetsGain })
-          : step('fact', 'joint.attribution', { line: layout.salesAllocation, gainLine: hasCrypto ? layout.salesGain : layout.otherAssetsGain }),
-        ...(years.some((y) => !new Decimal(y.sales.otherNetEur).isZero()) ? [step('fact', 'form.allocationOther', { otherLine: layout.otherAssetsGain })] : []),
-        ...waived.map((name) => step('fact', 'joint.waived', { name, line: layout.lossCarryBackWaiver, toYear: year - 1 })),
-        step('fact', 'form.separateList', {}),
-      ]),
-    );
-  }
-  return lines;
-}
-
-/** What is left of a person's sales without the foreign money. */
-function cryptoPart({ sales: s }: PersonYear): SalesFigures {
-  const m = s.money;
-  if (!m) return s;
-  const less = (a: string, b: string) => new Decimal(a).minus(b).toString();
-  return { count: s.count - m.count, proceedsEur: less(s.proceedsEur, m.proceedsEur), costEur: less(s.costEur, m.costEur), feesEur: less(s.feesEur, m.feesEur) };
-}
-
-function entriesOf(s: SalesFigures | undefined): Entries {
-  const [proceeds, cost, fees] = [wholeEuros(s?.proceedsEur ?? '0', 'income'), wholeEuros(s?.costEur ?? '0', 'cost'), wholeEuros(s?.feesEur ?? '0', 'cost')];
-  return { count: s?.count ?? 0, sold: (s?.count ?? 0) > 0, proceeds, cost, fees, gain: proceeds.minus(cost).minus(fees) };
-}
-
-type SalesFigures = Pick<PersonYear['sales'], 'count' | 'proceedsEur' | 'costEur' | 'feesEur'>;
-
-interface Entries {
-  count: number;
-  sold: boolean;
-  proceeds: Decimal;
-  cost: Decimal;
-  fees: Decimal;
-  gain: Decimal;
 }

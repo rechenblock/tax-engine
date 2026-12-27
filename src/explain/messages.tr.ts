@@ -847,6 +847,8 @@ export const tr: Messages = {
   'joint.attribution': (p) => `${p.line}. satır, ${p.gainLine}. satırdaki sonucun kime ait olduğunu gösterir; iki sütunun toplamı o satırı verir.`,
   'joint.attributionBoth': (p) =>
     `${p.line}. satır, ${p.gainLine}. ve ${p.otherLine}. satırlardaki sonuçların kime ait olduğunu gösterir; iki sütunun toplamı onları verir.`,
+  'joint.noAmountsPerCoin': (p) =>
+    `${p.name} için alınan rakamlar, bu formun istediği coin ve platform başına tutarları içermeden önce alınmış. Yeniden alın; o zamana kadar kripto satışları burada tek bir toplam olarak durur.`,
   'joint.waived': (p) => `${p.name}, zararın ${p.toYear} yılına geri taşınmasından vazgeçiyor: ${p.line}. satırda kendi sütununa 1 yazın.`,
   'report.income.entered': (p, f) =>
     `Bu yıl için girdikleriniz: bu türden diğer gelir ${f.eur(p.other)}, masraflar ${f.eur(p.costs)}.`,
@@ -908,6 +910,9 @@ export const tr: Messages = {
   'form.servicesYes': (p) => `Ayrıca ${p.line}. satırda “Ja” (1) yanıtını verin.`,
   'form.servicesCosts': (p) =>
     `Bu gelirin masrafları (donanım, elektrik, yazılım) ${p.costs}. satıra, geriye kalan gelir ${p.result}. satıra yazılır.`,
+  'form.servicesCryptoCosts': (p) => `Bu gelirin masrafları (donanım, elektrik, yazılım) ${p.line}. satıra yazılır.`,
+  'form.servicesCostsShared': (p) =>
+    `Bu türden tüm gelirlerin masrafları için tek bir tutar girdiniz. Tamamı burada yer alır; diğer gelirlerinize ait kısmı ${p.line}. satır yerine ${p.otherLine}. satıra yazın. Sonuç değişmez.`,
   'form.servicesEntered': () =>
     'Sizin girdiğiniz tutar; içe aktarılan verilerden değil.',
   'form.servicesSum': () =>
@@ -924,6 +929,20 @@ export const tr: Messages = {
     `${p.line}. satırda “Ja” (1) yanıtını verin; ${p.description}. satıra örneğin “Kryptowerte laut Anlage” yazın. ${p.dates}. satıra birer tarih girilir: ${p.count === 1 ? `edinme ${f.date(p.firstAcquired)}, satış ${f.date(p.lastSold)}` : `${p.count} elden çıkarma için form ayrı bir liste ister, bu yüzden en erken edinme tarihini (${f.date(p.firstAcquired)}) ve son satış tarihini (${f.date(p.lastSold)}) yazın; tüm tarihler listede yer alır`}.`,
   'form.foreignMoney': (p, f) =>
     `Döviz kripto varlık değildir; kendi satırları vardır (“Andere Wirtschaftsgüter”). ${p.description}. satıra örneğin “Fremdwährung${p.assets ? ` ${p.assets}` : ''} laut Anlage” yazın. ${p.dates}. satıra birer tarih girilir: ${p.count === 1 ? '' : 'en erken edinme ve son satış, '}${f.date(p.firstAcquired)} ve ${f.date(p.lastSold)}.`,
+  'form.foreignMoneyDates': (p, f) =>
+    `Döviz kripto varlık değildir; kendi satırları vardır (“Andere Wirtschaftsgüter”). ${p.description}. satıra örneğin “Fremdwährung${p.assets ? ` ${p.assets}` : ''} laut Anlage”, ${p.acquired}. satıra ${p.count === 1 ? '' : 'en erken '}edinme tarihini (${f.date(p.firstAcquired)}), ${p.sold}. satıra ${p.count === 1 ? '' : 'son '}satış tarihini (${f.date(p.lastSold)}) yazın.`,
+  'form.perCoin': (p) =>
+    `Form, her coin ve platform için ayrı bir kayıt ister: ${p.coin}. satıra coinin adı, ${p.platform}. satıra platform yazılır. Kendi cüzdanınızdan sattıysanız (merkeziyetsiz borsa, ödeme) ${p.platform}. satıra ne yazılacağını ne form ne de Anleitung söyler: nerede sattığınızı veya “eigene Wallet” yazın.`,
+  'form.afterHoldingPeriod': (p, f) =>
+    Number(p.value) === 0
+      ? 'Bu coinden burada bir yıldan uzun süre sonra satılan yok: 0 yazın.'
+      : `Bir yıldan uzun süre elinizde tuttuğunuz kısmın satış bedelleri: ${f.eur(p.value)}. Bunlar vergisizdir ve vergiyi değiştirmez; form yine de sorar.`,
+  'form.onlyTaxFree': (p, f) =>
+    `Formda yer almaz: bulundukları platformda yalnızca bir yıldan uzun süre sonra satılan coinlerden ${f.eur(p.value)}. Form ${p.line}. satırı yalnızca ${p.from}–${p.to}. satırlarda kayıt varsa ister. Bu satışlar eklediğiniz listededir.`,
+  'form.noGainLine': (p, f) =>
+    `Formda kripto satışlarının sonucu için satır yoktur: vergi dairesi sonucu girilen tutarlardan hesaplar. Bu hesaplamaya göre, tam euroya yuvarlamadan önce ${f.eur(p.value)}.`,
+  'form.otherSales': (p) =>
+    `Girdiğiniz diğer özel satışlar burada yer almaz: başka varlıkların ${p.line}. satırdan başlayan kendi satırları vardır.`,
   'form.wholeEuros': () =>
     "Forma tam euro yazılır. Girilecek tutarlar, Anleitung’un istediği gibi lehinize yuvarlanmıştır: gelirler aşağı, maliyetler ve zararlar yukarı; kazanç veya zarar, yuvarlanmış tutarların farkıdır.",
   'form.separateList': () => 'Elden çıkarmaların tek tek listesini ekleyin (form, kazancın nasıl hesaplandığının ayrı bir açıklamasını ister).',

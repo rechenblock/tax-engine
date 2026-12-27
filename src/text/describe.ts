@@ -52,7 +52,7 @@ export function describeResult(result: EngineResult, options: DescribeOptions = 
     if (incomes.length > 0 || !isZero(otherIncome.netEur)) section(words.otherIncome, [...otherIncome.explanation, ...otherIncome.freigrenze.explanation]);
     if (hasCapital) section(words.capitalIncome, capitalIncome.explanation);
 
-    const forms = [...y.formLines, ...(hasCapital ? capitalIncome.formLines : [])].filter((l) => !isZero(l.valueEur));
+    const forms = [...y.formLines, ...(hasCapital ? capitalIncome.formLines : [])].filter((l) => l.about !== undefined || !isZero(l.valueEur));
     if (forms.length > 0) {
       add('', `### ${words.formLines}`, '');
       add(...forms.map((l) => `- ${l.form}, ${l.line}: ${l.label} – ${f.eur(l.entryEur)}`));

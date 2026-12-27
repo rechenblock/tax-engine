@@ -883,6 +883,8 @@ export const de: Messages = {
   'joint.attribution': (p) => `Zeile ${p.line} ordnet das Ergebnis der Zeile ${p.gainLine} den Personen zu; beide Spalten zusammen ergeben es.`,
   'joint.attributionBoth': (p) =>
     `Zeile ${p.line} ordnet die Ergebnisse der Zeilen ${p.gainLine} und ${p.otherLine} den Personen zu; beide Spalten zusammen ergeben sie.`,
+  'joint.noAmountsPerCoin': (p) =>
+    `Die Zahlen von ${p.name} wurden übernommen, bevor sie die Beträge je Kryptowert und Handelsplattform enthielten, die dieses Formular verlangt. Bitte neu übernehmen; bis dahin stehen die Veräußerungen von Kryptowerten hier als eine Summe.`,
   'joint.waived': (p) => `${p.name} verzichtet auf den Verlustrücktrag nach ${p.toYear}: in Zeile ${p.line} in der eigenen Spalte „1 = Ja“ eintragen.`,
   'report.income.entered': (p, f) =>
     `Eigene Angaben für dieses Jahr: weitere Einnahmen aus Leistungen ${f.eur(p.other)}, Werbungskosten ${f.eur(p.costs)}.`,
@@ -947,6 +949,9 @@ export const de: Messages = {
   'form.servicesYes': (p) => `Zusätzlich in Zeile ${p.line} „1 = Ja“ eintragen.`,
   'form.servicesCosts': (p) =>
     `Werbungskosten zu diesen Einnahmen (Hardware, Strom, Software) gehören in Zeile ${p.costs}, die verbleibenden Einkünfte in Zeile ${p.result}.`,
+  'form.servicesCryptoCosts': (p) => `Werbungskosten zu diesen Einnahmen (Hardware, Strom, Software) gehören in Zeile ${p.line}.`,
+  'form.servicesCostsShared': (p) =>
+    `Für die Werbungskosten aller Leistungen ist ein Betrag angegeben. Er steht hier vollständig; der Teil, der auf weitere Leistungen entfällt, gehört statt in Zeile ${p.line} in Zeile ${p.otherLine}. Das Ergebnis bleibt gleich.`,
   'form.servicesEntered': () =>
     'Eigene Angabe, nicht aus den importierten Daten.',
   'form.servicesSum': () =>
@@ -963,6 +968,20 @@ export const de: Messages = {
     `In Zeile ${p.line} „1 = Ja“ eintragen; in Zeile ${p.description} z. B. „Kryptowerte lt. Anlage“. Zeile ${p.dates} nimmt je ein Datum: ${p.count === 1 ? `Anschaffung ${f.date(p.firstAcquired)}, Veräußerung ${f.date(p.lastSold)}` : `bei ${p.count} Veräußerungen verlangt das Formular eine gesonderte Aufstellung; daher die früheste Anschaffung (${f.date(p.firstAcquired)}) und die letzte Veräußerung (${f.date(p.lastSold)}) eintragen, die Aufstellung nennt jedes Datum`}.`,
   'form.foreignMoney': (p, f) =>
     `Fremdwährungen sind keine Kryptowerte und haben eigene Zeilen („Andere Wirtschaftsgüter“). In Zeile ${p.description} z. B. „Fremdwährung${p.assets ? ` ${p.assets}` : ''} lt. Anlage“ eintragen. Zeile ${p.dates} nimmt je ein Datum: ${p.count === 1 ? '' : 'die früheste Anschaffung und die letzte Veräußerung, '}${f.date(p.firstAcquired)} und ${f.date(p.lastSold)}.`,
+  'form.foreignMoneyDates': (p, f) =>
+    `Fremdwährungen sind keine Kryptowerte und haben eigene Zeilen („Andere Wirtschaftsgüter“). In Zeile ${p.description} z. B. „Fremdwährung${p.assets ? ` ${p.assets}` : ''} lt. Anlage“ eintragen, in Zeile ${p.acquired} die ${p.count === 1 ? '' : 'früheste '}Anschaffung (${f.date(p.firstAcquired)}), in Zeile ${p.sold} die ${p.count === 1 ? '' : 'letzte '}Veräußerung (${f.date(p.lastSold)}).`,
+  'form.perCoin': (p) =>
+    `Das Formular nimmt je Kryptowert und Handelsplattform einen Eintrag: in Zeile ${p.coin} die Bezeichnung des Kryptowerts, in Zeile ${p.platform} die Plattform. Bei Veräußerungen aus einer eigenen Wallet (dezentrale Börse, Bezahlung) sagen weder Formular noch Anleitung, was in Zeile ${p.platform} gehört: den Ort der Veräußerung oder „eigene Wallet“ eintragen.`,
+  'form.afterHoldingPeriod': (p, f) =>
+    Number(p.value) === 0
+      ? 'Von diesem Kryptowert wurde hier nichts nach mehr als einem Jahr veräußert: 0 eintragen.'
+      : `Veräußerungspreise der länger als ein Jahr gehaltenen Teile: ${f.eur(p.value)}. Sie sind steuerfrei und ändern die Steuer nicht; das Formular fragt trotzdem danach.`,
+  'form.onlyTaxFree': (p, f) =>
+    `Nicht im Formular: ${f.eur(p.value)} aus Kryptowerten, die auf ihrer Plattform nur nach mehr als einem Jahr veräußert wurden. Zeile ${p.line} verlangt das Formular nur bei Eintragungen in den Zeilen ${p.from} bis ${p.to}. Diese Veräußerungen stehen in der Einzelaufstellung.`,
+  'form.noGainLine': (p, f) =>
+    `Für das Ergebnis der Veräußerungen von Kryptowerten hat das Formular keine Zeile: Das Finanzamt errechnet es aus den Einträgen. Nach dieser Berechnung beträgt es ${f.eur(p.value)}, vor der Rundung auf volle Euro.`,
+  'form.otherSales': (p) =>
+    `Ihre eigenen Angaben zu weiteren privaten Veräußerungen sind hier nicht eingetragen: Andere Wirtschaftsgüter haben eigene Zeilen, ab Zeile ${p.line}.`,
   'form.wholeEuros': () =>
     'Das Formular nimmt volle Euro. Die einzutragenden Beträge sind, wie die Anleitung es verlangt, zu Ihren Gunsten gerundet: Einnahmen ab-, Kosten und Verluste aufgerundet; ein Gewinn oder Verlust ist die Differenz der gerundeten Beträge.',
   'form.separateList': () => 'Die Einzelaufstellung beifügen (das Formular verlangt eine gesonderte Erläuterung der Gewinnermittlung).',

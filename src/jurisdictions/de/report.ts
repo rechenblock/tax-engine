@@ -1,8 +1,7 @@
 import { Decimal, ZERO, berlinDateOf, isFiat, sum, yearOf } from '../../model/index.js';
-import { step, type Explanation, type ExplanationStep } from '../../explain/explanation.js';
+import { step, type Explanation } from '../../explain/explanation.js';
 import type {
   Disposal,
-  FormLine,
   IncomeCategory,
   IncomeRecord,
   LossCarryover,
@@ -15,10 +14,11 @@ import type {
   BeforeResidence,
 } from '../../types.js';
 import type { YearReportInput } from '../types.js';
+import { anlageSoLines } from './anlage-so.js';
 import { buildCapitalYears, capitalYears } from './capital.js';
-import { anlageSoLayout, wholeEuros } from './forms.js';
 import { carryLosses, type YearPosition } from './losses.js';
 import { beforeResidence } from './residence.js';
+import { salesTotals, type SalesTotals } from './sales.js';
 import { otherIncomeLimit, privateSalesLimit } from './thresholds.js';
 
 /**
@@ -54,50 +54,6 @@ function threshold(amount: Decimal, limit: Decimal, rule: string, kind: 'private
     taxableEur: taxable.toString(),
     explanation,
   };
-}
-
-interface SalesTotals {
-  proceeds: Decimal;
-  cost: Decimal;
-  fees: Decimal;
-  gains: Decimal;
-  losses: Decimal;
-  taxFreeGain: Decimal;
-  taxFreeProceeds: Decimal;
-  /** Short sales not bought back yet: in `proceeds` and, with the same value, in `cost`. */
-  open: { count: number; proceeds: Decimal };
-}
-
-function salesTotals(disposals: Disposal[]): SalesTotals {
-  const t: SalesTotals = {
-    proceeds: ZERO,
-    cost: ZERO,
-    fees: ZERO,
-    gains: ZERO,
-    losses: ZERO,
-    taxFreeGain: ZERO,
-    taxFreeProceeds: ZERO,
-    open: { count: 0, proceeds: ZERO },
-  };
-  for (const d of disposals) {
-    for (const m of d.matches) {
-      const gain = new Decimal(m.gainEur);
-      // Gains under the capital-income regime (security tokens, 2027 reform draft) are neither § 23 nor tax-free.
-      if (m.regime === 'capital') continue;
-      if (!m.taxable) {
-        t.taxFreeGain = t.taxFreeGain.plus(gain);
-        t.taxFreeProceeds = t.taxFreeProceeds.plus(m.proceedsEur);
-        continue;
-      }
-      t.proceeds = t.proceeds.plus(m.proceedsEur);
-      t.cost = t.cost.plus(m.costEur);
-      t.fees = t.fees.plus(m.feesEur);
-      if (m.short === 'open') t.open = { count: t.open.count + 1, proceeds: t.open.proceeds.plus(m.proceedsEur) };
-      if (gain.greaterThanOrEqualTo(0)) t.gains = t.gains.plus(gain);
-      else t.losses = t.losses.plus(gain.negated());
-    }
-  }
-  return t;
 }
 
 export function buildGermanYearReports(input: YearReportInput): TaxYearReport[] {
@@ -261,98 +217,17 @@ function finishYear(draft: YearDraft, losses: LossCarryover, taxInputs: TaxInput
     ...(incomes.length > 0 && !servicesEntered ? [step('advice', 'advice.servicesCosts', {})] : []),
   ];
 
-  /* Anlage SO -------------------------------------------------------------- */
-  const formLines: FormLine[] = [];
-  const layout = anlageSoLayout(year);
-  if (layout) {
-    const line = (l: string, label: string, value: Decimal, entry: Decimal, explanation: Explanation): FormLine => ({
-      form: 'Anlage SO',
-      line: `Zeile ${l}`,
-      label,
-      valueEur: value.toDecimalPlaces(2).toString(),
-      entryEur: entry.toString(),
-      explanation: layout.provisional
-        ? [...explanation, step('warning', 'form.provisional', { year, basedOn: 2025 })]
-        : explanation,
-    });
-    if (incomes.length > 0) {
-      formLines.push(
-        line(layout.servicesCryptoIncome, 'Einnahmen im Zusammenhang mit Kryptowerten (§ 22 Nr. 3 EStG)', totalIncome, wholeEuros(totalIncome, 'income'), [
-          step('calculation', 'form.incomeTotal', { total: totalIncome.toString(), count: incomes.length }, 'DE.22.3.INCOME'),
-          step('fact', 'form.servicesYes', { line: layout.servicesYes }),
-          ...(servicesEntered ? [] : [step('fact', 'form.servicesCosts', { costs: layout.servicesCosts, result: layout.servicesResult })]),
-          step('fact', 'form.wholeEuros', {}),
-        ]),
-      );
-    }
-    if (servicesEntered) {
-      const entry = { crypto: wholeEuros(totalIncome, 'income'), other: wholeEuros(otherServices, 'income'), costs: wholeEuros(servicesCosts, 'cost') };
-      const receipts = entry.crypto.plus(entry.other);
-      const yours = step('fact', 'form.servicesEntered', {});
-      formLines.push(
-        ...(otherServices.isZero() ? [] : [line(layout.servicesOther, 'Einnahmen aus weiteren Leistungen', otherServices, entry.other, [yours])]),
-        line(layout.servicesTotal, 'Summe der Einnahmen', totalIncome.plus(otherServices), receipts, [step('fact', 'form.servicesSum', {})]),
-        ...(servicesCosts.isZero() ? [] : [line(layout.servicesCosts, 'Werbungskosten zu den Einnahmen', servicesCosts, entry.costs, [yours])]),
-        line(layout.servicesResult, 'Einkünfte aus Leistungen', servicesNet, receipts.minus(entry.costs), [
-          step('fact', 'form.servicesResult', { total: layout.servicesTotal, costs: layout.servicesCosts }),
-          ...incomeThreshold.explanation,
-        ]),
-      );
-    }
-    if (taxableDisposals.length > 0) {
-      const money = taxableDisposals.filter((d) => isFiat(d.asset));
-      const crypto = taxableDisposals.filter((d) => !isFiat(d.asset));
-      /** One block of the form ("Kryptowerte", "Andere Wirtschaftsgüter"): the lines, and the gain as entered. */
-      const block = (sales: Disposal[], no: Record<'proceeds' | 'cost' | 'fees' | 'gain', string>, prefix: string, howTo: ExplanationStep) => {
-        const p = salesTotals(sales);
-        const gain = p.gains.minus(p.losses);
-        const ex = (key: 'form.proceeds' | 'form.cost' | 'form.fees', v: Decimal): Explanation => [step('calculation', key, { value: v.toString(), count: sales.length }, 'DE.23.GAIN')];
-        const entry = { proceeds: wholeEuros(p.proceeds, 'income'), cost: wholeEuros(p.cost, 'cost'), fees: wholeEuros(p.fees, 'cost') };
-        const entryGain = entry.proceeds.minus(entry.cost).minus(entry.fees);
-        formLines.push(
-          line(no.proceeds, `${prefix}Veräußerungspreis`, p.proceeds, entry.proceeds, [...ex('form.proceeds', p.proceeds), step('fact', 'form.wholeEuros', {})]),
-          line(no.cost, `${prefix}Anschaffungskosten`, p.cost, entry.cost, [
-            ...ex('form.cost', p.cost),
-            ...(p.open.count > 0 ? [step('warning', 'form.openShort', { count: p.open.count, proceeds: p.open.proceeds.toString() }, 'DE.23.SHORT_SALE')] : []),
-          ]),
-          line(no.fees, `${prefix}Werbungskosten`, p.fees, entry.fees, ex('form.fees', p.fees)),
-          line(no.gain, `${prefix}Gewinn / Verlust`, gain, entryGain, [step('calculation', 'form.gain', { value: gain.toString() }, 'DE.23.GAIN'), howTo, step('fact', 'form.separateList', {})]),
-        );
-        return entryGain;
-      };
-      const gains: Decimal[] = [];
-      if (crypto.length > 0) {
-        gains.push(
-          block(
-            crypto,
-            { proceeds: layout.salesProceeds, cost: layout.salesCost, fees: layout.salesFees, gain: layout.salesGain },
-            '',
-            step('fact', 'form.salesYes', { line: layout.salesYes, description: layout.salesDescription, dates: layout.salesDates, ...saleDates(crypto) }),
-          ),
-        );
-      }
-      if (money.length > 0) {
-        gains.push(
-          block(
-            money,
-            { proceeds: layout.otherAssetsProceeds, cost: layout.otherAssetsCost, fees: layout.otherAssetsFees, gain: layout.otherAssetsGain },
-            'Andere Wirtschaftsgüter: ',
-            step('fact', 'form.foreignMoney', { description: layout.otherAssetsDescription, dates: layout.otherAssetsDates, assets: [...new Set(money.map((d) => d.asset))].sort().join(', '), ...saleDates(money) }, 'DE.FOREIGN_CURRENCY'),
-          ),
-        );
-      }
-      formLines.push(
-        line(layout.salesAllocation, 'Zurechnung (Steuerpflichtige Person)', net, sum(gains), [
-          crypto.length > 0 && money.length > 0
-            ? step('fact', 'form.allocationBoth', { gainLine: layout.salesGain, otherLine: layout.otherAssetsGain })
-            : step('fact', 'form.allocation', { gainLine: crypto.length > 0 ? layout.salesGain : layout.otherAssetsGain }),
-          ...(other.isZero() ? [] : [step('fact', 'form.allocationOther', { otherLine: layout.otherAssetsGain })]),
-          ...salesThreshold.explanation,
-          ...carryBackFormSteps(layout.lossCarryBackWaiver, year, waivedCarryBack, losses),
-        ]),
-      );
-    }
-  }
+  const formLines = anlageSoLines({
+    year,
+    disposals,
+    otherSales: other,
+    salesThreshold,
+    losses,
+    waivedCarryBack,
+    incomes: incomes.length,
+    services: { crypto: totalIncome, other: otherServices, costs: servicesCosts, net: servicesNet },
+    incomeThreshold,
+  });
 
   return {
     year,
@@ -394,19 +269,4 @@ function foreignMoney(taxable: Disposal[]): Pick<TaxYearReport['privateSales'], 
   if (money.length === 0) return {};
   const t = salesTotals(money);
   return { foreignMoney: { count: money.length, proceedsEur: t.proceeds.toString(), costEur: t.cost.toString(), feesEur: t.fees.toString(), netEur: t.gains.minus(t.losses).toString() } };
-}
-
-/** The dates for the form's one pair of date fields: the earliest acquisition and the last sale of the taxable parts. */
-export function saleDates(disposals: readonly Disposal[]): { firstAcquired: string; lastSold: string; count: number } {
-  const acquired = disposals.flatMap((d) => d.matches.filter((m) => m.taxable).map((m) => m.acquiredDate)).sort();
-  const sold = disposals.map((d) => d.date).sort();
-  return { firstAcquired: acquired[0]!, lastSold: sold[sold.length - 1]!, count: disposals.length };
-}
-
-/** Hint for the carry-back waiver field (only when it matters: a loss that is or could have been carried back). */
-function carryBackFormSteps(line: string, year: number, waived: boolean, losses: LossCarryover): Explanation {
-  const toYear = year - 1;
-  if (waived) return [step('fact', 'form.lossCarryBackWaived', { line, toYear }, 'DE.23.LOSS_CARRYOVER')];
-  if (new Decimal(losses.carriedBackOutEur).greaterThan(0)) return [step('fact', 'form.lossCarryBackOption', { line, toYear }, 'DE.23.LOSS_CARRYOVER')];
-  return [];
 }

@@ -56,10 +56,10 @@ describe('switch "draft"', () => {
     expect(y.privateSales).toMatchObject({ netEur: '0', taxFreeGainEur: '10000' });
     expect(y.capitalIncome).toMatchObject({ disposalIds: [d.id], netEur: '4500', allowanceUsedEur: '1000', taxableEur: '3500' });
     expect(y.capitalIncome.cryptoSales).toMatchObject({ gainsEur: '4500', lossesEur: '0', netEur: '4500' });
-    // Anlage KAP 2028: provisional 2025 layout, with a warning that these lines exist only under the draft
-    const line19 = y.capitalIncome.formLines[0]!;
-    expect([line19.line, line19.valueEur]).toEqual(['Zeile 19', '4500']);
-    expect(line19.explanation.map((s) => s.message.key)).toEqual(expect.arrayContaining(['kap.reformDraft', 'form.provisionalKap']));
+    // Anlage KAP 2028: provisional 2026 layout, with a warning that these lines exist only under the draft
+    const foreign = y.capitalIncome.formLines[0]!;
+    expect([foreign.line, foreign.valueEur]).toEqual(['Zeile 16', '4500']);
+    expect(foreign.explanation.map((s) => s.message.key)).toEqual(expect.arrayContaining(['kap.reformDraft', 'form.provisionalKap']));
   });
 
   it('a new holding sold within a year is not a § 23 sale and stays outside the Freigrenze', () => {

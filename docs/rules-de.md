@@ -72,7 +72,7 @@ case and this page together, and needs a legal basis: [CONTRIBUTING.md](../CONTR
 | `DE.23.NFT` ⚠ | NFTs like other crypto assets (§ 23, one year), each with its own cost and date; value = what was given or received for it (several for one price: equal parts; paid in several coins: all of them; NFT for NFT: entered); minted for the gas alone: like an airdrop, the gas its cost | § 23 Abs. 1 S. 1 Nr. 2 EStG; the BMF letter leaves NFTs out (Rz. 5) | `isNft()`: every NFT is an asset of its own |
 | `DE.PREDICTION` ⚠ | Results of prediction-market positions: by default a private sale of the position (bought within the year, assumed), its result the gain or loss; or a forward transaction (capital income); or a bet (no income) — settings | § 23 Abs. 1 S. 1 Nr. 2, § 20 Abs. 2 S. 1 Nr. 3 EStG; § 762 BGB; BFH 16.09.2015 X R 43/12 | types `prediction-profit`/`-loss`; setting `predictionMarkets`; disposal kind `position`; issue `prediction-market` |
 | `DE.23.TOKEN_SALE` | Coins bought and delivered later (token sale, launchpad, vesting): the payment is a swap of the coins paid (money: no sale); each delivery costs its share of the price (with the payment's fee); holding period from each arrival, from the contract day only with documents | § 23 Abs. 1 S. 1 Nr. 2 EStG; BMF Rz. 54, 55 (Rz. 76 is about the issuer) | `mechanics/token-sales.ts`, `UserOverrides.tokenSales` |
-| `DE.JOINT.SALES` | Spouses (and registered partners) assessed together: the income of each is determined on their own, then added. § 23: a Freigrenze each, tested on their own net result, the unused part of one is no use to the other; then losses reduce a taxable gain in this order — the spouse's loss of the same year, own carry-forward, the spouse's carry-forward, own loss carried back from the next year, the spouse's (only between two years assessed together). A gain that stays tax-free uses up no loss. A loss stays with the one who made it, its rest is recorded for each separately; from years assessed singly it comes along (§ 62d Abs. 2 EStDV). **Assumption:** when both had losses and a part is left, how the rest divides between them follows this order; no source found settles it (§ 62d Abs. 2 S. 2 EStDV divides the rest of a loss carried back in proportion to the losses, for § 10d). The tax of the joint years is the same either way, the notices of the tax office decide, and the explanation says so. § 22 Nr. 3: 256 € each. One Anlage SO for both: person A and B have a column each for § 22 Nr. 3 income, "Ja", Zurechnung and the waivers; proceeds, cost, fees and gain are one field for both (= the sum of the entries of each) | §§ 26, 26b EStG; BMF 05.10.2000 (BStBl I S. 1383), Rz. 41, 42; BFH 06.07.1989 (BStBl II S. 787); R 22.8 EStR; § 62d EStDV; Anlage SO 2025 | `joint.ts` (`assessJointly`), `losses.ts` (`lossesOverYears`) |
+| `DE.JOINT.SALES` | Spouses (and registered partners) assessed together: the income of each is determined on their own, then added. § 23: a Freigrenze each, tested on their own net result, the unused part of one is no use to the other; then losses reduce a taxable gain in this order — the spouse's loss of the same year, own carry-forward, the spouse's carry-forward, own loss carried back from the next year, the spouse's (only between two years assessed together). A gain that stays tax-free uses up no loss. A loss stays with the one who made it, its rest is recorded for each separately; from years assessed singly it comes along (§ 62d Abs. 2 EStDV). **Assumption:** when both had losses and a part is left, how the rest divides between them follows this order; no source found settles it (§ 62d Abs. 2 S. 2 EStDV divides the rest of a loss carried back in proportion to the losses, for § 10d). The tax of the joint years is the same either way, the notices of the tax office decide, and the explanation says so. § 22 Nr. 3: 256 € each. One Anlage SO for both: person A and B have a column each for § 22 Nr. 3 income, "Ja", Zurechnung and the waivers; proceeds, cost, fees and gain are one field for both (= the sum of the entries of each); from 2026 every line has a column for each | §§ 26, 26b EStG; BMF 05.10.2000 (BStBl I S. 1383), Rz. 41, 42; BFH 06.07.1989 (BStBl II S. 787); R 22.8 EStR; § 62d EStDV; Anlage SO 2025 | `joint.ts` (`assessJointly`), `losses.ts` (`lossesOverYears`) |
 | `DE.JOINT.CAPITAL` | Spouses assessed together, § 20: after own losses (year, then carry-forward) one allowance of 2,000 € (1,602 € until 2022), half each, the unused half passes to the other; then a loss of the year of the one reduces the other's income (from 2022, before: BFH VIII R 22/18); the rest is carried forward by the one who made it. Assumption: a loss carried forward reduces only the own income — the law names the offset between spouses only "vor der Verlustfeststellung". An Anlage KAP each | § 20 Abs. 6 S. 3, Abs. 9 S. 2, 3 EStG (JStG 2022); BMF-KAP Rz. 118, 119b, 274, 275; BFH 23.11.2021, VIII R 22/18 | `joint.ts` |
 | `DE.REFORM_2027` ⚠ | **Draft, not law** (setting `cryptoReform2027`, default `off`): crypto lots acquired from 01.01.2027 (Berlin date; not foreign fiat) are new holdings — every gain is capital income, no holding period, no § 23 Freigrenze, `taxFreeFrom: null`; staking/lending/mining/masternode rewards received from 2027 are capital income (§ 20 Abs. 1 Nr. 12 EStG-E); bounties from 2027 are received at 0 € (§ 20 Abs. 4b EStG-E) | Referentenentwurf 30.09.2026: § 20 Abs. 1 Nr. 12, Abs. 2 S. 1 Nr. 9, Abs. 4b, § 52 Abs. 28 EStG-E | `jurisdictions/de/reform.ts`; `assessHolding` → `regime: 'capital'` |
 | `DE.AO.153` | Correcting a filed return: an error found before the assessment period ends (usually 4 years from the end of the filing year) that can lower the tax must be reported and corrected without delay (omission can be § 370 AO); in the taxpayer's favour: objection within one month of the notice, later only under §§ 172 ff. AO | § 153 Abs. 1 AO; §§ 169 Abs. 2, 170 Abs. 2 AO; § 355 Abs. 1 AO | Not applied by the calculation; an application that keeps the figures of a filed return can cite it when they differ |
@@ -211,16 +211,18 @@ a note that the 20,000 € cap was repealed for open cases (final assessments ma
 **Anlage KAP lines** (`forms.ts › anlageKapLayout`; section "Kapitalerträge, die nicht dem
 inländischen Steuerabzug unterlegen haben"; gains/losses per record after its fees):
 
-| Item | 2024 (2024AnlKAP051, 09/2024) | 2025 (2025AnlKAP051, 10/2025) |
-|---|---|---|
-| Günstigerprüfung | Z. 4 (Kz 201) | Z. 4 (Kz 201) |
-| Sparer-Pauschbetrag used for income not declared ("ggf. 0") | Z. 17 (Kz 218) | Z. 17 (Kz 218) |
-| Ausländische Kapitalerträge | Z. 19 (Kz 234): **gains only** (losses "ausschließlich in Zeile 24", Anleitung 2024) | Z. 19 (Kz 234): **net result** |
-| Gains from Termingeschäfte contained in 18/19 | Z. 21 (Kz 631) | "frei" |
-| Losses contained in 18/19 (not share losses) | — | Z. 22 (Kz 235) |
-| Verluste aus Termingeschäften | Z. 24 (Kz 635) | "frei" |
+| Item | 2024 (2024AnlKAP051, 09/2024) | 2025 (2025AnlKAP051, 10/2025) | 2026 (2026AnlKAP051) |
+|---|---|---|---|
+| Günstigerprüfung | Z. 4 (Kz 201) | Z. 4 (Kz 201) | Z. 4 (Kz 201) |
+| Sparer-Pauschbetrag used for income not declared ("ggf. 0") | Z. 17 (Kz 218) | Z. 17 (Kz 218) | Z. 14 (Kz 218) |
+| Ausländische Kapitalerträge | Z. 19 (Kz 234): **gains only** (losses "ausschließlich in Zeile 24", Anleitung 2024) | Z. 19 (Kz 234): **net result** | Z. 16 (Kz 234): **net result** |
+| Gains from Termingeschäfte contained in 18/19 | Z. 21 (Kz 631) | "frei" | — |
+| Losses contained in the domestic and foreign income (not share losses) | — | Z. 22 (Kz 235) | Z. 18 (Kz 235) |
+| Verluste aus Termingeschäften | Z. 24 (Kz 635) | "frei" | — |
 
-Years after 2025 use the 2025 layout marked *provisional*; years before 2024 get no line mapping
+2026: the help of Mein ELSTER confirms lines 4, 14, 15 and 16 and speaks of 17, 18 and 19 together; that 18 is the line of
+the contained losses rests on the print of the form. Its sentence that sends Termingeschäfte to lines 21 and 24 is left over
+from 2024: 21 is interest on late payment now. Years after 2026 use the 2026 layout marked *provisional*; years before 2024 get no line mapping
 (the Termingeschäft lines changed with the 2021 cap; not verified).
 
 **Not derivatives:** spot margin with real coins is § 23 (officially open, see the next section);
@@ -253,8 +255,8 @@ gains leave capital income; those on units held one year or less become private 
 "…ON", Dinari, Robinhood: the plain stock ticker, shared with coins) are not guessed: the user counts them as securities in
 the settings.
 
-**Result.** Sales count in `capitalIncome.securitySales` (ids `securityDisposalIds`); Anlage KAP from 2025: line 19 the
-net result together with derivative results, line 22 the losses in it (not share losses). 2024: line 19 takes the net of
+**Result.** Sales count in `capitalIncome.securitySales` (ids `securityDisposalIds`); Anlage KAP from 2025: the foreign
+income (line 19, 2026: 16) is the net result together with derivative results, line 22 (2026: 18) the losses in it (not share losses). 2024: line 19 takes the net of
 these sales beside the derivative gains; the line for the losses contained in it is not verified for 2024 (a warning
 says so).
 
@@ -646,8 +648,7 @@ asked first.
 | Verzicht auf Verlustrücktrag § 23 (Kz 806/807) | Z. 62 | Z. 66 |
 
 Only the taxable parts (lots held ≤ 1 year) enter these lines. The 2023 form (2023AnlSO131–133) has the
-same lines as 2024 (its waiver line names 2022). Years after 2025 use the 2025 layout marked *provisional*;
-years until 2022 had no crypto section (sales under "andere Wirtschaftsgüter", income under "Leistungen") and get
+same lines as 2024 (its waiver line names 2022); years until 2022 had no crypto section (sales under "andere Wirtschaftsgüter", income under "Leistungen") and get
 no line mapping: the report says where the figures go, without line numbers.
 
 **Crypto and foreign money apart.** Sales of foreign money go into "Andere Wirtschaftsgüter" (the Anleitung 2024 names
@@ -658,6 +659,41 @@ virtual currency. The tax is the same either way: one exemption limit, one sum.
 Line 43 (2025: 47) holds one acquisition and one sale date (date fields, TT.MM.JJJJ). With several disposals the
 Anleitung asks for a separate list; the engine names the earliest acquisition and the last sale of the taxable
 parts there (the itemised list gives every date), not a word such as "diverse", which a date field does not take.
+
+### Anlage SO 2026
+
+The form (2026AnlSO131–133) has another crypto section: an entry per coin and platform instead of one block for the year, no
+line for the result, a line for tax-free sales, and a column for each spouse in every line. The "Ja" lines, the result of the
+services, the dates of the crypto sales and the attribution ("Zurechnung") are gone. Years after 2026 use this layout marked
+*provisional*.
+
+| Item | 2026 | Kz (person A / B) |
+|---|---|---|
+| Leistungen im Zusammenhang mit Kryptowerten: Summe der Einnahmen | Z. 14 | 170/171 |
+| … Summe der Werbungskosten | Z. 15 | 172/173 |
+| Weitere Leistungen: Einnahmen (only what the user entered) | Z. 16, 17 | |
+| … Summe / Werbungskosten | Z. 18 / 19 | 164/165, 176/177 |
+| Bezeichnung des Kryptowerts / Name der Handelsplattform | Z. 44 / 45 | |
+| Summe der Veräußerungspreise | Z. 46 | 190/191 |
+| Summe der Anschaffungskosten | Z. 47 | 192/193 |
+| Summe der Werbungskosten | Z. 48 | 194/195 |
+| Veräußerungspreise außerhalb der Veräußerungsfrist ("ggf. 0", only with entries in 44 to 48) | Z. 49 | 196/197 |
+| Andere Wirtschaftsgüter (foreign money): Art / Anschaffung / Veräußerung | Z. 50 / 51 / 52 | |
+| … Veräußerungspreis / Anschaffungskosten / Werbungskosten | Z. 53 / 54 / 55 | |
+| … Gewinn / Verlust | Z. 56 | 114/115 |
+| Weitere Veräußerungen laut gesonderter Aufstellung | Z. 57 | 116/117 |
+| Verzicht auf Verlustrücktrag § 23 | Z. 58 | 806/807 |
+
+- **An entry** is a coin and a wallet with at least one taxable part. Lines 46 to 48 hold the taxable parts, line 49 the sale
+  prices of what the same coin on the same platform brought after more than a year, or 0. Each amount is rounded by itself.
+- **Coins sold only after more than a year** get no entry: line 49 is asked for "nur bei Eintragungen in den Zeilen 44 bis 48".
+  A step says how much that was; the sales are in the itemised list.
+- **Open:** neither the form nor the Anleitung says what the platform is when coins are sold from a wallet of one's own. The
+  engine names the wallet and says that the form has no rule for it.
+- **Costs of services** are one amount per year in the input (`servicesCostsEur`). With crypto income it stands in line 15,
+  and a step says that the part of other services belongs in line 19; with other services alone it stands in line 19.
+- What was said beside the attribution line (exemption limit, losses, waiver) stands with the last line of the section.
+- **Joint return:** a coin both sold on a platform of the same name is one entry with two columns (`PersonYear.sales.perCoin`).
 
 ## Pending legal changes
 
@@ -688,7 +724,7 @@ parts there (the itemised list gives every date), not a word such as "diverse", 
   `assessHolding` gives crypto lots acquired on/after the Berlin date 2027-01-01 `regime: 'capital'`
   (no holding-period test, `taxable: false` for § 23, `taxFreeFrom: null`); their gains go into
   `TaxYearReport.capitalIncome.cryptoSales` (the same bucket: loss offset, allowance, flat tax,
-  Anlage KAP line 19/22 marked provisional + "draft only"). Staking/interest/mining/masternode
+  the lines of foreign income of Anlage KAP marked provisional + "draft only"). Staking/interest/mining/masternode
   income from 2027 → `IncomeRecord.regime = 'capital'` (out of § 22 Nr. 3, into `cryptoIncomeEur`);
   bounties from 2027 → free acquisition at 0 € (`neutral.freeReceipt`). FIFO per wallet stays: in a
   chronological queue old lots always leave first. Foreign currency stays § 23. Lots that inherit
@@ -706,6 +742,7 @@ parts there (the itemised list gives every date), not a word such as "diverse", 
 - BFH 14.02.2023, IX R 3/22 (crypto = "anderes Wirtschaftsgut"); BFH 11.01.2005, IX R 27/04, BStBl II 2005, 433 (Freigrenze before loss carry-back)
 - § 10d EStG: <https://www.gesetze-im-internet.de/estg/__10d.html>
 - Anlage SO 2023 (2023AnlSO131–133), 2024 (2024AnlSO131–133, September 2024) and 2025 (2025AnlSO131–133), the official forms of the tax administration; read line by line, the waiver lines last on 2026-12-05
+- Anlage SO 2026 (2026AnlSO131–133) and Anlage KAP 2026 (2026AnlKAP051/052): read 2026-12-27 in a print marked "nicht-amtliche Vorlage", because the official PDFs were not out yet; checked against the Anleitung zur Anlage SO 2026 and the help of Mein ELSTER for 2026 (<https://www.elster.de/eportal/helpGlobal?themaGlobal=help_est_ufa_10_2026>). To be compared with the official PDFs once they are at <https://www.formulare-bfinv.de>
 - Reform draft 30.09.2026: <https://www.bundesfinanzministerium.de/Content/DE/Gesetzestexte/Gesetze_Gesetzesvorhaben/Abteilungen/Abteilung_IV/21_Legislaturperiode/2026-09-30-Reform-Besteuerung-Kryptowerte-PV/1-Referentenentwurf.pdf>
 - Reform status (20.12.2026): hib 994/2026 <https://www.bundestag.de/presse/hib/kurzmeldungen-1243058> ; analyses: <https://kpmg.com/de/de/themen/2026/10/kryptobestrefg.html>, <https://der-betrieb.de/meldungen/referentenentwurf-steuerreform-fuer-tauschkryptowerte/>
 - Airdrops without a service: FG Nürnberg 22.01.2025, 3 K 760/22: <https://www.gesetze-bayern.de/Content/Document/Y-300-Z-BECKRS-B-2025-N-7241>

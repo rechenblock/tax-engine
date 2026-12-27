@@ -192,7 +192,7 @@ function Lots({ sale }: { sale: Disposal }) {
 
 export function FormLines({ year }: { year: TaxYearReport }) {
   const { words, format } = usePage();
-  const lines = [...year.formLines, ...(isZero(year.capitalIncome.totalNetEur) ? [] : year.capitalIncome.formLines)].filter((l) => !isZero(l.valueEur));
+  const lines = [...year.formLines, ...(isZero(year.capitalIncome.totalNetEur) ? [] : year.capitalIncome.formLines)].filter((l) => l.about !== undefined || !isZero(l.valueEur));
   if (lines.length === 0) return null;
   return (
     <section className="card">

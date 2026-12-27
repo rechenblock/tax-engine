@@ -20,7 +20,7 @@ Rules shown:
 
 ### Lines of the tax return
 
-- Anlage SO, Zeile 15: Einnahmen im Zusammenhang mit Kryptowerten (§ 22 Nr. 3 EStG) – €300.00
+- Anlage SO, Zeile 14: Leistungen im Zusammenhang mit Kryptowerten: Summe der Einnahmen – €300.00
 
 ### Income received
 
@@ -83,7 +83,7 @@ _A calculation, not tax advice._
 
 #### Lines of the tax return
 
-- Anlage KAP, Zeile 19: Ausländische Kapitalerträge (Kz 234) – €300.00
+- Anlage KAP, Zeile 16: Ausländische Kapitalerträge (Kz 234) – €300.00
 
 ### Tax year 2028
 
@@ -105,6 +105,6 @@ _A calculation, not tax advice._
 
 #### Lines of the tax return
 
-- Anlage KAP, Zeile 19: Ausländische Kapitalerträge (Kz 234) – €19,000.00
+- Anlage KAP, Zeile 16: Ausländische Kapitalerträge (Kz 234) – €19,000.00
 
 _A calculation, not tax advice._

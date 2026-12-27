@@ -1,0 +1,17 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "The form of 2026 asks per coin and platform",
+  "about": "From 2026 Anlage SO takes an entry per coin and platform. Exchange A sells 2 ETH for 6,200 €: one was held for more than two years (its half, 3,100 €, is tax-free), one for three months: 3,100 − 2,400 − 5 (half of the fee) = 695 €. Exchange B sells 1 ETH for 3,400 − 2,500 = 900 €. Together 1,595 €, above the exemption limit. So there are two entries, ETH at A and ETH at B, and the tax-free 3,100 € stand in line 49 of the first. The bitcoin were sold only after more than a year: no entry, they are in the list.",
+  "rules": ["DE.23.FIFO_PER_WALLET", "DE.23.HOLDING_PERIOD", "DE.23.FREIGRENZE"],
+  "basis": ["Anlage SO 2026, lines 44 to 49, and its Anleitung"],
+  "expect": {
+    "years": { "2026": { "privateSalesEur": "1595", "privateSalesTaxableEur": "1595", "taxFreeGainEur": "6095" } },
+    "sales": {
+      "sell-both": { "gainEur": "1790", "taxableGainEur": "695" },
+      "sell-bitcoin": { "gainEur": "5000", "taxableGainEur": "0" },
+      "sell-other": { "gainEur": "900", "taxableGainEur": "900" }
+    },
+    "balances": { "Exchange A": { "EUR": "16790" }, "Exchange B": { "EUR": "3900" } },
+    "issues": []
+  }
+}

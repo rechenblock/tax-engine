@@ -123,8 +123,8 @@ const overrides: UserOverrides = {
 
 ## Good to know
 
-- **Speed.** Fifty thousand transactions take about a second on a computer, longer on a phone. From a few thousand on, use
-  a worker.
+- **Speed.** Fifty thousand transactions take about a second on a computer, longer on a phone; with loans in coins or
+  liquidity pools two or three times that, because the other view of them is calculated too. From a few thousand on, use a worker.
 - **Do not recalculate a figure.** If you need a sum the result does not have, use `Decimal` on its strings, and tell us: perhaps it
   belongs into the result.
 - **Versions.** Pin one exactly. A minor version can change figures; the changelog says so under "Figures"

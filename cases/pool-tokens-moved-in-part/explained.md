@@ -51,4 +51,10 @@ Rules shown:
   - 12.5 UNIV2, bought 2023-01-11: €1,450.00 − €750.00 − €0.00 = €700.00. Bought 2023-01-11, sold 2024-06-10 (516 days): tax-free since 2024-01-12. `DE.23.HOLDING_PERIOD`
   - 12.5 UNIV2, bought 2024-01-12: €1,450.00 − €1,150.00 − €0.00 = €300.00. Bought 2024-01-12, sold 2024-06-10 (150 days): within the one-year holding period, which ended 2025-01-12 → taxable. `DE.23.HOLDING_PERIOD`
 
+## Open points
+
+**pool-view** (info, `liquidity-pool-1`, `liquidity-pool-2`, `liquidity-pool-3`, `liquidity-pool-4`)
+
+- 4 transactions put coins into a liquidity pool or take them out. Both count as neutral; only what the pool exchanged is a sale. That is disputed: another view sees a swap in each of the two steps. `DE.LIQUIDITY_POOL`
+
 _A calculation, not tax advice._

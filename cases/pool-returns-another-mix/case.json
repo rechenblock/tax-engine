@@ -15,7 +15,7 @@
       "sell-2": { "gainEur": "20.9", "taxableGainEur": "20.9" }
     },
     "balances": { "Wallet": { "EUR": "22050" } },
-    "issues": []
+    "issues": ["pool-view"]
   },
   "views": [
     {

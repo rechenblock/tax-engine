@@ -858,6 +858,10 @@ export type IssueCode =
   | 'forced-liquidation'
   /** Results of prediction-market positions in a year, counted in a disputed view (the setting `predictionMarkets`). */
   | 'prediction-market'
+  /** Loans in coins: the other view of borrowing and paying back (the setting `cryptoLoans`) would noticeably change a year's tax. */
+  | 'loan-view'
+  /** Liquidity pools: the other view of joining and leaving one (the setting `liquidityPools`) would noticeably change a year's tax. */
+  | 'pool-view'
   /** Many times what had gone in came back from a protocol: counted as its yield, but a deposit may be missing. */
   | 'protocol-surplus'
   /** More was lost between a withdrawal and its deposit than a network fee usually takes: no sale until the user says that it was the fee. */

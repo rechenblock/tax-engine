@@ -8,7 +8,7 @@
     "years": { "2024": { "taxFreeGainEur": "1900" } },
     "sales": { "sell": { "gainEur": "1900", "taxableGainEur": "0", "lots": [{ "amount": "1", "acquired": "2023-03-02" }] } },
     "balances": { "Exchange": { "EUR": "21900" } },
-    "issues": []
+    "issues": ["loan-view"]
   },
   "views": [
     {

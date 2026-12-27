@@ -267,6 +267,14 @@ export const en = {
   'advice.liquidationValue': () =>
     'The platform’s liquidation record says how much debt the coins paid off. Enter that amount as the value of this transaction.',
   'advice.liquidationView': () => 'The other view is a setting for all liquidations; the report names it.',
+  'issue.otherView': (p: { view: 'loan' | 'pool'; count: number }) =>
+    p.view === 'loan'
+      ? `${p.count === 1 ? 'One transaction is' : `${p.count} transactions are`} part of a loan in coins. Borrowing counts as no purchase, paying back as no sale. That is disputed: another view sees a purchase and a sale at market value.`
+      : `${p.count === 1 ? 'One transaction puts' : `${p.count} transactions put`} coins into a liquidity pool or ${p.count === 1 ? 'takes' : 'take'} them out. Both count as neutral; only what the pool exchanged is a sale. That is disputed: another view sees a swap in each of the two steps.`,
+  'advice.otherView': (p: { view: 'loan' | 'pool' }) =>
+    `The other view is a setting for all ${p.view === 'loan' ? 'loans' : 'liquidity pools'}; the report names it.`,
+  'impact.otherView': (p: { view: 'loan' | 'pool' }) =>
+    `The same data, calculated once more with ${p.view === 'loan' ? 'borrowing as a purchase and paying back as a sale' : 'joining and leaving a pool as swaps'}:`,
   'impact.liquidation': (p: { gain: string; year: number }, f: Formatter) =>
     `Under the other view this result of ${f.eur(p.gain)} would not count in ${p.year}.`,
   'disposal.lost': (p: { amount: AssetAmount; wallet: string; date: LocalDate; received: AssetAmount | null }, f: Formatter) =>

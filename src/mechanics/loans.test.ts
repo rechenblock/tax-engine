@@ -36,7 +36,7 @@ describe('borrowed coins that are sold and bought back (LabLoan1)', () => {
     expect(interest.amount).toBe('0.02');
     expect(Number(interest.gainEur)).toBeCloseTo(0.02 * 3497.68 - 70, 8);
     expect(r.loans).toMatchObject([{ amount: '1', outstanding: '0', repayments: [{ amount: '1' }] }]);
-    expect(r.issues).toEqual([]);
+    expect(r.issues.map((i) => i.code)).toEqual(['loan-view']);
   });
 
   it('lots and ledger agree, nothing is left', () => {

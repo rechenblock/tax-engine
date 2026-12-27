@@ -28,7 +28,7 @@ import type {
 } from '../types.js';
 import { priceChoiceKey } from '../types.js';
 import { isPriced, manualValuation, valueAmount } from '../valuation/valuate.js';
-import { movesOf, yearRanges, type OpenQuestion, type PartChange } from './result-range.js';
+import { movesOf, yearRanges, type OpenQuestion, type PartChange, type PotMove } from './result-range.js';
 
 /**
  * Rates every data issue by what it can do to the tax result.
@@ -66,6 +66,8 @@ export interface ImpactContext {
   balanceChecks: BalanceCheck[];
   /** Every lot there was, to see which coins came with a transaction and moved on since. */
   lots: readonly LotHistory[];
+  /** What the other view of a disputed treatment would move, by the question about it (checks/other-views.ts). */
+  views?: ReadonlyMap<IssueCode, readonly PotMove[]>;
 }
 
 /** Strength of a level, for "the strongest effect" and sorting. */
@@ -233,6 +235,9 @@ class IssueRating {
         return this.forcedLiquidation();
       case 'prediction-market':
         return this.prediction();
+      case 'loan-view':
+      case 'pool-view':
+        return this.otherView(i.code === 'loan-view' ? 'loan' : 'pool');
       case 'unmatched-withdrawal':
         return this.unmatchedWithdrawal();
       case 'possible-cross-wallet-trade':
@@ -575,6 +580,13 @@ class IssueRating {
           : [['private-sales', result]];
     for (const [pot, delta] of moves) this.added(taxYear, pot, delta);
     return { level: 'none' as const, amount: result.abs() };
+  }
+
+  /** The years as a second calculation under the other view gives them. */
+  private otherView(view: 'loan' | 'pool') {
+    this.about.push(step('fact', 'impact.otherView', { view }));
+    for (const m of this.ctx.views?.get(this.issue.code) ?? []) this.added(m.year, m.pot, m.delta);
+    return { level: 'none' as const };
   }
 
   /** Coins lost within their holding period: the other view deducts what they cost as a loss in the year of the loss. */

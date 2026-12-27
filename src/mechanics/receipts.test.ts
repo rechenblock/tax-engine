@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from '../engine.js';
 import { funded, holdings, prices, textOf, ts, tx } from '../../test/helpers.js';
+import type { EngineResult } from '../types.js';
 import { withTokenPrices, withTokenRequests } from '../valuation/token-prices.js';
 
 /** Receipt and wrapped tokens, collateral, liquidity pools. Whole histories with the same mechanics: cases/. */
 
 const at = (asset: string, date: string, eur: string) => ({ asset, date, eur });
+
+/** What is wrong or missing: without the question which view of pools to take (test/rules/other-views.test.ts). */
+const problems = (r: EngineResult) => r.issues.filter((i) => i.code !== 'pool-view');
 
 describe('collateral with a receipt token (LabColl1: aToken)', () => {
   const p = prices([at('ETH', '2024-02-01', '2099.29'), at('ETH', '2024-07-01', '3227.62'), at('AETH', '2024-05-01', '2800')]);
@@ -239,7 +243,7 @@ describe('liquidity pools', () => {
     expect(r.openLots.find((l) => l.origin === 'swap')).toMatchObject({ remainingAmount: '900', acquiredDate: when });
     const exit = r.neutralEvents.at(-1)!;
     expect(exit.txIds).toHaveLength(2);
-    expect(r.issues).toEqual([]);
+    expect(problems(r)).toEqual([]);
   });
 
   it('out with more of both: the surplus is income', () => {
@@ -305,7 +309,7 @@ describe('part of the shares of a pool leaves', () => {
   ];
   const nothingSold = (rest: ReturnType<typeof tx>[], wallets: string[]) => {
     const r = calculate({ transactions: [...enter, ...rest], prices: p });
-    expect([r.disposals, r.incomes, r.issues]).toEqual([[], [], []]);
+    expect([r.disposals, r.incomes, problems(r)]).toEqual([[], [], []]);
     for (const [asset, amount, cost] of [['ETH', 1, 1000], ['USDC', 2000, 2000]] as const) {
       const held = wallets.map((w) => holdings(r, w, asset));
       expect([held.reduce((s, h) => s + h.lots, 0), held.reduce((s, h) => s + h.cost, 0)]).toEqual([amount, cost]);
@@ -329,7 +333,7 @@ describe('part of the shares of a pool leaves', () => {
     const r = calculate({ transactions: [...enter, tx('2024-04-01', 'A', 'trade', { out: '5 LPX', in: '2000 EUR' }), ...leave('2024-06-01')], prices: p });
     // 2,000 − (500 + 1,000)
     expect(r.disposals.map((d) => [d.asset, d.costEur, d.taxableGainEur])).toEqual([['LPX', '1500', '500']]);
-    expect(r.issues).toEqual([]);
+    expect(problems(r)).toEqual([]);
   });
 
   it('after a move the older of two deposits is still the first to go', () => {
@@ -392,14 +396,14 @@ describe('a share of a pool inside another token', () => {
     const r = calculate({ transactions: [...enter, ...vault(token), ...leave('1.01', '2020')], prices: p });
     // 0.01 ETH = 30 €, 20 USDC = 18 €
     expect(r.incomes.map((i) => [i.asset, i.valueEur])).toEqual([['ETH', '30'], ['USDC', '18']]);
-    expect([r.disposals, r.issues]).toEqual([[], []]);
+    expect([r.disposals, problems(r)]).toEqual([[], []]);
   });
 
   it('… and another mix is an exchange', () => {
     const r = calculate({ transactions: [...enter, ...vault('FARM'), ...leave('0.8', '2700')], prices: p });
     // 0.2 ETH (cost 400 €) for 700 USDC = 630 €
     expect(r.disposals.map((d) => [d.asset, d.amount, d.proceedsEur, d.taxableGainEur])).toEqual([['ETH', '0.2', '630', '230']]);
-    expect([r.incomes, r.issues]).toEqual([[], []]);
+    expect([r.incomes, problems(r)]).toEqual([[], []]);
   });
 
   // 1,000 USDC + 1,000 USDT → 1,000 3CRV; 1,000 3CRV + 1,000 FRAX → 2,000 FRAX3CRV. No share has a price.
@@ -425,14 +429,14 @@ describe('a share of a pool inside another token', () => {
       ],
       prices: coins,
     });
-    expect([r.disposals, r.incomes, r.issues]).toEqual([[], [], []]);
+    expect([r.disposals, r.incomes, problems(r)]).toEqual([[], [], []]);
     expect(cost(r)).toEqual([[1000, 900], [1000, 900], [1000, 900]]);
   });
 
   it('left down to the coins in one step, both pools are left', () => {
     const third = (amount: string, asset: string) => tx('2024-06-01', 'A', 'liquidity-pool', { out: `${amount} FRAX3CRV`, in: `1000 ${asset}` });
     const r = calculate({ transactions: [...metapool, third('600', 'USDC'), third('600', 'USDT'), third('800', 'FRAX')], prices: coins });
-    expect([r.disposals, r.incomes, r.issues]).toEqual([[], [], []]);
+    expect([r.disposals, r.incomes, problems(r)]).toEqual([[], [], []]);
     expect(cost(r)).toEqual([[1000, 900], [1000, 900], [1000, 900]]);
   });
 });
@@ -449,7 +453,7 @@ describe('prices of tokens no exchange trades', () => {
 
   it('are those of the coins they give back, and the explanation says so', () => {
     const r = calculate({ transactions, prices: book });
-    expect(r.issues).toEqual([]);
+    expect(problems(r)).toEqual([]);
     expect(r.incomes[0]!.valueEur).toBe('60');
     expect(textOf(r.incomes[0]!.explanation)).toContain('1 AWETH is valued as the 0.02 ETH it gives back');
     expect(r.tokenRates.map((t) => [t.token, t.asset, t.perToken])).toEqual([['WETH', 'ETH', '1'], ['AWETH', 'WETH', '0.02']]);

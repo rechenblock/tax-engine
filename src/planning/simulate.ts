@@ -1,5 +1,5 @@
 import { BASE_CURRENCY, Decimal, ZERO, berlinDateOf, yearOf, type Transaction, type WalletId } from '../model/index.js';
-import { calculate } from '../engine.js';
+import { calculateOnce } from '../engine.js';
 import { step, type Explanation } from '../explain/explanation.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
 import {
@@ -31,7 +31,7 @@ import {
 /** Importer id of the hypothetical transactions (never persisted). */
 export const SIMULATION_SOURCE = 'simulation';
 
-export function simulateSale(input: EngineInput, sale: SaleSimulationInput, baseline: EngineResult = calculate(input)): SaleSimulation {
+export function simulateSale(input: EngineInput, sale: SaleSimulationInput, baseline: EngineResult = calculateOnce(input)): SaleSimulation {
   const settings: EngineSettings = { ...DEFAULT_SETTINGS, ...input.settings };
   const amount = parseDecimal(sale.amount);
   const price = parseDecimal(sale.priceEur);
@@ -79,7 +79,7 @@ export function simulateSale(input: EngineInput, sale: SaleSimulationInput, base
     };
   });
   const ids = new Set(hypothetical.map((t) => t.id));
-  const after = calculate({ ...input, transactions: [...input.transactions, ...hypothetical] });
+  const after = calculateOnce({ ...input, transactions: [...input.transactions, ...hypothetical] });
   const disposals = after.disposals.filter((d) => ids.has(d.txId));
 
   // 3. Marginal effect.

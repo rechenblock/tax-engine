@@ -54,6 +54,12 @@ Rules shown:
 - Lots:
   - 0.02 ETH, bought 2024-05-20: €69.95 − €70.00 − €0.00 = -€0.05. Bought 2024-05-20, sold 2024-06-01 (12 days): within the one-year holding period, which ended 2025-05-20 → taxable. `DE.23.HOLDING_PERIOD`
 
+## Open points
+
+**loan-view** (info, `loan-received`, `loan-repaid`)
+
+- 2 transactions are part of a loan in coins. Borrowing counts as no purchase, paying back as no sale. That is disputed: another view sees a purchase and a sale at market value. `DE.LOAN`
+
 _A calculation, not tax advice._
 
 ## Seen another way: Loan as purchase and sale at market value

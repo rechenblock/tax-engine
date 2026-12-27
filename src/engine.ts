@@ -17,6 +17,7 @@ import {
 import { usableOverrides, validGiftOrigins } from './corrections.js';
 import { flagBalanceMismatches, flagNegativeFiat } from './checks/balances.js';
 import { flagAmbiguousTransfers, flagCrossWalletTrades, flagDelistingTrades } from './checks/links.js';
+import { flagOtherViews, type Recalculate } from './checks/other-views.js';
 import { flagBusiness, flagLiquidations, flagLostCoins, flagPredictions, flagReportableTrades, flagSecurityTokens } from './checks/questions.js';
 import { flagImpossibleLabels, flagUnusable, flagUnusualManualPrices, flagUnusualSwapPrices } from './checks/rows.js';
 import { step, type Explanation, type ExplanationStep } from './explain/explanation.js';
@@ -62,6 +63,7 @@ import {
   type LaterArrival,
   type PriceUse,
   type TaxInputs,
+  type TaxYearReport,
   type TokenRate,
   type TransferMatch,
   type ConfirmedAssumption,
@@ -146,9 +148,17 @@ function arrivalsOf(transactions: Transaction[]): Map<string, Arrival[]> {
 const middayOf = (date: LocalDate): number => Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)), 11);
 
 export function calculate(input: EngineInput): EngineResult {
+  return calculateOnce(input, (change) => calculateOnce({ ...input, settings: { ...input.settings, ...change } }));
+}
+
+/**
+ * The same figures without the questions about disputed views, for which {@link calculate} runs again under the other one:
+ * for calculations made only to be compared with another.
+ */
+export function calculateOnce(input: EngineInput, underOtherView?: Recalculate): EngineResult {
   const settings: EngineSettings = { ...DEFAULT_SETTINGS, ...input.settings };
   const run = new CalculationRun(settings, input.prices, usableOverrides(input.overrides ?? {}), input.taxInputs ?? {}, input.fileBalances ?? [], input.lotOrder);
-  return run.execute(input.transactions);
+  return run.execute(input.transactions, underOtherView);
 }
 
 const sumOfSlices = (slices: readonly LotSlice[]): Decimal => slices.reduce((sum, s) => sum.plus(s.amount), ZERO);
@@ -197,7 +207,7 @@ class CalculationRun implements EngineRun {
     this.prices = withTokenPrices(withManualPrices(prices, overrides.manualPrices), this.tokenRates);
   }
 
-  execute(all: Transaction[]): EngineResult {
+  execute(all: Transaction[], underOtherView?: Recalculate): EngineResult {
     this.input = new PreparedInput(all, this.overrides);
     const { transactions } = this.input;
     flagUnusable(this, this.input.unusable);
@@ -247,15 +257,13 @@ class CalculationRun implements EngineRun {
 
     this.issues.sort((a, b) => a.timestamp - b.timestamp);
     const lotHistory = this.lots.history((l) => this.jurisdiction.taxFreeFrom(l, this.settings));
-    const years = this.jurisdiction.buildYearReports({
-      disposals: this.disposals,
-      incomes: this.incomes,
-      capitalIncome: this.settled.records,
-      issues: this.issues,
-      pay: this.neutral.filter((e) => e.kind === 'pay-received'),
-      settings: this.settings,
-      taxInputs: this.taxInputs,
-    });
+    let years = this.yearReports();
+    const views = underOtherView ? flagOtherViews(this, transactions, { years, issues: this.issues }, underOtherView) : undefined;
+    if (views && views.size > 0) {
+      // the reports name the questions of their year
+      this.issues.sort((a, b) => a.timestamp - b.timestamp);
+      years = this.yearReports();
+    }
     const { issues, ranges } = assessIssues(this.issues, {
       jurisdiction: this.jurisdiction,
       settings: this.settings,
@@ -269,6 +277,7 @@ class CalculationRun implements EngineRun {
       overrides: this.overrides,
       balanceChecks,
       lots: lotHistory,
+      ...(views ? { views } : {}),
     });
     return {
       settings: this.settings,
@@ -288,6 +297,18 @@ class CalculationRun implements EngineRun {
       ranges,
       years,
     };
+  }
+
+  private yearReports(): TaxYearReport[] {
+    return this.jurisdiction.buildYearReports({
+      disposals: this.disposals,
+      incomes: this.incomes,
+      capitalIncome: this.settled.records,
+      issues: this.issues,
+      pay: this.neutral.filter((e) => e.kind === 'pay-received'),
+      settings: this.settings,
+      taxInputs: this.taxInputs,
+    });
   }
 
   /** Movements without a counterpart that fit together: named with the questions about them, linked only by the user. */

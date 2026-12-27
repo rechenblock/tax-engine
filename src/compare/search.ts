@@ -1,5 +1,5 @@
 import { Decimal } from '../model/index.js';
-import { calculate } from '../engine.js';
+import { calculateOnce } from '../engine.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
 import { DEFAULT_SETTINGS, type EngineInput, type EngineResult } from '../types.js';
 import { figuresOfYear, priceLeeway, SAME_SUM_EUR, sameWithin, type Reading, type YearFigures } from './figures.js';
@@ -62,7 +62,7 @@ export function compareOwnFigures(input: EngineInput, own: OwnFigures, year: num
     const known = cache.get(key);
     if (known) return known;
     if (changes.length > 0 && ++runs > maxRuns) return undefined;
-    const result = changes.length === 0 ? (base ??= calculate(input)) : calculate(changes.reduce((i, w) => w.change!(i, (base ??= calculate(input))), input));
+    const result = changes.length === 0 ? (base ??= calculateOnce(input)) : calculateOnce(changes.reduce((i, w) => w.change!(i, (base ??= calculateOnce(input))), input));
     const made = keptFigures(result, year);
     cache.set(key, made);
     return made;
@@ -70,7 +70,7 @@ export function compareOwnFigures(input: EngineInput, own: OwnFigures, year: num
   const figuresOf = (ways: Way[]): YearFigures | undefined =>
     calculated(ways.filter((w) => w.change))?.read(ways.reduce((r, w) => ({ ...r, ...w.reading }), {}));
 
-  base = calculate(input);
+  base = calculateOnce(input);
   const ours = figuresOf([])!;
   const leeway = priceLeeway(base, year, PRICE_TOLERANCE);
   const entered = Object.entries(own)

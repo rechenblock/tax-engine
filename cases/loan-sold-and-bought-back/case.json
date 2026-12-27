@@ -8,7 +8,7 @@
     "years": { "2024": { "privateSalesEur": "-1300.05", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "1300.05" } },
     "sales": { "sell": { "gainEur": "-1300", "taxableGainEur": "-1300" }, "payment": { "gainEur": "-0.05", "taxableGainEur": "-0.05" } },
     "balances": { "Exchange": { "EUR": "18630" } },
-    "issues": []
+    "issues": ["loan-view"]
   },
   "views": [
     {

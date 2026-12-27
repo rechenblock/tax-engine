@@ -200,6 +200,12 @@ Rules shown:
   - 1,250 USDC, bought 2024-01-12: €1,158.09 − €1,150.00 − €0.00 = €8.09. Bought 2024-01-12, sold 2024-06-11 (151 days): within the one-year holding period, which ended 2025-01-12 → taxable. `DE.23.HOLDING_PERIOD`
   - 900 USDC, bought 2024-06-01: €833.82 − €829.10 − €0.00 = €4.72. Bought 2024-06-01, sold 2024-06-11 (10 days): within the one-year holding period, which ended 2025-06-01 → taxable. `DE.23.HOLDING_PERIOD`
 
+## Open points
+
+**pool-view** (info, `liquidity-pool-1`, `liquidity-pool-2`, `liquidity-pool-3`, `liquidity-pool-4`, `liquidity-pool-5`, `liquidity-pool-6`, `liquidity-pool-7`, `liquidity-pool-8`, `liquidity-pool-9`, `liquidity-pool-10`, `liquidity-pool-11`, `liquidity-pool-12`)
+
+- 12 transactions put coins into a liquidity pool or take them out. Both count as neutral; only what the pool exchanged is a sale. That is disputed: another view sees a swap in each of the two steps. `DE.LIQUIDITY_POOL`
+
 _A calculation, not tax advice._
 
 ## Seen another way: Joining and leaving a pool as swaps, their fees as a cost of what was received

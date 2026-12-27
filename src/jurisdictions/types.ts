@@ -8,6 +8,7 @@ import type {
   IncomeCategory,
   IncomeRecord,
   Issue,
+  IssueCode,
   LotOrigin,
   NeutralEvent,
   PayKind,
@@ -194,6 +195,18 @@ export interface TaxEffect {
   explanation: ExplanationStep;
 }
 
+/** A disputed treatment and the setting for its other view: what that would change is asked, if it is much (checks/other-views.ts). */
+export interface OtherView {
+  /** The question about it. */
+  code: IssueCode;
+  /** Which words the question uses. */
+  view: 'loan' | 'pool';
+  change: Partial<EngineSettings>;
+  rule: string;
+  /** The transactions the view is about. */
+  concerns(tx: Transaction): boolean;
+}
+
 export interface Jurisdiction {
   id: string;
   name: string;
@@ -235,6 +248,8 @@ export interface Jurisdiction {
    * its way. `wallet`: the one that is missing there.
    */
   explainWay(way: WayId, wallet?: WalletId): Explanation;
+  /** The disputed treatments these settings leave at the usual view, each with the setting for the other one. */
+  otherViews?(settings: EngineSettings): OtherView[];
   /** Income received on this day is outside the country's tax (the user lived elsewhere): the step that says so. */
   outsideLiability?(date: LocalDate, settings: EngineSettings): ExplanationStep | undefined;
 }

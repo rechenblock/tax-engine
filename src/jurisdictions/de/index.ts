@@ -2,6 +2,7 @@ import { step } from '../../explain/explanation.js';
 import type { Jurisdiction } from '../types.js';
 import { accrualCuts } from './accrual.js';
 import { assessHolding, assessShortSale } from './assess.js';
+import { germanOtherViews } from './other-views.js';
 import { explainWay } from './other-ways.js';
 import { reportableTrade } from './awv.js';
 import { germanTradeFee } from './fees.js';
@@ -78,6 +79,7 @@ export const germany: Jurisdiction = {
   reportableTrade,
   accrualCuts,
   explainWay,
+  otherViews: germanOtherViews,
   outsideLiability: (date, settings) =>
     settings.residentSince !== undefined && date < settings.residentSince ? step('rule', 'income.beforeResidence', { date, residentSince: settings.residentSince }, 'DE.RESIDENCE') : undefined,
   // Securities in token form and new holdings under the 2027 reform draft never become tax-free, borrowed coins were never

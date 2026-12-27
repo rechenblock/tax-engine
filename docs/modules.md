@@ -95,6 +95,9 @@ None of them changes a figure.
 - `balances.ts`: a stated balance that differs, money below zero
 - `questions.ts`: results that rest on a view, or on a fact only the person knows: lost coins, liquidations, prediction markets, a
   possible business, security tokens; and trades to be reported beside the tax
+- `other-views.ts`: disputed treatments whose other view moves every later sale (loans, pools). The jurisdiction names them
+  (`otherViews`), `calculate` runs a second time with the other setting, and what differs is the effect of the question. Calculations
+  made only to be compared use `calculateOnce`, which leaves these questions out
 
 Each is a function of the running calculation; `execute` in `engine.ts` calls them. What comes up while a transaction is
 calculated (a missing price, a shortfall) is raised there.

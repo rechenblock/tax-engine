@@ -153,6 +153,13 @@ export const tr: Messages = {
     `${f.date(p.date)} tarihinde platform, bir borcu kapatmak için “${p.wallet}” cüzdanından ${f.amount(p.amount)} aldı. Satış sayıldı; vergiye tabi sonucu: ${f.eur(p.gainEur)}.`,
   'advice.liquidationValue': () => 'Platformun likidasyon kaydında, coinlerin ne kadar borcu kapattığı yazar. Bu tutarı işlemin değeri olarak girin.',
   'advice.liquidationView': () => 'Diğer görüş, tüm likidasyonlar için geçerli bir ayardır; rapor hangisinin seçildiğini belirtir.',
+  'issue.otherView': (p) =>
+    p.view === 'loan'
+      ? `${p.count} işlem kripto kredilerine ait. Ödünç almak alım, geri ödemek satış sayılmaz. Bu tartışmalıdır: başka bir görüş, bunları piyasa değerinden alım ve satış olarak görür.`
+      : `${p.count} işlem bir likidite havuzuna coin koyuyor veya oradan çıkarıyor. İkisi de nötr sayılır; yalnızca havuzun takas ettiği kısım satıştır. Bu tartışmalıdır: başka bir görüş, iki adımın her birini takas olarak görür.`,
+  'advice.otherView': (p) => `Diğer görüş, tüm ${p.view === 'loan' ? 'krediler' : 'likidite havuzları'} için geçerli bir ayardır; rapor hangisinin seçildiğini belirtir.`,
+  'impact.otherView': (p) =>
+    `Aynı veriler, ${p.view === 'loan' ? 'ödünç alma alım, geri ödeme satış' : 'havuza giriş ve çıkış takas'} sayılarak bir kez daha hesaplandı:`,
   'impact.liquidation': (p, f) => `Diğer görüşe göre bu sonuç (${f.eur(p.gain)}) ${p.year} yılında hesaba katılmazdı.`,
   'disposal.lost': (p, f) => `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından ${f.amount(p.amount)} kaybedildi: karşılığında hiçbir şey gelmedi.`,
   'disposal.position': (p, f) => `“${p.wallet}” cüzdanındaki bir tahmin piyasası pozisyonu ${f.date(p.date)} tarihinde kapandı.`,

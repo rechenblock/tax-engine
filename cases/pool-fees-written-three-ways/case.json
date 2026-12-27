@@ -26,7 +26,7 @@
       "sell-6": { "gainEur": "20.9", "taxableGainEur": "20.9" }
     },
     "balances": { "As rows": { "EUR": "22110" }, "On the ETH row": { "EUR": "22110" }, "On the USDC row": { "EUR": "22110" } },
-    "issues": []
+    "issues": ["pool-view"]
   },
   "views": [
     {

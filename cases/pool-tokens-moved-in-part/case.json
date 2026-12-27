@@ -14,6 +14,6 @@
       "sell-1": { "gainEur": "1000", "taxableGainEur": "300" }
     },
     "balances": { "Wallet": { "EUR": "19100" }, "Ledger": { "ETH": "0.4", "USDC": "1700" } },
-    "issues": []
+    "issues": ["pool-view"]
   }
 }

@@ -160,6 +160,13 @@ export const de: Messages = {
   'advice.liquidationValue': () =>
     'Der Liquidationsbeleg der Plattform nennt, wie viel Schuld die Einheiten getilgt haben. Geben Sie diesen Betrag als Wert dieser Transaktion ein.',
   'advice.liquidationView': () => 'Die andere Ansicht ist eine Einstellung für alle Liquidationen; der Bericht nennt sie.',
+  'issue.otherView': (p) =>
+    p.view === 'loan'
+      ? `${p.count === 1 ? 'Eine Transaktion gehört' : `${p.count} Transaktionen gehören`} zu einem Darlehen in Coins. Das Leihen gilt nicht als Anschaffung, die Rückzahlung nicht als Veräußerung. Das ist umstritten: Eine andere Ansicht sieht darin Kauf und Verkauf zum Marktwert.`
+      : `${p.count === 1 ? 'Eine Transaktion bringt' : `${p.count} Transaktionen bringen`} Coins in einen Liquiditätspool ein oder ${p.count === 1 ? 'holt' : 'holen'} sie heraus. Beides gilt als neutral; nur was der Pool getauscht hat, ist eine Veräußerung. Das ist umstritten: Eine andere Ansicht sieht in jedem der beiden Schritte einen Tausch.`,
+  'advice.otherView': (p) => `Die andere Ansicht ist eine Einstellung für alle ${p.view === 'loan' ? 'Darlehen' : 'Liquiditätspools'}; der Bericht nennt sie.`,
+  'impact.otherView': (p) =>
+    `Dieselben Daten, noch einmal berechnet mit ${p.view === 'loan' ? 'dem Leihen als Anschaffung und der Rückzahlung als Veräußerung' : 'Ein- und Ausstieg als Tausch'}:`,
   'impact.liquidation': (p, f) => `Nach der anderen Ansicht zählte dieses Ergebnis von ${f.eur(p.gain)} ${p.year} nicht.`,
   'disposal.lost': (p, f) => `${f.amount(p.amount)} am ${f.date(p.date)} aus „${p.wallet}“ verloren: Es kam nichts dafür zurück.`,
   'disposal.position': (p, f) => `Eine Position am Prognosemarkt in „${p.wallet}“ am ${f.date(p.date)} geschlossen.`,

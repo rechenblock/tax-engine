@@ -21,6 +21,10 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 - `TransferMatch.late`: linked by itself although more than `transferMatchWindowMs` apart. `LATE_MATCH_WINDOW_MS`, `SAME_AMOUNT`.
 - `confirmed` takes `transfer-rest`: what did not arrive is somewhere else or lost, no fee.
+- The questions `loan-view` and `pool-view`: loans in coins and liquidity pools are disputed, and where the other view (the settings
+  `cryptoLoans` and `liquidityPools`) changes what is taxable in a year by 100 € or more, one question says by how much. No figure
+  changes. A second calculation finds it out, so a history with loans or pools takes longer, and `collectPriceRequests` also lists the
+  prices the other view needs (`DE.LOAN`, `DE.LIQUIDITY_POOL`).
 
 ### Fixed
 

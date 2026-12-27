@@ -542,6 +542,7 @@ export const tr: Messages = {
     ({
       'protocol-surplus': 'Bunun protokolün getirisi olduğunu, eksik bir yatırma olmadığını onayladınız.',
       'transfer-loss': 'Farkın bu transferin ücreti olduğunu onayladınız.',
+      'transfer-rest': 'Ulaşmayan miktarın ücret olmadığını, coinlerin başka bir yerde veya kayıp olduğunu onayladınız.',
       'came-back': 'Aynı coinlerin geri geldiğini onayladınız.',
       'business-question': 'Bunun ara sıra yapıldığını, işletme olmadığını belirttiniz.',
       'same-coin-trade': 'Coinlerin yalnızca taşındığını onayladınız.',
@@ -558,11 +559,11 @@ export const tr: Messages = {
   'advice.protocolSurplus': () =>
     'Protokole yapılan bir yatırma eksikse onu ekleyin veya geldiği cüzdanı içe aktarın. Gerçekten getiriyse onaylayın.',
   'issue.transferLoss': (p, f) =>
-    `“${p.from}” cüzdanından gönderilen ${f.amount(p.sent)} içinden ${f.amount(p.missing)} (${f.eur(p.value)}, ${f.num(p.share)} %) “${p.to}” cüzdanına ulaşmadı. Bir ağ ücreti nadiren bu kadar yüksektir.`,
-  'issue.assumedTransferFee': () =>
-    'Varsayım: iki kayıt tek bir transferdir ve fark onun ağ ücretidir: bu coinler piyasa değerinden satılmış sayılır.',
+    `“${p.from}” cüzdanından gönderilen ${f.amount(p.sent)} içinden ${f.amount(p.missing)} (${p.value === null ? '' : `${f.eur(p.value)}, `}${f.num(p.share)} %) “${p.to}” cüzdanına ulaşmadı. Bir ağ ücreti nadiren bu kadar yüksektir.`,
+  'issue.assumedNoTransferFee': () =>
+    'Varsayım: iki kayıt tek bir transferdir; ulaşmayan coinler için kimse bir karşılık vermedi: satılmış sayılmazlar.',
   'advice.transferLoss': () =>
-    'İşleme cüzdanda veya borsada bakın. Ücret idiyse onaylayın; iki kayıt ayrı hareketlerse bağlantıyı kaldırın.',
+    'İşleme cüzdanda veya borsada bakın. Ücret idiyse bunu belirtin: o zaman bu coinler piyasa değerinden satılmış sayılır. Başka bir yerdeyseler veya kaybolduysalar bunu onaylayın; iki kayıt ayrı hareketlerse bağlantıyı kaldırın.',
   'issue.businessQuestion': (p, f) =>
     `${p.year} yılında madencilik veya kendi düğümünüz için ${p.count} ödül, değeri ${f.eur(p.value)}. Tekrarlanarak yapılıyor ve kâr getirmeye elverişliyse tutarı ne olursa olsun bu bir işletmedir (§ 15 EStG).`,
   'issue.assumedNoBusiness': () =>
@@ -609,7 +610,7 @@ export const tr: Messages = {
   'impact.protocolSurplus': (p, f) =>
     `${p.year} yılındaki ${f.eur(p.value)} tutarında gelir buna dayanıyor. Bir yatırma eksikse bunlar kendi coinlerinizdir: gelir yoktur, alış tarihleri ve fiyatları korunur.`,
   'impact.transferLoss': (p, f) =>
-    `${p.year} yılındaki ${f.eur(p.gain)} tutarında vergiye tabi sonuç buna dayanıyor. Coinler kendi cüzdanınıza gittiyse veya kaybolduysa satış yoktur.`,
+    `Satış sayılmadı. Transferin ücreti olsaydı bu coinler satılmış olurdu: ${p.year} yılında ${f.eur(p.gain)} vergiye tabi sonuç.`,
   'impact.businessQuestion': (p, f) =>
     `İşletme olarak: ${p.year} yılındaki ${f.eur(p.value)} diğer gelir yerine işletme geliri olurdu (Anlage G)${p.sold ? `; bu coinlerin şimdiye kadarki satış sonucu (${f.eur(p.gain)}) da orada tümüyle vergiye tabi olurdu` : ''}. Bunun ne kadar vergi anlamına geldiği işletme giderlerine bağlıdır.`,
   'impact.sameCoinTrade': (p, f) =>

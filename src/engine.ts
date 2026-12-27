@@ -97,7 +97,7 @@ const toMovement = (s: LotSlice): LotMovement => ({
 });
 /** Between a withdrawal and its deposit a network fee takes little: more than this part of the coins… */
 const TRANSFER_LOSS_RATIO = 0.01;
-/** …and worth more than this is asked about. */
+/** …and coins worth more than this are no fee until the user says so. */
 const TRANSFER_LOSS_MIN_EUR = 10;
 
 /** One trade as the engine calculates it: from one row, or from two linked by hand. */
@@ -1158,20 +1158,30 @@ class CalculationRun implements EngineRun {
     ], { wallet: w.wallet, asset: sent.asset, amount: received.amount });
   }
 
-  /** What did not arrive counts as the network fee; far more than a fee is asked about. */
+  /**
+   * What did not arrive counts as the network fee, which is a sale of these coins. Far more than a fee takes is no sale until
+   * the user says that it was the fee: nothing in the data shows that anybody got the coins for something.
+   */
   private lostOnTheWay(w: Transaction, dep: Transaction, sent: AssetAmount, missing: AssetAmount): void {
     const large = d(missing.amount).greaterThan(d(sent.amount).times(TRANSFER_LOSS_RATIO));
-    const confirmed = large && this.confirmed(w.id, 'transfer-loss');
-    const value = this.feePaid(missing, w.wallet, w.timestamp, w.id, 'network', false, confirmed ? [step('fact', 'issue.confirmed', { what: 'transfer-loss' })] : []);
-    if (large && !confirmed && value.greaterThan(TRANSFER_LOSS_MIN_EUR)) this.askAboutTransferLoss(w, dep, sent, missing, value);
+    if (!large) return void this.feePaid(missing, w.wallet, w.timestamp, w.id, 'network');
+    const said = (['transfer-loss', 'transfer-rest'] as const).find((what) => this.confirmed(w.id, what));
+    const answer = said ? [step('fact', 'issue.confirmed', { what: said })] : [];
+    if (said === 'transfer-loss') return void this.feePaid(missing, w.wallet, w.timestamp, w.id, 'network', false, answer);
+    const v = this.manual(w.id, missing) ?? this.market(missing, w.timestamp, w.id);
+    const value = isPriced(v) ? v.eur : null;
+    if (!said && value?.lessThanOrEqualTo(TRANSFER_LOSS_MIN_EUR)) return void this.feePaid(missing, w.wallet, w.timestamp, w.id, 'network');
+    const received = amt(missing.asset, d(sent.amount).minus(missing.amount));
+    this.staysOutside(w, missing, [step('fact', 'transfer.restOutside', { sent, received, rest: missing }), ...answer]);
+    if (!said) this.askAboutTransferLoss(w, dep, sent, missing, value);
   }
 
-  /** Far more than a network fee was lost on the way: the link and the fee stay an assumption, and are asked about. */
-  private askAboutTransferLoss(w: Transaction, dep: Transaction, sent: AssetAmount, missing: AssetAmount, value: Decimal): void {
+  /** Far more than a network fee was lost on the way: a fee, or coins that are somewhere else. */
+  private askAboutTransferLoss(w: Transaction, dep: Transaction, sent: AssetAmount, missing: AssetAmount, value: Decimal | null): void {
     const share = d(missing.amount).dividedBy(sent.amount).times(100).toDecimalPlaces(1).toString();
     this.issue('transfer-loss', 'warning', [w.id, dep.id], w.timestamp, [
-      step('warning', 'issue.transferLoss', { missing, sent, from: w.wallet, to: dep.wallet, value: value.toString(), share }, this.m.networkFee),
-      step('assumption', 'issue.assumedTransferFee', {}, this.m.networkFee),
+      step('warning', 'issue.transferLoss', { missing, sent, from: w.wallet, to: dep.wallet, value: value?.toString() ?? null, share }, this.m.networkFee),
+      step('assumption', 'issue.assumedNoTransferFee', {}, this.m.transfer),
       step('advice', 'advice.transferLoss', {}),
     ], { wallet: w.wallet, asset: missing.asset, amount: missing.amount });
   }
@@ -1268,18 +1278,22 @@ class CalculationRun implements EngineRun {
     if (tx.fee) this.feePaid(tx.fee, tx.wallet, tx.timestamp, tx.id, 'network');
   }
 
-  /** Coins that went where the data do not follow: still the user's, asked about. `about` says that it is the rest of a transfer. */
-  private leftForUnknown(tx: Transaction, out: AssetAmount, about: ExplanationStep[] = []): void {
+  /** Coins that went where the data do not follow: they leave with their purchase dates and costs, not sold. */
+  private staysOutside(tx: Transaction, out: AssetAmount, about: ExplanationStep[] = []): void {
     const { slices, steps } = this.removeNeutral(tx.wallet, out, tx.id, tx.timestamp);
-    const fiat = isFiat(out.asset);
     this.neutralEvent({
       ...eventOf(tx),
       kind: 'unmatched-withdrawal',
       amount: out,
-      explanation: [...about, step('rule', 'neutral.unmatchedWithdrawal', { amount: out, wallet: tx.wallet }, fiat ? this.m.foreignCurrency : this.m.transfer), ...steps],
+      explanation: [...about, step('rule', 'neutral.unmatchedWithdrawal', { amount: out, wallet: tx.wallet }, isFiat(out.asset) ? this.m.foreignCurrency : this.m.transfer), ...steps],
       slices,
     });
-    if (fiat) return;
+  }
+
+  /** … and where they are is asked about. `about` says that it is the rest of a transfer. */
+  private leftForUnknown(tx: Transaction, out: AssetAmount, about: ExplanationStep[] = []): void {
+    this.staysOutside(tx, out, about);
+    if (isFiat(out.asset)) return;
     this.issue('unmatched-withdrawal', 'warning', [tx.id], tx.timestamp, [
       ...about,
       step('warning', 'issue.unmatchedWithdrawal', { amount: out, wallet: tx.wallet, date: berlinDateOf(tx.timestamp) }, this.m.transfer),

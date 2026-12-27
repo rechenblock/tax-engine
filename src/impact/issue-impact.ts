@@ -140,7 +140,7 @@ const potOf = (m: LotMatch): TaxPot | undefined => (m.regime === 'capital' ? 'ca
 const incomePotOf = (r: IncomeRecord): TaxPot => (r.regime === 'capital' ? 'capital-income' : 'other-income');
 
 /** Questions about an assumption that is in the result already; the others ask about something that is not in it. */
-const ASSUMED: ReadonlySet<IssueCode> = new Set(['missing-history', 'gift-received', 'hard-fork-simplified', 'transfer-loss', 'protocol-surplus', 'unknown-loan']);
+const ASSUMED: ReadonlySet<IssueCode> = new Set(['missing-history', 'gift-received', 'hard-fork-simplified', 'protocol-surplus', 'unknown-loan']);
 
 /** With the other answer these lots of a sale would give no result. A sale outside the country's tax has none in any case. */
 function gone(d: Disposal, lots: readonly LotMatch[]): PartChange[] {
@@ -339,21 +339,6 @@ class IssueRating {
     const gain = own.reduce((s, m) => s.plus(m.gainEur), ZERO);
     this.about.push(step('fact', 'impact.businessQuestion', { value: i.amount ?? '0', year: yearOf(berlinDateOf(i.timestamp)), gain: gain.toString(), sold: own.length > 0 }));
     return { level: 'unknown' as const };
-  }
-
-  /** The coins that did not arrive count as sold for the network fee; moved on or lost, they would not be sold. */
-  private transferLoss() {
-    const i = this.issue;
-    const fee = this.ctx.disposals.find((d) => d.txId === i.txIds[0] && d.kind === 'fee' && d.asset === i.asset && d.amount === i.amount);
-    const lost = fee ? gone(fee, fee.matches) : [];
-    const gains = gainsOf(lost);
-    if (!fee || gains.size === 0) {
-      this.about.push(step('fact', 'impact.noTaxEffect', {}));
-      return { level: 'none' as const };
-    }
-    this.about.push(step('assumption', 'impact.transferLoss', { gain: sum(gains.values()).toString(), year: fee.taxYear }));
-    this.changes.push(...lost);
-    return { level: 'none' as const };
   }
 
   /** What came back on top counts as income; with the missing deposit in the data it would be the user's own coins. */
@@ -621,13 +606,47 @@ class IssueRating {
     return { level: 'none' as const, amount: total.abs() };
   }
 
+  /** The coins that did not arrive count as not sold; as the fee of the transfer they would be. */
+  private transferLoss() {
+    const i = this.issue;
+    const [id] = i.txIds as [string];
+    const tx = this.ctx.transactions.get(id);
+    const event = this.ctx.neutral.find((n) => n.kind === 'unmatched-withdrawal' && n.txIds.includes(id) && n.amount === i.amount);
+    if (!tx || !event || this.ctx.settings.cryptoFeeTreatment !== 'disposal') {
+      this.about.push(step('fact', 'impact.noTaxEffect', {}));
+      return { level: 'none' as const };
+    }
+    const value = this.knownValue(id, undefined, event, tx.timestamp);
+    if (value === undefined) {
+      this.about.push(step('fact', 'impact.unknownValue', {}));
+      return { level: 'unknown' as const };
+    }
+    if (this.abroad()) return { level: 'none' as const, amount: value };
+    const pots = this.ifSold(event, value);
+    this.about.push(pots.size === 0 ? step('fact', 'impact.noTaxEffect', {}) : step('fact', 'impact.transferLoss', { gain: sum(pots.values()).toString(), year: event.taxYear }));
+    for (const [pot, gain] of pots) this.added(event.taxYear, pot, gain);
+    return { level: 'none' as const, amount: value };
+  }
+
+  /** Units that left without a sale, had they been sold for `value`: the gain that would count, by its place in the result. */
+  private ifSold(event: NeutralEvent, value: Decimal): Map<TaxPot, Decimal> {
+    const pots = new Map<TaxPot, Decimal>();
+    for (const lot of event.lots ?? []) {
+      const holding = this.ctx.jurisdiction.assessHolding({ acquiredDate: lot.acquiredDate, origin: lot.origin, asset: event.asset }, event.date, this.ctx.settings);
+      const pot = holding.regime === 'capital' ? 'capital-income' : holding.taxable ? 'private-sales' : undefined;
+      if (pot) pots.set(pot, (pots.get(pot) ?? ZERO).plus(value.times(lot.amount).dividedBy(event.amount)).minus(lot.costEur));
+    }
+    return pots;
+  }
+
   /** Counted as a move to an own wallet. Had it been a sale, the units held one year or less would give a taxable gain. */
   private unmatchedWithdrawal() {
     const i = this.issue;
     const tx = this.ctx.transactions.get(i.txIds[0]!);
     const event = this.ctx.neutral.find((n) => n.kind === 'unmatched-withdrawal' && n.txIds.includes(i.txIds[0]!));
     if (!tx?.outgoing || !event) return { level: 'unknown' as const };
-    const value = this.knownValue(tx.id, undefined, tx.outgoing, tx.timestamp);
+    // of a withdrawal of which a part arrived, only the rest
+    const value = this.knownValue(tx.id, undefined, event, tx.timestamp);
     if (value === undefined) {
       this.about.push(step('fact', 'impact.unknownValue', {}));
       return { level: 'unknown' as const };
@@ -639,28 +658,13 @@ class IssueRating {
       return { level: 'unknown' as const, amount: value };
     }
     if (this.abroad()) return { level: 'none' as const, amount: value };
-    const date = berlinDateOf(tx.timestamp);
-    const total = new Decimal(tx.outgoing.amount);
-    let taxable = ZERO;
-    let capital = ZERO;
-    let anyTaxable = false;
-    for (const lot of event.lots ?? []) {
-      const holding = this.ctx.jurisdiction.assessHolding({ acquiredDate: lot.acquiredDate, origin: lot.origin, asset: tx.outgoing.asset }, date, this.ctx.settings);
-      const gain = value.times(lot.amount).dividedBy(total).minus(lot.costEur);
-      if (holding.regime === 'capital') capital = capital.plus(gain);
-      else if (holding.taxable) {
-        taxable = taxable.plus(gain);
-        anyTaxable = true;
-      }
-    }
-    if (!anyTaxable && capital.isZero()) {
+    const pots = this.ifSold(event, value);
+    if (pots.size === 0) {
       this.about.push(step('fact', 'impact.possibleSaleTaxFree', { value: value.toString() }));
       return { level: 'none' as const, amount: value };
     }
-    const year = yearOf(date);
-    this.about.push(step('fact', 'impact.possibleSale', { value: value.toString(), gain: taxable.plus(capital).toString(), year }));
-    this.added(year, 'private-sales', taxable);
-    this.added(year, 'capital-income', capital);
+    this.about.push(step('fact', 'impact.possibleSale', { value: value.toString(), gain: sum(pots.values()).toString(), year: event.taxYear }));
+    for (const [pot, gain] of pots) this.added(event.taxYear, pot, gain);
     return { level: 'none' as const, amount: value };
   }
 

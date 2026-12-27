@@ -746,6 +746,7 @@ export const en = {
     ({
       'protocol-surplus': 'You confirmed: this is the yield of the protocol, no deposit is missing.',
       'transfer-loss': 'You confirmed: the difference was the fee of this transfer.',
+      'transfer-rest': 'You confirmed: what did not arrive was no fee; the coins are somewhere else or lost.',
       'came-back': 'You confirmed: the same coins came back.',
       'business-question': 'You stated: done now and then, no business.',
       'same-coin-trade': 'You confirmed: the coins were only moved.',
@@ -761,12 +762,12 @@ export const en = {
     'Assumed: it is the yield for leaving the coins there, income at its value on the day.',
   'advice.protocolSurplus': () =>
     'If a deposit into the protocol is missing, add it or import the wallet it came from. If it really is the yield, confirm it.',
-  'issue.transferLoss': (p: { missing: AssetAmount; sent: AssetAmount; from: string; to: string; value: string; share: string }, f: Formatter) =>
-    `Of ${f.amount(p.sent)} sent from “${p.from}”, ${f.amount(p.missing)} (${f.eur(p.value)}, ${f.num(p.share)} %) did not arrive in “${p.to}”. A network fee is rarely that high.`,
-  'issue.assumedTransferFee': () =>
-    'Assumed: both rows are one transfer, and the difference is its network fee: these coins count as sold at their market value.',
+  'issue.transferLoss': (p: { missing: AssetAmount; sent: AssetAmount; from: string; to: string; value: string | null; share: string }, f: Formatter) =>
+    `Of ${f.amount(p.sent)} sent from “${p.from}”, ${f.amount(p.missing)} (${p.value === null ? '' : `${f.eur(p.value)}, `}${f.num(p.share)} %) did not arrive in “${p.to}”. A network fee is rarely that high.`,
+  'issue.assumedNoTransferFee': () =>
+    'Assumed: both rows are one transfer, and the coins that did not arrive went to nobody in return for something: they are not sold.',
   'advice.transferLoss': () =>
-    'Look the transaction up in the wallet or the exchange. If it was the fee, confirm it; if the two rows are different movements, undo the link.',
+    'Look the transaction up in the wallet or the exchange. If it was the fee, say so: then these coins count as sold at their market value. If they are somewhere else or lost, confirm that; if the two rows are different movements, undo the link.',
   'issue.businessQuestion': (p: { count: number; year: number; value: string }, f: Formatter) =>
     `${p.count === 1 ? 'One reward' : `${p.count} rewards`} for mining or a node of your own in ${p.year}, worth ${f.eur(p.value)}. Done repeatedly and fit to make a profit, this is a business (§ 15 EStG), whatever the amount.`,
   'issue.assumedNoBusiness': () =>
@@ -813,7 +814,7 @@ export const en = {
   'impact.protocolSurplus': (p: { value: string; year: number }, f: Formatter) =>
     `${f.eur(p.value)} of income in ${p.year} rest on it. If a deposit is missing, these are your own coins: no income, and they keep the date and price of their purchase.`,
   'impact.transferLoss': (p: { gain: string; year: number }, f: Formatter) =>
-    `${f.eur(p.gain)} of taxable result in ${p.year} rest on it. If the coins went to a wallet of yours or were lost, there was no sale.`,
+    `Counted as no sale. As the fee of the transfer, these coins would be sold: ${f.eur(p.gain)} of taxable result in ${p.year}.`,
   'impact.businessQuestion': (p: { value: string; year: number; gain: string; sold: boolean }, f: Formatter) =>
     `As a business: the ${f.eur(p.value)} of ${p.year} would be business income (Anlage G) instead of other income${p.sold ? `, and the result of selling these coins so far (${f.eur(p.gain)}) would be taxable there in full` : ''}. How much tax that means depends on the costs of the business.`,
   'impact.sameCoinTrade': (p: { value: string }, f: Formatter) =>

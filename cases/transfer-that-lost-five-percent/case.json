@@ -1,13 +1,30 @@
 {
   "$schema": "../case.schema.json",
   "title": "Less arrives than a network fee explains",
-  "about": "1 BTC leaves, 0.95 arrive. The rest counts as the fee of the move, paid with coins: 0.05 × 39,000 − 1,000 = 950 €, tax-free after a year. Five percent are far more than a fee, so the calculation asks whether it was something else.",
+  "about": "1 BTC leaves, 0.95 arrive half an hour later. Five percent are far more than a network fee takes, and nothing says that anybody gave something for the 0.05 BTC. A sale needs a transfer to somebody else in return for something (Rz. 54), so they are not sold: they leave with their cost of 1,000 €, and the calculation asks what they were.",
   "rules": ["DE.TRANSFER", "DE.NETWORK_FEE"],
-  "prices": { "BTC": { "2024-02-01": "39000" } },
+  "prices": { "BTC": { "2024-02-01": "45000" } },
   "expect": {
-    "years": { "2024": { "taxFreeGainEur": "950" } },
-    "sales": { "withdrawal": { "gainEur": "950", "taxableGainEur": "0" } },
     "balances": { "Wallet": { "BTC": "0.95" } },
     "issues": ["transfer-loss"]
-  }
+  },
+  "views": [
+    {
+      "title": "The user says that it was the fee: 0.05 BTC paid for the transfer are sold, 0.05 × 45,000 − 1,000 = 1,250 € within a year",
+      "overrides": { "confirmed": { "withdrawal|transfer-loss": true } },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "1250", "privateSalesTaxableEur": "1250" } },
+        "sales": { "withdrawal": { "gainEur": "1250", "taxableGainEur": "1250" } },
+        "issues": []
+      }
+    },
+    {
+      "title": "The user says that the coins are somewhere else or lost: not sold, and nothing is open",
+      "overrides": { "confirmed": { "withdrawal|transfer-rest": true } },
+      "expect": {
+        "balances": { "Wallet": { "BTC": "0.95" } },
+        "issues": []
+      }
+    }
+  ]
 }

@@ -2,7 +2,7 @@
 
 # Less arrives than a network fee explains
 
-1 BTC leaves, 0.95 arrive. The rest counts as the fee of the move, paid with coins: 0.05 × 39,000 − 1,000 = 950 €, tax-free after a year. Five percent are far more than a fee, so the calculation asks whether it was something else.
+1 BTC leaves, 0.95 arrive half an hour later. Five percent are far more than a network fee takes, and nothing says that anybody gave something for the 0.05 BTC. A sale needs a transfer to somebody else in return for something (Rz. 54), so they are not sold: they leave with their cost of 1,000 €, and the calculation asks what they were.
 
 Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=transfer-that-lost-five-percent), or `npx @rechenblock/tax-engine case cases/transfer-that-lost-five-percent`.
 
@@ -11,33 +11,35 @@ Rules shown:
 - `DE.TRANSFER` Transfers between your own wallets: [BMF 06.03.2025, Rz. 32, 54](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 - `DE.NETWORK_FEE` Fees paid in crypto: [BMF 06.03.2025, Rz. 54, 60 (analogous)](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 
-## Tax year 2024
-
-### Private sales (§ 23 EStG)
-
-- 1 disposal in 2024, 0 of them with units held one year or less.
-- Taxable part: sale prices €0.00 − purchase costs €0.00 − fees €0.00. Gains €0.00, losses €0.00 → net €0.00. `DE.23.GAIN`
-- Not counted: €950.00 gain on units held longer than one year (sale prices €1,950.00). `DE.23.HOLDING_PERIOD`
-- Net result €0.00: no taxable gain. The limit of €1,000.00 does not matter. `DE.23.FREIGRENZE`
-
-### Sales, swaps and coins spent
-
-#### 2024-02-01 · 0.05 BTC · Exchange · gain €950.00 (`withdrawal`)
-
-- Paid a fee of 0.05 BTC on 2024-02-01 from “Exchange”.
-- 0.05 BTC × €39,000.00 = €1,950.00 — price: BTC/EUR daily close from case (2024-02-01). `DE.VALUATION`
-- Network fee for moving coins.
-- Paying a fee with coins is treated as disposing of those coins at their market value. `DE.NETWORK_FEE`
-- The units sold are taken from the oldest purchase still held in “Exchange” (first in, first out). `DE.23.FIFO_PER_WALLET`
-- Gain = €1,950.00 sale price − €1,000.00 purchase cost − €0.00 fees = €950.00. All units were held longer than one year → tax-free. `DE.23.GAIN`
-- Lots:
-  - 0.05 BTC, bought 2023-01-10: €1,950.00 − €1,000.00 − €0.00 = €950.00. Bought 2023-01-10, sold 2024-02-01 (387 days): tax-free since 2024-01-11. `DE.23.HOLDING_PERIOD`
-
 ## Open points
 
 **transfer-loss** (warning, `withdrawal`, `deposit`)
 
-- ⚠ Of 1 BTC sent from “Exchange”, 0.05 BTC (€1,950.00, 5 %) did not arrive in “Wallet”. A network fee is rarely that high. `DE.NETWORK_FEE`
-- Assumed: both rows are one transfer, and the difference is its network fee: these coins count as sold at their market value. `DE.NETWORK_FEE`
+- ⚠ Of 1 BTC sent from “Exchange”, 0.05 BTC (€2,250.00, 5 %) did not arrive in “Wallet”. A network fee is rarely that high. `DE.NETWORK_FEE`
+- Assumed: both rows are one transfer, and the coins that did not arrive went to nobody in return for something: they are not sold. `DE.TRANSFER`
+
+_A calculation, not tax advice._
+
+## Seen another way: The user says that it was the fee: 0.05 BTC paid for the transfer are sold, 0.05 × 45,000 − 1,000 = 1,250 € within a year
+
+### Tax year 2024
+
+#### Private sales (§ 23 EStG)
+
+- 1 disposal in 2024, 1 of them with units held one year or less.
+- Taxable part: sale prices €2,250.00 − purchase costs €1,000.00 − fees €0.00. Gains €1,250.00, losses €0.00 → net €1,250.00. `DE.23.GAIN`
+- Not counted: €0.00 gain on units held longer than one year (sale prices €0.00). `DE.23.HOLDING_PERIOD`
+- €1,250.00 reaches the exemption limit of €1,000.00 → the full amount is taxable (it is a limit, not an allowance). `DE.23.FREIGRENZE`
+
+#### Lines of the tax return
+
+- Anlage SO, Zeile 44: Veräußerungspreis – €2,250.00
+- Anlage SO, Zeile 45: Anschaffungskosten – €1,000.00
+- Anlage SO, Zeile 47: Gewinn / Verlust – €1,250.00
+- Anlage SO, Zeile 54: Zurechnung (Steuerpflichtige Person) – €1,250.00
+
+_A calculation, not tax advice._
+
+## Seen another way: The user says that the coins are somewhere else or lost: not sold, and nothing is open
 
 _A calculation, not tax advice._

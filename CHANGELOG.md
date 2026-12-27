@@ -6,6 +6,21 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+- A transfer in which much less arrived than had left (`transfer-loss`: more than 1 % of the coins and more than 10 €): the coins that did
+  not arrive are not sold until the user says that they were the fee. So far they counted as the fee, that is as sold at the market, and
+  made a gain or loss before anybody had answered. The answer that it was the fee brings the earlier figures (`DE.TRANSFER`,
+  `DE.NETWORK_FEE`, BMF 06.03.2025, Rz. 54, 90).
+
+### Added
+
+- `confirmed` takes `transfer-rest`: what did not arrive is somewhere else or lost, no fee.
+
+### Fixed
+
+- Of a withdrawal of which only a part arrived, the question about the rest names the value of the rest, not of the whole.
+
 ## 0.6.0 – 2026-12-27
 
 ### Figures

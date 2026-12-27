@@ -147,7 +147,7 @@ export class DepositsByTime {
  *  - the wallets differ,
  *  - the deposit happens at or after the withdrawal (to the minute, if its file knows no seconds), within the
  *    time window,
- *  - between `minReceivedRatio` and 100 % of the sent amount arrived (the difference is treated as network fee), or
+ *  - between `minReceivedRatio` and 100 % of the sent amount arrived (the difference is the network fee; far more than a fee takes is asked about), or
  *    more by less than {@link ROUNDING_EXCESS} (the two records round differently),
  *  - the user did not reject this pair (`rejectedLinks`),
  *  - they do not name two different blockchain transactions.

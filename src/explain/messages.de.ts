@@ -578,6 +578,7 @@ export const de: Messages = {
     ({
       'protocol-surplus': 'Nach Ihrer Angabe ist das der Ertrag des Protokolls; es fehlt keine Einzahlung.',
       'transfer-loss': 'Nach Ihrer Angabe war der Unterschied die Gebühr dieser Übertragung.',
+      'transfer-rest': 'Nach Ihrer Angabe war das, was nicht ankam, keine Gebühr; die Coins sind woanders oder verloren.',
       'came-back': 'Nach Ihrer Angabe kamen dieselben Coins zurück.',
       'business-question': 'Nach Ihrer Angabe gelegentlich betrieben, kein Gewerbebetrieb.',
       'same-coin-trade': 'Nach Ihrer Angabe wurden die Einheiten nur bewegt.',
@@ -594,11 +595,11 @@ export const de: Messages = {
   'advice.protocolSurplus': () =>
     'Fehlt eine Einzahlung in das Protokoll, erfassen Sie sie oder importieren Sie die Wallet, aus der sie kam. Ist es wirklich der Ertrag, bestätigen Sie es.',
   'issue.transferLoss': (p, f) =>
-    `Von ${f.amount(p.sent)}, die „${p.from}“ verließen, kamen ${f.amount(p.missing)} (${f.eur(p.value)}, ${f.num(p.share)} %) nicht in „${p.to}“ an. So hoch ist eine Netzwerkgebühr selten.`,
-  'issue.assumedTransferFee': () =>
-    'Annahme: Beide Einträge sind eine Übertragung, und der Unterschied ist ihre Netzwerkgebühr: Diese Coins gelten als zum Marktwert veräußert.',
+    `Von ${f.amount(p.sent)}, die „${p.from}“ verließen, kamen ${f.amount(p.missing)} (${p.value === null ? '' : `${f.eur(p.value)}, `}${f.num(p.share)} %) nicht in „${p.to}“ an. So hoch ist eine Netzwerkgebühr selten.`,
+  'issue.assumedNoTransferFee': () =>
+    'Annahme: Beide Einträge sind eine Übertragung, und für die Coins, die nicht ankamen, gab es keine Gegenleistung: Sie sind nicht veräußert.',
   'advice.transferLoss': () =>
-    'Sehen Sie in der Wallet oder bei der Börse nach. War es die Gebühr, bestätigen Sie es; sind es zwei verschiedene Bewegungen, lösen Sie die Verknüpfung.',
+    'Sehen Sie in der Wallet oder bei der Börse nach. War es die Gebühr, geben Sie es an: Dann gelten diese Coins als zum Marktwert veräußert. Sind sie woanders oder verloren, bestätigen Sie das; sind es zwei verschiedene Bewegungen, lösen Sie die Verknüpfung.',
   'issue.businessQuestion': (p, f) =>
     `${p.count === 1 ? 'Eine Belohnung' : `${p.count} Belohnungen`} für Mining oder eine eigene Node in ${p.year}, Wert ${f.eur(p.value)}. Auf Wiederholung angelegt und geeignet, einen Gewinn zu erzielen, ist das ein Gewerbebetrieb (§ 15 EStG), unabhängig von der Höhe.`,
   'issue.assumedNoBusiness': () =>
@@ -645,7 +646,7 @@ export const de: Messages = {
   'impact.protocolSurplus': (p, f) =>
     `Darauf beruhen ${f.eur(p.value)} Einkünfte in ${p.year}. Fehlt eine Einzahlung, sind es Ihre eigenen Coins: keine Einkünfte, und sie behalten Datum und Preis ihres Kaufs.`,
   'impact.transferLoss': (p, f) =>
-    `Darauf beruhen ${f.eur(p.gain)} steuerpflichtiges Ergebnis in ${p.year}. Gingen die Coins in eine eigene Wallet oder verloren, gab es keine Veräußerung.`,
+    `Nicht als Veräußerung gezählt. Als Gebühr der Übertragung wären diese Coins veräußert: ${f.eur(p.gain)} steuerpflichtiges Ergebnis in ${p.year}.`,
   'impact.businessQuestion': (p, f) =>
     `Als Gewerbebetrieb: Die ${f.eur(p.value)} aus ${p.year} wären Betriebseinnahmen (Anlage G) statt sonstiger Einkünfte${p.sold ? `, und das bisherige Ergebnis aus dem Verkauf dieser Coins (${f.eur(p.gain)}) wäre dort in voller Höhe steuerpflichtig` : ''}. Wie viel Steuer das bedeutet, hängt von den Betriebsausgaben ab.`,
   'impact.sameCoinTrade': (p, f) =>

@@ -174,9 +174,10 @@ export interface UserOverrides {
 
 /**
  * An assumption the user can confirm (`UserOverrides.confirmed`), named like the issue that asks about it. The other answer
- * to "protocol-rest" is "protocol-gone": what the protocol kept will not come back, the coins are lost.
+ * to "protocol-rest" is "protocol-gone": what the protocol kept will not come back, the coins are lost. The other answer to
+ * "transfer-loss" (what did not arrive was the fee) is "transfer-rest": the coins are somewhere else or lost, and not sold.
  */
-export type ConfirmedAssumption = 'protocol-surplus' | 'transfer-loss' | 'came-back' | 'business-question' | 'same-coin-trade' | 'unusual-trade-price' | 'protocol-mix' | 'protocol-rest' | 'protocol-gone';
+export type ConfirmedAssumption = 'protocol-surplus' | 'transfer-loss' | 'transfer-rest' | 'came-back' | 'business-question' | 'same-coin-trade' | 'unusual-trade-price' | 'protocol-mix' | 'protocol-rest' | 'protocol-gone';
 
 /** Key of `UserOverrides.confirmed`: one answer per transaction and assumption. */
 export const confirmKey = (txId: string, what: ConfirmedAssumption): string => `${txId}|${what}`;
@@ -320,7 +321,7 @@ export interface EngineSettings {
   costBasisScope: CostBasisScope;
   /** Max time between withdrawal and deposit to auto-link them as a transfer. */
   transferMatchWindowMs: number;
-  /** Minimum share of the sent amount that must arrive (rest is treated as network fee). */
+  /** Minimum share of the sent amount that must arrive (the rest is the network fee; far more than a fee takes is asked about). */
   transferMinReceivedRatio: number;
   /**
    * Fees paid in crypto (network fees, fees in a token other than the trade's):
@@ -856,7 +857,7 @@ export type IssueCode =
   | 'prediction-market'
   /** Many times what had gone in came back from a protocol: counted as its yield, but a deposit may be missing. */
   | 'protocol-surplus'
-  /** More was lost between a withdrawal and its deposit than a network fee usually takes: counted as the fee, asked. */
+  /** More was lost between a withdrawal and its deposit than a network fee usually takes: no sale until the user says that it was the fee. */
   | 'transfer-loss'
   /** Mining or a node of the user's own in a year: private, or a business? Counted as private until answered. */
   | 'business-question'

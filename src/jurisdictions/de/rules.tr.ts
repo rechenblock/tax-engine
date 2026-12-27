@@ -104,7 +104,7 @@ export const DE_RULE_TEXTS_TR: Record<DeRuleId, { title: string; summary: string
   'DE.TRANSFER': {
     title: 'Kendi cüzdanlarınız arasındaki transferler',
     summary:
-      'Coinleri kendi kontrolünüzdeki cüzdanlar arasında taşımak satış değildir; bir blokzincirden diğerine geçirmek de öyle (köprü, bridge: Ethereum’dan Arbitrum’a taşınan ETH, ETH olarak kalır). Coinler ilk alış tarihlerini ve maliyetlerini korur.',
+      'Coinleri kendi kontrolünüzdeki cüzdanlar arasında taşımak satış değildir; bir blokzincirden diğerine geçirmek de öyle (köprü, bridge: Ethereum’dan Arbitrum’a taşınan ETH, ETH olarak kalır). Coinler ilk alış tarihlerini ve maliyetlerini korur. Bir cüzdandan çıkıp aynı cüzdana geri dönen coinler de ne satılmış ne de alınmış sayılır; aksi belirtilmedikçe bir hafta içinde geri dönen yaklaşık aynı miktar, aynı coinler sayılır.',
   },
   'DE.VALUATION': {
     title: 'Euro değerleri ve fiyat kaynakları',

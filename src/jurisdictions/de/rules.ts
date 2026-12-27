@@ -191,7 +191,7 @@ export const DE_RULES = {
     id: 'DE.TRANSFER',
     title: 'Transfers between your own wallets',
     summary:
-      'Moving coins between wallets you control is not a sale, also from one blockchain to another (a bridge: ETH from Ethereum to Arbitrum stays ETH). The coins keep their original purchase date and cost.',
+      'Moving coins between wallets you control is not a sale, also from one blockchain to another (a bridge: ETH from Ethereum to Arbitrum stays ETH). The coins keep their original purchase date and cost. Coins that left a wallet and came back to it are neither sold nor bought either; until the user says otherwise, about the same amount back within a week counts as the same coins.',
     refs: [bmf('32, 54')],
   },
   'DE.VALUATION': {

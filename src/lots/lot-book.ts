@@ -372,18 +372,17 @@ export class LotBook {
   }
 
   /**
-   * Move units between wallets keeping acquisition date and cost; `arrival` is
-   * the receiving side (default: the current context). In the universal pool
-   * there is nothing to move — location does not matter (lots stay where they
-   * were acquired, also in their history).
+   * Move units between wallets keeping acquisition date and cost. In the
+   * universal pool there is nothing to move — location does not matter (lots
+   * stay where they were acquired, also in their history).
    */
-  move(from: WalletId, to: WalletId, asset: AssetSymbol, amount: Decimal, arrival?: LotContext): ConsumeResult {
+  move(from: WalletId, to: WalletId, asset: AssetSymbol, amount: Decimal): ConsumeResult {
     if (this.scope === 'universal') {
       const available = this.balance(from, asset);
       return { slices: [], shortfall: amount.greaterThan(available) ? amount.minus(available) : ZERO };
     }
     const result = this.consume(from, asset, amount);
-    for (const s of result.slices) this.rebook(s, { asset, wallet: to, amount: s.amount, wraps: s.lot.wraps, ...(arrival ? { arrival } : {}) });
+    for (const s of result.slices) this.rebook(s, { asset, wallet: to, amount: s.amount, wraps: s.lot.wraps });
     return result;
   }
 

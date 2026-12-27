@@ -1,5 +1,6 @@
 import { isFiat, type Transaction } from '../model/index.js';
 import type { TransferMatch } from '../types.js';
+import { isAway } from './transfers.js';
 
 /**
  * Engine events: what the calculation iterates over, in processing order.
@@ -8,6 +9,9 @@ import type { TransferMatch } from '../types.js';
 export type EngineEvent =
   | { type: 'tx'; timestamp: number; tx: Transaction }
   | { type: 'transfer'; timestamp: number; withdrawal: Transaction; deposit: Transaction; match: TransferMatch }
+  /** The two ends of a transfer whose coins are in neither wallet in between ({@link isAway}): each at its own time. */
+  | { type: 'departure'; timestamp: number; withdrawal: Transaction; deposit: Transaction; match: TransferMatch }
+  | { type: 'arrival'; timestamp: number; withdrawal: Transaction; deposit: Transaction; match: TransferMatch }
   | { type: 'linked-trade'; timestamp: number; outgoingTx: Transaction; incomingTx: Transaction };
 
 /**
@@ -19,6 +23,8 @@ export type EngineEvent =
 function priority(e: EngineEvent): number {
   if (e.type === 'transfer') return 1;
   if (e.type === 'linked-trade') return 2;
+  if (e.type === 'arrival') return 0;
+  if (e.type === 'departure') return 3;
   const { tx } = e;
   if (tx.incoming && tx.outgoing) return 2;
   if (tx.incoming) return 0;
@@ -39,10 +45,11 @@ export function buildEvents(
     const withdrawal = byId.get(m.withdrawalId)!;
     const deposit = byId.get(m.depositId)!;
     consumed.add(withdrawal.id).add(deposit.id);
-    events.push({
-      e: { type: 'transfer', timestamp: withdrawal.timestamp, withdrawal, deposit, match: m },
-      index: indexOf.get(withdrawal.id)!,
-    });
+    const pair = { withdrawal, deposit, match: m };
+    if (isAway(m, withdrawal, deposit)) {
+      events.push({ e: { type: 'departure', timestamp: withdrawal.timestamp, ...pair }, index: indexOf.get(withdrawal.id)! });
+      events.push({ e: { type: 'arrival', timestamp: deposit.timestamp, ...pair }, index: indexOf.get(deposit.id)! });
+    } else events.push({ e: { type: 'transfer', timestamp: withdrawal.timestamp, ...pair }, index: indexOf.get(withdrawal.id)! });
   }
 
   for (const link of tradeLinks) {

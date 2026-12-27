@@ -40,7 +40,7 @@ describe('every result, on random histories', () => {
 
   it('every withdrawal finds its deposit: the transfers of the history are all paired, none is left over', () => {
     for (const seed of SEEDS) {
-      const r = run(history(seed));
+      const r = run(history(seed, { returns: seed % 2 === 0 }));
       const codes = r.issues.map((i) => i.code);
       expect(codes.filter((c) => c === 'unmatched-deposit' || c === 'unmatched-withdrawal'), `seed ${seed}`).toEqual([]);
     }
@@ -55,7 +55,7 @@ describe('every result, on random histories', () => {
 
   it('does not depend on the order of the transactions it is given, the list of transfer pairs included', () => {
     for (const seed of SEEDS) {
-      const transactions = history(seed);
+      const transactions = history(seed, { returns: seed % 2 === 0 });
       const rnd = random(seed);
       const shuffled = transactions.map((t) => [rnd(), t] as const).sort((a, b) => a[0] - b[0]).map(([, t]) => t);
       for (const scope of SCOPES) expect(JSON.stringify(run(shuffled, scope)), `seed ${seed} ${scope}`).toBe(JSON.stringify(run(transactions, scope)));
@@ -104,7 +104,7 @@ describe('every result, on random histories', () => {
   it('the lots replayed from their history end at the open lots: the same amounts, the same cost', () => {
     for (const seed of SEEDS) {
       for (const scope of SCOPES) {
-        const r = run(history(seed), scope);
+        const r = run(history(seed, { returns: seed % 2 === 0 }), scope);
         const end = Math.max(...r.ledger.map((e) => e.timestamp)) + 1;
         const replayed = lotPositionsAt(r.lotHistory, [end])[0]!.filter((p) => !p.amount.isZero());
         const open = new Map<string, { amount: Decimal; cost: Decimal }>();

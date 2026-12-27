@@ -92,6 +92,7 @@ for (const issue of result.issues) {
   issue.impact.level;                             // 'changes-tax' | 'may-change' | 'unknown' | 'none'
   issue.txIds;
   issue.explanation;                              // what is assumed, and as 'advice' what can be done
+  issue.links;                                    // coins that may have come back: ready for `manualTransferLinks`
 }
 ```
 

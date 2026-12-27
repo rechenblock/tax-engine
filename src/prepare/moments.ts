@@ -99,13 +99,27 @@ function takeMoment(events: readonly EngineEvent[], stock: Stock, take: (event: 
   return order;
 }
 
-const rowsOf = (e: EngineEvent): Transaction[] => (e.type === 'tx' ? [e.tx] : e.type === 'transfer' ? [e.withdrawal, e.deposit] : [e.outgoingTx, e.incomingTx]);
+function rowsOf(e: EngineEvent): Transaction[] {
+  switch (e.type) {
+    case 'tx':
+      return [e.tx];
+    case 'linked-trade':
+      return [e.outgoingTx, e.incomingTx];
+    case 'transfer':
+      return [e.withdrawal, e.deposit];
+    case 'departure':
+      return [e.withdrawal];
+    case 'arrival':
+      return [e.deposit];
+  }
+}
 
 const side = (wallet: WalletId, amount: AssetAmount | undefined): Coins[] => (amount ? [{ wallet, asset: amount.asset, amount: dec(amount.amount) }] : []);
 
 /** Coins an event brings into a wallet. */
 function arriving(e: EngineEvent): Coins[] {
-  if (e.type === 'transfer') return [{ wallet: e.deposit.wallet, asset: e.match.asset, amount: dec(e.match.received) }];
+  if (e.type === 'departure') return [];
+  if (e.type === 'transfer' || e.type === 'arrival') return [{ wallet: e.deposit.wallet, asset: e.match.asset, amount: dec(e.match.received) }];
   const tx = e.type === 'tx' ? e.tx : e.incomingTx;
   return tx.label === 'unsupported' ? [] : side(tx.wallet, tx.incoming);
 }
@@ -113,9 +127,8 @@ function arriving(e: EngineEvent): Coins[] {
 /** Coins that have to be there when an event is taken, by queue: what it gives, and its fee as far as what it brings does not pay for it. */
 function leaving(e: EngineEvent, stock: Stock): (Coins & { queue: string })[] {
   if (e.type === 'tx' && (e.tx.label === 'unsupported' || stock.borrows(e.tx))) return [];
-  const given: Coins[] =
-    e.type === 'transfer' ? [{ wallet: e.withdrawal.wallet, asset: e.match.asset, amount: dec(e.match.sent) }] : e.type === 'tx' ? side(e.tx.wallet, e.tx.outgoing) : side(e.outgoingTx.wallet, e.outgoingTx.outgoing);
-  const rows = e.type === 'transfer' ? feeRows(e) : rowsOf(e);
+  const given = givenBy(e);
+  const rows = 'match' in e ? rowsOf(e).filter((t) => carriesFees(e.match)[t === e.withdrawal ? 'withdrawal' : 'deposit']) : rowsOf(e);
   const arrived = arriving(e);
   const fees = rows.flatMap((t) => side(t.wallet, t.fee)).map((fee) => {
     const covered = arrived.filter((c) => c.wallet === fee.wallet && c.asset === fee.asset).reduce((sum, c) => sum.plus(c.amount), ZERO);
@@ -130,7 +143,17 @@ function leaving(e: EngineEvent, stock: Stock): (Coins & { queue: string })[] {
   return [...needs.values()];
 }
 
-function feeRows(e: Extract<EngineEvent, { type: 'transfer' }>): Transaction[] {
-  const carries = carriesFees(e.match);
-  return [...(carries.withdrawal ? [e.withdrawal] : []), ...(carries.deposit ? [e.deposit] : [])];
+/** What an event takes out of a wallet, fees apart. */
+function givenBy(e: EngineEvent): Coins[] {
+  switch (e.type) {
+    case 'tx':
+      return side(e.tx.wallet, e.tx.outgoing);
+    case 'linked-trade':
+      return side(e.outgoingTx.wallet, e.outgoingTx.outgoing);
+    case 'transfer':
+    case 'departure':
+      return [{ wallet: e.withdrawal.wallet, asset: e.match.asset, amount: dec(e.match.sent) }];
+    case 'arrival':
+      return [];
+  }
 }

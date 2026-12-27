@@ -1,0 +1,75 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "One withdrawal arrives in two parts",
+  "about": "50 LTC leave an exchange, 20 arrive in the own wallet one day later and 29.99 the day after. The user links both arrivals with the withdrawal. Each takes its part of the coins with their date and cost, so the sale brings 4,000 − 2,999.40 = 1,000.60 €, tax-free. The missing 0.01 LTC are the network fee, paid once: 0.01 × 80 − 0.60 = 0.20 €.",
+  "rules": [
+    "DE.TRANSFER"
+  ],
+  "prices": {
+    "LTC": {
+      "2024-05-06": "80",
+      "2024-05-07": "78",
+      "2024-05-08": "77"
+    }
+  },
+  "overrides": {
+    "manualTransferLinks": [
+      {
+        "withdrawalId": "withdrawal",
+        "depositId": "deposit-1"
+      },
+      {
+        "withdrawalId": "withdrawal",
+        "depositId": "deposit-2"
+      }
+    ]
+  },
+  "expect": {
+    "years": {
+      "2024": {
+        "privateSalesEur": "0",
+        "taxFreeGainEur": "1000.8"
+      }
+    },
+    "sales": {
+      "sell": {
+        "gainEur": "1000.6",
+        "taxableGainEur": "0",
+        "lots": [
+          {
+            "amount": "20",
+            "acquired": "2022-06-01"
+          },
+          {
+            "amount": "29.99",
+            "acquired": "2022-06-01"
+          }
+        ]
+      }
+    },
+    "balances": {
+      "Wallet": {
+        "EUR": "4000"
+      }
+    },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Not linked yet: both arrivals count as bought that day, 20 × 78 + 29.99 × 77 = 3,869.23 €, and the calculation says that the three belong together",
+      "overrides": {},
+      "expect": {
+        "years": {
+          "2024": {
+            "privateSalesEur": "130.77",
+            "privateSalesTaxableEur": "0"
+          }
+        },
+        "issues": [
+          "unmatched-deposit",
+          "unmatched-withdrawal"
+        ]
+      }
+    }
+  ]
+}

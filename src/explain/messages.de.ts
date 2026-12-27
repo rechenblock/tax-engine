@@ -244,6 +244,12 @@ export const de: Messages = {
     (p.lots > 0 && p.oldest && p.newest
       ? ` – ${p.lots} Anschaffung${p.lots === 1 ? '' : 'en'} ${p.oldest === p.newest ? `vom ${f.date(p.oldest)}` : `vom ${f.date(p.oldest)} bis ${f.date(p.newest)}`} mit ursprünglichem Datum und Anschaffungskosten.`
       : '.'),
+  'transfer.cameBack': (p, f) =>
+    `${f.amount(p.amount)} verließen „${p.wallet}“ am ${f.date(p.left)} und kamen am ${f.date(p.back)} zurück, mit ihren Kaufdaten und Kaufpreisen. Dazwischen waren sie nicht in der Wallet: Nichts, was dort veräußert wurde, gehörte zu ihnen.`,
+  'transfer.restOutside': (p, f) =>
+    `Von ${f.amount(p.sent)} kamen ${f.amount(p.received)} an: Die übrigen ${f.amount(p.rest)} sind weit mehr als eine Netzwerkgebühr und blieben dort, wohin die Coins gegangen waren.`,
+  'transfer.arrivedMore': (p, f) =>
+    `Von den ${f.amount(p.received)}, die ankamen, sind ${f.amount(p.more)} mehr, als abgegangen war: Sie gehören nicht zur Übertragung.`,
   'transfer.rule': () => 'Übertragungen zwischen eigenen Wallets sind keine Veräußerung; Anschaffungszeitpunkt und -kosten bleiben erhalten.',
   'transfer.ownAddresses': (p, f) =>
     `${f.amount(p.amount)} gingen von einer Adresse von „${p.wallet}“ an eine andere: Die Coins bleiben mit Kaufdatum und -preis in der Wallet, nur die Netzwerkgebühr verlässt sie.`,
@@ -253,9 +259,9 @@ export const de: Messages = {
   'transfer.sameHash': (p) =>
     `Beide Einträge nennen dieselbe Blockchain-Transaktion (${p.hash}): Sie sind die zwei Enden einer Übertragung, gleich welche Uhrzeit sie jeweils zeigen.`,
   'transfer.splitOut': (p, f) =>
-    `Eine Blockchain-Transaktion brachte ${f.amount(p.total)} aus „${p.wallet}“ zu ${p.count} eigenen Einzahlungen; davon kamen ${f.amount(p.part)} in „${p.to}“ an. Jede Einzahlung ist mit ihrem Teil verknüpft; der größte trägt auch, was die Teile vom Ganzen übrig lassen (die Netzwerkgebühr).`,
+    `${f.amount(p.total)} gingen von „${p.wallet}“ ab und kamen in ${p.count} Teilen an; davon ${f.amount(p.part)} in „${p.to}“. Jede Einzahlung ist mit ihrem Teil verknüpft; eine davon trägt auch, was die Teile vom Ganzen übrig lassen (etwa die Netzwerkgebühr).`,
   'transfer.splitIn': (p, f) =>
-    `${p.count} eigene Auszahlungen zahlten in einer Blockchain-Transaktion ${f.amount(p.total)} in „${p.wallet}“ ein; davon kamen ${f.amount(p.part)} aus „${p.from}“. Jede Auszahlung ist mit ihrem Teil verknüpft; der größte trägt auch, was die Teile vom Ganzen übrig lassen (die Netzwerkgebühr).`,
+    `${p.count} eigene Auszahlungen kamen in „${p.wallet}“ als eine Einzahlung von ${f.amount(p.total)} an; davon stammen ${f.amount(p.part)} aus „${p.from}“. Jede Auszahlung ist mit ihrem Teil verknüpft; eine davon trägt auch, was die Teile vom Ganzen übrig lassen (etwa die Netzwerkgebühr).`,
   'transfer.shortfall': (p, f) => `${f.amount(p.amount)} dieser Übertragung wurden in „${p.wallet}“ nicht gefunden – frühere Daten fehlen.`,
   'transfer.rounding': (p, f) =>
     `${f.amount(p.sent)} gingen ab und ${f.amount(p.received)} kamen an: ${f.amount(p.excess)} mehr, weniger als die achte Nachkommastelle, weil die beiden Einträge den Betrag verschieden runden. Die zusätzlichen Einheiten gehören zu den übertragenen Coins, mit deren Anschaffungsdatum und ohne Kosten.`,
@@ -536,6 +542,11 @@ export const de: Messages = {
   'issue.assumedSwapPrices': (p, f) => `Annahme: Beide Kurse stimmen; ${f.amount(p.out)} wurden für ${f.eur(p.proceeds)} veräußert, ${f.amount(p.inn)} für ${f.eur(p.cost)} angeschafft.`,
   'issue.assumedReliablePrice': (p, f) =>
     `Annahme: Der Kurs von ${p.asset} stimmt, denn dieser Coin wird an vielen großen Märkten gehandelt; ${f.amount(p.out)} wurden für ${f.eur(p.value)} veräußert, ${f.amount(p.inn)} für denselben Betrag angeschafft.`,
+  'issue.cameBack': (p, f) =>
+    `${f.amount(p.sent)} verließen „${p.wallet}“ am ${f.date(p.left)} zu einem Ziel, das nicht in den Daten steht. ${f.amount(p.received)} kamen am ${f.date(p.back)} in derselben Wallet an, aus einer Quelle, die nicht in den Daten steht.`,
+  'issue.assumedCameBack': () => 'Annahme: Dieselben Coins kamen zurück. Das ist weder Veräußerung noch Anschaffung; sie behalten ihre Kaufdaten und Kaufpreise.',
+  'issue.fittingLinks': (p, f) =>
+    `Das könnte zusammengehören: ${p.left.map((m) => `${f.amount(m.amount)} gingen am ${f.date(m.date)} von „${m.wallet}“ ab`).join(', ')}; ${p.arrived.map((m) => `${f.amount(m.amount)} kamen am ${f.date(m.date)} in „${m.wallet}“ an`).join(', ')}.`,
   'issue.assumedZeroCost': () => 'Annahme: Anschaffung am Veräußerungstag zu 0 €; der gesamte Erlös ist steuerpflichtig.',
   'issue.assumedNoCurrencyGain': () => 'Annahme: kein Währungsgewinn auf diesen Teil.',
   'issue.giftOriginNotApplied': () =>
@@ -553,6 +564,10 @@ export const de: Messages = {
   'advice.uncertainPrice': () => 'Prüfen Sie, welcher Kurs stimmt, und wählen Sie ihn.',
   'advice.unmatchedDeposit': () => 'Kam es aus Ihrer eigenen Wallet, importieren Sie diese; haben Sie es anderswo gekauft, verknüpfen Sie die Zahlung.',
   'advice.unmatchedWithdrawal': () => 'Ging es an Ihre eigene Wallet, importieren Sie diese; wurde es verkauft, ausgegeben oder verschenkt, ändern Sie die Art.',
+  'advice.restOutside': () => 'Kamen auch sie in einer Ihrer Wallets an, verknüpfen Sie diese Einzahlung ebenfalls mit derselben Auszahlung.',
+  'advice.arrivedMore': () => 'Stammen sie aus einer weiteren Ihrer Auszahlungen, verknüpfen Sie diese ebenfalls mit derselben Einzahlung.',
+  'advice.cameBack': () => 'Sind es dieselben Coins, bestätigen Sie das. Haben Sie sie außerhalb verkauft und diese neu gekauft, lösen Sie die Verknüpfung und geben Sie die Art der Auszahlung an.',
+  'advice.fittingLinks': () => 'Sind es dieselben Coins, verknüpfen Sie sie: Sie behalten ihre Kaufdaten und Kaufpreise.',
   'advice.giftReceived': () => 'Erfassen Sie Anschaffungsdatum und -kosten des Schenkers, damit die Haltefrist stimmt.',
   'advice.feeKeptBack': () =>
     'Hat die Plattform diese Gebühr von der Belohnung einbehalten, zählt nur, was angekommen ist: Lassen Sie diese Transaktion weg und tragen Sie den angekommenen Betrag ohne Gebühr von Hand ein.',
@@ -560,6 +575,7 @@ export const de: Messages = {
     ({
       'protocol-surplus': 'Nach Ihrer Angabe ist das der Ertrag des Protokolls; es fehlt keine Einzahlung.',
       'transfer-loss': 'Nach Ihrer Angabe war der Unterschied die Gebühr dieser Übertragung.',
+      'came-back': 'Nach Ihrer Angabe kamen dieselben Coins zurück.',
       'business-question': 'Nach Ihrer Angabe gelegentlich betrieben, kein Gewerbebetrieb.',
       'same-coin-trade': 'Nach Ihrer Angabe wurden die Einheiten nur bewegt.',
       'unusual-trade-price': 'Nach Ihrer Angabe stimmen beide Seiten, obwohl sie sehr verschieden viel wert sind.',
@@ -665,6 +681,12 @@ export const de: Messages = {
     `Gerechnet wird mit diesen Zahlen. Ist eine davon falsch, ändert sich ein Veräußerungs- oder Anschaffungspreis um bis zu ${f.eur(p.difference)}.`,
   'impact.onePriceForBoth': (p, f) =>
     `Beide Seiten zählen mit demselben Wert. Stimmt der andere Kurs oder stimmen beide, ändert sich ein Veräußerungs- oder Anschaffungspreis um bis zu ${f.eur(p.difference)}.`,
+  'impact.cameBack': (p, f) =>
+    `Waren es andere Coins, gelten die angekommenen als am ${f.date(p.date)} für ${f.eur(p.value)} gekauft, und was davon innerhalb eines Jahres verkauft wird, bringt einen anderen Gewinn.`,
+  'impact.linked': (p, f) =>
+    `Verknüpft behalten die angekommenen Coins Kaufdaten und Kaufpreise der abgegangenen: Was davon ${p.year} verkauft wurde, trägt dann ${f.eur(p.then)} statt ${f.eur(p.now)} zum steuerpflichtigen Ergebnis bei.`,
+  'impact.linkedArrival': () => 'Verknüpft mit dem, was ankam, wurden sie nie verkauft; was das ändert, steht bei der Frage zur Einzahlung.',
+  'impact.linkedNotSold': () => 'Von dem, was ankam, gilt bisher nichts als innerhalb eines Jahres verkauft. Verknüpft behalten die Coins ihre Kaufdaten und Kaufpreise, und die ältesten in der Wallet werden zuerst verkauft.',
   'impact.unknownValue': () => 'Der Wert ist unbekannt, deshalb lässt sich die Wirkung auf die Steuer nicht berechnen; er zählt mit 0 €, bis Sie ihn eingeben.',
   'impact.priceDoubt': (p, f) => `Mit dem Kurs der anderen Börse wäre der Wert ${f.eur(p.checkValue)} statt ${f.eur(p.value)}.`,
   'impact.notCalculated': (p, f) => (p.value === null ? 'Nicht berechnet; der Wert ist unbekannt.' : `Nicht berechnet: ${f.eur(p.value)} sind nirgends enthalten.`),

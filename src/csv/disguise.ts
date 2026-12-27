@@ -122,9 +122,9 @@ export function disguise(input: DisguiseInput, options: { factor: DecimalString 
   };
 }
 
-/** Both ends of a transfer that only its times show → one name. */
+/** Both ends of a transfer that only its times show → one name. Coins that came back need none: their days stay. */
 function transferNames(transactions: readonly Transaction[]): Map<string, string> {
-  const matches = matchTransfers([...transactions], DEFAULT_SETTINGS).filter((m) => m.how === 'auto' && !m.byHash);
+  const matches = matchTransfers([...transactions], DEFAULT_SETTINGS).filter((m) => m.how === 'auto' && !m.byHash && !m.cameBack);
   return new Map(matches.flatMap((m) => [m.withdrawalId, m.depositId].map((id) => [id, `transfer ${m.withdrawalId}`] as const)));
 }
 

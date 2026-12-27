@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MANUAL_ENTRY, type Transaction } from '../../src/model/index.js';
 import { calculate } from '../../src/engine.js';
 import { createFormatter, LANGUAGES, renderExplanation } from '../../src/explain/render.js';
-import { findTransferCandidates } from '../../src/prepare/transfers.js';
+import { findTransferCandidates } from '../../src/prepare/transfer-candidates.js';
 import { EMPTY_PRICE_BOOK } from '../../src/valuation/price-book.js';
 import { prices, tx } from '../helpers.js';
 import { DEFAULT_SETTINGS, isLeftOut, leftOutIds, parseReasonKey, reasonKey, reasonText, type UserOverrides } from '../../src/types.js';

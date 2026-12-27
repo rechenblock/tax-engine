@@ -362,6 +362,12 @@ export const en = {
     (p.lots > 0 && p.oldest && p.newest
       ? ` — ${p.lots} purchase lot${p.lots === 1 ? '' : 's'} bought ${p.oldest === p.newest ? `on ${f.date(p.oldest)}` : `between ${f.date(p.oldest)} and ${f.date(p.newest)}`} moved with their original dates and cost.`
       : '.'),
+  'transfer.cameBack': (p: { amount: AssetAmount; wallet: string; left: LocalDate; back: LocalDate }, f: Formatter) =>
+    `${f.amount(p.amount)} left “${p.wallet}” on ${f.date(p.left)} and came back on ${f.date(p.back)}, with their purchase dates and prices. In between they were not in the wallet: nothing sold there was one of them.`,
+  'transfer.restOutside': (p: { sent: AssetAmount; received: AssetAmount; rest: AssetAmount }, f: Formatter) =>
+    `Of ${f.amount(p.sent)}, ${f.amount(p.received)} arrived: the other ${f.amount(p.rest)} are far more than a network fee and stayed where the coins had gone.`,
+  'transfer.arrivedMore': (p: { received: AssetAmount; more: AssetAmount }, f: Formatter) =>
+    `Of the ${f.amount(p.received)} that arrived, ${f.amount(p.more)} are more than had left: they are no part of the transfer.`,
   'transfer.rule': () => 'Moving coins between your own wallets is not a sale; purchase dates and cost are kept.',
   'transfer.ownAddresses': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `${f.amount(p.amount)} went from one address of “${p.wallet}” to another: the coins stay in the wallet with their purchase dates and prices; only the network fee leaves it.`,
@@ -371,9 +377,9 @@ export const en = {
   'transfer.sameHash': (p: { hash: string }) =>
     `Both records name the same blockchain transaction (${p.hash}): they are the two ends of one transfer, whatever time each of them shows.`,
   'transfer.splitOut': (p: { total: AssetAmount; wallet: string; count: number; part: AssetAmount; to: string }, f: Formatter) =>
-    `One blockchain transaction took ${f.amount(p.total)} from “${p.wallet}” to ${p.count} own deposits at once; ${f.amount(p.part)} of it arrived in “${p.to}”. Each deposit is linked with its part; the largest also carries what the parts leave of the whole (the network fee).`,
+    `${f.amount(p.total)} left “${p.wallet}” and arrived in ${p.count} parts; ${f.amount(p.part)} of it came to “${p.to}”. Each deposit is linked with its part; one of them also carries what the parts leave of the whole (the network fee, for example).`,
   'transfer.splitIn': (p: { total: AssetAmount; wallet: string; count: number; part: AssetAmount; from: string }, f: Formatter) =>
-    `${p.count} own withdrawals paid ${f.amount(p.total)} into “${p.wallet}” in one blockchain transaction; ${f.amount(p.part)} of it came from “${p.from}”. Each withdrawal is linked with its part; the largest also carries what the parts leave of the whole (the network fee).`,
+    `${p.count} own withdrawals arrived in “${p.wallet}” as one deposit of ${f.amount(p.total)}; ${f.amount(p.part)} of it came from “${p.from}”. Each withdrawal is linked with its part; one of them also carries what the parts leave of the whole (the network fee, for example).`,
   'transfer.shortfall': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `${f.amount(p.amount)} of this transfer were not found in “${p.wallet}” — some earlier history is missing.`,
   'transfer.rounding': (p: { sent: AssetAmount; received: AssetAmount; excess: AssetAmount }, f: Formatter) =>
@@ -704,6 +710,11 @@ export const en = {
     `Assumed: both prices are right; ${f.amount(p.out)} were sold for ${f.eur(p.proceeds)}, ${f.amount(p.inn)} cost ${f.eur(p.cost)}.`,
   'issue.assumedReliablePrice': (p: { asset: string; out: AssetAmount; inn: AssetAmount; value: string }, f: Formatter) =>
     `Assumed: the price of ${p.asset} is right, a coin traded in many large markets; ${f.amount(p.out)} were sold for ${f.eur(p.value)}, and ${f.amount(p.inn)} cost the same.`,
+  'issue.cameBack': (p: { sent: AssetAmount; received: AssetAmount; wallet: string; left: LocalDate; back: LocalDate }, f: Formatter) =>
+    `${f.amount(p.sent)} left “${p.wallet}” on ${f.date(p.left)} for a destination that is not in the data. ${f.amount(p.received)} arrived in the same wallet on ${f.date(p.back)} from a source that is not in the data.`,
+  'issue.assumedCameBack': () => 'Assumed: the same coins came back. That is neither a sale nor a purchase; they keep their purchase dates and prices.',
+  'issue.fittingLinks': (p: { left: { amount: AssetAmount; wallet: string; date: LocalDate }[]; arrived: { amount: AssetAmount; wallet: string; date: LocalDate }[] }, f: Formatter) =>
+    `These may belong together: ${p.left.map((m) => `${f.amount(m.amount)} left “${m.wallet}” on ${f.date(m.date)}`).join(', ')}; ${p.arrived.map((m) => `${f.amount(m.amount)} arrived in “${m.wallet}” on ${f.date(m.date)}`).join(', ')}.`,
   'issue.assumedZeroCost': () => 'Assumed: acquired on the day of the sale for 0 €; the whole proceeds are taxable.',
   'issue.assumedNoCurrencyGain': () => 'Assumed: no currency gain on this part.',
   'issue.assumedGift': () => 'Assumed: cost 0 € and the day of arrival as the day of purchase.',
@@ -720,6 +731,10 @@ export const en = {
   'advice.uncertainPrice': () => 'Check which price is right and choose it.',
   'advice.unmatchedDeposit': () => 'If it came from your own wallet, import that wallet; if you bought it elsewhere, link the payment.',
   'advice.unmatchedWithdrawal': () => 'If it went to your own wallet, import it; if you sold, spent or gave it away, change its type.',
+  'advice.restOutside': () => 'If they reached a wallet of yours too, link that deposit to the same withdrawal as well.',
+  'advice.arrivedMore': () => 'If they came from another withdrawal of yours, link it to the same deposit as well.',
+  'advice.cameBack': () => 'If they are the same coins, confirm it. If you sold them outside and these are new ones, undo the link and set the type of the withdrawal.',
+  'advice.fittingLinks': () => 'If they are the same coins, link them: they keep their purchase dates and prices.',
   'advice.giftReceived': () => 'Enter the giver’s purchase date and cost to get the correct holding period.',
   'advice.feeKeptBack': () =>
     'If the platform kept this fee back from the reward, only what arrived counts: leave this transaction out and enter the amount that arrived by hand, without a fee.',
@@ -727,6 +742,7 @@ export const en = {
     ({
       'protocol-surplus': 'You confirmed: this is the yield of the protocol, no deposit is missing.',
       'transfer-loss': 'You confirmed: the difference was the fee of this transfer.',
+      'came-back': 'You confirmed: the same coins came back.',
       'business-question': 'You stated: done now and then, no business.',
       'same-coin-trade': 'You confirmed: the coins were only moved.',
       'unusual-trade-price': 'You confirmed: the two sides are right, although they are worth very different amounts.',
@@ -832,6 +848,12 @@ export const en = {
     `The calculation uses these numbers. If one of them is wrong, a sale price or a purchase price changes by up to ${f.eur(p.difference)}.`,
   'impact.onePriceForBoth': (p: { difference: string }, f: Formatter) =>
     `Both sides count with the same value. If the other price is right, or both are, a sale price or a purchase price changes by up to ${f.eur(p.difference)}.`,
+  'impact.cameBack': (p: { value: string; date: LocalDate }, f: Formatter) =>
+    `If they were other coins, those that arrived count as bought on ${f.date(p.date)} for ${f.eur(p.value)}, and what is sold of them within a year has another gain.`,
+  'impact.linked': (p: { year: number; now: string; then: string }, f: Formatter) =>
+    `Linked, the coins that arrived keep the purchase dates and prices of those that left: what was sold of them in ${p.year} adds ${f.eur(p.then)} to the taxable result instead of ${f.eur(p.now)}.`,
+  'impact.linkedArrival': () => 'Linked with what arrived, they were never sold; the question about the arrival says what that changes.',
+  'impact.linkedNotSold': () => 'None of what arrived counts as sold within a year so far. Linked, the coins keep their purchase dates and prices, and the oldest in the wallet are sold first.',
   'impact.unknownValue': () => 'The value is not known, so its effect on the tax cannot be computed; it counts as 0 € until you enter it.',
   'impact.priceDoubt': (p: { value: string; checkValue: string }, f: Formatter) =>
     `At the other exchange’s price the value would be ${f.eur(p.checkValue)} instead of ${f.eur(p.value)}.`,

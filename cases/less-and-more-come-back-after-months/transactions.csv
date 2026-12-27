@@ -1,0 +1,10 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2022-08-31 09:00,Wallet,non-taxable-in,8500,EUR,,,bank
+2022-09-01 12:00,Wallet,buy,10000,ADA,4500,EUR,ada-buy
+2022-10-03 12:00,Wallet,buy,3,ETH,4000,EUR,eth-buy
+2024-01-15 12:00,Wallet,withdrawal,,,10000,ADA,ada-out
+2024-02-05 12:00,Wallet,withdrawal,,,3,ETH,eth-out
+2024-04-10 12:00,Wallet,deposit,6000,ADA,,,ada-back
+2024-05-06 12:00,Wallet,deposit,3.3,ETH,,,eth-back
+2024-08-01 12:00,Wallet,sell,2400,EUR,6000,ADA,ada-sell
+2024-08-01 12:01,Wallet,sell,9900,EUR,3.3,ETH,eth-sell

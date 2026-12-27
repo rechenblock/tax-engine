@@ -104,6 +104,22 @@ describe('the engine and the reference calculation agree to the cent', () => {
     expect(SEEDS.flatMap((seed) => compare(`seed ${seed}`, history(seed, { wide: true }))).slice(0, 10)).toEqual([]);
   });
 
+  it('on coins that leave a wallet and come back to it, with purchases and sales there in between', () => {
+    // left out: a history where a movement of another wallet happens to fit one of them as well, which the engine asks about instead
+    const paired = (h: Transaction[]) => !run(h).issues.some((i) => i.code === 'unmatched-withdrawal');
+    const histories = SEEDS.map((seed) => history(seed, { returns: true, wide: seed % 2 === 0 })).filter(paired);
+    expect(histories.length).toBeGreaterThan(50);
+    const away = histories.map((h) => run(h)).flatMap((r) => r.transfers.filter((m) => m.cameBack).map((m) => ({ r, m })));
+    expect(away.length).toBeGreaterThan(500);
+    const time = new Map(histories.flat().map((t) => [t.id, t]));
+    const meanwhile = away.filter(({ r, m }) => {
+      const [w, d] = [time.get(m.withdrawalId)!, time.get(m.depositId)!];
+      return r.disposals.some((x) => x.wallet === w.wallet && x.asset === m.asset && x.txId !== w.id && x.timestamp > w.timestamp && x.timestamp < d.timestamp);
+    });
+    expect(meanwhile.length).toBeGreaterThan(50);
+    expect(histories.flatMap((h) => compare(h[0]!.id, h)).slice(0, 10)).toEqual([]);
+  });
+
   it('the histories of positions hold what they are made for', () => {
     const results = SEEDS.map((seed) => run(positions(seed)));
     const count = (f: (r: EngineResult) => number) => results.reduce((a, r) => a + f(r), 0);

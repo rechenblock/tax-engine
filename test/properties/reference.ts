@@ -289,6 +289,27 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
     payFee(out, out.fee);
   };
 
+  /** Away for a while and back in the same wallet: the oldest coins leave now, what they lose on the way is paid now, and they come back later. */
+  const leave = (out: Transaction, back: Transaction) => {
+    const coin = out.outgoing!.asset;
+    const sent = new Decimal(out.outgoing!.amount);
+    const received = new Decimal(back.incoming!.amount);
+    // one pool of all wallets does not notice
+    const lots = settings.costBasisScope === 'universal' ? [] : take(out.wallet, coin, Decimal.min(sent, received));
+    underway.set(back.id, { lots, more: Decimal.max(received.minus(sent), NONE) });
+    if (sent.greaterThan(received)) payFee(out, { asset: coin, amount: sent.minus(received).toFixed() });
+    payFee(out, out.fee);
+  };
+  const underway = new Map<string, { lots: Lot[]; more: Decimal }>();
+  const arrive = (back: Transaction) => {
+    const came = underway.get(back.id);
+    if (!came) return;
+    const coin = back.incoming!.asset;
+    for (const lot of came.lots) put(back.wallet, coin, lot);
+    const last = came.lots[came.lots.length - 1] ?? queueOf(back.wallet, coin)[0];
+    if (last && came.more.greaterThan(0)) put(back.wallet, coin, { ...last, amount: came.more, cost: NONE });
+  };
+
   /** Coins that count as bought when they came, for what they were worth. */
   const receive = (tx: Transaction, side: AssetAmount, eur: Decimal, income: boolean) => {
     if (income) count(tx.timestamp, 'income', eur);
@@ -508,8 +529,9 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
     const out = outgoing && new Decimal(outgoing.amount);
     switch (t.label) {
       case 'non-taxable-in': // euros from the bank
-      case 'deposit': // came with its withdrawal, the entry before
         return;
+      case 'deposit': // came with its withdrawal, the entry before, or was away for longer
+        return arrive(t);
       case 'trade':
         return trade(t);
       case 'margin-trade':
@@ -523,8 +545,13 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
         else p.last.eur = p.last.eur.minus(eur);
         return;
       }
-      case 'withdrawal':
-        return move(t, transactions[i + 1]!);
+      case 'withdrawal': {
+        const comes = (d?: Transaction) => d?.label === 'deposit' && d.incoming!.asset === outgoing!.asset;
+        const next = transactions[i + 1];
+        if (comes(next) && next!.wallet !== t.wallet) return move(t, next!);
+        // the first of this coin to come back into the wallet, and not from another one
+        return leave(t, transactions.find((d, j) => j > i && comes(d) && d.wallet === t.wallet && (transactions[j - 1]!.label !== 'withdrawal' || transactions[j - 1]!.wallet === t.wallet || transactions[j - 1]!.outgoing!.asset !== outgoing!.asset))!);
+      }
       case 'staking':
       case 'interest':
       case 'mining':

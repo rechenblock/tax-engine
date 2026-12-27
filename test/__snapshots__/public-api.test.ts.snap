@@ -13,6 +13,7 @@ exports[`the public names > @rechenblock/tax-engine 1`] = `
   "HOLDING_PERIOD_YEARS",
   "IMPACT_ORDER",
   "LANGUAGES",
+  "LATE_WINDOW_MS",
   "MANUAL_PRICE_METHOD",
   "PRICE_METHODS_DE",
   "PRICE_TOLERANCE",

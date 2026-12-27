@@ -7,7 +7,8 @@ import type { CostBasisScope, EngineResult, EngineSettings, PricePoint } from '.
 /*
  * Test-only: random histories (seeded, so that a failure repeats with its seed) of purchases, sales, swaps, transfers
  * between own wallets (with network fees, fees of their own and amounts rounded differently at the two ends), staking
- * rewards and sales of more than was held. The deposit of a transfer always follows its withdrawal in the list.
+ * rewards and sales of more than was held. The deposit of a transfer always follows its withdrawal in the list; coins that
+ * leave a wallet and come back to it (`returns`) are on their way for days, with other steps in between.
  */
 
 const MINUTE = 60_000;
@@ -67,6 +68,8 @@ export interface Variant {
    * purchase, on the last day of the holding period or the day after; the histories start in 2020 … 2023.
    */
   wide?: boolean;
+  /** Coins that leave a wallet and come back to it within a week, less a fee or rounded differently; no two of one coin at a time. */
+  returns?: boolean;
 }
 
 export function history(seed: number, variant: Variant = {}): Transaction[] {
@@ -77,7 +80,19 @@ export function history(seed: number, variant: Variant = {}): Transaction[] {
   const holding = (wallet: string, coin: string) => held.get(`${wallet}|${coin}`) ?? ZERO;
   const change = (wallet: string, coin: string, by: Decimal) => held.set(`${wallet}|${coin}`, holding(wallet, coin).plus(by));
   const txs: Transaction[] = [];
+  /** Coins on their way back, by coin. */
+  const underway = new Map<string, { at: number; wallet: string; amount: Decimal }>();
+  const comeBack = (until: number) => {
+    for (const [coin, back] of [...underway].sort((a, b) => a[1].at - b[1].at)) {
+      if (back.at >= until) continue;
+      underway.delete(coin);
+      add(back.at, back.wallet, 'deposit', { in: [back.amount, coin] });
+      change(back.wallet, coin, back.amount);
+    }
+  };
   const add = (at: number, wallet: string, label: TxLabel, sides: { out?: [Decimal, string]; in?: [Decimal, string]; fee?: [Decimal, string] }) => {
+    // in order of time; the two rows of a transfer stay together
+    if (label !== 'deposit') comeBack(at);
     const n = txs.length + 1;
     const side = ([amount, asset]: [Decimal, string]) => ({ amount: amount.times(k).toFixed(), asset });
     txs.push({
@@ -176,6 +191,20 @@ export function history(seed: number, variant: Variant = {}): Transaction[] {
     return fee.greaterThan(0) && (coin !== FEE_COIN || holding(wallet, coin).greaterThan(fee)) ? [fee, coin] : undefined;
   };
 
+  const goAway = () => {
+    const choice = holders(WALLETS).filter(([, coin]) => !underway.has(coin));
+    if (choice.length === 0) return;
+    const [from, coin] = pick(choice);
+    // some of them stay, to be sold meanwhile
+    const amount = holding(from, coin).times(0.2 + 0.5 * rnd()).toDecimalPlaces(8, Decimal.ROUND_DOWN);
+    if (!amount.greaterThan(0)) return;
+    const kind = rnd();
+    const received = kind < 0.4 ? amount.minus(amount.times('0.0005').toDecimalPlaces(8)) : kind < 0.6 ? amount.plus('0.000000001234') : amount;
+    add(at, from, 'withdrawal', { out: [amount, coin] });
+    change(from, coin, amount.negated());
+    underway.set(coin, { at: at + 3 * HOUR + Math.floor(rnd() * 6.8 * DAY), wallet: from, amount: received });
+  };
+
   let firstBuy = true;
   let roundTrip = false;
   const steps = 120 + Math.floor(rnd() * 80);
@@ -194,6 +223,10 @@ export function history(seed: number, variant: Variant = {}): Transaction[] {
       }
     }
     at += gap;
+    if (variant.returns && rnd() < 0.2) {
+      goAway();
+      continue;
+    }
     if (variant.wide) {
       if (sellSavings()) continue;
       if (rnd() < 0.5) at = nearMidnight(at, rnd);
@@ -263,6 +296,7 @@ export function history(seed: number, variant: Variant = {}): Transaction[] {
       held.set(`${wallet}|${coin}`, ZERO);
     }
   }
+  comeBack(Infinity);
   return txs;
 }
 

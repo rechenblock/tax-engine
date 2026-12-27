@@ -1,0 +1,67 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Of one coin less comes back after months, of another more",
+  "about": "10,000 ADA and 3 ETH go to a platform that is not in the data. Three months later 6,000 ADA and 3.3 ETH are back, and the user links them. The ADA that came back keep their date and cost: 2,400 − 2,700 = −300 €, after more than a year without effect. The other 4,000 ADA are no fee and no sale, they are still outside, and the calculation asks about them. 3 ETH keep theirs too: 9,000 − 4,000 = 5,000 €, tax-free. The 0.3 ETH on top never left the wallet, so they count as bought on arrival, 0.3 × 2,900 = 870 €, until the user says what they were, and bring 900 − 870 = 30 €.",
+  "rules": [
+    "DE.TRANSFER",
+    "DE.UNKNOWN_DEPOSIT"
+  ],
+  "prices": {
+    "ETH": {
+      "2024-05-06": "2900"
+    },
+    "ADA": {
+      "2024-01-15": "0.50"
+    }
+  },
+  "overrides": {
+    "manualTransferLinks": [
+      {
+        "withdrawalId": "ada-out",
+        "depositId": "ada-back"
+      },
+      {
+        "withdrawalId": "eth-out",
+        "depositId": "eth-back"
+      }
+    ]
+  },
+  "expect": {
+    "years": {
+      "2024": {
+        "privateSalesEur": "30",
+        "privateSalesTaxableEur": "0",
+        "taxFreeGainEur": "4700"
+      }
+    },
+    "sales": {
+      "ada-sell": {
+        "gainEur": "-300",
+        "taxableGainEur": "0"
+      },
+      "eth-sell": {
+        "gainEur": "5030",
+        "taxableGainEur": "30",
+        "lots": [
+          {
+            "amount": "3",
+            "acquired": "2022-10-03"
+          },
+          {
+            "amount": "0.3",
+            "acquired": "2024-05-06"
+          }
+        ]
+      }
+    },
+    "balances": {
+      "Wallet": {
+        "EUR": "12300"
+      }
+    },
+    "issues": [
+      "unmatched-deposit",
+      "unmatched-withdrawal"
+    ]
+  }
+}

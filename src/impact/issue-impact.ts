@@ -15,7 +15,9 @@ import type {
   IssueImpact,
   IssueImpactLevel,
   IncomeRecord,
+  LotHistory,
   LotMatch,
+  LotMovement,
   LotOrigin,
   NeutralEvent,
   PriceBook,
@@ -62,6 +64,8 @@ export interface ImpactContext {
   prices: PriceBook;
   overrides: UserOverrides;
   balanceChecks: BalanceCheck[];
+  /** Every lot there was, to see which coins came with a transaction and moved on since. */
+  lots: readonly LotHistory[];
 }
 
 /** Strength of a level, for "the strongest effect" and sorting. */
@@ -156,6 +160,29 @@ function gainsOf(lost: readonly PartChange[]): Map<number, Decimal> {
 
 const sum = (amounts: Iterable<Decimal>): Decimal => [...amounts].reduce((s, a) => s.plus(a), ZERO);
 
+/** Units of a lot. */
+interface Units {
+  lot: LotMovement;
+  amount: Decimal;
+}
+
+/** What a year's result gets from some sales now, and with another answer. */
+type Moved = Map<number, { now: Decimal; then: Decimal }>;
+
+/** Takes units off the front of a queue, as many as there are. */
+function takeUnits(queue: Units[], amount: Decimal): Units[] {
+  const taken: Units[] = [];
+  for (let open = amount; open.greaterThan(0) && queue.length > 0; ) {
+    const first = queue[0]!;
+    const part = Decimal.min(open, first.amount);
+    taken.push({ lot: first.lot, amount: part });
+    open = open.minus(part);
+    first.amount = first.amount.minus(part);
+    if (first.amount.isZero()) queue.shift();
+  }
+  return taken;
+}
+
 class IssueRating {
   private readonly about: ExplanationStep[] = [];
   /** What the other answer would change in the result. */
@@ -214,6 +241,8 @@ class IssueRating {
         return this.delistingTrade();
       case 'ambiguous-transfer':
         return this.ambiguousTransfer();
+      case 'came-back':
+        return this.cameBack();
       case 'unusual-trade-price': {
         // which number is wrong is not known: what is at stake is the gap between the two sides
         const difference = new Decimal(i.amount ?? 0);
@@ -386,7 +415,8 @@ class IssueRating {
       this.about.push(step('fact', 'impact.unknownValue', {}));
       return { level: 'unknown' as const };
     }
-    if (this.purchased.has(txId)) {
+    const resold = this.issue.links !== undefined && this.linked(this.issue.links);
+    if (!resold && this.purchased.has(txId)) {
       // The cross-wallet trade entry covers it: linking uses the price paid instead of the market value.
       this.about.push(step('fact', 'impact.purchasedElsewhere', { value: value.toString() }));
       return { level: 'none' as const, amount: value };
@@ -396,9 +426,86 @@ class IssueRating {
       this.about.push(step('fact', 'impact.possibleIncome', { value: value.toString(), year }));
       this.added(year, 'other-income', value);
     }
-    const lost = this.soldLots(txId, 'deposit-unknown');
+    // the link says what becomes of the coins sold; without one only that their gain rests on an assumption
+    const lost = resold ? [] : this.soldLots(txId, 'deposit-unknown');
     for (const [year, gain] of gainsOf(lost)) this.about.push(step('fact', 'impact.depositSold', { gain: gain.toString(), year }));
     this.changes.push(...lost);
+    return { level: 'none' as const, amount: value };
+  }
+
+  /**
+   * The coins that arrived, linked with those that left: each unit sold as one bought at the market on arrival gets the date
+   * and the price of the unit that had left instead, the oldest first. Later sales of the wallet's other coins may take
+   * other units then; only a calculation with the link says that to the cent. False if nothing changes.
+   */
+  private linked(links: NonNullable<Issue['links']>): boolean {
+    const movedOf = (txId: string) => this.ctx.neutral.find((n) => n.kind === 'unmatched-withdrawal' && n.txIds.includes(txId))?.lots ?? [];
+    const left = [...new Set(links.map((l) => l.withdrawalId))].flatMap(movedOf).map((lot) => ({ lot, amount: new Decimal(lot.amount) }));
+    const years: Moved = new Map();
+    for (const id of new Set(links.map((l) => l.depositId))) {
+      const own = takeUnits(left, new Decimal(this.ctx.transactions.get(id)?.incoming?.amount ?? 0));
+      if (id !== this.issue.txIds[0]) continue;
+      for (const d of this.ctx.disposals) {
+        for (const m of d.matches) if (m.originTxId === id && m.origin === 'deposit-unknown') this.resold(d, m, takeUnits(own, new Decimal(m.amount)), years);
+      }
+    }
+    for (const [year, { now, then }] of years) if (!now.equals(then)) this.about.push(step('fact', 'impact.linked', { year, now: now.toString(), then: then.toString() }));
+    if (this.changes.length > 0) return true;
+    this.about.push(step('fact', 'impact.linkedNotSold', {}));
+    return false;
+  }
+
+  /** Units of a sale counted with other purchases: what they add to each part of the result then, instead of now. */
+  private resold(d: Disposal, m: LotMatch, sold: readonly Units[], years: Moved = new Map()): void {
+    if (d.outsideLiability) return;
+    const units = new Decimal(m.amount);
+    const proceeds = new Decimal(m.proceedsEur).minus(m.feesEur);
+    const covered = sum(sold.map((s) => s.amount));
+    const then = new Map<TaxPot, Decimal>();
+    const add = (pot: TaxPot | undefined, gain: Decimal) => pot && then.set(pot, (then.get(pot) ?? ZERO).plus(gain));
+    // what nothing that left covers stays as it is
+    add(potOf(m), new Decimal(m.gainEur).times(units.minus(covered)).dividedBy(units));
+    for (const { lot, amount } of sold) {
+      const holding = this.ctx.jurisdiction.assessHolding({ acquiredDate: lot.acquiredDate, origin: lot.origin, asset: d.asset }, d.date, this.ctx.settings);
+      const cost = new Decimal(lot.costEur).times(amount).dividedBy(lot.amount);
+      add(holding.regime === 'capital' ? 'capital-income' : holding.taxable ? 'private-sales' : undefined, proceeds.times(amount).dividedBy(units).minus(cost));
+    }
+    const pot = potOf(m);
+    for (const p of new Set([...(pot ? [pot] : []), ...then.keys()])) {
+      const now = p === pot ? new Decimal(m.gainEur) : ZERO;
+      const change = (then.get(p) ?? ZERO).minus(now);
+      const year = years.get(d.taxYear) ?? { now: ZERO, then: ZERO };
+      years.set(d.taxYear, { now: year.now.plus(now), then: year.then.plus(now).plus(change) });
+      if (!change.isZero()) this.changes.push({ year: d.taxYear, pot: p, part: p === pot ? m : `${this.issue.id}|${d.id}|${m.lotId}`, now, change });
+    }
+  }
+
+  /** Counted as the same coins. Were they others, what arrived would have been bought at the market that day. */
+  private cameBack() {
+    const [, depositId] = this.issue.txIds as [string, string];
+    const arrived = this.ctx.transactions.get(depositId);
+    const value = arrived?.incoming && this.knownValue(depositId, undefined, arrived.incoming, arrived.timestamp);
+    if (!arrived?.incoming || value === undefined) {
+      this.about.push(step('fact', 'impact.unknownValue', {}));
+      return { level: 'unknown' as const };
+    }
+    const date = berlinDateOf(arrived.timestamp);
+    this.about.push(step('fact', 'impact.cameBack', { value: value.toString(), date }));
+    const lots = new Map(this.ctx.lots.map((l) => [l.id, l]));
+    const cameWith = (lotId: string): boolean => {
+      for (let lot = lots.get(lotId); lot; lot = lot.movedFrom ? lots.get(lot.movedFrom) : undefined) if (lot.sinceTxId === depositId && lot.movedFrom) return true;
+      return false;
+    };
+    const received = new Decimal(arrived.incoming.amount);
+    for (const d of this.ctx.disposals) {
+      if (d.asset !== arrived.incoming.asset) continue;
+      for (const m of d.matches) {
+        if (!cameWith(m.lotId)) continue;
+        const amount = new Decimal(m.amount);
+        const bought: LotMovement = { lotId: m.lotId, amount: m.amount, costEur: value.times(amount).dividedBy(received).toString(), acquiredIn: d.wallet, acquiredAt: arrived.timestamp, acquiredDate: date, origin: 'deposit-unknown' };
+        this.resold(d, m, [{ lot: bought, amount }]);
+      }
+    }
     return { level: 'none' as const, amount: value };
   }
 
@@ -525,6 +632,7 @@ class IssueRating {
       this.about.push(step('fact', 'impact.unknownValue', {}));
       return { level: 'unknown' as const };
     }
+    if (i.links) this.about.push(step('fact', 'impact.linkedArrival', {}));
     if ((event.lots ?? []).length === 0) {
       // The wallet held none of these coins according to the data: there is no purchase to compute a gain from.
       this.about.push(step('fact', 'impact.withdrawalWithoutHoldings', {}));

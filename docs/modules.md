@@ -12,18 +12,26 @@ amounts none can have (`amounts.ts`). It remembers what it changed and puts it b
 **`transfers.ts`** finds transfers between a person's own wallets:
 
 - The same blockchain transaction hash first, whatever the clocks say; then time window and received ratio, nearest first, never two
-  different hashes. Links by hand win, rejected pairs are skipped. Deposits are kept by coin and time, so the work grows with
+  different hashes. Links by hand win, rejected pairs are skipped. Last, coins
+  that left a wallet and came back to it within `CANDIDATE_WINDOW_MS` (`cameBack`), if no other wallet fits. Deposits are kept by coin and time, so the work grows with
   the number of transfers and not with its square.
 - What arrived may be less than what left (a network fee, down to `transferMinReceivedRatio`), or more by less than
   `ROUNDING_EXCESS` (0.00000001: exchanges show eight decimals, a blockchain up to eighteen). The engine moves what left and lets the
   excess join the last lot that arrived (`LotBook.grow`, no cost), so that lots and balances agree at both ends.
 - One transaction with one end on one side and several on the other (a withdrawal paying two own wallets) is linked as a whole when
-  the several together fit the one (`splitByHash`): a pair per end; the largest also carries the network fee.
+  the several together fit the one (`splitByHash`): a pair per end; the largest also carries the network fee. Links by hand that share
+  one end are such a set too (`linkedByHand`), whatever their amounts: the last in time carries what is missing or on top.
+- A pair whose coins are away for a while (`isAway`: linked by hand, or back in the same wallet) is two events, a departure and an arrival;
+  between them the coins are in no wallet.
 - Coins that arrive in a wallet shortly after it sold them are named in the issue (`issue.arrivedLater`), because two records' clocks
   may differ. What was recorded at different times is never put into another order by itself.
 - `findAmbiguousTransfers`: when another deposit of almost the same amount in a third wallet fits an automatic link just as well, the
-  engine asks instead of guessing. `findTransferCandidates` proposes partners for linking by hand.
+  engine asks instead of guessing.
 - Pairs are listed by the time of the withdrawal, ties by id: the order of the input decides nothing.
+
+**`transfer-candidates.ts`** says what may belong together although nothing links it: `suggestTransferLinks` puts the movements without
+a counterpart into sets that fit (`Issue.links`), each movement in one, the closest kind of fit first (`TransferFit`); `findTransferCandidates`
+lists the counterparts of one movement for linking by hand. Neither changes the calculation.
 
 **`events.ts`** builds the ordered events (a transaction, a transfer, a trade linked from two rows) and suggests what may belong
 together: money leaving one wallet while coins arrive in another, and the two halves of a delisting (`Transaction.delisting`).

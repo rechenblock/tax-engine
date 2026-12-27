@@ -1,5 +1,5 @@
-import { chainHashOf, dec, isFiat, ZERO, type AssetAmount, type Decimal, type DecimalString, type Transaction, type TxLabel, type WalletId, pushTo } from '../model/index.js';
-import { leftOutIds, type EngineSettings, type TransferMatch, type TransferSplit, type UserOverrides } from '../types.js';
+import { chainHashOf, dec, isFiat, min, ZERO, type Decimal, type Transaction, pushTo } from '../model/index.js';
+import type { EngineSettings, TransferMatch, TransferSplit } from '../types.js';
 import { chainOf } from './chains.js';
 
 /** A withdrawal → deposit pair, as stored in `UserOverrides`. */
@@ -8,7 +8,7 @@ export interface TransferLink {
   depositId: string;
 }
 
-const linkKey = (withdrawalId: string, depositId: string) => `${withdrawalId}→${depositId}`;
+export const linkKey = (withdrawalId: string, depositId: string) => `${withdrawalId}→${depositId}`;
 
 /**
  * Both were read from blockchains, and not from the same one: a bridge (ETH from Ethereum to Base, 1:1 the same coin).
@@ -42,12 +42,12 @@ export function roundingExcess(sent: Decimal, received: Decimal): Decimal {
  * the same blockchain transaction (`sameTransaction`): then they are two of its addresses (several addresses read as
  * one wallet), and the coins stay in it — or when the coins went from one of its blockchains to another (a bridge).
  */
-function fits(w: Transaction, d: Transaction, minRatio: number, sameTransaction = false): boolean {
+export function fits(w: Transaction, d: Transaction, minRatio: number, sameTransaction = false): boolean {
   if ((d.wallet === w.wallet && !sameTransaction && !acrossChains(w, d)) || d.incoming!.asset !== w.outgoing!.asset) return false;
   return amountsFit(dec(w.outgoing!.amount), dec(d.incoming!.amount), minRatio);
 }
 
-const MINUTE_MS = 60_000;
+export const MINUTE_MS = 60_000;
 
 /**
  * Time from sending to arrival. A file that gives times to the minute only (10:05:00 for 10:05:40) can show an
@@ -62,28 +62,41 @@ function gapOf(w: Transaction, d: Transaction): number {
  * Both name a transaction of the same blockchain, and not the same one: they cannot be the two ends of one transfer. A
  * bridge has a transaction on each of its two chains.
  */
-const differentHashes = (w: Transaction, d: Transaction) => {
+export const differentHashes = (w: Transaction, d: Transaction): boolean => {
   const [a, b] = [chainHashOf(w.externalId), chainHashOf(d.externalId)];
   return a !== undefined && b !== undefined && a !== b && !acrossChains(w, d);
 };
 
 /** Both name the same blockchain transaction. */
-const sameHash = (w: Transaction, d: Transaction) => {
+export const sameHash = (w: Transaction, d: Transaction): boolean => {
   const a = chainHashOf(w.externalId);
   return a !== undefined && a === chainHashOf(d.externalId);
 };
 
-/** Wider than automatic matching by time: the user sees the gap and decides — and an equal hash needs no clock. */
+/**
+ * Wider than automatic matching by time between two wallets: the user sees the gap and decides — and an equal hash needs no
+ * clock. Within it coins that left a wallet and came back to it count as the same by themselves.
+ */
 export const CANDIDATE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
-const isCryptoWithdrawal = (t: Transaction) => t.label === 'withdrawal' && !!t.outgoing && !isFiat(t.outgoing.asset);
-const isCryptoDeposit = (t: Transaction) => t.label === 'deposit' && !!t.incoming && !isFiat(t.incoming.asset);
+/** From one wallet back into it, not between two of its addresses and not to another of its blockchains. */
+const cameBack = (w: Transaction, d: Transaction): boolean => w.wallet === d.wallet && !sameHash(w, d) && !acrossChains(w, d);
+
+/**
+ * The coins of a pair are in neither wallet between its two records: they leave with the one and arrive with the other. So
+ * for coins that came back, and for links by hand, which may lie months apart. A pair found by its hash, or by time within
+ * two hours, is one moment: there the clocks of two records say less than the pair itself.
+ */
+export const isAway = (m: TransferMatch, w: Transaction, d: Transaction): boolean => (m.how === 'manual' || m.cameBack === true) && d.timestamp > w.timestamp;
+
+export const isCryptoWithdrawal = (t: Transaction): boolean => t.label === 'withdrawal' && !!t.outgoing && !isFiat(t.outgoing.asset);
+export const isCryptoDeposit = (t: Transaction): boolean => t.label === 'deposit' && !!t.incoming && !isFiat(t.incoming.asset);
 
 /**
  * Deposits by coin and in order of time, so that the few which can have come from a withdrawal are found without looking
  * at all of them: comparing every withdrawal with every deposit took minutes of work for hundreds of thousands.
  */
-class DepositsByTime {
+export class DepositsByTime {
   private readonly byAsset = new Map<string, { d: Transaction; position: number }[]>();
 
   constructor(deposits: readonly Transaction[]) {
@@ -128,7 +141,12 @@ class DepositsByTime {
  *  - the user did not reject this pair (`rejectedLinks`),
  *  - they do not name two different blockchain transactions.
  * When several candidates fit, the pair with the smallest time gap wins
- * (then the smallest amount difference, then the ids: the order of the input never decides). Manual links always win; one between two different coins is none.
+ * (then the smallest amount difference, then the ids: the order of the input never decides).
+ *
+ * Last, coins that left a wallet and came **back to it** within `CANDIDATE_WINDOW_MS` are linked under the same conditions, unless a
+ * movement of another own wallet in that time fits one of the two as well: then nobody but the user knows.
+ *
+ * Links by hand always win ({@link linkedByHand}); one between two different coins is none.
  * The pairs are listed in order of the withdrawal's time.
  *
  * Linked transfers are tax-neutral: lots move with their original purchase
@@ -145,21 +163,9 @@ export function matchTransfers(
   const used = new Set<string>();
   const rejected = new Set(rejectedLinks.map((l) => linkKey(l.withdrawalId, l.depositId)));
 
-  for (const link of manualLinks) {
-    const w = byId.get(link.withdrawalId);
-    const d = byId.get(link.depositId);
-    if (!w?.outgoing || !d?.incoming || used.has(w.id) || used.has(d.id)) continue;
-    if (w.outgoing.asset !== d.incoming.asset) continue; // no transfer: both ends are asked about
-    used.add(w.id);
-    used.add(d.id);
-    matches.push({
-      withdrawalId: w.id,
-      depositId: d.id,
-      asset: w.outgoing.asset,
-      sent: w.outgoing.amount,
-      received: d.incoming.amount,
-      how: 'manual',
-    });
+  for (const m of linkedByHand(manualLinks, byId, settings.transferMinReceivedRatio)) {
+    used.add(m.withdrawalId).add(m.depositId);
+    matches.push(m);
   }
 
   const withdrawals = transactions.filter((t) => isCryptoWithdrawal(t) && !used.has(t.id));
@@ -168,7 +174,7 @@ export function matchTransfers(
   type Candidate = { w: Transaction; d: Transaction; gap: number; diff: number };
   const byIds = (a: Candidate, b: Candidate) => a.w.id.localeCompare(b.w.id) || a.d.id.localeCompare(b.d.id);
   const diffOf = (w: Transaction, d: Transaction) => dec(w.outgoing!.amount).minus(d.incoming!.amount).toNumber();
-  const take = (candidates: Candidate[], byHash: boolean) => {
+  const take = (candidates: Candidate[], how: Pick<TransferMatch, 'byHash' | 'cameBack'> = {}) => {
     for (const c of candidates) {
       if (used.has(c.w.id) || used.has(c.d.id)) continue;
       used.add(c.w.id);
@@ -180,7 +186,7 @@ export function matchTransfers(
         sent: c.w.outgoing!.amount,
         received: c.d.incoming!.amount,
         how: 'auto',
-        ...(byHash ? { byHash: true as const } : {}),
+        ...how,
       });
     }
   };
@@ -207,7 +213,7 @@ export function matchTransfers(
       byHash.push({ w, d, gap, diff: diffOf(w, d) });
     }
   }
-  take(byHash.sort((a, b) => a.diff - b.diff || a.gap - b.gap || byIds(a, b)), true);
+  take(byHash.sort((a, b) => a.diff - b.diff || a.gap - b.gap || byIds(a, b)), { byHash: true });
 
   // 3. Time and amount.
   const candidates: Candidate[] = [];
@@ -219,7 +225,22 @@ export function matchTransfers(
       candidates.push({ w, d, gap, diff: diffOf(w, d) });
     }
   }
-  take(candidates.sort((a, b) => a.gap - b.gap || a.diff - b.diff || byIds(a, b)), false);
+  const nearest = (a: Candidate, b: Candidate) => a.gap - b.gap || a.diff - b.diff || byIds(a, b);
+  take(candidates.sort(nearest));
+
+  // 4. Back to the wallet they left.
+  const left = withdrawals.filter((w) => !used.has(w.id));
+  const arrivals = new DepositsByTime(deposits.filter((d) => !used.has(d.id)));
+  const returns: Candidate[] = [];
+  const elsewhere = new Set<string>();
+  for (const w of left) {
+    for (const { d, gap } of arrivals.after(w, CANDIDATE_WINDOW_MS)) {
+      if (rejected.has(linkKey(w.id, d.id)) || differentHashes(w, d) || !amountsFit(dec(w.outgoing!.amount), dec(d.incoming!.amount), settings.transferMinReceivedRatio)) continue;
+      if (w.wallet !== d.wallet) elsewhere.add(w.id).add(d.id);
+      else if (cameBack(w, d)) returns.push({ w, d, gap, diff: diffOf(w, d) });
+    }
+  }
+  take(returns.filter((c) => !elsewhere.has(c.w.id) && !elsewhere.has(c.d.id)).sort(nearest), { cameBack: true });
 
   const time = (id: string) => byId.get(id)!.timestamp;
   return matches.sort(
@@ -229,6 +250,71 @@ export function matchTransfers(
       (a.split?.part ?? 0) - (b.split?.part ?? 0) ||
       a.depositId.localeCompare(b.depositId),
   );
+}
+
+/**
+ * The links the user made, as far as they are transfers. Several may share one end: a withdrawal that arrived in parts, or
+ * several withdrawals that arrived as one. Such a set is one movement on one side and several on the other; a link that
+ * would join two sets, or one between two different coins, is none, and its ends are asked about.
+ */
+function linkedByHand(links: readonly TransferLink[], byId: ReadonlyMap<string, Transaction>, minRatio: number): TransferMatch[] {
+  const partners = new Map<string, Transaction[]>();
+  const partnersOf = (t: Transaction) => partners.get(t.id) ?? [];
+  const alone = (t: Transaction) => partnersOf(t).every((p) => partnersOf(p).length === 1);
+  const sent: Transaction[] = [];
+  for (const link of links) {
+    const [w, d] = [byId.get(link.withdrawalId), byId.get(link.depositId)];
+    if (!w?.outgoing || !d?.incoming || w.outgoing.asset !== d.incoming.asset) continue;
+    if (partnersOf(w).length > 0 && (partnersOf(d).length > 0 || !alone(w))) continue;
+    if (partnersOf(d).length > 0 && !alone(d)) continue;
+    if (partnersOf(w).length === 0) sent.push(w);
+    pushTo(partners, w.id, d);
+    pushTo(partners, d.id, w);
+  }
+  const done = new Set<string>();
+  return sent.flatMap((w) => {
+    const first = partnersOf(w)[0]!;
+    const together = partnersOf(first).length > 1;
+    if (together && done.has(first.id)) return [];
+    done.add(first.id);
+    const [one, many] = together ? [first, partnersOf(first)] : [w, partnersOf(w)];
+    // the coins that came first are those that left first
+    const ends = [...many].sort((a, b) => a.timestamp - b.timestamp || a.id.localeCompare(b.id));
+    return divide(together ? 'deposit' : 'withdrawal', one, ends).map((m, i, all) => {
+      const total = (side: 'sent' | 'received') => all.reduce((s, x) => s.plus(x[side]), ZERO);
+      // far less arrived than a transfer takes as its fee: the rest is still where the coins went
+      const rest = i === all.length - 1 && total('received').lessThan(total('sent').times(minRatio));
+      const back = cameBack(byId.get(m.withdrawalId)!, byId.get(m.depositId)!);
+      return { ...m, how: 'manual' as const, ...(back ? { cameBack: true as const } : {}), ...(rest ? { restOutside: true as const } : {}) };
+    });
+  });
+}
+
+/**
+ * The pairs of one movement and the several on its other side (or the only one). Every pair but the last moves what its
+ * own movement shows, as long as the shared one has that much; the last takes the rest of the shared amount. What finds
+ * nothing left is in no pair.
+ */
+function divide(shared: TransferSplit['shared'], one: Transaction, many: readonly Transaction[]): Omit<TransferMatch, 'how'>[] {
+  const amountOf = (t: Transaction) => dec((t === one) === (shared === 'withdrawal') ? t.outgoing!.amount : t.incoming!.amount);
+  const total = amountOf(one);
+  const parts: { other: Transaction; amount: Decimal; part: Decimal }[] = [];
+  let left = total;
+  for (const [i, other] of many.entries()) {
+    if (!left.greaterThan(0)) break;
+    const amount = amountOf(other);
+    const part = i === many.length - 1 ? left : min(amount, left);
+    parts.push({ other, amount, part });
+    left = left.minus(part);
+  }
+  return parts.map(({ other, amount, part }, i) => ({
+    withdrawalId: shared === 'withdrawal' ? one.id : other.id,
+    depositId: shared === 'withdrawal' ? other.id : one.id,
+    asset: (one.outgoing ?? one.incoming)!.asset,
+    sent: (shared === 'withdrawal' ? part : amount).toString(),
+    received: (shared === 'withdrawal' ? amount : part).toString(),
+    ...(parts.length > 1 ? { split: { shared, part: i + 1, of: parts.length, total: total.toString() } } : {}),
+  }));
 }
 
 /**
@@ -268,26 +354,7 @@ function splitByHash(withdrawals: Transaction[], deposits: Transaction[], minRat
     const total = dec((shared === 'withdrawal' ? one.outgoing : one.incoming)!.amount);
     const together = ends.reduce((s, e) => s.plus(e.amount), ZERO);
     if (!(shared === 'withdrawal' ? amountsFit(total, together, minRatio) : amountsFit(together, total, minRatio))) continue;
-    // every part but the last is what the other side shows; the last gets the rest of the shared amount
-    const rest = total.minus(ends.slice(0, -1).reduce((s, e) => s.plus(e.amount), ZERO));
-    if (!rest.greaterThan(0)) continue;
-    splits.push(
-      ends.map(({ other, amount }, i) => {
-        const { w, d } = pairOf(other);
-        const part = i === ends.length - 1 ? rest : amount;
-        const split: TransferSplit = { shared, part: i + 1, of: ends.length, total: total.toString() };
-        return {
-          withdrawalId: w.id,
-          depositId: d.id,
-          asset: w.outgoing!.asset,
-          sent: (shared === 'withdrawal' ? part : amount).toString(),
-          received: (shared === 'withdrawal' ? amount : part).toString(),
-          how: 'auto',
-          byHash: true,
-          split,
-        };
-      }),
-    );
+    splits.push(divide(shared, one, ends.map((e) => e.other)).map((m) => ({ ...m, how: 'auto', byHash: true })));
   }
   return splits;
 }
@@ -325,8 +392,8 @@ export function findAmbiguousTransfers(
   const unmatched = new DepositsByTime(transactions.filter((t) => isCryptoDeposit(t) && !linked.has(t.id)));
   const found: AmbiguousTransfer[] = [];
   for (const match of transfers) {
-    // linked by hand, or both ends name the same blockchain transaction: nothing to doubt
-    if (match.how !== 'auto' || match.byHash) continue;
+    // linked by hand, or both ends name the same blockchain transaction: nothing to doubt; coins that came back are asked about anyway
+    if (match.how !== 'auto' || match.byHash || match.cameBack) continue;
     const w = byId.get(match.withdrawalId)!;
     const a = byId.get(match.depositId)!;
     const tolerance = dec(match.sent).times(SAME_AMOUNT_TOLERANCE);
@@ -345,93 +412,4 @@ export function findAmbiguousTransfers(
     if (other) found.push({ match, otherDepositId: other.d.id });
   }
   return found;
-}
-
-/** A possible counterpart for a deposit or withdrawal, offered when the user links a transfer by hand. */
-export interface TransferCandidate {
-  /** The counterpart transaction. */
-  txId: string;
-  withdrawalId: string;
-  depositId: string;
-  wallet: WalletId;
-  timestamp: number;
-  /** The counterpart's moved amount. */
-  amount: AssetAmount;
-  /** Deposit time minus withdrawal time (negative: the deposit is recorded earlier, e.g. a time-zone shift). */
-  gapMs: number;
-  /** Received ÷ sent. */
-  receivedRatio: DecimalString;
-  /** The counterpart's current (automatic) partner, if it has one. */
-  linkedTo?: string;
-  /** Both name the same blockchain transaction. */
-  sameHash?: true;
-  /** Both name a blockchain transaction, and not the same one: hardly the counterpart. */
-  otherHash?: true;
-}
-
-const MAX_CANDIDATES = 20;
-
-/**
- * Counterparts the user can link a deposit or withdrawal to: same asset, another
- * wallet, opposite direction, between `transferMinReceivedRatio` and 100 % of
- * the sent amount received (more only by rounding), within `windowMs` in either direction, not already
- * linked by hand. The same blockchain transaction first, two different ones last; then nearest in time, then closest
- * in amount.
- *
- * Type corrections and ignored transactions from `overrides` are applied the
- * same way the calculation applies them.
- */
-export function findTransferCandidates(
-  transactions: Transaction[],
-  transfers: TransferMatch[],
-  txId: string,
-  options: {
-    overrides?: UserOverrides;
-    settings: Pick<EngineSettings, 'transferMinReceivedRatio'>;
-    windowMs?: number;
-  },
-): TransferCandidate[] {
-  const { overrides = {}, settings, windowMs = CANDIDATE_WINDOW_MS } = options;
-  const ignored = leftOutIds(overrides);
-  const labelOf = (t: Transaction): TxLabel => overrides.labels?.[t.id] ?? t.label;
-  const effective = transactions.filter((t) => !ignored.has(t.id)).map((t) => (labelOf(t) === t.label ? t : { ...t, label: labelOf(t) }));
-  const self = effective.find((t) => t.id === txId);
-  if (!self) return [];
-  const manual = new Set((overrides.manualTransferLinks ?? []).flatMap((l) => [l.withdrawalId, l.depositId]));
-  const partners = new Map<string, string[]>();
-  for (const m of transfers) {
-    pushTo(partners, m.withdrawalId, m.depositId);
-    pushTo(partners, m.depositId, m.withdrawalId);
-  }
-
-  const asWithdrawal = isCryptoWithdrawal(self);
-  if (!asWithdrawal && !isCryptoDeposit(self)) return [];
-  const others = effective.filter((t) => t.id !== txId && !manual.has(t.id) && (asWithdrawal ? isCryptoDeposit(t) : isCryptoWithdrawal(t)));
-
-  const candidates: (TransferCandidate & { diff: number })[] = [];
-  for (const other of others) {
-    if (partners.get(txId)?.includes(other.id)) continue;
-    const [w, d] = asWithdrawal ? [self, other] : [other, self];
-    const gapMs = d.timestamp - w.timestamp;
-    if (Math.abs(gapMs) > windowMs || !fits(w, d, settings.transferMinReceivedRatio)) continue;
-    const sent = dec(w.outgoing!.amount);
-    const received = dec(d.incoming!.amount);
-    const linkedTo = partners.get(other.id)?.find((id) => id !== txId);
-    candidates.push({
-      txId: other.id,
-      withdrawalId: w.id,
-      depositId: d.id,
-      wallet: other.wallet,
-      timestamp: other.timestamp,
-      amount: (asWithdrawal ? other.incoming : other.outgoing)!,
-      gapMs,
-      receivedRatio: received.dividedBy(sent).toString(),
-      ...(linkedTo ? { linkedTo } : {}),
-      ...(sameHash(w, d) ? { sameHash: true as const } : differentHashes(w, d) ? { otherHash: true as const } : {}),
-      diff: sent.minus(received).toNumber(),
-    });
-  }
-  const rank = (c: TransferCandidate) => (c.sameHash ? 0 : c.otherHash ? 2 : 1);
-  candidates.sort((a, b) => rank(a) - rank(b) || Math.abs(a.gapMs) - Math.abs(b.gapMs) || a.diff - b.diff);
-  return candidates.slice(0, MAX_CANDIDATES).map(({ diff: _diff, ...c }) => c);
 }

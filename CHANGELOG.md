@@ -17,10 +17,25 @@ section: **Figures** says which results change, for whom and by which rule. What
   counted, and the price of another coin with the same ticker made a gain or a loss nobody had. Where neither coin is more reliable, both
   prices stay. The answer that both prices are right brings the earlier figures (`DE.VALUATION`, BMF 06.03.2025, Rz. 58 sentence 3,
   Rz. 91).
+- Coins that left a wallet and came back to it within a week, about the same amount: they keep their purchase dates and costs, and the new
+  question `came-back` asks whether they are the same. So far the arrival counted as a purchase at the market of that day, which made
+  sales after the holding period taxable. Whoever has no such pair sees no change (`DE.TRANSFER`, BMF 06.03.2025, Rz. 32, 54).
+- Withdrawal and deposit linked by hand whose records lie apart in time: the coins leave with the one and arrive with the other. So far they
+  arrived at the moment they left, and coins sold in between could be coins that were still on their way (`DE.TRANSFER`, Rz. 62).
+- A link by hand where less than `transferMinReceivedRatio` arrived: the rest is still outside and asked about (`unmatched-withdrawal`).
+  So far all of it counted as a network fee, that is as sold (`DE.TRANSFER`, Rz. 54).
+- A link by hand where more arrived than left: what is on top counts as acquired at the market on arrival (`unmatched-deposit`). So far
+  it was coins without a purchase, at a cost of 0 € (`DE.UNKNOWN_DEPOSIT`, Rz. 89, 90).
 
 ### Added
 
 - `Issue.sides.counted`: the side of such a swap whose value the calculation takes for both.
+- `Issue.links`: withdrawals and deposits without a counterpart that fit together (back months later, in another wallet, in several parts,
+  a part or more), ready for `UserOverrides.manualTransferLinks`; `Issue.impact` says what linking them changes.
+- `manualTransferLinks` may name one withdrawal with several deposits, or several withdrawals with one deposit.
+- `findTransferCandidates` also offers what came back to the same wallet, what came within a year, and parts; `TransferCandidate.fit` says
+  how a candidate fits, `besides` that the movement has room for one more part. `LATE_WINDOW_MS`.
+- `TransferMatch.cameBack`, `TransferMatch.restOutside`; the answer `came-back` in `UserOverrides.confirmed`.
 
 ### Fixed
 

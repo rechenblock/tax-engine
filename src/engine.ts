@@ -4,6 +4,7 @@ import {
   ZERO,
   berlinDateOf,
   isFiat,
+  min,
   isManualEntry,
   isNft,
   yearOf,
@@ -38,7 +39,8 @@ import { buildEvents, type EngineEvent } from './prepare/events.js';
 import { checkBalances } from './prepare/balance-checks.js';
 import { buildLedger } from './prepare/ledger.js';
 import { takeInOrder } from './prepare/moments.js';
-import { acrossChains, carriesFees, matchTransfers, roundingExcess } from './prepare/transfers.js';
+import { suggestTransferLinks } from './prepare/transfer-candidates.js';
+import { acrossChains, carriesFees, matchTransfers, ROUNDING_EXCESS, roundingExcess } from './prepare/transfers.js';
 import { PreparedInput } from './prepare/input.js';
 import {
   DEFAULT_SETTINGS,
@@ -175,6 +177,8 @@ class CalculationRun implements EngineRun {
   /** Tokens no exchange trades are valued by the coins they stand for. */
   private readonly prices: PriceBook;
   private counter = 0;
+  /** Coins that left a wallet with one record and arrive with another, later one ({@link isAway}), by their pair. */
+  private readonly away = new Map<TransferMatch, LotSlice[]>();
   /** Coins arriving in each wallet, in order of time ({@link arrivalsOf}): to name those that come just after a shortfall. */
   private arrivals = new Map<string, Arrival[]>();
 
@@ -232,6 +236,7 @@ class CalculationRun implements EngineRun {
     const balanceChecks = checkBalances([...(this.overrides.statedBalances ?? []), ...this.fileBalances], ledger, this.prices);
     flagBalanceMismatches(this, balanceChecks);
     this.input.explain({ disposals: this.disposals, incomes: this.incomes, capital: this.settled.records, neutral: this.neutral, issues: this.issues }, new Map([...waited].map((id) => [id, step('fact', 'order.sameMoment', {}, this.m.missingHistory)])));
+    this.proposeLinks(transactions);
     // after `explain`: these ask about a coin or a whole year, a correction of one transaction is not their beginning
     flagSecurityTokens(this, transactions);
     flagLostCoins(this, this.neutral);
@@ -240,6 +245,7 @@ class CalculationRun implements EngineRun {
     flagBusiness(this, this.incomes, this.disposals);
 
     this.issues.sort((a, b) => a.timestamp - b.timestamp);
+    const lotHistory = this.lots.history((l) => this.jurisdiction.taxFreeFrom(l, this.settings));
     const years = this.jurisdiction.buildYearReports({
       disposals: this.disposals,
       incomes: this.incomes,
@@ -261,6 +267,7 @@ class CalculationRun implements EngineRun {
       prices: this.prices,
       overrides: this.overrides,
       balanceChecks,
+      lots: lotHistory,
     });
     return {
       settings: this.settings,
@@ -273,13 +280,33 @@ class CalculationRun implements EngineRun {
       loans: this.loans.records(),
       openLots: this.lots.snapshot((l) => this.jurisdiction.taxFreeFrom(l, this.settings)),
       tokenRates: this.tokenRates,
-      lotHistory: this.lots.history((l) => this.jurisdiction.taxFreeFrom(l, this.settings)),
+      lotHistory,
       ledger,
       balanceChecks,
       issues,
       ranges,
       years,
     };
+  }
+
+  /** Movements without a counterpart that fit together: named with the questions about them, linked only by the user. */
+  private proposeLinks(transactions: readonly Transaction[]): void {
+    const byId = new Map(transactions.map((t) => [t.id, t]));
+    // an amount: only a part of the movement is without a counterpart, the rest of it is linked
+    const open = this.issues.filter((i) => (i.code === 'unmatched-withdrawal' || i.code === 'unmatched-deposit') && i.amount === undefined);
+    const sets = suggestTransferLinks(open.flatMap((i) => byId.get(i.txIds[0]!) ?? []), this.settings, this.overrides.rejectedTransferLinks);
+    const setOf = new Map(sets.flatMap((links) => links.flatMap((l) => [l.withdrawalId, l.depositId].map((id) => [id, links] as const))));
+    const rowsOf = (ids: string[]) => [...new Set(ids)].map((id) => {
+      const t = byId.get(id)!;
+      return { amount: (t.outgoing ?? t.incoming)!, wallet: t.wallet, date: berlinDateOf(t.timestamp) };
+    });
+    for (const issue of open) {
+      const links = setOf.get(issue.txIds[0]!);
+      if (!links) continue;
+      issue.links = links;
+      const advice = issue.explanation.findIndex((s) => s.kind === 'advice');
+      issue.explanation.splice(advice, 0, step('fact', 'issue.fittingLinks', { left: rowsOf(links.map((l) => l.withdrawalId)), arrived: rowsOf(links.map((l) => l.depositId)) }), step('advice', 'advice.fittingLinks', {}));
+    }
   }
 
   /* ---------------------------------------------------------------------- */
@@ -406,11 +433,16 @@ class CalculationRun implements EngineRun {
   /* ---------------------------------------------------------------------- */
 
   private process(event: EngineEvent): void {
-    const tx = event.type === 'tx' ? event.tx : event.type === 'transfer' ? event.withdrawal : event.outgoingTx;
+    const tx = event.type === 'tx' ? event.tx : event.type === 'linked-trade' ? event.outgoingTx : event.type === 'arrival' ? event.deposit : event.withdrawal;
     this.lots.setContext({ txId: tx.id, timestamp: event.timestamp });
     switch (event.type) {
       case 'transfer':
-        return this.transfer(event.withdrawal, event.deposit, event.match);
+      case 'departure': {
+        const { withdrawal, deposit, match } = event;
+        return this.transfer(withdrawal, deposit, match, event.type === 'departure');
+      }
+      case 'arrival':
+        return this.arrival(event.deposit, event.match, this.away.get(event.match) ?? []);
       case 'linked-trade': {
         const given = berlinDateOf(event.outgoingTx.timestamp);
         const received = berlinDateOf(event.incomingTx.timestamp);
@@ -1039,52 +1071,90 @@ class CalculationRun implements EngineRun {
     return event;
   }
 
-  private transfer(w: Transaction, dep: Transaction, match: TransferMatch): void {
+  /**
+   * Coins move between own wallets, or leave one and come back. `away`: they arrive later, in an event of its own
+   * ({@link arrival}); until then they are in no wallet, and nothing sold there is one of them.
+   */
+  private transfer(w: Transaction, dep: Transaction, match: TransferMatch, away: boolean): void {
     const asset = w.outgoing!.asset;
     // the pair's own amounts: in a split, its part of the shared end
     const sent = d(match.sent);
     const received = d(match.received);
-    // a little more arrived than left only because the two records round differently: what left moves and grows by it
-    const excess = roundingExcess(sent, received);
-    const moved = this.moveLots(w, dep, excess.isZero() ? received : sent);
-    if (excess.greaterThan(0)) this.growArrival(dep, asset, moved.slices, excess);
+    // what arrived beyond that is no part of what left (`arrival`)
+    const moved = this.takeOut(w, min(sent, received));
+    if (away) this.away.set(match, moved.slices);
+    else this.putIn(dep, asset, moved.slices, received.minus(sent));
     const across = acrossChains(w, dep);
     const bridge = across && { from: chainName(across.from), to: chainName(across.to) };
+    const excess = roundingExcess(sent, received);
+    const assumed = match.cameBack === true && match.how === 'auto';
+    const confirmed = assumed && this.confirmed(w.id, 'came-back');
     const explanation: Explanation = [
       ...(match.how === 'manual' ? [step('fact', 'correction.transferLinked', {})] : []),
       ...(match.byHash ? [step('fact', 'transfer.sameHash', { hash: w.externalId!.trim() })] : []),
       ...(match.split ? [this.splitStep(match, w, dep)] : []),
-      w.wallet === dep.wallet
-        ? bridge
-          ? step('fact', 'transfer.bridge', { amount: amt(asset, received), wallet: w.wallet, ...bridge })
-          : step('fact', 'transfer.ownAddresses', { amount: amt(asset, received), wallet: w.wallet })
-        : step('fact', 'transfer.moved', {
-            amount: amt(asset, received),
-            from: w.wallet,
-            to: dep.wallet,
-            lots: moved.slices.length,
-            oldest: moved.slices[0]?.lot.acquiredDate ?? null,
-            newest: moved.slices[moved.slices.length - 1]?.lot.acquiredDate ?? null,
-          }),
+      this.moveStep(w, dep, match, moved.slices, bridge),
       ...(bridge && w.wallet !== dep.wallet ? [step('fact', 'transfer.network', bridge)] : []),
       ...(excess.greaterThan(0) ? [step('fact', 'transfer.rounding', { sent: amt(asset, sent), received: amt(asset, received), excess: amt(asset, excess) })] : []),
+      ...(assumed ? [confirmed ? step('fact', 'issue.confirmed', { what: 'came-back' }) : step('assumption', 'issue.assumedCameBack', {}, this.m.transfer)] : []),
       step('rule', 'transfer.rule', {}, this.m.transfer),
       ...moved.steps,
     ];
     if (moved.shortfall.greaterThan(0)) explanation.push(this.movedMoreThanHeld([w.id, dep.id], w.wallet, amt(asset, moved.shortfall), w.timestamp));
-    this.neutralEvent({ kind: 'transfer', txIds: [w.id, dep.id], timestamp: w.timestamp, wallet: w.wallet, toWallet: dep.wallet, amount: amt(asset, received), explanation, slices: moved.slices });
+    this.neutralEvent({ kind: 'transfer', txIds: [w.id, dep.id], timestamp: w.timestamp, wallet: w.wallet, toWallet: dep.wallet, amount: amt(asset, min(sent, received).plus(excess)), explanation, slices: moved.slices });
+    if (assumed && !confirmed) this.askAboutReturn(w, dep, amt(asset, sent), amt(asset, received));
 
-    // Network fees: the difference between sent and received, plus an explicit fee (in a split, with the shared end's last part).
-    const implicit = sent.minus(received);
-    if (implicit.greaterThan(0)) {
-      const large = implicit.greaterThan(sent.times(TRANSFER_LOSS_RATIO));
-      const confirmed = large && this.confirmed(w.id, 'transfer-loss');
-      const value = this.feePaid(amt(asset, implicit), w.wallet, w.timestamp, w.id, 'network', false, confirmed ? [step('fact', 'issue.confirmed', { what: 'transfer-loss' })] : []);
-      if (large && !confirmed && value.greaterThan(TRANSFER_LOSS_MIN_EUR)) this.askAboutTransferLoss(w, dep, amt(asset, sent), amt(asset, implicit), value);
+    // What did not arrive: the network fee, or with far more missing coins that are still where they went; plus an explicit fee.
+    const missing = sent.minus(received);
+    if (missing.greaterThan(0)) {
+      if (match.restOutside) this.leftForUnknown(w, amt(asset, missing), [step('fact', 'transfer.restOutside', { sent: amt(asset, sent), received: amt(asset, received), rest: amt(asset, missing) })]);
+      else this.lostOnTheWay(w, dep, amt(asset, sent), amt(asset, missing));
     }
     const fees = carriesFees(match);
     if (w.fee && fees.withdrawal) this.feePaid(w.fee, w.wallet, w.timestamp, w.id, 'network');
-    if (dep.fee && fees.deposit) this.feePaid(dep.fee, dep.wallet, dep.timestamp, dep.id, 'network');
+    if (!away) this.feeOfArrival(dep, match);
+  }
+
+  /** The other end of a transfer whose coins were away for a while: they come in now, with their purchase dates. */
+  private arrival(dep: Transaction, match: TransferMatch, slices: LotSlice[]): void {
+    this.putIn(dep, match.asset, slices, d(match.received).minus(match.sent));
+    this.feeOfArrival(dep, match);
+  }
+
+  private feeOfArrival(dep: Transaction, match: TransferMatch): void {
+    if (dep.fee && carriesFees(match).deposit) this.feePaid(dep.fee, dep.wallet, dep.timestamp, dep.id, 'network');
+  }
+
+  /** How the coins moved: between two wallets, inside one, or out of it and back. */
+  private moveStep(w: Transaction, dep: Transaction, match: TransferMatch, slices: LotSlice[], bridge: { from: string; to: string } | undefined): ExplanationStep {
+    const amount = amt(match.asset, min(d(match.sent), d(match.received)).plus(roundingExcess(d(match.sent), d(match.received))));
+    if (match.cameBack) return step('fact', 'transfer.cameBack', { amount, wallet: w.wallet, left: berlinDateOf(w.timestamp), back: berlinDateOf(dep.timestamp) });
+    if (w.wallet === dep.wallet) return bridge ? step('fact', 'transfer.bridge', { amount, wallet: w.wallet, ...bridge }) : step('fact', 'transfer.ownAddresses', { amount, wallet: w.wallet });
+    return step('fact', 'transfer.moved', {
+      amount,
+      from: w.wallet,
+      to: dep.wallet,
+      lots: slices.length,
+      oldest: slices[0]?.lot.acquiredDate ?? null,
+      newest: slices[slices.length - 1]?.lot.acquiredDate ?? null,
+    });
+  }
+
+  /** Nothing but time and amount says that these are the same coins: counted so, and asked about. */
+  private askAboutReturn(w: Transaction, dep: Transaction, sent: AssetAmount, received: AssetAmount): void {
+    this.issue('came-back', 'warning', [w.id, dep.id], w.timestamp, [
+      step('warning', 'issue.cameBack', { sent, received, wallet: w.wallet, left: berlinDateOf(w.timestamp), back: berlinDateOf(dep.timestamp) }, this.m.transfer),
+      step('assumption', 'issue.assumedCameBack', {}, this.m.transfer),
+      step('advice', 'advice.cameBack', {}),
+    ], { wallet: w.wallet, asset: sent.asset, amount: received.amount });
+  }
+
+  /** What did not arrive counts as the network fee; far more than a fee is asked about. */
+  private lostOnTheWay(w: Transaction, dep: Transaction, sent: AssetAmount, missing: AssetAmount): void {
+    const large = d(missing.amount).greaterThan(d(sent.amount).times(TRANSFER_LOSS_RATIO));
+    const confirmed = large && this.confirmed(w.id, 'transfer-loss');
+    const value = this.feePaid(missing, w.wallet, w.timestamp, w.id, 'network', false, confirmed ? [step('fact', 'issue.confirmed', { what: 'transfer-loss' })] : []);
+    if (large && !confirmed && value.greaterThan(TRANSFER_LOSS_MIN_EUR)) this.askAboutTransferLoss(w, dep, sent, missing, value);
   }
 
   /** Far more than a network fee was lost on the way: the link and the fee stay an assumption, and are asked about. */
@@ -1137,16 +1207,23 @@ class CalculationRun implements EngineRun {
     return step('warning', 'transfer.shortfall', { amount: missing, wallet }, this.m.missingHistory);
   }
 
-  /** Moves lots between own wallets; what the sender lacks may still be in one of its protocols. */
-  private moveLots(w: Transaction, dep: Transaction, amount: Decimal): TakenNeutrally {
+  /** Takes the oldest coins out of a wallet to move them; what it lacks may still be in one of its protocols. In a pool of all wallets nothing moves. */
+  private takeOut(w: Transaction, amount: Decimal): TakenNeutrally {
     const asset = w.outgoing!.asset;
+    const taken = this.settings.costBasisScope === 'universal' ? { slices: [], shortfall: this.lots.missing(w.wallet, asset, amount) } : this.lots.consume(w.wallet, asset, amount);
+    if (!taken.shortfall.greaterThan(0)) return { ...taken, steps: [] };
+    const more = this.protocols.takeFrom(w.wallet, asset, taken.shortfall, w.id);
+    const rest = more.slices.reduce((left, s) => left.minus(s.amount), taken.shortfall);
+    return { slices: [...taken.slices, ...more.slices], shortfall: rest, steps: more.steps };
+  }
+
+  /** Coins on their way arrive. What came beyond them is a difference of rounding, or coins of unknown origin. */
+  private putIn(dep: Transaction, asset: AssetSymbol, slices: LotSlice[], beyond: Decimal): void {
     const arrival = { txId: dep.id, timestamp: dep.timestamp };
-    const moved = this.lots.move(w.wallet, dep.wallet, asset, amount, arrival);
-    if (!moved.shortfall.greaterThan(0)) return { ...moved, steps: [] };
-    const more = this.protocols.takeFrom(w.wallet, asset, moved.shortfall, w.id);
-    for (const s of more.slices) this.lots.rebook(s, { asset, wallet: dep.wallet, amount: s.amount, wraps: s.lot.wraps, arrival });
-    const rest = more.slices.reduce((left, s) => left.minus(s.amount), moved.shortfall);
-    return { slices: [...moved.slices, ...more.slices], shortfall: rest, steps: more.steps };
+    for (const s of slices) this.lots.rebook(s, { asset, wallet: dep.wallet, amount: s.amount, wraps: s.lot.wraps, arrival });
+    if (!beyond.greaterThan(0)) return;
+    if (beyond.lessThan(ROUNDING_EXCESS)) return this.growArrival(dep, asset, slices, beyond);
+    this.arrivedFromNowhere(dep, amt(asset, beyond), [step('fact', 'transfer.arrivedMore', { received: dep.incoming!, more: amt(asset, beyond) })]);
   }
 
   private neutralOutflow(tx: Transaction, kind: Extract<Treatment, { kind: 'neutral-outflow' }>['neutralKind']): void {
@@ -1156,13 +1233,16 @@ class CalculationRun implements EngineRun {
       if (tx.fee) this.feePaid(tx.fee, tx.wallet, tx.timestamp, tx.id, 'network');
       return;
     }
-    const date = berlinDateOf(tx.timestamp);
+    if (kind === 'unmatched-withdrawal') {
+      this.leftForUnknown(tx, out);
+      if (tx.fee) this.feePaid(tx.fee, tx.wallet, tx.timestamp, tx.id, 'network');
+      return;
+    }
     const { slices, steps } = this.removeNeutral(tx.wallet, out, tx.id, tx.timestamp);
     const key = ({
       'gift-out': 'neutral.giftOut',
       redeemed: 'neutral.redeemed',
       lost: 'neutral.lost',
-      'unmatched-withdrawal': 'neutral.unmatchedWithdrawal',
       'non-taxable-out': 'neutral.nonTaxableOut',
     } as const)[kind];
     const own: Partial<Record<typeof kind, string>> = { 'gift-out': this.m.gift, redeemed: this.m.redeemed, lost: this.m.lost };
@@ -1170,14 +1250,27 @@ class CalculationRun implements EngineRun {
     // No file says what a token was issued for: only the person knows.
     const basis = kind === 'redeemed' ? [step('assumption', 'neutral.redeemedBasis', {}, rule)] : [];
     this.neutralEvent({ ...eventOf(tx), kind, amount: out, explanation: [step('rule', key, { amount: out, wallet: tx.wallet }, rule), ...basis, ...steps], slices });
-    if (kind === 'unmatched-withdrawal' && !isFiat(out.asset)) {
-      this.issue('unmatched-withdrawal', 'warning', [tx.id], tx.timestamp, [
-        step('warning', 'issue.unmatchedWithdrawal', { amount: out, wallet: tx.wallet, date }, this.m.transfer),
-        step('assumption', 'issue.assumedOwnWallet', {}, this.m.transfer),
-        step('advice', 'advice.unmatchedWithdrawal', {}),
-      ], { wallet: tx.wallet, asset: out.asset });
-    }
     if (tx.fee) this.feePaid(tx.fee, tx.wallet, tx.timestamp, tx.id, 'network');
+  }
+
+  /** Coins that went where the data do not follow: still the user's, asked about. `about` says that it is the rest of a transfer. */
+  private leftForUnknown(tx: Transaction, out: AssetAmount, about: ExplanationStep[] = []): void {
+    const { slices, steps } = this.removeNeutral(tx.wallet, out, tx.id, tx.timestamp);
+    const fiat = isFiat(out.asset);
+    this.neutralEvent({
+      ...eventOf(tx),
+      kind: 'unmatched-withdrawal',
+      amount: out,
+      explanation: [...about, step('rule', 'neutral.unmatchedWithdrawal', { amount: out, wallet: tx.wallet }, fiat ? this.m.foreignCurrency : this.m.transfer), ...steps],
+      slices,
+    });
+    if (fiat) return;
+    this.issue('unmatched-withdrawal', 'warning', [tx.id], tx.timestamp, [
+      ...about,
+      step('warning', 'issue.unmatchedWithdrawal', { amount: out, wallet: tx.wallet, date: berlinDateOf(tx.timestamp) }, this.m.transfer),
+      step('assumption', 'issue.assumedOwnWallet', {}, this.m.transfer),
+      step('advice', about.length > 0 ? 'advice.restOutside' : 'advice.unmatchedWithdrawal', {}),
+    ], { wallet: tx.wallet, asset: out.asset, ...(about.length > 0 ? { amount: out.amount } : {}) });
   }
 
   /* ---------------------------------------------------------------------- */
@@ -1379,28 +1472,19 @@ class CalculationRun implements EngineRun {
 
   private acquireAtMarket(tx: Transaction, origin: 'deposit-unknown' | 'non-taxable-in' | 'pay', pay?: PayKind): void {
     const inn = tx.incoming!;
-    const date = berlinDateOf(tx.timestamp);
+    const fiat = isFiat(inn.asset);
+    // a fee of moving coins is no part of what coins of unknown origin cost
+    if (origin === 'deposit-unknown' && !fiat) {
+      this.arrivedFromNowhere(tx, inn);
+      if (tx.fee && isFiat(tx.fee.asset)) {
+        if (this.tracked(tx.fee.asset)) this.removeNeutral(tx.wallet, tx.fee, tx.id, tx.timestamp);
+      } else this.feeOfReceipt(tx);
+      return;
+    }
     const v = this.manual(tx.id, inn) ?? this.value(inn, tx.timestamp, tx.id, this.tracked(inn.asset) ? [{ kind: 'cost', asset: inn.asset }] : []);
     const lot = this.acquire({ txId: tx.id, timestamp: tx.timestamp, wallet: tx.wallet, amount: inn, cost: v.eur, origin });
-    const fiat = isFiat(inn.asset);
     let event: NeutralEvent;
-    if (origin === 'deposit-unknown' && !fiat) {
-      event = this.neutralEvent({
-        ...eventOf(tx),
-        kind: 'unmatched-deposit',
-        amount: inn,
-        explanation: [
-          step('assumption', 'neutral.unmatchedDeposit', { amount: inn, wallet: tx.wallet, value: v.eur.toString() }, this.m.unknownDeposit),
-          valuationStep(v, this.m.valuation),
-        ],
-        valueEur: v.eur,
-      });
-      this.issue('unmatched-deposit', 'warning', [tx.id], tx.timestamp, [
-        step('warning', 'issue.unmatchedDeposit', { amount: inn, wallet: tx.wallet, date }, this.m.unknownDeposit),
-        step('assumption', 'issue.assumedMarketPurchase', { value: isPriced(v) ? v.eur.toString() : null }, this.m.unknownDeposit),
-        step('advice', 'advice.unmatchedDeposit', {}),
-      ], { wallet: tx.wallet, asset: inn.asset });
-    } else if (origin === 'pay' && pay) {
+    if (origin === 'pay' && pay) {
       event = this.neutralEvent({
         ...eventOf(tx),
         kind: 'pay-received',
@@ -1426,14 +1510,41 @@ class CalculationRun implements EngineRun {
         valueEur: v.eur,
       });
     }
-    // A fee on a deposit (e.g. bank transfer fee in USD) simply reduces the balance; that of an unknown deposit is one for moving coins.
+    // A fee on a deposit (e.g. bank transfer fee in USD) simply reduces the balance.
     if (tx.fee && isFiat(tx.fee.asset)) {
       if (this.tracked(tx.fee.asset)) this.removeNeutral(tx.wallet, tx.fee, tx.id, tx.timestamp);
-    } else if (origin === 'deposit-unknown' || fiat) {
+    } else if (fiat) {
       this.feeOfReceipt(tx);
     } else {
       this.feeOfReceipt(tx, [lot], event.explanation);
     }
+  }
+
+  /**
+   * Coins nobody knows the origin of: bought that day at the market, and asked about. `about` says that they are what arrived
+   * beyond a transfer; a value the user stated for the whole deposit counts for them in proportion.
+   */
+  private arrivedFromNowhere(tx: Transaction, inn: AssetAmount, about: ExplanationStep[] = []): void {
+    const whole = this.manual(tx.id, tx.incoming!);
+    const v = whole ? { ...whole, amount: inn, eur: whole.eur.times(inn.amount).dividedBy(tx.incoming!.amount) } : this.value(inn, tx.timestamp, tx.id, [{ kind: 'cost', asset: inn.asset }]);
+    this.acquire({ txId: tx.id, timestamp: tx.timestamp, wallet: tx.wallet, amount: inn, cost: v.eur, origin: 'deposit-unknown' });
+    this.neutralEvent({
+      ...eventOf(tx),
+      kind: 'unmatched-deposit',
+      amount: inn,
+      explanation: [
+        ...about,
+        step('assumption', 'neutral.unmatchedDeposit', { amount: inn, wallet: tx.wallet, value: v.eur.toString() }, this.m.unknownDeposit),
+        valuationStep(v, this.m.valuation),
+      ],
+      valueEur: v.eur,
+    });
+    this.issue('unmatched-deposit', 'warning', [tx.id], tx.timestamp, [
+      ...about,
+      step('warning', 'issue.unmatchedDeposit', { amount: inn, wallet: tx.wallet, date: berlinDateOf(tx.timestamp) }, this.m.unknownDeposit),
+      step('assumption', 'issue.assumedMarketPurchase', { value: isPriced(v) ? v.eur.toString() : null }, this.m.unknownDeposit),
+      step('advice', about.length > 0 ? 'advice.arrivedMore' : 'advice.unmatchedDeposit', {}),
+    ], { wallet: tx.wallet, asset: inn.asset, ...(about.length > 0 ? { amount: inn.amount } : {}) });
   }
 
   private hardFork(tx: Transaction): void {

@@ -104,7 +104,7 @@ export const DE_RULE_TEXTS_DE: Record<DeRuleId, { title: string; summary: string
   'DE.TRANSFER': {
     title: 'Übertragungen zwischen eigenen Wallets',
     summary:
-      'Die Übertragung zwischen eigenen Wallets ist keine Veräußerung, auch von einer Blockchain auf eine andere (Bridge: ETH von Ethereum nach Arbitrum bleibt ETH). Anschaffungszeitpunkt und Anschaffungskosten der übertragenen Einheiten bleiben erhalten.',
+      'Die Übertragung zwischen eigenen Wallets ist keine Veräußerung, auch von einer Blockchain auf eine andere (Bridge: ETH von Ethereum nach Arbitrum bleibt ETH). Anschaffungszeitpunkt und Anschaffungskosten der übertragenen Einheiten bleiben erhalten. Auch Coins, die eine Wallet verlassen und in sie zurückkommen, sind weder veräußert noch angeschafft; solange nichts anderes angegeben ist, gilt etwa dieselbe Menge, die binnen einer Woche zurückkommt, als dieselben Coins.',
   },
   'DE.VALUATION': {
     title: 'Bewertung in Euro und Kursquellen',

@@ -79,7 +79,10 @@ export interface UserOverrides {
    * fee paid in another coin still counts. One that gave or got another coin for them counts as it is.
    */
   spamAssets?: AssetSymbol[];
-  /** Manually linked withdrawal → deposit pairs (own-wallet transfers). They win over automatic matching. */
+  /**
+   * Manually linked withdrawal → deposit pairs (own-wallet transfers). They win over automatic matching. Several pairs may share
+   * one end: a withdrawal that arrived in parts, or several withdrawals that arrived as one deposit.
+   */
   manualTransferLinks?: { withdrawalId: string; depositId: string }[];
   /**
    * Withdrawal → deposit pairs the automatic matching must not link (the user
@@ -173,7 +176,7 @@ export interface UserOverrides {
  * An assumption the user can confirm (`UserOverrides.confirmed`), named like the issue that asks about it. The other answer
  * to "protocol-rest" is "protocol-gone": what the protocol kept will not come back, the coins are lost.
  */
-export type ConfirmedAssumption = 'protocol-surplus' | 'transfer-loss' | 'business-question' | 'same-coin-trade' | 'unusual-trade-price' | 'protocol-mix' | 'protocol-rest' | 'protocol-gone';
+export type ConfirmedAssumption = 'protocol-surplus' | 'transfer-loss' | 'came-back' | 'business-question' | 'same-coin-trade' | 'unusual-trade-price' | 'protocol-mix' | 'protocol-rest' | 'protocol-gone';
 
 /** Key of `UserOverrides.confirmed`: one answer per transaction and assumption. */
 export const confirmKey = (txId: string, what: ConfirmedAssumption): string => `${txId}|${what}`;
@@ -829,6 +832,8 @@ export type IssueCode =
   /** A large trade on a platform abroad that may have to be reported beside the tax (Bundesbank); no effect on the tax. */
   | 'reportable-trade'
   | 'ambiguous-transfer'
+  /** Coins left a wallet and about as many came back to it within days: counted as the same coins, asked. */
+  | 'came-back'
   | 'label-correction-ignored'
   | 'balance-mismatch'
   | 'uncertain-price'
@@ -890,6 +895,11 @@ export interface Issue {
    * that cover the shortfall and a moment just after them, to calculate the transaction at ({@link UserOverrides.timestamps}).
    */
   laterArrival?: LaterArrival;
+  /**
+   * An "unmatched-withdrawal" or "unmatched-deposit" issue: the links ({@link UserOverrides.manualTransferLinks}) that would
+   * make a transfer of it, because the amounts and times fit: coins that came back later, in parts, or in another wallet.
+   */
+  links?: { withdrawalId: string; depositId: string }[];
   /** A "protocol-mix" issue: the deposits still open, one of which may have come back. */
   deposits?: ProtocolDeposit[];
   explanation: Explanation;
@@ -1045,16 +1055,23 @@ export interface TransferMatch {
   how: 'auto' | 'manual';
   /** Linked automatically because both ends name the same blockchain transaction (hash). */
   byHash?: true;
-  /** One of several pairs of one blockchain transaction: one withdrawal paid several own deposits, or several paid one. */
+  /** The coins left the wallet and came back to it: by themselves an assumption (issue "came-back"), by hand the user's word. */
+  cameBack?: true;
+  /**
+   * Linked by hand, and far less arrived than left: what is missing is no fee. It stayed where the coins went, which the data
+   * do not show, and is asked about like any withdrawal without a counterpart.
+   */
+  restOutside?: true;
+  /** One of several pairs of one movement: one withdrawal arrived as several own deposits, or several arrived as one. */
   split?: TransferSplit;
 }
 
 /**
- * One blockchain transaction between own wallets with more than one end on one side: a withdrawal that paid several own
- * deposits (`shared: 'withdrawal'`, e.g. one sending to two own wallets), or several withdrawals that paid one deposit
- * (`shared: 'deposit'`, two own wallets read apart paying together). Each pair moves its part: every part but the last,
- * the largest, is what arrived; the last also carries the rest (the network fee, or what rounding added) and the fees of
- * the shared side.
+ * One transfer with more than one end on one side: a withdrawal that paid several own deposits (`shared: 'withdrawal'`,
+ * e.g. one sending to two own wallets), or several withdrawals that paid one deposit (`shared: 'deposit'`, two own wallets
+ * read apart paying together). Found by the blockchain transaction all ends name, or linked by hand. Each pair moves its
+ * part: every part but the last is what its own movement shows; the last (by hash the largest, by hand the latest) also
+ * carries the rest (the network fee, or what arrived on top) and the fees of the shared side.
  */
 export interface TransferSplit {
   shared: 'withdrawal' | 'deposit';

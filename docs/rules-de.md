@@ -40,7 +40,7 @@ case and this page together, and needs a legal basis: [CONTRIBUTING.md](../CONTR
 | `DE.22.3.LENDING` ⚠ | Interest for lending coins = other income like staking (default, BMF). FG Köln 10.09.2025 (3 K 194/23) agreed for bitcoin lending (no claim to money, so not § 20 Abs. 1 Nr. 7 at 25 %); **revision pending, BFH VIII R 23/25** (some commentaries give VIII R 22/25). No setting: filing as § 20 would depart from the administration; the way is an objection naming the case (rest of the procedure under § 363 Abs. 2 S. 2 AO). | § 22 Nr. 3 EStG; Rz. 65; FG Köln 3 K 194/23 | income of category `interest` (`mechanics.incomeOf`) |
 | `DE.22.3.FREIGRENZE` | Other income of the year **< 256 €** → fully tax-free. Tested on what is left after costs, together with other income of this kind; both are entered per year (`TaxInputs.years[y].servicesCostsEur`, `otherServicesIncomeEur`). Costs above the income: nothing taxable, no offset against other income; the carry-over within § 22 Nr. 3 is named, not calculated | § 22 Nr. 3 S. 2–4, § 2 Abs. 2 S. 1 Nr. 2, § 9 EStG; Rz. 45, 47 | `report.ts` |
 | `DE.22.3.ACQUISITION` | Coins received as income count as acquired on receipt at that value; new holding period | Rz. 54, 65, 75 | lot with origin `income` |
-| `DE.TRANSFER` | Moving coins between own wallets is not a sale; date and cost move with the coins (FIFO of the source wallet decides which lots move). Also between blockchains: a bridge moves the same coin (ETH on Ethereum, Arbitrum, Base, OP Mainnet is one asset), paired by time and amount even with two hashes; only the fee is a disposal | Rz. 32, 54 | `prepare/transfers.ts` (`acrossChains`), `LotBook.move` |
+| `DE.TRANSFER` | Moving coins between own wallets is not a sale; date and cost move with the coins (FIFO of the source wallet decides which lots move). Also between blockchains: a bridge moves the same coin (ETH on Ethereum, Arbitrum, Base, OP Mainnet is one asset), paired by time and amount even with two hashes; only the fee is a disposal. Coins that left a wallet and came back to it: neither sold nor bought (no third party); about the same amount within a week counts so by itself, asked with `came-back` | Rz. 32, 54 | `prepare/transfers.ts` (`acrossChains`), `LotBook.rebook` |
 | `DE.VALUATION` | Euro leg of the trade if present; else foreign fiat × ECB reference rate; else exchange market price. One documented source/method for buys and sells. A swap whose sides are worth very different amounts: the coin with the more reliable price gives the value of both until the user answers (see "A swap whose two sides are worth very different amounts") | Rz. 43, 58, 59, 90, 91 | `valuation/`; the prices come from the application |
 | `DE.FOREIGN_CURRENCY` | Foreign-currency balances (USD, …) are § 23 assets, tracked with FIFO (FX gains/losses within 1 year). Only balances without interest and payment accounts; an interest-bearing account is § 20 Abs. 2 S. 1 Nr. 7, Abs. 4 S. 1 (not calculated) | H 23 EStH „Fremdwährungsbeträge"; BMF-KAP Rz. 131; § 23 Abs. 1 S. 1 Nr. 2 S. 3 EStG | setting `trackForeignFiat` (default on); form lines of their own ("Andere Wirtschaftsgüter", Anleitung zur Anlage SO 2024, Zeilen 48–55), `privateSales.foreignMoney` |
 | `DE.AIRDROP` ⚠ | Airdrop without service in return: no income, cost 0 €, holding period from receipt; later sale within 1 year taxable (setting). With a service (posts, tasks, uploads, personal data beyond the address: Rz. 70, 71) it is § 22 Nr. 3 income at its value on arrival, which is also its cost (Rz. 73, 75). A draw deciding who receives it breaks the link (Rz. 72): no income. Without a service a gift may be considered (Rz. 74: gift tax; for § 23 the predecessor's acquisition counts, Rz. 75 — the basis of the setting). The other position on the sale: § 23 needs an Anschaffung, Rz. 75 S. 1 names one only for a service, and FG Nürnberg 22.01.2025, 3 K 760/22, Rn. 245 on coins "mittels voraussetzungslosem Airdrop": "Insoweit lag keine ‚Anschaffung‘ vor" (said in passing; appeal allowed): neither gain nor loss. Default stays taxable, the cautious side. The issue `airdrop-question` asks once per airdrop with a market value; the answer (`UserOverrides.airdropAnswers`: nothing / service / raffle) is a fact in the explanation; "service" calculates it as a bounty | Rz. 70–75; FG Nürnberg 3 K 760/22 | setting `airdropSaleTaxable`; `engine.ts` `withAirdropAnswer`, `freeAcquisition` |
@@ -140,9 +140,25 @@ withdrawals before or after the block), then by time (same coin, other wallet, d
 minute if its file has no seconds —, 90–100 % received; two different hashes never pair) — or linked by the user; the user can
 also reject an automatic pair. One blockchain transaction that paid several own wallets at once (one withdrawal, several
 deposits naming its hash; or several own withdrawals paying one deposit) is linked as a whole when the parts together fit
-like a single deposit would: each deposit receives its part of the lots with their dates, none counts as a purchase. Both are corrections in the sense of BMF Rz. 90 and listed by
-`correctionsOf`. An automatic link with a second, equally fitting unmatched deposit is flagged for review
+like a single deposit would: each deposit receives its part of the lots with their dates, none counts as a purchase. Links and
+rejected pairs are corrections in the sense of BMF Rz. 90 and listed by `correctionsOf`. An automatic link with a second, equally fitting unmatched deposit is flagged for review
 (`ambiguous-transfer`), because the unmatched one counts as a purchase at market value.
+
+Coins that leave a wallet for a place outside the data and come back are still the person's: a disposal and an acquisition need a
+transfer to and from a third party (Rz. 54), and the coins belong to whoever can dispose of them (Rz. 32).
+
+- **Back in the same wallet within 7 days, 90–100 % of it:** linked by itself, unless a movement of another own wallet in that time fits as
+  well. Nothing but time and amount says so, hence an assumption with the question `came-back`; `confirmed` answers it, a rejected
+  pair undoes it.
+- **Everything else is only proposed** (`Issue.links` of `unmatched-withdrawal` and `unmatched-deposit`): several movements that
+  together are the amount of one, coins back within a year in any wallet, a part or more back in the same wallet. Until the user
+  links them the withdrawal is still owned and the arrival bought at the market that day, as before.
+- **On their way the coins are in no wallet:** the queue of the wallet goes on without them (Rz. 62), and what is sold there meanwhile
+  are other coins. They come back with their dates and costs and take their old place in the queue.
+- **Less came back than a fee explains, linked by hand:** the rest is still outside, asked with `unmatched-withdrawal`; it is no fee and no
+  sale. From 90 % on the difference is the network fee, as with every transfer.
+- **More came back:** what is on top is no part of the transfer. It counts as acquired at the market on arrival (`DE.UNKNOWN_DEPOSIT`), asked
+  with `unmatched-deposit`. If it is a reward, the user enters it as one.
 
 ## Derivatives (§ 20 EStG, Anlage KAP)
 

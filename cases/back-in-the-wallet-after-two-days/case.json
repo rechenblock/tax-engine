@@ -1,0 +1,91 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Coins leave a wallet and are back two days later",
+  "about": "100 SOL, bought in 2023 for 1,500 €, go somewhere the data do not show, and 99.9 SOL arrive in the same wallet two days later. Nobody else got them and nobody else gave them, so they were neither sold nor bought (Rz. 32, 54): they keep their date and cost. The sale brings 17,000 − 1,498.50 = 15,501.50 €, tax-free after more than a year. The missing 0.1 SOL count as the network fee: 0.1 × 120 − 1.50 = 10.50 €. Only time and amount say that these are the same coins, so the calculation asks.",
+  "rules": [
+    "DE.TRANSFER",
+    "DE.23.HOLDING_PERIOD"
+  ],
+  "prices": {
+    "SOL": {
+      "2024-03-04": "120",
+      "2024-03-06": "118"
+    }
+  },
+  "expect": {
+    "years": {
+      "2024": {
+        "privateSalesEur": "0",
+        "taxFreeGainEur": "15512"
+      }
+    },
+    "sales": {
+      "sell": {
+        "gainEur": "15501.5",
+        "taxableGainEur": "0",
+        "lots": [
+          {
+            "amount": "99.9",
+            "acquired": "2023-01-10"
+          }
+        ]
+      }
+    },
+    "balances": {
+      "Wallet": {
+        "EUR": "17000"
+      }
+    },
+    "issues": [
+      "came-back"
+    ]
+  },
+  "views": [
+    {
+      "title": "The user confirms that they are the same coins: nothing is open",
+      "overrides": {
+        "confirmed": {
+          "withdrawal|came-back": true
+        }
+      },
+      "expect": {
+        "years": {
+          "2024": {
+            "privateSalesEur": "0",
+            "taxFreeGainEur": "15512"
+          }
+        },
+        "issues": []
+      }
+    },
+    {
+      "title": "The user says that they are other coins: bought on arrival at the market, 99.9 × 118 = 11,788.20 €, and sold within a year",
+      "overrides": {
+        "rejectedTransferLinks": [
+          {
+            "withdrawalId": "withdrawal",
+            "depositId": "deposit"
+          }
+        ]
+      },
+      "expect": {
+        "years": {
+          "2024": {
+            "privateSalesEur": "5211.8",
+            "privateSalesTaxableEur": "5211.8"
+          }
+        },
+        "sales": {
+          "sell": {
+            "gainEur": "5211.8",
+            "taxableGainEur": "5211.8"
+          }
+        },
+        "issues": [
+          "unmatched-deposit",
+          "unmatched-withdrawal"
+        ]
+      }
+    }
+  ]
+}

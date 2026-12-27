@@ -233,6 +233,12 @@ export const tr: Messages = {
     (p.lots > 0 && p.oldest && p.newest
       ? ` — ${p.oldest === p.newest ? `${f.date(p.oldest)} tarihinde` : `${f.date(p.oldest)} ile ${f.date(p.newest)} arasında`} alınan ${p.lots} lot, ilk alış tarihleri ve maliyetleriyle birlikte taşındı.`
       : '.'),
+  'transfer.cameBack': (p, f) =>
+    `${f.amount(p.amount)}, ${f.date(p.left)} tarihinde “${p.wallet}” cüzdanından çıktı ve ${f.date(p.back)} tarihinde alış tarihleri ve fiyatlarıyla geri geldi. Bu arada cüzdanda değildi: orada satılan hiçbir şey bunlardan değildi.`,
+  'transfer.restOutside': (p, f) =>
+    `Gönderilen ${f.amount(p.sent)} miktarından ${f.amount(p.received)} ulaştı: kalan ${f.amount(p.rest)} bir ağ ücretinden çok daha fazladır ve coinlerin gittiği yerde kaldı.`,
+  'transfer.arrivedMore': (p, f) =>
+    `Ulaşan ${f.amount(p.received)} miktarının ${f.amount(p.more)} kadarı, çıkandan fazladır: transferin parçası değildir.`,
   'transfer.rule': () => 'Coinleri kendi cüzdanlarınız arasında taşımak satış değildir; alış tarihleri ve maliyet korunur.',
   'transfer.ownAddresses': (p, f) =>
     `${f.amount(p.amount)}, “${p.wallet}” cüzdanının bir adresinden diğerine gitti: coinler alış tarihleri ve fiyatlarıyla cüzdanda kalır; yalnızca ağ ücreti çıkar.`,
@@ -241,9 +247,9 @@ export const tr: Messages = {
   'transfer.network': (p) => `Coinler ${p.from} ağından ${p.to} ağına geçti (köprü, bridge): başka bir ağda aynı coin, 1:1 taşındı.`,
   'transfer.sameHash': (p) => `İki kayıt da aynı blokzincir işlemini gösteriyor (${p.hash}): saatleri ne olursa olsun, tek bir transferin iki ucudur.`,
   'transfer.splitOut': (p, f) =>
-    `Tek bir blokzincir işlemi “${p.wallet}” cüzdanından ${f.amount(p.total)} alıp aynı anda kendi ${p.count} girişinize dağıttı; bunun ${f.amount(p.part)} kadarı “${p.to}” cüzdanına geldi. Her giriş kendi payıyla bağlıdır; en büyüğü, toplamdan paylar çıkınca kalanı da (ağ ücreti) taşır.`,
+    `${f.amount(p.total)}, “${p.wallet}” cüzdanından çıktı ve ${p.count} parça hâlinde ulaştı; bunun ${f.amount(p.part)} kadarı “${p.to}” cüzdanına geldi. Her giriş kendi payıyla bağlıdır; biri, toplamdan paylar çıkınca kalanı da (örneğin ağ ücreti) taşır.`,
   'transfer.splitIn': (p, f) =>
-    `Kendi ${p.count} çıkışınız tek bir blokzincir işleminde “${p.wallet}” cüzdanına ${f.amount(p.total)} getirdi; bunun ${f.amount(p.part)} kadarı “${p.from}” cüzdanından geldi. Her çıkış kendi payıyla bağlıdır; en büyüğü, toplamdan paylar çıkınca kalanı da (ağ ücreti) taşır.`,
+    `Kendi ${p.count} çıkışınız “${p.wallet}” cüzdanına ${f.amount(p.total)} tutarında tek bir giriş olarak ulaştı; bunun ${f.amount(p.part)} kadarı “${p.from}” cüzdanından geldi. Her çıkış kendi payıyla bağlıdır; biri, toplamdan paylar çıkınca kalanı da (örneğin ağ ücreti) taşır.`,
   'transfer.shortfall': (p, f) => `Bu transferdeki ${f.amount(p.amount)} “${p.wallet}” cüzdanında bulunamadı: daha eski kayıtların bir kısmı eksik.`,
   'transfer.rounding': (p, f) =>
     `${f.amount(p.sent)} çıktı, ${f.amount(p.received)} geldi: ${f.amount(p.excess)} fazla. Fark sekizinci ondalık basamaktan küçük, çünkü iki kayıt tutarı farklı yuvarlıyor. Fazla birimler, taşınan coinlere onların alış tarihiyle ve maliyetsiz olarak eklenir.`,
@@ -502,6 +508,11 @@ export const tr: Messages = {
   'issue.assumedSwapPrices': (p, f) => `Varsayım: iki fiyat da doğru; ${f.amount(p.out)}, ${f.eur(p.proceeds)} karşılığında satıldı, ${f.amount(p.inn)} için ${f.eur(p.cost)} ödendi.`,
   'issue.assumedReliablePrice': (p, f) =>
     `Varsayım: ${p.asset} fiyatı doğru, çünkü bu coin birçok büyük piyasada işlem görüyor; ${f.amount(p.out)}, ${f.eur(p.value)} karşılığında satıldı, ${f.amount(p.inn)} için de aynı tutar ödendi.`,
+  'issue.cameBack': (p, f) =>
+    `${f.date(p.left)} tarihinde “${p.wallet}” cüzdanından ${f.amount(p.sent)}, verilerde bulunmayan bir hedefe çıktı; ${f.date(p.back)} tarihinde aynı cüzdana verilerde bulunmayan bir kaynaktan ${f.amount(p.received)} geldi.`,
+  'issue.assumedCameBack': () => 'Varsayım: aynı coinler geri geldi. Bu ne satış ne de alıştır; alış tarihleri ve fiyatları korunur.',
+  'issue.fittingLinks': (p, f) =>
+    `Bunlar birbirine ait olabilir: ${p.left.map((m) => `${f.date(m.date)} tarihinde “${m.wallet}” cüzdanından ${f.amount(m.amount)} çıktı`).join(', ')}; ${p.arrived.map((m) => `${f.date(m.date)} tarihinde “${m.wallet}” cüzdanına ${f.amount(m.amount)} geldi`).join(', ')}.`,
   'issue.assumedZeroCost': () => 'Varsayım: satış günü 0 € karşılığında edinildi; satış bedelinin tamamı vergiye tabi.',
   'issue.assumedNoCurrencyGain': () => 'Varsayım: bu kısımda kur kazancı yok.',
   'issue.assumedGift': () => 'Varsayım: maliyet 0 €, alış günü olarak geldiği gün.',
@@ -517,6 +528,10 @@ export const tr: Messages = {
   'advice.uncertainPrice': () => 'Hangi fiyatın doğru olduğuna bakın ve onu seçin.',
   'advice.unmatchedDeposit': () => 'Kendi cüzdanınızdan geldiyse o cüzdanı içe aktarın; başka bir yerde satın aldıysanız ödemeyi bağlayın.',
   'advice.unmatchedWithdrawal': () => 'Kendi cüzdanınıza gittiyse o cüzdanı içe aktarın; sattıysanız, harcadıysanız veya hediye ettiyseniz türünü değiştirin.',
+  'advice.restOutside': () => 'Onlar da cüzdanlarınızdan birine ulaştıysa o girişi de aynı çıkışa bağlayın.',
+  'advice.arrivedMore': () => 'Başka bir çıkışınızdan geldilerse o çıkışı da aynı girişe bağlayın.',
+  'advice.cameBack': () => 'Aynı coinlerse bunu onaylayın. Onları başka yerde sattıysanız ve bunları yeniden aldıysanız bağlantıyı kaldırın ve çıkışın türünü belirtin.',
+  'advice.fittingLinks': () => 'Aynı coinlerse onları bağlayın: alış tarihleri ve fiyatları korunur.',
   'advice.giftReceived': () => 'Doğru elde tutma süresi için hediye edenin alış tarihini ve maliyetini girin.',
   'advice.feeKeptBack': () =>
     'Bu ücreti platform ödülden kestiyse yalnızca gelen tutar hesaba katılır: bu işlemi hesaplamadan çıkarın ve gelen tutarı ücretsiz olarak elle girin.',
@@ -524,6 +539,7 @@ export const tr: Messages = {
     ({
       'protocol-surplus': 'Bunun protokolün getirisi olduğunu, eksik bir yatırma olmadığını onayladınız.',
       'transfer-loss': 'Farkın bu transferin ücreti olduğunu onayladınız.',
+      'came-back': 'Aynı coinlerin geri geldiğini onayladınız.',
       'business-question': 'Bunun ara sıra yapıldığını, işletme olmadığını belirttiniz.',
       'same-coin-trade': 'Coinlerin yalnızca taşındığını onayladınız.',
       'unusual-trade-price': 'İki tarafın da doğru olduğunu, değerleri çok farklı olsa da onayladınız.',
@@ -629,6 +645,12 @@ export const tr: Messages = {
     `Hesapta bu rakamlar kullanılır. Biri yanlışsa bir satış bedeli veya alış fiyatı en fazla ${f.eur(p.difference)} değişir.`,
   'impact.onePriceForBoth': (p, f) =>
     `İki taraf da aynı değerle sayılır. Diğer fiyat ya da iki fiyat birden doğruysa bir satış bedeli veya alış fiyatı en fazla ${f.eur(p.difference)} değişir.`,
+  'impact.cameBack': (p, f) =>
+    `Başka coinlerse, gelenler ${f.date(p.date)} tarihinde ${f.eur(p.value)} karşılığında alınmış sayılır ve bunlardan bir yıl içinde satılanların kazancı değişir.`,
+  'impact.linked': (p, f) =>
+    `Bağlanınca gelen coinler, çıkanların alış tarihlerini ve fiyatlarını korur: bunlardan ${p.year} yılında satılanlar vergiye tabi sonuca ${f.eur(p.now)} yerine ${f.eur(p.then)} ekler.`,
+  'impact.linkedArrival': () => 'Gelenle bağlanırsa bu coinler hiç satılmamış olur; bunun neyi değiştirdiği girişle ilgili soruda yazar.',
+  'impact.linkedNotSold': () => 'Gelen coinlerden şimdiye kadar hiçbiri bir yıl içinde satılmış sayılmıyor. Bağlanınca coinler alış tarihlerini ve fiyatlarını korur ve önce cüzdandaki en eskiler satılır.',
   'impact.unknownValue': () => 'Değeri bilinmiyor, bu yüzden vergiye etkisi hesaplanamaz; siz girene kadar 0 € sayılır.',
   'impact.priceDoubt': (p, f) => `Diğer borsanın fiyatıyla değer ${f.eur(p.value)} yerine ${f.eur(p.checkValue)} olurdu.`,
   'impact.notCalculated': (p, f) =>

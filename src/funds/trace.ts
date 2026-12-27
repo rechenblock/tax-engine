@@ -1,7 +1,8 @@
-import { BASE_CURRENCY, Decimal, ZERO, berlinDateOf, dec, isFiat, type AssetSymbol, type Transaction, type WalletId, pushTo } from '../model/index.js';
+import { BASE_CURRENCY, Decimal, ZERO, berlinDateOf, dec, isFiat, min, type AssetSymbol, type Transaction, type WalletId, pushTo } from '../model/index.js';
 import { step, type Explanation } from '../explain/explanation.js';
 import type { PriceBook, PricePoint, PriceRequest, UserOverrides } from '../types.js';
 import { fiatKey, fundsIndex, lengthOf, missingPiece, slice, type FundsIndex, type FundsResultInput, type Piece, type Segment } from './pieces.js';
+import { roundingExcess } from '../prepare/transfers.js';
 import type { FundsAmount, FundsEdge, FundsNode, FundsOriginKind, FundsOriginTotal, FundsResult, FundsTarget, FundsTrace } from './types.js';
 
 /**
@@ -88,7 +89,8 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
       }
       const wallets = new Set(pairs.map((m) => idx.txById.get(m.depositId)?.wallet));
       toWallet = wallets.size === 1 ? [...wallets][0] : undefined;
-      amount = pairs.reduce((sum, m) => sum.plus(m.received), ZERO);
+      // what arrived beyond that came from elsewhere; what stayed outside left with the others
+      amount = pairs.reduce((total, m) => total.plus(m.restOutside ? m.sent : min(dec(m.sent), dec(m.received)).plus(roundingExcess(dec(m.sent), dec(m.received)))), ZERO);
       sequence = [...(idx.movedOut.get(tx.id) ?? []).filter((s) => s.piece.asset === asset), ...used];
     } else {
       // into a protocol or a receipt token the lots move on; everything else uses them up
@@ -218,8 +220,10 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
       const kind = originOfLot(lot.origin);
       const detail = lot.origin === 'income' ? idx.incomeOf.get(lot.originTxId)?.category : lot.origin;
       // yield of a protocol arrives together with the coins it gives back: two nodes of one transaction
-      const origin = detail === 'defi' ? `income:${id}` : id;
-      return { work: workFor(origin, () => txNode(id, 'origin', kind, piece, { id: origin, ...(detail ? { detail } : {}) })), expand: 'none' };
+      if (detail === 'defi') return { work: workFor(`income:${id}`, () => txNode(id, 'origin', kind, piece, { id: `income:${id}`, detail })), expand: 'none' };
+      // so do coins of unknown origin that arrived on top of a transfer
+      const onTop = idx.transfersOf.has(piece.txId) ? { id: `deposit:${piece.txId}`, txIds: [piece.txId], wallet: piece.wallet, timestamp: piece.timestamp, date: berlinDateOf(piece.timestamp) } : { id };
+      return { work: workFor(onTop.id, () => txNode(id, 'origin', kind, piece, { ...onTop, ...(detail ? { detail } : {}) })), expand: 'none' };
     }
     // a currency piece
     const ids = idx.group.get(piece.txId) ?? [piece.txId];

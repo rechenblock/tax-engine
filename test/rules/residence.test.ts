@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from '../../src/engine.js';
-import { prices, tx } from '../helpers.js';
+import type { EngineSettings, PriceBook } from '../../src/types.js';
+import { prices, ts, tx } from '../helpers.js';
 
 /** Someone who bought and traded coins abroad and moved to Germany on 01.07.2024. */
 const buy = tx('2023-11-01T10:00:00Z', 'Exchange', 'trade', { in: '1 BTC', out: '30000 EUR' });
@@ -67,5 +68,56 @@ describe('moving to Germany', () => {
     const y = run().years.find((r) => r.year === 2024)!;
     expect(y.privateSales.netEur).toBe('10000');
     expect(y.beforeResidence).toBeUndefined();
+  });
+
+  it('counts share tokens as capital income there as well, and not what the settings leave untaxed', () => {
+    const before = (transactions: ReturnType<typeof tx>[], settings: Partial<EngineSettings> = {}) =>
+      calculate({ transactions: [tx('2020-01-01', 'A', 'non-taxable-in', { in: '100000 EUR' }), ...transactions], prices: prices([]), settings: { residentSince: '2024-08-01', ...settings } }).years.find((y) => y.year === 2024)!.beforeResidence;
+    const sold = tx('2024-05-01', 'A', 'trade', { out: '10 TSLAX', in: '2000 EUR' });
+    // 2,000 − 1,000, whether held for three months or two years, or sold before it was bought
+    const capital = { privateSalesNetEur: '0', otherIncomeEur: '0', capitalIncomeEur: '1000' };
+    expect(before([tx('2024-02-01', 'A', 'trade', { out: '1000 EUR', in: '10 TSLAX' }), sold])).toMatchObject(capital);
+    expect(before([tx('2022-05-01', 'A', 'trade', { out: '1000 EUR', in: '10 TSLAX' }), sold])).toMatchObject(capital);
+    const short = [tx('2024-04-01', 'A', 'loan-received', { in: '10 TSLAX' }), sold, tx('2024-06-01', 'A', 'trade', { out: '1000 EUR', in: '10 TSLAX' }), tx('2024-06-02', 'A', 'loan-repaid', { out: '10 TSLAX' })];
+    expect(before(short)).toMatchObject(capital);
+    const airdrop = [tx('2024-02-01', 'A', 'airdrop', { in: '10 AIRX' }), tx('2024-03-01', 'A', 'trade', { out: '10 AIRX', in: '500 EUR' })];
+    expect(before(airdrop)).toMatchObject({ privateSalesNetEur: '500' });
+    expect(before(airdrop, { airdropSaleTaxable: false })).toMatchObject({ privateSalesNetEur: '0' });
+  });
+
+  it('no answer to a question about the time before the day moves the year', () => {
+    const start = tx('2020-01-01', 'A', 'non-taxable-in', { in: '100000 EUR' });
+    const reward = tx('2024-09-01', 'A', 'staking', { in: '0.1 ETH' });
+    const days = ['2024-02-01', '2024-03-01', '2024-04-01', '2024-09-01'];
+    const eth = prices(days.map((date) => ({ asset: 'ETH', date, eur: '2000' })));
+    // another exchange said 3,000 € in March
+    const doubted: PriceBook = {
+      get: (asset, when) => {
+        const point = eth.get(asset, when);
+        return point && when === ts('2024-03-01') ? { ...point, check: { provider: 'other', pair: 'ETH/EUR', method: 'fixed', at: '2024-03-01', eur: '3000', deviation: '-0.3333' } } : point;
+      },
+    };
+    const buy = tx('2024-02-01', 'A', 'trade', { out: '500 EUR', in: '1 ETH' });
+    const histories: [string, ReturnType<typeof tx>[], PriceBook][] = [
+      ['airdrop-question', [tx('2024-03-01', 'A', 'airdrop', { in: '1 ETH' })], eth],
+      ['protocol-surplus', [buy, tx('2024-02-01T13:00:00Z', 'A', 'defi-deposit', { out: '1 ETH' }), tx('2024-04-01', 'A', 'defi-withdrawal', { in: '3 ETH' })], eth],
+      ['uncertain-price', [tx('2024-03-01', 'A', 'staking', { in: '1 ETH' })], doubted],
+      ['unmatched-withdrawal', [buy, tx('2024-03-01', 'A', 'withdrawal', { out: '1 ETH' })], eth],
+      ['lost-coins', [buy, tx('2024-03-01', 'A', 'lost', { out: '1 ETH' })], eth],
+      ['open-short-sale', [tx('2024-02-01', 'A', 'loan-received', { in: '1 ETH' }), tx('2024-03-01', 'A', 'trade', { out: '1 ETH', in: '2000 EUR' })], eth],
+    ];
+    for (const [code, history, book] of histories) {
+      const r = calculate({ transactions: [start, ...history, reward], prices: book, settings: { residentSince: '2024-08-01' } });
+      const issue = r.issues.find((i) => i.code === code);
+      // coins lost before the move: nothing to ask, no loss would count here
+      if (code === 'lost-coins') expect(issue).toBeUndefined();
+      else expect(issue?.impact, code).toMatchObject({ level: 'none', effects: [] });
+      expect(r.ranges, code).toEqual([]);
+      // the same question about the time after it does
+      const here = calculate({ transactions: [start, ...history, reward], prices: book, settings: { residentSince: '2024-01-01' } }).issues.find((i) => i.code === code);
+      // what an open sale will bring nobody knows yet
+      if (code === 'open-short-sale') expect(here?.impact.level).toBe('unknown');
+      else expect(here?.impact.effects.length, code).toBeGreaterThan(0);
+    }
   });
 });

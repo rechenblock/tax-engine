@@ -138,8 +138,9 @@ const incomePotOf = (r: IncomeRecord): TaxPot => (r.regime === 'capital' ? 'capi
 /** Questions about an assumption that is in the result already; the others ask about something that is not in it. */
 const ASSUMED: ReadonlySet<IssueCode> = new Set(['missing-history', 'gift-received', 'hard-fork-simplified', 'transfer-loss', 'protocol-surplus', 'unknown-loan']);
 
-/** With the other answer these lots of a sale would give no result. */
+/** With the other answer these lots of a sale would give no result. A sale outside the country's tax has none in any case. */
 function gone(d: Disposal, lots: readonly LotMatch[]): PartChange[] {
+  if (d.outsideLiability) return [];
   return lots.flatMap((m) => {
     const pot = potOf(m);
     return pot ? [{ year: d.taxYear, pot, part: m, now: new Decimal(m.gainEur), change: 'gone' as const }] : [];
@@ -288,6 +289,8 @@ class IssueRating {
     const open = this.ctx.disposals.filter((d) => d.txId === this.issue.txIds[0]).flatMap((d) => d.matches.filter((m) => m.short === 'open'));
     const proceeds = open.reduce((s, m) => s.plus(m.proceedsEur), ZERO);
     this.about.push(step('fact', 'impact.openShort', { proceeds: proceeds.toString() }));
+    // the result belongs to the year of the sale, whenever the coins are bought back
+    if (this.abroad()) return { level: 'none' as const, amount: proceeds };
     return { level: 'unknown' as const, amount: proceeds };
   }
 
@@ -328,6 +331,7 @@ class IssueRating {
   private protocolSurplus() {
     const incomes = this.ctx.incomes.filter((r) => this.issue.txIds.includes(r.txId) && r.category === 'defi' && r.asset === this.issue.asset);
     const value = incomes.reduce((s, r) => s.plus(r.valueEur), ZERO);
+    if (this.abroad()) return { level: 'none' as const, amount: value };
     const year = yearOf(berlinDateOf(this.issue.timestamp));
     this.about.push(step('assumption', 'impact.protocolSurplus', { value: value.toString(), year }));
     for (const r of incomes) {
@@ -365,11 +369,8 @@ class IssueRating {
       return { level: 'unknown' as const };
     }
     const value = new Decimal(known);
-    const date = berlinDateOf(timestamp);
-    const abroad = this.ctx.jurisdiction.outsideLiability?.(date, this.ctx.settings);
-    if (abroad) this.about.push(abroad);
-    else {
-      const year = yearOf(date);
+    if (!this.abroad()) {
+      const year = yearOf(berlinDateOf(timestamp));
       this.about.push(step('fact', 'impact.protocolMix', { value: value.toString(), year }));
       this.added(year, 'other-income', value);
     }
@@ -390,11 +391,8 @@ class IssueRating {
       this.about.push(step('fact', 'impact.purchasedElsewhere', { value: value.toString() }));
       return { level: 'none' as const, amount: value };
     }
-    const date = berlinDateOf(this.issue.timestamp);
-    const abroad = this.ctx.jurisdiction.outsideLiability?.(date, this.ctx.settings);
-    if (abroad) this.about.push(abroad);
-    else {
-      const year = yearOf(date);
+    if (!this.abroad()) {
+      const year = yearOf(berlinDateOf(this.issue.timestamp));
       this.about.push(step('fact', 'impact.possibleIncome', { value: value.toString(), year }));
       this.added(year, 'other-income', value);
     }
@@ -413,9 +411,11 @@ class IssueRating {
       return { level: 'unknown' as const };
     }
     const value = new Decimal(event.valueEur);
-    const year = yearOf(berlinDateOf(this.issue.timestamp));
-    this.about.push(step('fact', 'impact.airdropService', { value: value.toString(), year }));
-    this.added(year, 'other-income', value);
+    if (!this.abroad()) {
+      const year = yearOf(berlinDateOf(this.issue.timestamp));
+      this.about.push(step('fact', 'impact.airdropService', { value: value.toString(), year }));
+      this.added(year, 'other-income', value);
+    }
     this.airdropCost(txId, value);
     return { level: 'none' as const, amount: value };
   }
@@ -428,6 +428,7 @@ class IssueRating {
     const received = new Decimal(this.ctx.transactions.get(txId)?.incoming?.amount ?? 0);
     if (received.isZero()) return;
     for (const d of this.ctx.disposals) {
+      if (d.outsideLiability) continue;
       for (const m of d.matches) {
         if (m.originTxId !== txId || m.origin !== 'airdrop') continue;
         const holding = this.ctx.jurisdiction.assessHolding({ acquiredDate: m.acquiredDate, origin: 'income', asset: d.asset }, d.date, this.ctx.settings);
@@ -487,7 +488,7 @@ class IssueRating {
   /** Coins lost within their holding period: the other view deducts what they cost as a loss in the year of the loss. */
   private lostCoins() {
     const event = this.ctx.neutral.find((n) => n.kind === 'lost' && n.txIds.includes(this.issue.txIds[0]!));
-    if (!event) return { level: 'none' as const };
+    if (!event || this.abroad()) return { level: 'none' as const };
     let privateLoss = ZERO;
     let capitalLoss = ZERO;
     for (const lot of event.lots ?? []) {
@@ -529,6 +530,7 @@ class IssueRating {
       this.about.push(step('fact', 'impact.withdrawalWithoutHoldings', {}));
       return { level: 'unknown' as const, amount: value };
     }
+    if (this.abroad()) return { level: 'none' as const, amount: value };
     const date = berlinDateOf(tx.timestamp);
     const total = new Decimal(tx.outgoing.amount);
     let taxable = ZERO;
@@ -648,7 +650,7 @@ class IssueRating {
           break;
         case 'income':
           for (const r of this.ctx.incomes) {
-            if (r.txId !== txId) continue;
+            if (r.txId !== txId || r.outsideLiability) continue;
             this.changes.push({ year: r.taxYear, pot: incomePotOf(r), part: r, now: new Decimal(r.valueEur), change: delta });
           }
           if (tx?.incoming) this.costChange(txId, tx.incoming.asset, delta, received);
@@ -658,7 +660,7 @@ class IssueRating {
           break;
         case 'derivative':
           for (const c of this.ctx.capital) {
-            if (c.txId !== txId) continue;
+            if (c.txId !== txId || c.outsideLiability) continue;
             this.changes.push({ year: c.taxYear, pot: 'capital-income', part: c, now: new Decimal(c.netEur), change: delta.times(use.sign) });
           }
           break;
@@ -685,8 +687,15 @@ class IssueRating {
 
   /** With the other answer the gain of a sold lot would change by `change`. */
   private changed(d: Disposal, m: LotMatch, change: Decimal): void {
-    const pot = potOf(m);
+    const pot = d.outsideLiability ? undefined : potOf(m);
     if (pot) this.changes.push({ year: d.taxYear, pot, part: m, now: new Decimal(m.gainEur), change });
+  }
+
+  /** It happened outside the country's tax (before the move here), where no answer brings anything into the result: says so. */
+  private abroad(): boolean {
+    const outside = this.ctx.jurisdiction.outsideLiability?.(berlinDateOf(this.issue.timestamp), this.ctx.settings);
+    if (outside) this.about.push(outside);
+    return outside !== undefined;
   }
 
   /** With the other answer the issue itself would bring `amount` into the result. */

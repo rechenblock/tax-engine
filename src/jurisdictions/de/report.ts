@@ -115,7 +115,7 @@ export function buildGermanYearReports(input: YearReportInput): TaxYearReport[] 
       // pay received before the move was no German income: not listed
       pay: input.pay.filter((e) => e.date >= since),
     },
-    beforeResidence(since, input.disposals.filter(away), input.incomes.filter(away), input.capitalIncome.filter(away)),
+    beforeResidence(since, input.settings, input.disposals.filter(away), input.incomes.filter(away), input.capitalIncome.filter(away)),
   );
 }
 

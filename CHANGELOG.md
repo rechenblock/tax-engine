@@ -15,6 +15,10 @@ section: **Figures** says which results change, for whom and by which rule. What
 - A pool's token kept in a vault that gives a token of its own is still a share of the pool when it comes back: what the pool earned or
   exchanged meanwhile was missing from the result (`DE.LIQUIDITY_POOL`, `DE.RECEIPT_TOKEN`).
 - A pool's token put into a second pool is a coin of that pool, not a way out of the first (`DE.LIQUIDITY_POOL`).
+- The year of a move to Germany (`residentSince`): sales of tokenised shares before that day stand under capital income in
+  `TaxYearReport.beforeResidence`, not under private sales, and sales the settings leave untaxed in neither (`DE.RESIDENCE`).
+- The range a year can move in (`EngineResult.ranges`, `Issue.impact`) no longer counts sales and income from before that day,
+  nor a short sale of that time still open: its result belongs to the year of the sale (`DE.RESIDENCE`, `DE.23.SHORT_SALE`).
 
 ### Added
 

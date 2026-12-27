@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { Decimal, ZERO, isFiat } from '../../src/model/index.js';
+import { Decimal, ZERO, isFiat, type Transaction, type TxLabel } from '../../src/model/index.js';
 import { lotPositionsAt } from '../../src/lots/positions.js';
 import { COLD, SCOPES, SEEDS, history, random, run } from './random-history.js';
+import { positions } from './random-positions.js';
 import type { EngineResult } from '../../src/types.js';
 
 /*
@@ -169,4 +170,45 @@ describe('every result, on random histories', () => {
       }
     }
   });
+
+  it('half of the shares of a pool sent away and back, put into a farm or into a vault, change no figure', () => {
+    let tried = 0;
+    for (const seed of SEEDS) {
+      const history = positions(seed).sort((a, b) => a.timestamp - b.timestamp);
+      const plain = yearFigures(run(history));
+      for (const way of ['transfer', 'farm', 'vault'] as const) {
+        const detour = halfOfTheSharesAway(history, way);
+        if (!detour) continue;
+        tried++;
+        const there = yearFigures(run([...history, ...detour]));
+        for (const [year, x] of plain) {
+          const y = there.get(year)!;
+          const near = (a: string, b: string) => new Decimal(a).minus(b).abs().lessThan('0.0001');
+          expect([near(x.net, y.net), near(x.taxFree, y.taxFree), near(x.income, y.income)], `seed ${seed} ${way} ${year}`).toEqual([true, true, true]);
+        }
+      }
+    }
+    expect(tried).toBeGreaterThan(60);
+  });
 });
+
+/** Half of the shares a wallet holds leaves it and comes back before anything else happens there. */
+function halfOfTheSharesAway(history: readonly Transaction[], way: 'transfer' | 'farm' | 'vault'): Transaction[] | undefined {
+  let held = ZERO;
+  for (const [i, t] of history.entries()) {
+    if (t.outgoing?.asset === 'LP') held = held.minus(t.outgoing.amount);
+    if (t.incoming?.asset === 'LP') held = held.plus(t.incoming.amount);
+    const next = history[i + 1];
+    if (!next || next.timestamp - t.timestamp < 300_000 || held.lessThan(1)) continue;
+    const half = { asset: 'LP', amount: held.dividedBy(2).toDecimalPlaces(8, Decimal.ROUND_DOWN).toFixed() };
+    const token = { asset: 'FARMX', amount: '7' };
+    const row = (n: number, wallet: string, label: TxLabel, sides: Pick<Transaction, 'outgoing' | 'incoming'>): Transaction => ({
+      ...{ id: `detour-${n}`, timestamp: t.timestamp + n * 60_000, wallet, label, ...sides },
+      source: { importer: 'test', fileName: 'detour.csv', line: n, rawLabel: label },
+    });
+    if (way === 'transfer') return [row(1, t.wallet, 'withdrawal', { outgoing: half }), row(2, COLD, 'deposit', { incoming: half }), row(3, COLD, 'withdrawal', { outgoing: half }), row(4, t.wallet, 'deposit', { incoming: half })];
+    if (way === 'farm') return [row(1, t.wallet, 'defi-deposit', { outgoing: half }), row(2, t.wallet, 'defi-withdrawal', { incoming: half })];
+    return [row(1, t.wallet, 'receipt-token', { outgoing: half, incoming: token }), row(2, t.wallet, 'receipt-token', { outgoing: token, incoming: half })];
+  }
+  return undefined;
+}

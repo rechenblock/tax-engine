@@ -288,6 +288,155 @@ describe('liquidity pools', () => {
   });
 });
 
+describe('part of the shares of a pool leaves', () => {
+  // 1 ETH for 1,000 € and 2,000 USDC for 2,000 € become 10 LPX, half of them booked for each coin. Prices never change (ETH
+  // 2,000 €, USDC 1 €), so what comes back in the same mix is neither a sale nor income, wherever the shares were meanwhile.
+  const p = prices(['2024-02-01', '2024-06-01', '2024-07-01'].flatMap((d) => [at('ETH', d, '2000'), at('USDC', d, '1')]));
+  const enter = [
+    ...funded('A'),
+    tx('2024-01-01', 'A', 'trade', { out: '1000 EUR', in: '1 ETH' }),
+    tx('2024-01-02', 'A', 'trade', { out: '2000 EUR', in: '2000 USDC' }),
+    tx('2024-02-01', 'A', 'liquidity-pool', { out: '1 ETH', in: '5 LPX' }),
+    tx('2024-02-01', 'A', 'liquidity-pool', { out: '2000 USDC', in: '5 LPX' }),
+  ];
+  const leave = (day: string, wallet = 'A') => [
+    tx(day, wallet, 'liquidity-pool', { out: '2.5 LPX', in: '0.5 ETH' }),
+    tx(day, wallet, 'liquidity-pool', { out: '2.5 LPX', in: '1000 USDC' }),
+  ];
+  const nothingSold = (rest: ReturnType<typeof tx>[], wallets: string[]) => {
+    const r = calculate({ transactions: [...enter, ...rest], prices: p });
+    expect([r.disposals, r.incomes, r.issues]).toEqual([[], [], []]);
+    for (const [asset, amount, cost] of [['ETH', 1, 1000], ['USDC', 2000, 2000]] as const) {
+      const held = wallets.map((w) => holdings(r, w, asset));
+      expect([held.reduce((s, h) => s + h.lots, 0), held.reduce((s, h) => s + h.cost, 0)]).toEqual([amount, cost]);
+    }
+  };
+
+  it('to another own wallet: half of both coins goes along', () => {
+    nothingSold([tx('2024-03-01T10:00:00Z', 'A', 'withdrawal', { out: '5 LPX' }), tx('2024-03-01T10:05:00Z', 'B', 'deposit', { in: '5 LPX' }), ...leave('2024-06-01', 'B'), ...leave('2024-07-01')], ['A', 'B']);
+  });
+
+  it('into a farm that gives no token, or back from it in two parts', () => {
+    nothingSold([tx('2024-03-01', 'A', 'defi-deposit', { out: '5 LPX' }), ...leave('2024-06-01'), tx('2024-06-20', 'A', 'defi-withdrawal', { in: '5 LPX' }), ...leave('2024-07-01')], ['A']);
+    nothingSold([tx('2024-03-01', 'A', 'defi-deposit', { out: '10 LPX' }), tx('2024-05-31', 'A', 'defi-withdrawal', { in: '5 LPX' }), ...leave('2024-06-01'), tx('2024-06-30', 'A', 'defi-withdrawal', { in: '5 LPX' }), ...leave('2024-07-01')], ['A']);
+  });
+
+  it('out of a vault in two parts', () => {
+    nothingSold([tx('2024-03-01', 'A', 'receipt-token', { out: '10 LPX', in: '8 FARM' }), tx('2024-05-31', 'A', 'receipt-token', { out: '4 FARM', in: '5 LPX' }), ...leave('2024-06-01'), tx('2024-06-30', 'A', 'receipt-token', { out: '4 FARM', in: '5 LPX' }), ...leave('2024-07-01')], ['A']);
+  });
+
+  it('sold: half of each coin is sold, and the other half comes back without an exchange', () => {
+    const r = calculate({ transactions: [...enter, tx('2024-04-01', 'A', 'trade', { out: '5 LPX', in: '2000 EUR' }), ...leave('2024-06-01')], prices: p });
+    // 2,000 − (500 + 1,000)
+    expect(r.disposals.map((d) => [d.asset, d.costEur, d.taxableGainEur])).toEqual([['LPX', '1500', '500']]);
+    expect(r.issues).toEqual([]);
+  });
+
+  it('after a move the older of two deposits is still the first to go', () => {
+    const q = prices(['2023-02-01', '2024-02-01', '2024-06-01'].flatMap((d) => [at('ETH', d, '3000'), at('USDC', d, '1')]));
+    const two = (moved: boolean) => {
+      const wallet = moved ? 'B' : 'A';
+      const deposit = (year: number, eth: string) => [
+        tx(`${year}-01-01`, 'A', 'trade', { out: `${eth} EUR`, in: '1 ETH' }),
+        tx(`${year}-01-02`, 'A', 'trade', { out: '1000 EUR', in: '1000 USDC' }),
+        tx(`${year}-02-01`, 'A', 'liquidity-pool', { out: '1 ETH', in: '5 LPX' }),
+        tx(`${year}-02-01`, 'A', 'liquidity-pool', { out: '1000 USDC', in: '5 LPX' }),
+      ];
+      return calculate({
+        transactions: [
+          ...funded('A'),
+          ...deposit(2023, '1000'),
+          ...deposit(2024, '2000'),
+          ...(moved ? [tx('2024-03-01T10:00:00Z', 'A', 'withdrawal', { out: '20 LPX' }), tx('2024-03-01T10:05:00Z', 'B', 'deposit', { in: '20 LPX' })] : []),
+          tx('2024-06-01', wallet, 'liquidity-pool', { out: '5 LPX', in: '0.2 ETH' }),
+          tx('2024-06-01', wallet, 'liquidity-pool', { out: '5 LPX', in: '3400 USDC' }),
+        ],
+        prices: q,
+      });
+    };
+    // the deposit of 2023 held 1 ETH: 0.8 of it went for 2,400 USDC, bought more than a year ago
+    for (const moved of [false, true]) expect(two(moved).disposals.map((d) => [d.asset, d.amount, d.taxFreeGainEur, d.taxableGainEur])).toEqual([['ETH', '0.8', '1600', '0']]);
+  });
+
+  it('the pieces of a purchase do not multiply when coins go in and out again and again', () => {
+    const day = (n: number) => new Date(Date.UTC(2024, 1, n)).toISOString();
+    const rounds = Array.from({ length: 40 }, (_, i) => [
+      tx(day(2 * i + 2), 'A', 'defi-deposit', { out: '3 LPX' }),
+      tx(day(2 * i + 3), 'A', 'defi-withdrawal', { in: '3 LPX' }),
+    ]).flat();
+    expect(calculate({ transactions: [...enter, ...rounds], prices: p }).openLots.length).toBeLessThan(50);
+    const coins = Array.from({ length: 40 }, (_, i) => [
+      tx(day(3 * i + 90), 'A', 'liquidity-pool', { out: '5 LPX', in: '1 ETH' }),
+      tx(day(3 * i + 90), 'A', 'liquidity-pool', { out: '5 LPX', in: '2000 USDC' }),
+      tx(day(3 * i + 91), 'A', 'liquidity-pool', { out: '1 ETH', in: '5 LPX' }),
+      tx(day(3 * i + 91), 'A', 'liquidity-pool', { out: '2000 USDC', in: '5 LPX' }),
+    ]).flat();
+    expect(calculate({ transactions: [...enter, ...coins], prices: p }).openLots.length).toBeLessThan(50);
+  });
+});
+
+describe('a share of a pool inside another token', () => {
+  const day = '2024-06-02';
+  const p = prices([at('ETH', '2024-02-01', '2000'), at('USDC', '2024-02-01', '0.9'), at('ETH', day, '3000'), at('USDC', day, '0.9')]);
+  const enter = [
+    ...funded('A'),
+    tx('2024-01-01', 'A', 'trade', { out: '2000 EUR', in: '1 ETH' }),
+    tx('2024-01-02', 'A', 'trade', { out: '1800 EUR', in: '2000 USDC' }),
+    tx('2024-02-01', 'A', 'liquidity-pool', { out: '1 ETH', in: '25 UNIV2' }),
+    tx('2024-02-01', 'A', 'liquidity-pool', { out: '2000 USDC', in: '25 UNIV2' }),
+  ];
+  const vault = (token: string) => [tx('2024-02-02', 'A', 'receipt-token', { out: '50 UNIV2', in: `50 ${token}` }), tx('2024-06-01', 'A', 'receipt-token', { out: `50 ${token}`, in: '50 UNIV2' })];
+  const leave = (eth: string, usdc: string) => [tx(day, 'A', 'liquidity-pool', { out: '25 UNIV2', in: `${eth} ETH` }), tx(day, 'A', 'liquidity-pool', { out: '25 UNIV2', in: `${usdc} USDC` })];
+
+  it.each(['FARM', 'mooUNIV2', 'UNIV2-gauge'])('in a vault (%s) it remembers the pool: more of both coins is income', (token) => {
+    const r = calculate({ transactions: [...enter, ...vault(token), ...leave('1.01', '2020')], prices: p });
+    // 0.01 ETH = 30 €, 20 USDC = 18 €
+    expect(r.incomes.map((i) => [i.asset, i.valueEur])).toEqual([['ETH', '30'], ['USDC', '18']]);
+    expect([r.disposals, r.issues]).toEqual([[], []]);
+  });
+
+  it('… and another mix is an exchange', () => {
+    const r = calculate({ transactions: [...enter, ...vault('FARM'), ...leave('0.8', '2700')], prices: p });
+    // 0.2 ETH (cost 400 €) for 700 USDC = 630 €
+    expect(r.disposals.map((d) => [d.asset, d.amount, d.proceedsEur, d.taxableGainEur])).toEqual([['ETH', '0.2', '630', '230']]);
+    expect([r.incomes, r.issues]).toEqual([[], []]);
+  });
+
+  // 1,000 USDC + 1,000 USDT → 1,000 3CRV; 1,000 3CRV + 1,000 FRAX → 2,000 FRAX3CRV. No share has a price.
+  const coins = prices(['2024-02-01', '2024-02-02', '2024-06-01', day].flatMap((d) => ['USDC', 'USDT', 'FRAX'].map((a) => at(a, d, '0.9'))));
+  const metapool = [
+    ...funded('A'),
+    ...['USDC', 'USDT', 'FRAX'].map((a) => tx('2024-01-02', 'A', 'trade', { out: '900 EUR', in: `1000 ${a}` })),
+    tx('2024-02-01', 'A', 'liquidity-pool', { out: '1000 USDC', in: '500 3CRV' }),
+    tx('2024-02-01', 'A', 'liquidity-pool', { out: '1000 USDT', in: '500 3CRV' }),
+    tx('2024-02-02', 'A', 'liquidity-pool', { out: '1000 3CRV', in: '1000 FRAX3CRV' }),
+    tx('2024-02-02', 'A', 'liquidity-pool', { out: '1000 FRAX', in: '1000 FRAX3CRV' }),
+  ];
+  const cost = (r: ReturnType<typeof calculate>) => ['USDC', 'USDT', 'FRAX'].map((a) => [holdings(r, 'A', a).lots, holdings(r, 'A', a).cost]);
+
+  it('in a second pool it is a coin of that pool, not a way out of the first', () => {
+    const r = calculate({
+      transactions: [
+        ...metapool,
+        tx('2024-06-01', 'A', 'liquidity-pool', { out: '1000 FRAX3CRV', in: '1000 3CRV' }),
+        tx('2024-06-01', 'A', 'liquidity-pool', { out: '1000 FRAX3CRV', in: '1000 FRAX' }),
+        tx(day, 'A', 'liquidity-pool', { out: '500 3CRV', in: '1000 USDC' }),
+        tx(day, 'A', 'liquidity-pool', { out: '500 3CRV', in: '1000 USDT' }),
+      ],
+      prices: coins,
+    });
+    expect([r.disposals, r.incomes, r.issues]).toEqual([[], [], []]);
+    expect(cost(r)).toEqual([[1000, 900], [1000, 900], [1000, 900]]);
+  });
+
+  it('left down to the coins in one step, both pools are left', () => {
+    const third = (amount: string, asset: string) => tx('2024-06-01', 'A', 'liquidity-pool', { out: `${amount} FRAX3CRV`, in: `1000 ${asset}` });
+    const r = calculate({ transactions: [...metapool, third('600', 'USDC'), third('600', 'USDT'), third('800', 'FRAX')], prices: coins });
+    expect([r.disposals, r.incomes, r.issues]).toEqual([[], [], []]);
+    expect(cost(r)).toEqual([[1000, 900], [1000, 900], [1000, 900]]);
+  });
+});
+
 describe('prices of tokens no exchange trades', () => {
   const book = prices([at('ETH', '2024-04-10', '3000'), at('ETH', '2024-05-10', '3000')]);
   const transactions = [

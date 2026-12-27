@@ -2,7 +2,7 @@
 
 # Cases
 
-79 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
+80 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
 
 | Case | Shows |
 | --- | --- |
@@ -53,6 +53,7 @@
 | [pool-left-in-two-steps](pool-left-in-two-steps/explained.md) | A liquidity pool left in two steps |
 | [pool-returns-another-mix](pool-returns-another-mix/explained.md) | A liquidity pool: 1 ETH and 2,500 USDC in, 0.8 ETH and 3,400 USDC out |
 | [pool-returns-more-of-both](pool-returns-more-of-both/explained.md) | A liquidity pool that returns more of both coins |
+| [pool-tokens-moved-in-part](pool-tokens-moved-in-part/explained.md) | Half of a pool's tokens moved to another own wallet, the other half sold |
 | [prediction-market](prediction-market/explained.md) | A bet, a sale or a forward transaction |
 | [protocol-returns-another-mix](protocol-returns-another-mix/explained.md) | Less of one coin, more of the other, a minute apart |
 | [receipt-token-with-growing-balance](receipt-token-with-growing-balance/explained.md) | ETH → aETH → ETH, the interest paid in aETH |
@@ -109,7 +110,7 @@
 | `DE.AWV` | Reporting to the Bundesbank (§ 67 AWV) — not tax | [large-trade-on-a-platform-abroad](large-trade-on-a-platform-abroad/explained.md) |
 | `DE.22.3.FREIGRENZE` | Exemption limit for other income (256 €) | [costs-keep-rewards-below-the-limit](costs-keep-rewards-below-the-limit/explained.md), [exactly-at-both-limits](exactly-at-both-limits/explained.md), [just-below-both-limits](just-below-both-limits/explained.md), [rewards-of-every-kind](rewards-of-every-kind/explained.md), [small-daily-rewards](small-daily-rewards/explained.md), [years-around-the-old-limits](years-around-the-old-limits/explained.md) |
 | `DE.22.3.ACQUISITION` | Rewards count as a purchase | [airdrop-for-a-service](airdrop-for-a-service/explained.md), [interest-in-tokens-returned-first](interest-in-tokens-returned-first/explained.md), [rewards-of-every-kind](rewards-of-every-kind/explained.md), [stake-returned-with-its-yield](stake-returned-with-its-yield/explained.md) |
-| `DE.TRANSFER` | Transfers between your own wallets | [deposit-of-unknown-origin](deposit-of-unknown-origin/explained.md), [transfer-keeps-purchase-dates](transfer-keeps-purchase-dates/explained.md), [transfer-that-lost-five-percent](transfer-that-lost-five-percent/explained.md) |
+| `DE.TRANSFER` | Transfers between your own wallets | [deposit-of-unknown-origin](deposit-of-unknown-origin/explained.md), [pool-tokens-moved-in-part](pool-tokens-moved-in-part/explained.md), [transfer-keeps-purchase-dates](transfer-keeps-purchase-dates/explained.md), [transfer-that-lost-five-percent](transfer-that-lost-five-percent/explained.md) |
 | `DE.VALUATION` | Euro values and price sources | [a-price-nobody-has](a-price-nobody-has/explained.md), [nft-for-an-nft](nft-for-an-nft/explained.md), [swap-with-the-price-of-another-coin](swap-with-the-price-of-another-coin/explained.md), [trading-in-dollars](trading-in-dollars/explained.md) |
 | `DE.FOREIGN_CURRENCY` | Foreign currency (USD, …) | [ruling-dollars-spent-and-earned-again](ruling-dollars-spent-and-earned-again/explained.md), [trading-in-dollars](trading-in-dollars/explained.md) |
 | `DE.AIRDROP` | Airdrops | [airdrop-for-a-service](airdrop-for-a-service/explained.md), [airdrop-without-a-service](airdrop-without-a-service/explained.md), [network-fee-of-a-reward](network-fee-of-a-reward/explained.md) |
@@ -129,7 +130,7 @@
 | `DE.23.SHORT_SALE` | Sold before bought (short sale) | [loan-sold-and-bought-back](loan-sold-and-bought-back/explained.md), [margin-short](margin-short/explained.md), [short-sale-before-the-move](short-sale-before-the-move/explained.md), [short-sale-still-open](short-sale-still-open/explained.md) |
 | `DE.LOAN` | Crypto loans: borrowing and paying back | [forced-liquidation](forced-liquidation/explained.md), [loan-repaid-with-the-same-coins](loan-repaid-with-the-same-coins/explained.md), [loan-sold-and-bought-back](loan-sold-and-bought-back/explained.md), [stablecoins-borrowed](stablecoins-borrowed/explained.md) |
 | `DE.RECEIPT_TOKEN` | Receipt and wrapped tokens, collateral | [interest-in-tokens-returned-first](interest-in-tokens-returned-first/explained.md), [receipt-token-with-growing-balance](receipt-token-with-growing-balance/explained.md), [receipt-token-with-growing-price](receipt-token-with-growing-price/explained.md), [wrapped-token-bought-and-unwrapped](wrapped-token-bought-and-unwrapped/explained.md) |
-| `DE.LIQUIDITY_POOL` | Liquidity pools | [pool-fees-written-three-ways](pool-fees-written-three-ways/explained.md), [pool-left-in-two-steps](pool-left-in-two-steps/explained.md), [pool-returns-another-mix](pool-returns-another-mix/explained.md), [pool-returns-more-of-both](pool-returns-more-of-both/explained.md) |
+| `DE.LIQUIDITY_POOL` | Liquidity pools | [pool-fees-written-three-ways](pool-fees-written-three-ways/explained.md), [pool-left-in-two-steps](pool-left-in-two-steps/explained.md), [pool-returns-another-mix](pool-returns-another-mix/explained.md), [pool-returns-more-of-both](pool-returns-more-of-both/explained.md), [pool-tokens-moved-in-part](pool-tokens-moved-in-part/explained.md) |
 | `DE.PROTOCOL` | Coins locked in a protocol | [coins-locked-in-a-protocol](coins-locked-in-a-protocol/explained.md), [protocol-returns-another-mix](protocol-returns-another-mix/explained.md), [stake-returned-with-its-yield](stake-returned-with-its-yield/explained.md), [two-protocols-by-name](two-protocols-by-name/explained.md) |
 | `DE.22.3.PROTOCOL` | Yield of protocols and pools | [pool-returns-more-of-both](pool-returns-more-of-both/explained.md), [protocol-returns-another-mix](protocol-returns-another-mix/explained.md), [receipt-token-with-growing-price](receipt-token-with-growing-price/explained.md), [stake-returned-with-its-yield](stake-returned-with-its-yield/explained.md), [two-protocols-by-name](two-protocols-by-name/explained.md) |
 | `DE.23.NFT` | NFTs | [nft-for-an-nft](nft-for-an-nft/explained.md), [nft-gas-written-four-ways](nft-gas-written-four-ways/explained.md), [nft-paid-with-ether](nft-paid-with-ether/explained.md) |

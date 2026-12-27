@@ -169,6 +169,8 @@ export const tr: Messages = {
   'disposal.missingHistoryFiat': (p, f) => `“${p.wallet}” için verilerinizde ${f.amount(p.amount)} bulunamadı. Varsayım: bu kısımda kur kazancı yok.`,
   'disposal.fifo': (p) =>
     `Satılan birimler, ${p.wallet ? `“${p.wallet}” cüzdanında` : 'tüm cüzdanlarda (ortak havuz)'} hâlâ duran ${p.lots === 1 ? 'en eski alımdan' : `en eski ${p.lots} alımdan`} gelir (ilk giren ilk çıkar).`,
+  'disposal.poolShare': (p) =>
+    `${p.asset}, karşılığında likidite havuzuna konan bütün coinleri temsil eder: her parçası, bu coinlerin her alımından aynı payı götürür; önce en eski yatırım gelir.`,
   'disposal.forkedCost': (p, f) =>
     `${f.date(p.date)} tarihli hard fork nedeniyle bu satıştaki ${p.asset} alındığından daha düşük maliyetli sayılır: maliyetin ${shareOf(p.share, f)} kadarı, karşılığında gelen ${p.coin} birimlerine geçti.`,
   'disposal.result': (p, f) =>

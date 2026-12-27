@@ -36,7 +36,8 @@ given. A difference becomes a `balance-mismatch` with the moment it begins (`sin
 
 **`lot-book.ts`**: first in, first out per (wallet, coin), or per coin with a pooled cost basis. Consume, move, add; no tax
 knowledge. It records the life of every lot (`EngineResult.lotHistory`: arrival, the pieces that left, `movedFrom` and `movedTo` of a
-transfer), so an application can show the way of a coin.
+transfer), so an application can show the way of a coin. The tokens of a liquidity pool leave by deposit: a part of them takes the
+same part of each purchase in it (`consumeShares`).
 
 **`loan-book.ts`**: what is owed per (wallet, coin): borrowed coins, short sales waiting for the purchase that covers them.
 

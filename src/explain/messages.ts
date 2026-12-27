@@ -288,6 +288,8 @@ export const en = {
     `${f.amount(p.amount)} were not found in your data for “${p.wallet}”. Assumption: no currency gain on this part.`,
   'disposal.fifo': (p: { lots: number; wallet: string | null }) =>
     `The units sold are taken from the ${p.lots === 1 ? 'oldest purchase' : `${p.lots} oldest purchases`} still held${p.wallet ? ` in “${p.wallet}”` : ' (all wallets pooled)'} (first in, first out).`,
+  'disposal.poolShare': (p: { asset: string }) =>
+    `${p.asset} stands for every coin that went into the liquidity pool for it: any part of it takes the same part of each of their purchases, the oldest deposit first.`,
   'disposal.forkedCost': (p: { asset: string; coin: string; date: LocalDate; share: string }, f: Formatter) =>
     `Since the hard fork of ${f.date(p.date)} ${p.asset} in this sale cost less than when bought: ${shareOf(p.share, f)} of the cost went to the ${p.coin} received for them.`,
   'disposal.result': (

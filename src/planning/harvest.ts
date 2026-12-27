@@ -13,7 +13,8 @@ import type { EngineResult, HarvestCandidate, HarvestLot, HarvestSale, Lot, Loss
  * running result that counts — lots still in the holding period count, tax-free
  * ones and new holdings under the reform draft do not (`Lot.taxFreeFrom`, set by
  * the jurisdiction) — and suggests selling up to the point where that loss is
- * largest. What the loss means for the year (exemption limit, carry-back) is the
+ * largest. Shares of a liquidity pool are sold by deposit: its lots go together, in
+ * equal parts. What the loss means for the year (exemption limit, carry-back) is the
  * jurisdiction's part (`PlanningRules.lossTarget`, `explainHarvest`).
  */
 
@@ -90,7 +91,25 @@ function queues(openLots: Lot[], pooled: boolean): Queue[] {
     queue.lots.push(lot);
     out.set(key, queue);
   }
+  for (const queue of out.values()) if (queue.lots.some((l) => l.pooledAt !== undefined)) queue.lots.sort((a, b) => (a.pooledAt ?? a.acquiredAt) - (b.pooledAt ?? b.acquiredAt));
   return [...out.values()];
+}
+
+/** The lots of a queue as they are sold: one after the other, those of one deposit into a pool together. */
+function sales(lots: readonly HarvestLot[]): HarvestLot[][] {
+  const out: HarvestLot[][] = [];
+  for (const lot of lots) {
+    const last = out.at(-1);
+    if (last && lot.pooledAt !== undefined && last[0]!.pooledAt === lot.pooledAt) last.push(lot);
+    else out.push([lot]);
+  }
+  return out;
+}
+
+/** The part of the gain that counts for private sales; undefined if none of it does. */
+function countingGain(lots: readonly HarvestLot[]): Decimal | undefined {
+  const counting = lots.filter((l) => l.status === 'taxable');
+  return counting.length === 0 ? undefined : counting.reduce((sum, l) => sum.plus(l.gainEur), ZERO);
 }
 
 function harvestLot(lot: Lot, price: Decimal, date: LocalDate): HarvestLot {
@@ -107,6 +126,7 @@ function harvestLot(lot: Lot, price: Decimal, date: LocalDate): HarvestLot {
     gainEur: value.minus(lot.remainingCostEur).toString(),
     status,
     taxFreeFrom: lot.taxFreeFrom,
+    ...(lot.pooledAt === undefined ? {} : { pooledAt: lot.pooledAt }),
   };
 }
 
@@ -115,14 +135,17 @@ function bestSale(asset: AssetSymbol, wallet: WalletId | null, lots: HarvestLot[
   let running = ZERO;
   let best = ZERO;
   let end = 0;
-  lots.forEach((l, i) => {
-    if (l.status !== 'taxable') return;
-    running = running.plus(l.gainEur);
+  let walked = 0;
+  for (const sale of sales(lots)) {
+    walked += sale.length;
+    const gain = countingGain(sale);
+    if (!gain) continue;
+    running = running.plus(gain);
     if (running.lessThan(best)) {
       best = running;
-      end = i + 1;
+      end = walked;
     }
-  });
+  }
   if (end === 0) return null;
   const sold = lots.slice(0, end);
   const sum = (pick: (l: HarvestLot) => string, filter: (l: HarvestLot) => boolean = () => true) => sold.filter(filter).reduce((a, l) => a.plus(pick(l)), ZERO);
@@ -177,11 +200,11 @@ function salesForTarget(candidates: HarvestCandidate[], target: Decimal, prices:
 function partialSale(c: HarvestCandidate, target: Decimal, price: Decimal): HarvestSale {
   let amount = ZERO;
   let running = ZERO;
-  for (const l of c.lots) {
-    const lotAmount = new Decimal(l.amount);
-    const gain = new Decimal(l.gainEur);
-    if (l.status === 'taxable' && gain.isNegative() && running.plus(gain).lessThanOrEqualTo(target.negated())) {
-      // Within the lot the loss grows in proportion to the amount: running + a × (gain / amount) ≤ −target.
+  for (const sale of sales(c.lots)) {
+    const lotAmount = sale.reduce((sum, l) => sum.plus(l.amount), ZERO);
+    const gain = countingGain(sale);
+    if (gain?.isNegative() && running.plus(gain).lessThanOrEqualTo(target.negated())) {
+      // Within the lot (or the deposit) the loss grows in proportion to the amount: running + a × (gain / amount) ≤ −target.
       const perUnit = gain.dividedBy(lotAmount);
       const take = Decimal.min(target.negated().minus(running).dividedBy(perUnit).toDecimalPlaces(8, Decimal.ROUND_UP), lotAmount);
       amount = amount.plus(take);
@@ -189,7 +212,7 @@ function partialSale(c: HarvestCandidate, target: Decimal, price: Decimal): Harv
       break;
     }
     amount = amount.plus(lotAmount);
-    if (l.status === 'taxable') running = running.plus(gain);
+    if (gain) running = running.plus(gain);
   }
   return { asset: c.asset, wallet: c.wallet, amount: amount.toString(), proceedsEur: amount.times(price).toString(), lossEur: running.negated().toString() };
 }

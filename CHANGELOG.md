@@ -6,6 +6,25 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+- Part of a pool's tokens moved to another own wallet, put into a farm, taken back in parts or sold: the tokens now take the same part of each
+  coin that went into the pool. So far they took the coin booked first, and at the way out the pool seemed to have exchanged one coin
+  for the other: a gain or loss that never was. Selling part of the tokens counts the cost and the holding period of every coin in
+  proportion, too. Whoever leaves with all tokens at once sees no change (`DE.LIQUIDITY_POOL`).
+- A pool's token kept in a vault that gives a token of its own is still a share of the pool when it comes back: what the pool earned or
+  exchanged meanwhile was missing from the result (`DE.LIQUIDITY_POOL`, `DE.RECEIPT_TOKEN`).
+- A pool's token put into a second pool is a coin of that pool, not a way out of the first (`DE.LIQUIDITY_POOL`).
+
+### Added
+
+- A sentence at the sale of a pool's tokens that says which purchases they take (`disposal.poolShare`).
+- `Lot.pooledAt` and `HarvestLot.pooledAt`: which lots of a pool's token leave together. The planner for losses sells them so.
+
+### Fixed
+
+- Coins put into a pool, a farm or a vault and taken out in parts again and again doubled the lots each time, until the calculation stood still.
+
 ## 0.4.0 – 2026-12-26
 
 No figure changes.

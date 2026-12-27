@@ -1,0 +1,19 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Half of a pool's tokens moved to another own wallet, the other half sold",
+  "about": "A token of the pool stands for both coins that went in: half of the tokens are half of the ether and half of the dollars, wherever they are. Moving them changes nothing; at the way out the pool exchanged 0.1 ETH for 450 USDC. The half that is sold costs 750 € (ether of 2023, tax-free) and 1,150 € (dollars, within the year).",
+  "rules": ["DE.LIQUIDITY_POOL", "DE.TRANSFER"],
+  "prices": {
+    "ETH": { "2024-02-01": "2099.289", "2024-06-01": "3497.683" },
+    "USDC": { "2024-02-01": "0.925277", "2024-06-01": "0.921227" }
+  },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "300", "privateSalesTaxableEur": "0", "taxFreeGainEur": "964.55" } },
+    "sales": {
+      "liquidity-pool-3": { "gainEur": "264.55", "taxableGainEur": "0" },
+      "sell-1": { "gainEur": "1000", "taxableGainEur": "300" }
+    },
+    "balances": { "Wallet": { "EUR": "19100" }, "Ledger": { "ETH": "0.4", "USDC": "1700" } },
+    "issues": []
+  }
+}

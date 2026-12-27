@@ -571,6 +571,7 @@ class CalculationRun implements EngineRun {
       explanation.push(step('rule', 'short.sold', { amount, wallet: p.wallet, lender: lent ? 'exchange' : 'loan' }, this.m.shortSale));
     }
     if (isNft(asset)) explanation.push(step('rule', 'disposal.nft', { asset }, this.m.nft));
+    else if (!p.position && slices.length > 1 && this.lots.isPoolShare(asset)) explanation.push(step('rule', 'disposal.poolShare', { asset }, this.m.liquidityPool));
     else if (!p.position && matches.some((x) => !x.short)) {
       explanation.push(
         step('rule', 'disposal.fifo', {

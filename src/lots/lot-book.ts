@@ -1,4 +1,4 @@
-import { type Decimal, ZERO, berlinDateOf, min, type AssetSymbol, type LocalDate, type WalletId } from '../model/index.js';
+import { Decimal, ZERO, berlinDateOf, min, pushTo, type AssetSymbol, type LocalDate, type WalletId } from '../model/index.js';
 import type { CostBasisScope, Lot, LotHistory, LotOrder, LotOrigin } from '../types.js';
 
 /** A hard fork that took part of these coins' cost to the new coin (kept when the coins move on). */
@@ -42,8 +42,21 @@ export interface Wrapped {
   tokens: Decimal;
   /** A share of a liquidity pool: what comes back may be another mix of coins than what went in. */
   pool: boolean;
+  /** When these coins went in. */
+  at: number;
   inner?: Wrapped;
 }
+
+/** When the coins a share of a pool stands for went in, also of a share that lies in another token; undefined: no share of a pool. */
+function pooledAt(wraps: Wrapped | undefined): number | undefined {
+  for (let w = wraps; w; w = w.inner) if (w.pool) return w.at;
+  return undefined;
+}
+
+const remainingOf = (lots: readonly InternalLot[]): Decimal => lots.reduce((sum, l) => sum.plus(l.remaining), ZERO);
+
+/** Remainders of shares of an amount (no asset has more than 18 decimals). */
+const EPSILON = new Decimal('1e-18');
 
 /** The transaction a lot change belongs to. */
 export interface LotContext {
@@ -141,6 +154,8 @@ export class LotBook {
   private readonly pools = new Map<string, InternalLot[]>();
   /** Every lot ever created, in creation order. */
   private readonly all: InternalLot[] = [];
+  /** Assets that are shares of a pool, or tokens for such shares. */
+  private readonly shares = new Set<AssetSymbol>();
   private seq = 0;
   private context: LotContext | undefined;
 
@@ -207,30 +222,86 @@ export class LotBook {
       outflows: [],
       costMoves: [],
     };
+    if (pooledAt(input.wraps) !== undefined) this.shares.add(input.asset);
     this.insert(this.pool(input.wallet, input.asset), lot);
     this.all.push(lot);
     return lot;
   }
 
-  /** Take `amount` units out of the pool: oldest first, unless `selection` says otherwise. */
+  /**
+   * Take `amount` units out of the pool: oldest first, unless `selection` says otherwise. Shares of a liquidity pool leave
+   * by deposit, see {@link consumeShares}.
+   */
   consume(wallet: WalletId, asset: AssetSymbol, amount: Decimal, selection: LotSelection = {}): ConsumeResult {
     const pool = this.pool(wallet, asset);
     if (this.order === 'average') this.levelCost(pool);
+    if (this.shares.has(asset) && !selection.rank) return this.consumeShares(pool, amount, selection.only);
     const slices: LotSlice[] = [];
     let open = amount;
     for (const lot of this.queue(pool, selection)) {
       if (!open.greaterThan(0)) break;
       const take = min(open, lot.remaining);
-      const cost = take.equals(lot.remaining) ? lot.remainingCost : lot.remainingCost.times(take).dividedBy(lot.remaining);
-      const outflow: InternalOutflow = { timestamp: this.context?.timestamp ?? lot.since, txId: this.context?.txId ?? '', amount: take };
-      lot.outflows.push(outflow);
-      slices.push({ lot: { ...lot }, amount: take, cost, outflow });
-      lot.remaining = lot.remaining.minus(take);
-      lot.remainingCost = lot.remainingCost.minus(cost);
+      slices.push(this.takeFrom(pool, lot, take));
       open = open.minus(take);
-      if (lot.remaining.isZero()) pool.splice(pool.indexOf(lot), 1);
     }
     return { slices, shortfall: open };
+  }
+
+  /** Whether an asset is a share of a liquidity pool, or a token for such a share. */
+  isPoolShare(asset: AssetSymbol): boolean {
+    return this.shares.has(asset);
+  }
+
+  /**
+   * The tokens a pool gave for one deposit are lots of every coin that went in, but no token stands for one of them alone:
+   * whatever part leaves (moved, sold, given back) takes the same part of each purchase in it. The oldest deposit goes first;
+   * tokens that were bought or earned are a deposit of their own, of the day they came.
+   */
+  private consumeShares(pool: InternalLot[], amount: Decimal, only: LotSelection['only']): ConsumeResult {
+    const deposits = new Map<number, Map<string, InternalLot[]>>();
+    for (const lot of only ? pool.filter(only) : pool) {
+      const at = pooledAt(lot.wraps) ?? lot.acquiredAt;
+      const purchases = deposits.get(at) ?? new Map<string, InternalLot[]>();
+      deposits.set(at, purchases);
+      // the pieces of one purchase at one price are all the same: taken one after the other, they do not fall into ever smaller ones
+      const price = lot.remainingCost.dividedBy(lot.remaining).toSignificantDigits(8);
+      pushTo(purchases, [lot.wraps?.asset, lot.acquiredAt, lot.originTxId, lot.origin, price].join('\u0000'), lot);
+    }
+    const slices: LotSlice[] = [];
+    let open = amount;
+    for (const [, deposit] of [...deposits].sort(([a], [b]) => (this.order === 'lifo' ? b - a : a - b))) {
+      if (!open.greaterThan(0)) break;
+      const purchases = [...deposit.values()].map((lots) => ({ lots, held: remainingOf(lots) }));
+      const there = purchases.reduce((sum, p) => sum.plus(p.held), ZERO);
+      const take = min(open, there);
+      const parts = purchases.map((p) => (take.equals(there) ? p.held : p.held.times(take).dividedBy(there).toDecimalPlaces(18, Decimal.ROUND_DOWN)));
+      let rest = parts.reduce((left, part) => left.minus(part), take); // of the rounding
+      purchases.forEach(({ lots, held }, i) => {
+        const more = min(rest, held.minus(parts[i]!));
+        rest = rest.minus(more);
+        let part = parts[i]!.plus(more);
+        for (const lot of lots) {
+          if (!part.greaterThan(0)) break;
+          const piece = min(part, lot.remaining);
+          slices.push(this.takeFrom(pool, lot, piece));
+          part = part.minus(piece);
+        }
+      });
+      open = open.minus(take);
+    }
+    return { slices, shortfall: open.greaterThan(EPSILON) ? open : ZERO };
+  }
+
+  /** Takes a part out of one lot and records it there. */
+  private takeFrom(pool: InternalLot[], lot: InternalLot, take: Decimal): LotSlice {
+    const cost = take.equals(lot.remaining) ? lot.remainingCost : lot.remainingCost.times(take).dividedBy(lot.remaining);
+    const outflow: InternalOutflow = { timestamp: this.context?.timestamp ?? lot.since, txId: this.context?.txId ?? '', amount: take };
+    lot.outflows.push(outflow);
+    const slice = { lot: { ...lot }, amount: take, cost, outflow };
+    lot.remaining = lot.remaining.minus(take);
+    lot.remainingCost = lot.remainingCost.minus(cost);
+    if (lot.remaining.isZero()) pool.splice(pool.indexOf(lot), 1);
+    return slice;
   }
 
   /** The lots of a pool in the order they are taken (a copy: taking lots changes the pool). */
@@ -374,6 +445,7 @@ export class LotBook {
           origin: l.origin,
           originTxId: l.originTxId,
           taxFreeFrom: taxFreeFrom(l),
+          ...(this.shares.has(l.asset) ? { pooledAt: pooledAt(l.wraps) ?? l.acquiredAt } : {}),
         });
       }
     }

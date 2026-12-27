@@ -518,6 +518,11 @@ export interface Lot {
    * null if it never becomes tax-free (a new holding under the 2027 reform draft).
    */
   taxFreeFrom: LocalDate | null;
+  /**
+   * Only a share of a liquidity pool: when its coins went in. The tokens of one deposit leave together, the oldest deposit
+   * first: a part of them takes the same part of each of its lots.
+   */
+  pooledAt?: number;
 }
 
 /** A piece taken out of a lot. */
@@ -1407,6 +1412,8 @@ export interface HarvestLot {
    */
   status: 'taxable' | 'tax-free' | 'capital';
   taxFreeFrom: LocalDate | null;
+  /** Lots of one deposit into a liquidity pool, which are sold together ({@link Lot.pooledAt}). */
+  pooledAt?: number;
 }
 
 /**

@@ -114,4 +114,25 @@ describe('planLossHarvest', () => {
     expect(priced.targetSales).toBeNull();
     expect(text(priced)).toMatch(/Alle Verluste zusammen \(30\.000,00\s€\) senken den Nettogewinn von 39\.000,00\s€ auf 9\.000,00\s€/);
   });
+
+  it('sells the shares of a pool as the engine does: every coin of a deposit alike', () => {
+    // 1 ETH (3,000 €, tax-free since January) and 2,000 USDC (2,000 €) are 10 LPX; at 300 € each a share has lost
+    const pool: EngineInput = {
+      transactions: [
+        tx('2025-01-01', 'A', 'trade', { out: '3000 EUR', in: '1 ETH' }),
+        tx('2026-02-01', 'A', 'trade', { out: '2000 EUR', in: '2000 USDC' }),
+        tx('2026-02-02', 'A', 'liquidity-pool', { out: '1 ETH', in: '5 LPX' }),
+        tx('2026-02-02', 'A', 'liquidity-pool', { out: '2000 USDC', in: '5 LPX' }),
+        tx('2026-03-01', 'A', 'trade', { out: '1000 EUR', in: '1 BTC' }),
+        tx('2026-03-02', 'A', 'trade', { out: '1 BTC', in: '2100 EUR' }),
+      ],
+      prices: EMPTY_PRICE_BOOK,
+    };
+    const plan = planLossHarvest(calculate(pool), { timestamp: ts('2026-06-01'), pricesEur: { LPX: '300' } });
+    // all of it: the shares for USDC lose 2,000 − 1,500 = 500 €, 50 € with each share sold; 1,100 € − 1,000 € limit + 0.01 are needed
+    expect(plan.candidates).toMatchObject([{ asset: 'LPX', amount: '10', taxableResultEur: '-500', taxFreeAmount: '5' }]);
+    expect(plan.targetSales).toEqual([{ asset: 'LPX', wallet: 'A', amount: '2.0002', proceedsEur: '600.06', lossEur: '100.01' }]);
+    const sold = calculate({ ...pool, transactions: [...pool.transactions, tx('2026-06-01', 'A', 'trade', { out: '2.0002 LPX', in: '600.06 EUR' })] });
+    expect(sold.years.find((y) => y.year === 2026)!.privateSales).toMatchObject({ netEur: '999.99' });
+  });
 });

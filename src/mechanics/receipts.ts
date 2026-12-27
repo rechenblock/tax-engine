@@ -1,12 +1,9 @@
 import { Decimal, ZERO, type AssetAmount, type AssetSymbol, type Transaction, pushTo } from '../model/index.js';
 import { step, type ExplanationStep } from '../explain/explanation.js';
-import type { InternalLot, LotSlice } from '../lots/lot-book.js';
+import type { InternalLot, LotSlice, Wrapped } from '../lots/lot-book.js';
 import { isPriced } from '../valuation/valuate.js';
 import { exchangeInPool, isDust, sumOf } from './pool-exchange.js';
 import { amt, type EngineRun } from './run.js';
-
-/** Remainders of shares of an amount (no asset has more than 18 decimals). */
-const EPSILON = new Decimal('1e-18');
 
 /**
  * Tokens that stand for coins given away for a while: receipts of lending protocols (aETH,
@@ -20,14 +17,24 @@ const EPSILON = new Decimal('1e-18');
  *   - a pool: less of one coin
  *     and more of another       → the pool exchanged them (pool-exchange.ts).
  *
+ * A token may stand for another token: a share of a pool put into a vault or into a second pool. The lots remember every layer.
+ *
  * The rows of one exit (a pool gives two coins back: two rows, each with half of the pool tokens)
  * are settled together.
  */
+/** What a token lot gives back: `units` of a coin, which may itself stand for others (`inner`). */
+interface Part {
+  slice: LotSlice;
+  units: Decimal;
+  inner: Wrapped | undefined;
+}
+
 export class Receipts {
   private readonly done = new Set<string>();
   /** The rows of a pool that leave it together, by {@link exitKey}. */
   private readonly exits: ReadonlyMap<string, Transaction[]>;
-  private readonly poolTokens: ReadonlySet<AssetSymbol>;
+  /** Shares of pools, each with the coins that went in or came out together. */
+  private readonly pools: ReadonlyMap<AssetSymbol, ReadonlySet<AssetSymbol>>;
 
   constructor(
     private readonly run: EngineRun,
@@ -35,7 +42,7 @@ export class Receipts {
   ) {
     const rows = transactions.filter((t) => t.label === 'liquidity-pool' && t.outgoing && t.incoming);
     this.exits = groupRows(rows, Receipts.exitKey);
-    this.poolTokens = poolTokensOf(rows, this.exits);
+    this.pools = poolsOf(rows, this.exits);
   }
 
   private static exitKey(tx: Transaction): string {
@@ -49,21 +56,30 @@ export class Receipts {
     const inn = tx.incoming!;
     if (out.asset === inn.asset) return;
     const returning = run.lots.lotsOf(tx.wallet, out.asset).some((l) => l.wraps && l.wraps.pool === pool && (pool || l.wraps.asset === inn.asset));
-    if (returning) {
-      const rows = pool ? (this.exits.get(Receipts.exitKey(tx)) ?? [tx]) : [tx];
+    const rows = pool ? (this.exits.get(Receipts.exitKey(tx)) ?? [tx]) : [tx];
+    if (returning && !(pool && rows.every((row) => this.goesOn(row)))) {
       this.giveBack(rows, pool, regime);
       return;
     }
     // a token that goes back without a deposit in the data was bought, or the data begin later
-    this.convert(tx, pool, this.isToken(out, inn, tx));
+    this.convert(tx, pool, this.isToken(out, inn, tx, pool));
+  }
+
+  /** A share of a pool given for the share of another one it did not come from: it goes into the second pool, not out of its own. */
+  private goesOn(row: Transaction): boolean {
+    const to = row.incoming!.asset;
+    return this.pools.has(to) && !this.run.lots.lotsOf(row.wallet, row.outgoing!.asset).some((l) => l.wraps?.asset === to);
   }
 
   /**
    * Whether the thing given is the token and the other the coin it stands for. Taken the wrong way round, the coins would
    * later be measured by a rate that changes: wrapping them again would seem to lose or to earn some.
    */
-  private isToken(given: AssetAmount, other: AssetAmount, tx: Transaction): boolean {
-    if (this.poolTokens.has(given.asset) !== this.poolTokens.has(other.asset)) return this.poolTokens.has(given.asset);
+  private isToken(given: AssetAmount, other: AssetAmount, tx: Transaction, pool: boolean): boolean {
+    const [gives, stands] = [this.pools.get(given.asset), this.pools.get(other.asset)];
+    if (gives && stands && gives.has(other.asset) !== stands.has(given.asset)) return gives.has(other.asset);
+    // in a pool its share is the token; put into a vault, it is the coin
+    if (!gives !== !stands) return (gives !== undefined) === pool;
     // a token carries the name of its coin: WETH, aUSDC, wstETH
     const [a, b] = [given.asset.toUpperCase(), other.asset.toUpperCase()];
     if (a.length !== b.length && (a.includes(b) || b.includes(a))) return a.length > b.length;
@@ -86,7 +102,7 @@ export class Receipts {
         asset: inn.asset,
         wallet: tx.wallet,
         amount: amounts[i]!,
-        wraps: unknownDeposit ? undefined : { asset: out.asset, coins, tokens, pool, ...(s.lot.wraps ? { inner: s.lot.wraps } : {}) },
+        wraps: unknownDeposit ? undefined : { asset: out.asset, coins, tokens, pool, at: tx.timestamp, ...(s.lot.wraps ? { inner: s.lot.wraps } : {}) },
       });
     });
     if (!pool) run.tokenRate(...(unknownDeposit ? ([out, inn] as const) : ([inn, out] as const)), tx.timestamp);
@@ -103,10 +119,10 @@ export class Receipts {
     const { wallet, timestamp } = first;
     for (const row of rows) this.done.add(row.id);
     const given = sumOf(rows.map((r) => r.outgoing!));
-    const taken = rows.flatMap((row) => this.takeTokens(row, pool));
+    const taken = rows.flatMap((row) => this.takeTokens(row));
     run.lots.setContext({ txId: first.id, timestamp });
 
-    const parts = this.expected(taken, run.lots.lotsOf(wallet, given.asset).filter((l) => l.wraps?.pool === pool), timestamp, first.id);
+    const parts = this.expected(taken, run.lots.lotsOf(wallet, given.asset).filter((l) => l.wraps?.pool === pool), timestamp, first.id, new Set(rows.map((r) => r.incoming!.asset)));
     const received = new Map<AssetSymbol, { amount: Decimal; row: Transaction }>();
     for (const row of rows) {
       const { asset, amount } = row.incoming!;
@@ -141,7 +157,7 @@ export class Receipts {
           wallet,
           amount: units[i]!,
           cost: gone ? p.slice.cost.times(units[i]!).dividedBy(p.units) : p.slice.cost,
-          wraps: p.slice.lot.wraps?.inner,
+          wraps: p.inner,
           arrival: { txId: c.row.id, timestamp },
         });
         ids.add(lot.id);
@@ -179,44 +195,30 @@ export class Receipts {
     }
   }
 
-  /** The token lots of one row: the oldest deposit first, from all coins of a deposit alike. */
-  private takeTokens(row: Transaction, pool: boolean): LotSlice[] {
+  /** The token lots of one row. */
+  private takeTokens(row: Transaction): LotSlice[] {
     const { run } = this;
     const token = row.outgoing!;
     run.lots.setContext({ txId: row.id, timestamp: row.timestamp });
-    let open = new Decimal(token.amount);
-    const slices: LotSlice[] = [];
-    if (pool) {
-      const deposits = new Map<number, InternalLot[]>();
-      for (const l of run.lots.lotsOf(row.wallet, token.asset)) pushTo(deposits, l.since, l);
-      for (const [, lots] of [...deposits].sort(([a], [b]) => a - b)) {
-        if (!open.greaterThan(0)) break;
-        const there = sum(lots.map((l) => l.remaining));
-        const all = open.greaterThanOrEqualTo(there.minus(EPSILON));
-        const take = all ? there : open;
-        for (const { id, amount } of lots.map((l) => ({ id: l.id, amount: all ? l.remaining : l.remaining.times(take).dividedBy(there) }))) {
-          slices.push(...run.lots.consume(row.wallet, token.asset, amount, { only: (l) => l.id === id }).slices);
-        }
-        open = open.minus(take);
-      }
-    } else {
-      const taken = run.lots.consume(row.wallet, token.asset, open);
-      slices.push(...taken.slices);
-      open = taken.shortfall;
-    }
-    if (open.greaterThan(EPSILON)) slices.push(...run.removeNeutral(row.wallet, amt(token.asset, open), row.id, row.timestamp).slices);
+    const { slices, shortfall } = run.lots.consume(row.wallet, token.asset, new Decimal(token.amount));
+    if (shortfall.greaterThan(0)) slices.push(...run.removeNeutral(row.wallet, amt(token.asset, shortfall), row.id, row.timestamp).slices);
     return slices;
   }
 
   /**
    * The coins each token lot stands for. Lots that do not know (a reward in tokens, bought tokens) stand for the same mix as
-   * the others: those that go back with them or, where only such lots go back, those that stay (`others`).
+   * the others: those that go back with them or, where only such lots go back, those that stay (`others`). `received`: the
+   * coins that came; a pool in a pool may be left down to its coins in one step.
    */
-  private expected(taken: LotSlice[], others: readonly InternalLot[], timestamp: number, txId: string): Map<AssetSymbol, { slice: LotSlice; units: Decimal }[]> {
-    const parts = new Map<AssetSymbol, { slice: LotSlice; units: Decimal }[]>();
-    const add = (asset: AssetSymbol, slice: LotSlice, units: Decimal) => pushTo(parts, asset, { slice, units });
+  private expected(taken: LotSlice[], others: readonly InternalLot[], timestamp: number, txId: string, received: ReadonlySet<AssetSymbol>): Map<AssetSymbol, Part[]> {
+    const parts = new Map<AssetSymbol, Part[]>();
+    const add = (asset: AssetSymbol, slice: LotSlice, units: Decimal, inner?: Wrapped) => pushTo(parts, asset, { slice, units: exact(units), inner });
     const known = taken.filter((s) => s.lot.wraps);
-    for (const s of known) add(s.lot.wraps!.asset, s, exact(s.amount.times(s.lot.wraps!.coins).dividedBy(s.lot.wraps!.tokens)));
+    const opened = openedTokens([...known.map((s) => s.lot.wraps!), ...others.flatMap((l) => l.wraps ?? [])], received);
+    for (const s of known) {
+      const coin = coinOf(s.lot.wraps!, opened);
+      add(coin.asset, s, s.amount.times(coin.perToken), coin.inner);
+    }
     const plain = taken.filter((s) => !s.lot.wraps);
     if (plain.length === 0) return parts;
 
@@ -224,14 +226,17 @@ export class Receipts {
     if (model.length === 0) return parts;
     const tokens = sum(model.map((s) => s.amount));
     const units = new Map<AssetSymbol, Decimal>();
-    for (const { amount, wraps } of model) units.set(wraps.asset, (units.get(wraps.asset) ?? ZERO).plus(amount.times(wraps.coins).dividedBy(wraps.tokens)));
+    for (const { amount, wraps } of model) {
+      const coin = coinOf(wraps, opened);
+      units.set(coin.asset, (units.get(coin.asset) ?? ZERO).plus(amount.times(coin.perToken)));
+    }
     const mix = [...units].map(([asset, all]) => ({ asset, perToken: all.dividedBy(tokens) }));
     const worth = mix.map((x) => (mix.length === 1 ? new Decimal(1) : this.run.market(amt(x.asset, x.perToken), timestamp, txId).eur));
     const total = sum(worth);
     const shares = worth.map((w) => (worth.some((x) => x.isZero()) ? new Decimal(1).dividedBy(mix.length) : w.dividedBy(total)));
     for (const s of plain) {
       const split = mix.length === 1 ? [s] : this.run.lots.split(s, shares);
-      mix.forEach((x, i) => add(x.asset, split[i]!, exact(s.amount.times(x.perToken))));
+      mix.forEach((x, i) => add(x.asset, split[i]!, s.amount.times(x.perToken)));
     }
     return parts;
   }
@@ -272,14 +277,48 @@ function shareOut(total: Decimal, weights: Decimal[]): Decimal[] {
   });
 }
 
-/** Tokens of pools: what was given for two coins at once, or came for two. */
-function poolTokensOf(rows: readonly Transaction[], exits: ReadonlyMap<string, Transaction[]>): Set<AssetSymbol> {
+/** Tokens that did not come back themselves, but coins they stand for did. */
+function openedTokens(wraps: readonly Wrapped[], received: ReadonlySet<AssetSymbol>): ReadonlySet<AssetSymbol> {
+  const opened = new Set<AssetSymbol>();
+  for (const outer of wraps) {
+    const layers: AssetSymbol[] = [];
+    for (let w: Wrapped | undefined = outer; w; w = w.inner) {
+      if (received.has(w.asset)) {
+        for (const token of layers) opened.add(token);
+        break;
+      }
+      layers.push(w.asset);
+    }
+  }
+  return opened;
+}
+
+/** The coin a token stands for, through the layers that were `opened`. */
+function coinOf(wraps: Wrapped, opened: ReadonlySet<AssetSymbol>): { asset: AssetSymbol; perToken: Decimal; inner: Wrapped | undefined } {
+  let w = wraps;
+  let perToken = w.coins.dividedBy(w.tokens);
+  while (opened.has(w.asset) && w.inner) {
+    w = w.inner;
+    perToken = perToken.times(w.coins).dividedBy(w.tokens);
+  }
+  return { asset: w.asset, perToken, inner: w.inner };
+}
+
+/** Shares of pools, what was given for two coins at once or came for two, with those coins. */
+function poolsOf(rows: readonly Transaction[], exits: ReadonlyMap<string, Transaction[]>): Map<AssetSymbol, Set<AssetSymbol>> {
   const entries = groupRows(rows, (t) => `${t.wallet}\u0000${t.timestamp}\u0000${t.incoming!.asset}`);
-  const several = (group: Transaction[], side: 'outgoing' | 'incoming') => new Set(group.map((t) => t[side]!.asset)).size > 1;
-  return new Set([
-    ...[...exits.values()].filter((g) => several(g, 'incoming')).map((g) => g[0]!.outgoing!.asset),
-    ...[...entries.values()].filter((g) => several(g, 'outgoing')).map((g) => g[0]!.incoming!.asset),
-  ]);
+  const pools = new Map<AssetSymbol, Set<AssetSymbol>>();
+  const add = (groups: Iterable<Transaction[]>, token: 'outgoing' | 'incoming', coins: 'outgoing' | 'incoming') => {
+    for (const group of groups) {
+      const several = new Set(group.map((t) => t[coins]!.asset));
+      if (several.size < 2) continue;
+      const share = group[0]![token]!.asset;
+      pools.set(share, new Set([...(pools.get(share) ?? []), ...several]));
+    }
+  };
+  add(exits.values(), 'outgoing', 'incoming');
+  add(entries.values(), 'incoming', 'outgoing');
+  return pools;
 }
 
 /** Groups rows that belong to one action. */

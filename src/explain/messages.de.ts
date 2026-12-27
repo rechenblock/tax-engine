@@ -178,6 +178,8 @@ export const de: Messages = {
     `${f.amount(p.amount)} wurden in den Daten von „${p.wallet}“ nicht gefunden. Annahme: kein Währungsgewinn auf diesen Teil.`,
   'disposal.fifo': (p) =>
     `Die veräußerten Einheiten stammen aus ${p.lots === 1 ? 'der ältesten noch gehaltenen Anschaffung' : `den ${p.lots} ältesten noch gehaltenen Anschaffungen`}${p.wallet ? ` in „${p.wallet}“` : ' (alle Wallets zusammengefasst)'} (First in, first out).`,
+  'disposal.poolShare': (p) =>
+    `${p.asset} steht für alle Coins, die dafür in den Liquiditätspool eingebracht wurden: Jeder Teil davon nimmt denselben Teil jeder ihrer Anschaffungen mit, die älteste Einlage zuerst.`,
   'disposal.forkedCost': (p, f) =>
     `Seit der Hard Fork vom ${f.date(p.date)} haben die veräußerten ${p.asset} geringere Anschaffungskosten als beim Kauf: ${shareOf(p.share, f)} davon entfallen auf die dafür erhaltenen ${p.coin}.`,
   'disposal.result': (p, f) =>

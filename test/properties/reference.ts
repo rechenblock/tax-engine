@@ -358,7 +358,17 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
         const deposit = queueOf(wallet, token).filter((l) => sinceOf(l) === since);
         const there = sum(deposit.map((l) => l.amount));
         const share = Decimal.min(1, tokens.dividedBy(there));
-        for (const lot of deposit) lots.push(...take(wallet, token, lot.amount.times(share), (l) => l === lot));
+        // pieces of one purchase at one price: none is older; here as in the engine one is used up after the other
+        const same = (a: Lot, b: Lot) => a.standsFor?.coin === b.standsFor?.coin && a.bought === b.bought && a.cost.dividedBy(a.amount).minus(b.cost.dividedBy(b.amount)).abs().lessThanOrEqualTo(a.cost.dividedBy(a.amount).times('1e-7'));
+        for (const kind of deposit.filter((l, i) => deposit.findIndex((m) => same(l, m)) === i)) {
+          const pieces = deposit.filter((l) => same(kind, l));
+          let due = sum(pieces.map((l) => l.amount)).times(share);
+          for (const lot of pieces) {
+            const x = Decimal.min(due, lot.amount);
+            if (x.greaterThan(0)) lots.push(...take(wallet, token, x, (l) => l === lot));
+            due = due.minus(x);
+          }
+        }
         tokens = tokens.minus(there.times(share));
         if (!tokens.greaterThan(REST)) break;
       }

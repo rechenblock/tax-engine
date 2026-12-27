@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.9.0 – 2026-12-27
+
 ### Figures
 
 - Capital income: a new input for the part of the saver's allowance (Sparer-Pauschbetrag) that banks already used for income outside the

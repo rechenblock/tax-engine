@@ -1,6 +1,6 @@
 import { dec, ZERO, type AssetAmount, type Decimal, type DecimalString, type Transaction, type TxLabel, type WalletId, pushTo } from '../model/index.js';
 import { leftOutIds, type EngineSettings, type TransferMatch, type UserOverrides } from '../types.js';
-import { amountsFit, CANDIDATE_WINDOW_MS, differentHashes, fits, isCryptoDeposit, isCryptoWithdrawal, linkKey, MINUTE_MS, ROUNDING_EXCESS, sameHash, type TransferLink } from './transfers.js';
+import { amountsFit, CANDIDATE_WINDOW_MS, differentHashes, fits, isCryptoDeposit, isCryptoWithdrawal, linkKey, MINUTE_MS, ROUNDING_EXCESS, SAME_AMOUNT, sameHash, type TransferLink } from './transfers.js';
 
 /*
  * What may belong together although nothing links it by itself: offered to the user, never applied. A withdrawal without a
@@ -171,8 +171,6 @@ function partFit(w: Transaction, d: Transaction, windowMs: number): TransferFit 
 const NEAREST = 50;
 const PARTS_FROM = 12;
 const MAX_PARTS = 4;
-/** Where time says little, or several movements are put together, a tenth less says little too: this much must have arrived. */
-const SAME_AMOUNT = 0.99;
 
 /**
  * For the movements without a counterpart: which of them fit together, each in one set at most. A set is a pair, or one movement

@@ -1,0 +1,24 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Coins arrive in the other wallet thirty hours later",
+  "about": "10 ETH, bought in 2023 for 12,000 €, leave the exchange, and 9.99 ETH arrive in the person's own wallet thirty hours later: the exchange had checked the withdrawal first. Almost all of it, within two days, and nothing else in the data fits: the same coins, which nobody bought or sold on the way (Rz. 32, 54). They keep their date and cost. The sale brings 30,000 − 11,988 = 18,012 €, tax-free after more than a year; the 0.01 ETH of the fee bring 0.01 × 2,100 − 12 = 9 €, tax-free as well.",
+  "rules": ["DE.TRANSFER", "DE.23.HOLDING_PERIOD"],
+  "prices": { "ETH": { "2024-02-01": "2100", "2024-02-02": "2100" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "0", "taxFreeGainEur": "18021" } },
+    "sales": { "sell": { "gainEur": "18012", "taxableGainEur": "0", "lots": [{ "amount": "9.99", "acquired": "2023-01-10" }] } },
+    "balances": { "Wallet": { "EUR": "30000" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "The user says that they are other coins: bought on arrival at the market, 9.99 × 2,100 = 20,979 €, and sold within a year",
+      "overrides": { "rejectedTransferLinks": [{ "withdrawalId": "withdrawal", "depositId": "deposit" }] },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "9021", "privateSalesTaxableEur": "9021" } },
+        "sales": { "sell": { "gainEur": "9021", "taxableGainEur": "9021" } },
+        "issues": ["unmatched-deposit", "unmatched-withdrawal"]
+      }
+    }
+  ]
+}

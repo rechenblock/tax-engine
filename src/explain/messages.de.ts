@@ -246,6 +246,8 @@ export const de: Messages = {
     (p.lots > 0 && p.oldest && p.newest
       ? ` – ${p.lots} Anschaffung${p.lots === 1 ? '' : 'en'} ${p.oldest === p.newest ? `vom ${f.date(p.oldest)}` : `vom ${f.date(p.oldest)} bis ${f.date(p.newest)}`} mit ursprünglichem Datum und Anschaffungskosten.`
       : '.'),
+  'transfer.late': (p, f) =>
+    `Die Coins kamen ${f.num(p.hours)} Stunden nach dem Abgang an. Annahme: Es sind dieselben, denn der Betrag passt, und keine andere Bewegung in den Daten passt dazu.`,
   'transfer.cameBack': (p, f) =>
     `${f.amount(p.amount)} verließen „${p.wallet}“ am ${f.date(p.left)} und kamen am ${f.date(p.back)} zurück, mit ihren Kaufdaten und Kaufpreisen. Dazwischen waren sie nicht in der Wallet: Nichts, was dort veräußert wurde, gehörte zu ihnen.`,
   'transfer.restOutside': (p, f) =>

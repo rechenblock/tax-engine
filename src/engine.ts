@@ -122,8 +122,9 @@ interface TradeInput {
 
 const d = (v: string | undefined): Decimal => new Decimal(v ?? 0);
 
+const HOUR_MS = 60 * 60 * 1000;
 /** How long after a wallet lacked coins an arrival of the same coins is named: two records' clocks, a time zone. */
-const CLOCK_GAP_MS = 2 * 60 * 60 * 1000;
+const CLOCK_GAP_MS = 2 * HOUR_MS;
 
 type Arrival = { txId: string; timestamp: number; amount: Decimal };
 
@@ -1102,6 +1103,7 @@ class CalculationRun implements EngineRun {
       ...(match.how === 'manual' ? [step('fact', 'correction.transferLinked', {})] : []),
       ...(match.byHash ? [step('fact', 'transfer.sameHash', { hash: w.externalId!.trim() })] : []),
       ...(match.split ? [this.splitStep(match, w, dep)] : []),
+      ...(match.late ? [step('assumption', 'transfer.late', { hours: Math.round((dep.timestamp - w.timestamp) / HOUR_MS) }, this.m.transfer)] : []),
       this.moveStep(w, dep, match, moved.slices, bridge),
       ...(bridge && w.wallet !== dep.wallet ? [step('fact', 'transfer.network', bridge)] : []),
       ...(excess.greaterThan(0) ? [step('fact', 'transfer.rounding', { sent: amt(asset, sent), received: amt(asset, received), excess: amt(asset, excess) })] : []),

@@ -15,7 +15,7 @@ export { createPriceBook, EMPTY_PRICE_BOOK } from './valuation/price-book.js';
 export { createPriceTable, type PriceTable, type PriceTableSource } from './valuation/price-table.js';
 export { withTokenPrices, withTokenRequests } from './valuation/token-prices.js';
 export { withManualPrices, isManualPrice, MANUAL_PRICE_METHOD } from './valuation/manual-prices.js';
-export { matchTransfers, findAmbiguousTransfers, carriesFees, amountsFit, roundingExcess, CANDIDATE_WINDOW_MS, ROUNDING_EXCESS, type TransferLink, type AmbiguousTransfer } from './prepare/transfers.js';
+export { matchTransfers, findAmbiguousTransfers, carriesFees, amountsFit, roundingExcess, CANDIDATE_WINDOW_MS, LATE_MATCH_WINDOW_MS, SAME_AMOUNT, ROUNDING_EXCESS, type TransferLink, type AmbiguousTransfer } from './prepare/transfers.js';
 export { findTransferCandidates, LATE_WINDOW_MS, type TransferCandidate, type TransferFit } from './prepare/transfer-candidates.js';
 export { buildLedger } from './prepare/ledger.js';
 export { suggestDelistingLinks, suggestTradeLinks } from './prepare/events.js';

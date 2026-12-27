@@ -12,9 +12,14 @@ section: **Figures** says which results change, for whom and by which rule. What
   not arrive are not sold until the user says that they were the fee. So far they counted as the fee, that is as sold at the market, and
   made a gain or loss before anybody had answered. The answer that it was the fee brings the earlier figures (`DE.TRANSFER`,
   `DE.NETWORK_FEE`, BMF 06.03.2025, Rz. 54, 90).
+- A deposit in another own wallet more than two hours and up to 48 hours after the withdrawal, with at least 99 % of the coins, is the same
+  coins if no other movement fits: they keep their purchase dates and costs. So far it counted as a purchase at the market of that day,
+  which made sales after the holding period taxable, or deducted losses nobody had. The transfer names the hours as an assumption; a
+  rejected pair brings the earlier figures (`DE.TRANSFER`, Rz. 32, 54).
 
 ### Added
 
+- `TransferMatch.late`: linked by itself although more than `transferMatchWindowMs` apart. `LATE_MATCH_WINDOW_MS`, `SAME_AMOUNT`.
 - `confirmed` takes `transfer-rest`: what did not arrive is somewhere else or lost, no fee.
 
 ### Fixed

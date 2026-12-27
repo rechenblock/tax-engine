@@ -235,6 +235,8 @@ export const tr: Messages = {
     (p.lots > 0 && p.oldest && p.newest
       ? ` — ${p.oldest === p.newest ? `${f.date(p.oldest)} tarihinde` : `${f.date(p.oldest)} ile ${f.date(p.newest)} arasında`} alınan ${p.lots} lot, ilk alış tarihleri ve maliyetleriyle birlikte taşındı.`
       : '.'),
+  'transfer.late': (p, f) =>
+    `Coinler çıkıştan ${f.num(p.hours)} saat sonra geldi. Varsayım: bunlar aynı coinler; miktar uyuyor ve verilerde uyan başka bir hareket yok.`,
   'transfer.cameBack': (p, f) =>
     `${f.amount(p.amount)}, ${f.date(p.left)} tarihinde “${p.wallet}” cüzdanından çıktı ve ${f.date(p.back)} tarihinde alış tarihleri ve fiyatlarıyla geri geldi. Bu arada cüzdanda değildi: orada satılan hiçbir şey bunlardan değildi.`,
   'transfer.restOutside': (p, f) =>

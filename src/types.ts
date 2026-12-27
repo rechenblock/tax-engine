@@ -319,7 +319,10 @@ export type LotOrder = 'fifo' | 'lifo' | 'average';
 export interface EngineSettings {
   jurisdiction: 'DE';
   costBasisScope: CostBasisScope;
-  /** Max time between withdrawal and deposit to auto-link them as a transfer. */
+  /**
+   * Max time between withdrawal and deposit to auto-link them as a transfer. Up to 48 hours they are linked as well if at least 99 % of
+   * the coins arrived and no other movement fits.
+   */
   transferMatchWindowMs: number;
   /** Minimum share of the sent amount that must arrive (the rest is the network fee; far more than a fee takes is asked about). */
   transferMinReceivedRatio: number;
@@ -1056,6 +1059,11 @@ export interface TransferMatch {
   how: 'auto' | 'manual';
   /** Linked automatically because both ends name the same blockchain transaction (hash). */
   byHash?: true;
+  /**
+   * Linked automatically although the deposit came later than `transferMatchWindowMs`, up to two days: nearly all of the coins
+   * arrived, and no other movement fits.
+   */
+  late?: true;
   /** The coins left the wallet and came back to it: by themselves an assumption (issue "came-back"), by hand the user's word. */
   cameBack?: true;
   /**

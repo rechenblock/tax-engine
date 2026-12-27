@@ -257,6 +257,8 @@ export const ru: Messages = {
     (p.lots > 0 && p.oldest && p.newest
       ? ` — ${lots(p.lots)}, купленные ${p.oldest === p.newest ? f.date(p.oldest) : `с ${f.date(p.oldest)} по ${f.date(p.newest)}`}, перешли с исходными датами и ценой.`
       : '.'),
+  'transfer.late': (p, f) =>
+    `Монеты пришли через ${f.num(p.hours)} ч после отправки. Допущение: это те же монеты, ведь количество подходит, а другого подходящего движения в данных нет.`,
   'transfer.cameBack': (p, f) =>
     `${f.amount(p.amount)} ушли с «${p.wallet}» ${f.date(p.left)} и вернулись ${f.date(p.back)} со своими датами и ценами покупки. В это время их в кошельке не было: проданное там к ним не относится.`,
   'transfer.restOutside': (p, f) =>

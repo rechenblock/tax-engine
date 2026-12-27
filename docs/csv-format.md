@@ -85,7 +85,8 @@ The type decides which rule applies, so it matters more than anything else in th
 `tax-engine types` prints this list.
 
 **A transfer between your own wallets** is two rows, a `withdrawal` and a `deposit`. They are linked when the hash is the same,
-or when the deposit follows within two hours and at least 90 % of the coins arrived. A withdrawal without a counterpart is taken
+or when the deposit follows within two hours and at least 90 % of the coins arrived, or within two days, at least 99 % arrived
+and no other movement fits. A withdrawal without a counterpart is taken
 as moved to a wallet of yours that is not in the table; a deposit without one counts as bought at its market value that day.
 Both are listed as open points.
 

@@ -364,6 +364,8 @@ export const en = {
     (p.lots > 0 && p.oldest && p.newest
       ? ` — ${p.lots} purchase lot${p.lots === 1 ? '' : 's'} bought ${p.oldest === p.newest ? `on ${f.date(p.oldest)}` : `between ${f.date(p.oldest)} and ${f.date(p.newest)}`} moved with their original dates and cost.`
       : '.'),
+  'transfer.late': (p: { hours: number }, f: Formatter) =>
+    `The coins arrived ${f.num(p.hours)} hours after they had left. Assumed to be the same: the amount fits, and no other movement in the data does.`,
   'transfer.cameBack': (p: { amount: AssetAmount; wallet: string; left: LocalDate; back: LocalDate }, f: Formatter) =>
     `${f.amount(p.amount)} left “${p.wallet}” on ${f.date(p.left)} and came back on ${f.date(p.back)}, with their purchase dates and prices. In between they were not in the wallet: nothing sold there was one of them.`,
   'transfer.restOutside': (p: { sent: AssetAmount; received: AssetAmount; rest: AssetAmount }, f: Formatter) =>

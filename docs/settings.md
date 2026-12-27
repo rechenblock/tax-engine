@@ -29,7 +29,7 @@ Two settings are no views of the law but how transfers are recognised:
 
 | Setting | Default | What it decides |
 | --- | --- | --- |
-| `transferMatchWindowMs` | `7200000` | How long after a withdrawal a deposit may arrive to be linked by itself (two hours) |
+| `transferMatchWindowMs` | `7200000` | How long after a withdrawal a deposit may arrive to be linked by itself (two hours). Up to 48 hours it is as well if at least 99 % arrived and nothing else fits |
 | `transferMinReceivedRatio` | `0.9` | How much of what was sent must arrive; the rest is taken for the network fee |
 
 And two state a fact about the person or a coin and have no default:

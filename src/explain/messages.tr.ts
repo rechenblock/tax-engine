@@ -936,7 +936,7 @@ export const tr: Messages = {
   'form.afterHoldingPeriod': (p, f) =>
     Number(p.value) === 0
       ? 'Bu coinden burada bir yıldan uzun süre sonra satılan yok: 0 yazın.'
-      : `Bir yıldan uzun süre elinizde tuttuğunuz kısmın satış bedelleri: ${f.eur(p.value)}. Bunlar vergisizdir ve vergiyi değiştirmez; form yine de sorar.`,
+      : `Bir yıldan uzun süre elinizde tuttuğunuz kısmın satış bedelleri: ${f.eur(p.value)}. Bunlar vergisizdir ve vergiyi değiştirmez; form bunları, vergi dairesi platformların bildirdikleriyle karşılaştırabilsin diye sorar.`,
   'form.onlyTaxFree': (p, f) =>
     `Formda yer almaz: bulundukları platformda yalnızca bir yıldan uzun süre sonra satılan coinlerden ${f.eur(p.value)}. Form ${p.line}. satırı yalnızca ${p.from}–${p.to}. satırlarda kayıt varsa ister. Bu satışlar eklediğiniz listededir.`,
   'form.noGainLine': (p, f) =>

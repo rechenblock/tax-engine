@@ -975,7 +975,7 @@ export const de: Messages = {
   'form.afterHoldingPeriod': (p, f) =>
     Number(p.value) === 0
       ? 'Von diesem Kryptowert wurde hier nichts nach mehr als einem Jahr veräußert: 0 eintragen.'
-      : `Veräußerungspreise der länger als ein Jahr gehaltenen Teile: ${f.eur(p.value)}. Sie sind steuerfrei und ändern die Steuer nicht; das Formular fragt trotzdem danach.`,
+      : `Veräußerungspreise der länger als ein Jahr gehaltenen Teile: ${f.eur(p.value)}. Sie sind steuerfrei und ändern die Steuer nicht; das Formular fragt danach, um sie mit den Meldungen der Plattformen abzugleichen.`,
   'form.onlyTaxFree': (p, f) =>
     `Nicht im Formular: ${f.eur(p.value)} aus Kryptowerten, die auf ihrer Plattform nur nach mehr als einem Jahr veräußert wurden. Zeile ${p.line} verlangt das Formular nur bei Eintragungen in den Zeilen ${p.from} bis ${p.to}. Diese Veräußerungen stehen in der Einzelaufstellung.`,
   'form.noGainLine': (p, f) =>

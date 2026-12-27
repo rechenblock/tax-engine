@@ -686,6 +686,8 @@ services, the dates of the crypto sales and the attribution ("Zurechnung") are g
 
 - **An entry** is a coin and a wallet with at least one taxable part. Lines 46 to 48 hold the taxable parts, line 49 the sale
   prices of what the same coin on the same platform brought after more than a year, or 0. Each amount is rounded by itself.
+- **Why line 49:** the help of Mein ELSTER for 2026 gives the reason: to compare the entries with what the platforms report under the KStTG, and
+  to avoid questions.
 - **Coins sold only after more than a year** get no entry: line 49 is asked for "nur bei Eintragungen in den Zeilen 44 bis 48".
   A step says how much that was; the sales are in the itemised list.
 - **Open:** neither the form nor the Anleitung says what the platform is when coins are sold from a wallet of one's own. The

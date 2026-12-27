@@ -1183,7 +1183,7 @@ export const en = {
   'form.afterHoldingPeriod': (p: { value: string }, f: Formatter) =>
     Number(p.value) === 0
       ? 'Nothing of this coin was sold here after more than one year: enter 0.'
-      : `Sale prices of what you had held for more than one year: ${f.eur(p.value)}. They are tax-free and do not change the tax; the form asks for them all the same.`,
+      : `Sale prices of what you had held for more than one year: ${f.eur(p.value)}. They are tax-free and do not change the tax; the form asks for them so that the tax office can compare them with what the platforms report.`,
   'form.onlyTaxFree': (p: { value: string; line: string; from: string; to: string }, f: Formatter) =>
     `Not in the form: ${f.eur(p.value)} from coins sold on their platform only after more than one year. The form asks for line ${p.line} only together with entries in lines ${p.from} to ${p.to}. These sales are in the list you attach.`,
   'form.noGainLine': (p: { value: string }, f: Formatter) =>

@@ -109,7 +109,7 @@ export const DE_RULE_TEXTS_DE: Record<DeRuleId, { title: string; summary: string
   'DE.VALUATION': {
     title: 'Bewertung in Euro und Kursquellen',
     summary:
-      'Werte werden im Zeitpunkt der Transaktion in Euro umgerechnet. Enthält ein Handel eine Euro-Seite, wird dieser Betrag verwendet; bei Fremdwährungen der EZB-Referenzkurs; sonst der Marktkurs einer dokumentierten Börse. Für Anschaffungen und Veräußerungen werden dieselbe Quelle und Methode verwendet.',
+      'Werte werden im Zeitpunkt der Transaktion in Euro umgerechnet. Enthält ein Handel eine Euro-Seite, wird dieser Betrag verwendet; bei Fremdwährungen der EZB-Referenzkurs; sonst der Marktkurs einer dokumentierten Börse. Für Anschaffungen und Veräußerungen werden dieselbe Quelle und Methode verwendet. Liegen die Marktwerte der beiden Seiten eines Tauschs sehr weit auseinander, ist einer der Kurse wahrscheinlich der eines anderen Coins; bis das geklärt ist, zählt für beide Seiten der Kurs des Coins mit den größeren Märkten.',
   },
   'DE.FOREIGN_CURRENCY': {
     title: 'Fremdwährungen',

@@ -500,6 +500,8 @@ export const tr: Messages = {
   'issue.assumedOwnWallet': () => 'Varsayım: coinler hâlâ sizin, verilerde olmayan bir cüzdana taşındı; satış yok.',
   'issue.assumedMarketPurchase': (p, f) => `Varsayım: geldiği gün piyasa değerinden alındı${p.value === null ? '' : ` (${f.eur(p.value)})`}.`,
   'issue.assumedSwapPrices': (p, f) => `Varsayım: iki fiyat da doğru; ${f.amount(p.out)}, ${f.eur(p.proceeds)} karşılığında satıldı, ${f.amount(p.inn)} için ${f.eur(p.cost)} ödendi.`,
+  'issue.assumedReliablePrice': (p, f) =>
+    `Varsayım: ${p.asset} fiyatı doğru, çünkü bu coin birçok büyük piyasada işlem görüyor; ${f.amount(p.out)}, ${f.eur(p.value)} karşılığında satıldı, ${f.amount(p.inn)} için de aynı tutar ödendi.`,
   'issue.assumedZeroCost': () => 'Varsayım: satış günü 0 € karşılığında edinildi; satış bedelinin tamamı vergiye tabi.',
   'issue.assumedNoCurrencyGain': () => 'Varsayım: bu kısımda kur kazancı yok.',
   'issue.assumedGift': () => 'Varsayım: maliyet 0 €, alış günü olarak geldiği gün.',
@@ -625,6 +627,8 @@ export const tr: Messages = {
       : `Diğer giriş piyasa değerinden (${f.eur(p.value)}) alım sayılır. İkisi aynı coinlerse iki kez sayılıyor.`,
   'impact.unusualTradePrice': (p, f) =>
     `Hesapta bu rakamlar kullanılır. Biri yanlışsa bir satış bedeli veya alış fiyatı en fazla ${f.eur(p.difference)} değişir.`,
+  'impact.onePriceForBoth': (p, f) =>
+    `İki taraf da aynı değerle sayılır. Diğer fiyat ya da iki fiyat birden doğruysa bir satış bedeli veya alış fiyatı en fazla ${f.eur(p.difference)} değişir.`,
   'impact.unknownValue': () => 'Değeri bilinmiyor, bu yüzden vergiye etkisi hesaplanamaz; siz girene kadar 0 € sayılır.',
   'impact.priceDoubt': (p, f) => `Diğer borsanın fiyatıyla değer ${f.eur(p.value)} yerine ${f.eur(p.checkValue)} olurdu.`,
   'impact.notCalculated': (p, f) =>

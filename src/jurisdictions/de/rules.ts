@@ -198,7 +198,7 @@ export const DE_RULES = {
     id: 'DE.VALUATION',
     title: 'Euro values and price sources',
     summary:
-      'Values are converted to euros at the time of the transaction. If one side of a trade is in euros, that amount is used. Otherwise a market price from a documented source is used (exchange price; for fiat the ECB reference rate). The same source and method are used for purchases and sales.',
+      'Values are converted to euros at the time of the transaction. If one side of a trade is in euros, that amount is used. Otherwise a market price from a documented source is used (exchange price; for fiat the ECB reference rate). The same source and method are used for purchases and sales. Where the two sides of a swap are worth very different amounts, one of the two prices is probably that of another coin; until this is answered, the price of the coin traded in larger markets counts for both sides.',
     refs: [bmf('43, 58, 59, 90, 91')],
   },
   'DE.FOREIGN_CURRENCY': {

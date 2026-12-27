@@ -827,7 +827,12 @@ class CalculationRun implements EngineRun {
       const doubted = [out, inn].some((a) => this.doubts.has(priceChoiceKey(p.primaryId, a.asset)));
       if (!p.forced && !doubted) {
         const unusual = p.byHand ? undefined : flagUnusualSwapPrices(this, { txIds: p.txIds, timestamp, wallet: p.outWallet, out: outMarket, inn: inMarket });
-        if (unusual === 'confirmed') looked = kept();
+        if (unusual && 'confirmed' in unusual) looked = kept();
+        else if (unusual?.counted) {
+          // no market price of these coins was found for the other side: that of the first counts for both (BMF Rz. 58 S. 3)
+          proceedsV = costV = unusual.counted;
+          looked = [unusual.assumed];
+        }
       }
     }
     const valuationSteps: ExplanationStep[] = [...(p.steps ?? []), valuationStep(proceedsV, this.m.valuation)];

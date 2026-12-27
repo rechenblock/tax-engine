@@ -542,6 +542,8 @@ export const ru: Messages = {
   'issue.assumedOwnWallet': () => 'Допущение: монеты по-прежнему ваши, переведены на кошелёк, которого нет в данных; это не продажа.',
   'issue.assumedMarketPurchase': (p, f) => `Допущение: куплены по рыночной стоимости в день поступления${p.value === null ? '' : ` (${f.eur(p.value)})`}.`,
   'issue.assumedSwapPrices': (p, f) => `Допущение: обе цены верны; ${f.amount(p.out)} проданы за ${f.eur(p.proceeds)}, ${f.amount(p.inn)} куплены за ${f.eur(p.cost)}.`,
+  'issue.assumedReliablePrice': (p, f) =>
+    `Допущение: верна цена ${p.asset}, эта монета торгуется на многих крупных рынках; ${f.amount(p.out)} проданы за ${f.eur(p.value)}, ${f.amount(p.inn)} куплены за ту же сумму.`,
   'issue.assumedZeroCost': () => 'Допущение: куплены в день продажи за 0 €; вся выручка облагается налогом.',
   'issue.assumedNoCurrencyGain': () => 'Допущение: курсовой прибыли на эту часть нет.',
   'issue.giftOriginNotApplied': () =>
@@ -669,6 +671,8 @@ export const ru: Messages = {
       : `Другое поступление считается покупкой по рыночной стоимости (${f.eur(p.value)}). Если это те же монеты, они посчитаны дважды.`,
   'impact.unusualTradePrice': (p, f) =>
     `Расчёт идёт по этим числам. Если одно из них неверно, цена продажи или покупки изменится на сумму до ${f.eur(p.difference)}.`,
+  'impact.onePriceForBoth': (p, f) =>
+    `Обе стороны считаются по одной стоимости. Если верна другая цена или обе, цена продажи или покупки изменится на сумму до ${f.eur(p.difference)}.`,
   'impact.unknownValue': () => 'Стоимость неизвестна, поэтому влияние на налог посчитать нельзя; пока вы её не введёте, она равна 0 €.',
   'impact.priceDoubt': (p, f) => `По цене другой биржи стоимость была бы ${f.eur(p.checkValue)} вместо ${f.eur(p.value)}.`,
   'impact.notCalculated': (p, f) => (p.value === null ? 'Не участвует в расчёте; стоимость неизвестна.' : `Не участвует в расчёте: ${f.eur(p.value)} нигде не учтены.`),

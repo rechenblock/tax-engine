@@ -12,6 +12,15 @@ section: **Figures** says which results change, for whom and by which rule. What
   moved to another wallet in the same minute, or a sale the file lists before the purchase of that minute, counted as sold without a
   purchase, at a cost of 0 €: a gain nobody had. Now the one that lacks coins comes after the one that brings them. Whoever has no
   `missing-history` at such a moment sees no change (`DE.MISSING_HISTORY`, BMF 06.03.2025, Rz. 55, 92).
+- A swap of coins from a file or a wallet whose two sides are worth very different amounts at the market (`unusual-trade-price`): until it
+  is answered, the coin with the more reliable price, a stablecoin, BTC or ETH, gives the value of both sides. So far both prices
+  counted, and the price of another coin with the same ticker made a gain or a loss nobody had. Where neither coin is more reliable, both
+  prices stay. The answer that both prices are right brings the earlier figures (`DE.VALUATION`, BMF 06.03.2025, Rz. 58 sentence 3,
+  Rz. 91).
+
+### Added
+
+- `Issue.sides.counted`: the side of such a swap whose value the calculation takes for both.
 
 ### Fixed
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MANUAL_ENTRY, type Transaction } from '../../src/model/index.js';
 import { calculate } from '../../src/engine.js';
-import { confirmKey, priceChoiceKey } from '../../src/types.js';
-import { funded, prices, textOf, tx } from '../helpers.js';
+import { confirmKey, manualPriceKey, priceChoiceKey } from '../../src/types.js';
+import { funded, prices, textOf, ts, tx } from '../helpers.js';
 
 const p = prices([
   { asset: 'BTC', date: '2024-03-01', eur: '60000' },
@@ -40,7 +40,9 @@ describe('a trade entered by hand far from the market price', () => {
 
 /**
  * The amounts of a swap from a file or a wallet are what happened; its values are prices. The figures here are worked out from
- * BMF 06.03.2025 Rz. 58, 59: what was given is sold for the market value of what came, what came costs that of what was given.
+ * BMF 06.03.2025 Rz. 58, 59: what was given is sold for the market value of what came, or, where that cannot be determined, for
+ * its own (sentence 3); what came costs the value of what was given. A price that makes one side worth many times the other is
+ * hardly that of these coins (Rz. 91): then the coin with the more reliable price gives the value of both.
  */
 describe('a swap from a file or a wallet whose two sides are worth very different amounts', () => {
   const book = prices([
@@ -52,15 +54,59 @@ describe('a swap from a file or a wallet whose two sides are worth very differen
   const run = (t: Transaction, overrides = {}) => calculate({ transactions: [...funded('W'), paid, t], prices: book, overrides });
   const asked = (r: ReturnType<typeof run>) => r.issues.filter((i) => i.code === 'unusual-trade-price');
 
-  it('is asked about: 950 € given, 10,000 € received, a gain of 9,100 € that hardly was one', () => {
+  it('is asked about: 950 € given, 10,000 € received; until answered the dollars count, a gain of 50 € and not of 9,100 €', () => {
     const t = swap();
     const r = run(t);
-    expect(r.disposals.map((d) => [d.asset, Number(d.proceedsEur), Number(d.gainEur)])).toEqual([['USDC', 10000, 9100]]);
+    expect(r.disposals.map((d) => [d.asset, Number(d.proceedsEur), Number(d.gainEur)])).toEqual([['USDC', 950, 50]]);
+    expect(r.openLots.filter((l) => l.asset === 'ABC').map((l) => Number(l.remainingCostEur))).toEqual([950]);
     const [issue] = asked(r);
-    expect(issue).toMatchObject({ severity: 'warning', txIds: [t.id], wallet: 'W', asset: 'ABC', amount: '9050', sides: { givenEur: '950', receivedEur: '10000' }, impact: { level: 'may-change', amountEur: '9050' } });
+    expect(issue).toMatchObject({ severity: 'warning', txIds: [t.id], wallet: 'W', asset: 'ABC', amount: '9050', sides: { givenEur: '950', receivedEur: '10000', counted: 'given' }, impact: { level: 'may-change', amountEur: '9050' } });
     const text = textOf(issue!.explanation);
     expect(text).toContain('One side is worth 11 times the other');
-    expect(text).toContain('Assumed: both prices are right');
+    expect(text).toContain('Assumed: the price of USDC is right');
+    expect(textOf(r.disposals[0]!.explanation)).toContain('Assumed: the price of USDC is right');
+  });
+
+  describe('which price is relied on', () => {
+    const market = prices([
+      { asset: 'USDC', date: '2024-03-01', eur: '0.95' },
+      { asset: 'EURC', date: '2024-03-01', eur: '1' },
+      { asset: 'BTC', date: '2024-03-01', eur: '60000' },
+      { asset: 'ETH', date: '2024-03-01', eur: '3000' },
+      { asset: 'ABC', date: '2024-03-01', eur: '10' },
+      { asset: 'DEF', date: '2024-03-01', eur: '100' },
+    ]);
+    /** What was given counts as sold for, what came as bought for; the side taken for both. */
+    const values = (out: string, inn: string, overrides = {}) => {
+      const t = tx('2024-03-01', 'W', 'trade', { out, in: inn });
+      const r = calculate({ transactions: [...funded('W'), t], prices: market, overrides });
+      const sold = r.disposals.find((d) => d.txId === t.id)!;
+      const [got] = inn.split(' ').slice(1);
+      return [Number(sold.proceedsEur), Number(r.openLots.find((l) => l.asset === got)!.remainingCostEur), asked(r)[0]?.sides?.counted];
+    };
+
+    it('a stablecoin before BTC, BTC before ETH, ETH before the others, on whichever side it stands', () => {
+      expect(values('1 ETH', '1000 ABC')).toEqual([3000, 3000, 'given']);
+      expect(values('1000 ABC', '1 ETH')).toEqual([3000, 3000, 'received']);
+      expect(values('0.1 BTC', '10 ETH')).toEqual([6000, 6000, 'given']);
+      expect(values('10 ETH', '0.1 BTC')).toEqual([6000, 6000, 'received']);
+      expect(values('1000 USDC', '1 BTC')).toEqual([950, 950, 'given']);
+      expect(values('1 ETH', '100 USDC')).toEqual([95, 95, 'received']);
+    });
+
+    it('neither: both prices stay, what was given is sold for the value of what came', () => {
+      expect(values('100 ABC', '100 DEF')).toEqual([10000, 1000, undefined]);
+      expect(values('1000 USDC', '10000 EURC')).toEqual([10000, 950, undefined]);
+    });
+
+    it('a usual difference: each side keeps its own price', () => {
+      expect(values('1 ETH', '250 ABC')).toEqual([2500, 3000, undefined]);
+    });
+
+    it('a price the user set by hand is that of the coin: both stay', () => {
+      const manualPrices = { [manualPriceKey('ABC', ts('2024-03-01'))]: { eur: '12', reason: 'statement of the exchange' } };
+      expect(values('1000 USDC', '1000 ABC', { manualPrices })).toEqual([12000, 950, undefined]);
+    });
   });
 
   it('valued by what was given: 1,000 USDC sold for 950 €, a gain of 50 €, and ABC cost 950 €', () => {
@@ -71,12 +117,12 @@ describe('a swap from a file or a wallet whose two sides are worth very differen
     expect(r.openLots.filter((l) => l.asset === 'ABC').map((l) => Number(l.remainingCostEur))).toEqual([950]);
   });
 
-  it('confirmed: the question goes, the figures stay, the sale names it', () => {
+  it('confirmed: the question goes, both prices count, the sale names it', () => {
     const t = swap();
-    const [before, after] = [run(t), run(t, { confirmed: { [confirmKey(t.id, 'unusual-trade-price')]: true } })];
+    const after = run(t, { confirmed: { [confirmKey(t.id, 'unusual-trade-price')]: true } });
     expect(asked(after)).toEqual([]);
-    const figures = (r: ReturnType<typeof run>) => [r.years.map((y) => y.privateSales.totalNetEur), r.disposals.map((d) => [d.proceedsEur, d.costEur, d.gainEur]), r.openLots.map((l) => [l.asset, l.remainingAmount, l.remainingCostEur])];
-    expect(figures(after)).toEqual(figures(before));
+    expect(after.disposals.map((d) => [Number(d.proceedsEur), Number(d.gainEur)])).toEqual([[10000, 9100]]);
+    expect(after.openLots.filter((l) => l.asset === 'ABC').map((l) => Number(l.remainingCostEur))).toEqual([950]);
     expect(textOf(after.disposals[0]!.explanation)).toContain('You confirmed: the two sides are right');
   });
 

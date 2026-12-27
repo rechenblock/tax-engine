@@ -1,22 +1,97 @@
 {
   "$schema": "../case.schema.json",
   "title": "A swap valued with the price of another coin of the same name",
-  "about": "1,000 USDC worth 950 € are swapped for 1,000 ABC, and the price found for ABC is that of another coin with this ticker: 10 €. What was given counts as sold for the market value of what came (Rz. 58), so a gain of 10,000 − 900 = 9,100 € appears that nobody had. Nothing in the amounts is wrong; that one side is worth eleven times the other shows it, and the calculation asks. ABC cost 950 €, the value of what was given (Rz. 59), and brings 1,000 − 950 = 50 €. The answer, a value of 950 € for the swap, leaves 50 + 50 = 100 €, below the limit of 1,000 €.",
-  "rules": ["DE.VALUATION", "DE.23.SWAP"],
-  "prices": { "USDC": { "2024-03-01": "0.95" }, "ABC": { "2024-03-01": "10" } },
+  "about": "1,000 USDC worth 950 € are swapped for 1,000 ABC, and the price found for ABC is that of another coin with this ticker: 10 €. Nothing in the amounts is wrong; that one side is worth eleven times the other shows it, and the calculation asks. For these coins no market price was found, so what was given counts as sold for its own market value (Rz. 58, sentence 3; Rz. 91 on rates that are wrong because the source uses the name for something else): 950 − 900 = 50 €. ABC cost the same 950 € (Rz. 59) and brings 1,000 − 950 = 50 €. Together 100 €, below the limit of 1,000 €. USDC is the side to rely on: it is traded in many large markets.",
+  "rules": [
+    "DE.VALUATION",
+    "DE.23.SWAP"
+  ],
+  "prices": {
+    "USDC": {
+      "2024-03-01": "0.95"
+    },
+    "ABC": {
+      "2024-03-01": "10"
+    }
+  },
   "expect": {
-    "years": { "2024": { "privateSalesEur": "9150", "privateSalesTaxableEur": "9150" } },
-    "sales": { "swap": { "gainEur": "9100", "taxableGainEur": "9100" }, "sell": { "gainEur": "50", "taxableGainEur": "50" } },
-    "balances": { "Wallet": { "EUR": "10100" } },
-    "issues": ["unusual-trade-price"]
+    "years": {
+      "2024": {
+        "privateSalesEur": "100",
+        "privateSalesTaxableEur": "0"
+      }
+    },
+    "sales": {
+      "swap": {
+        "gainEur": "50",
+        "taxableGainEur": "50"
+      },
+      "sell": {
+        "gainEur": "50",
+        "taxableGainEur": "50"
+      }
+    },
+    "balances": {
+      "Wallet": {
+        "EUR": "10100"
+      }
+    },
+    "issues": [
+      "unusual-trade-price"
+    ]
   },
   "views": [
     {
       "title": "The user says what the swap was worth: the value of the USDC given",
-      "overrides": { "transactionValuesEur": { "swap": "950" } },
+      "overrides": {
+        "transactionValuesEur": {
+          "swap": "950"
+        }
+      },
       "expect": {
-        "years": { "2024": { "privateSalesEur": "100", "privateSalesTaxableEur": "0" } },
-        "sales": { "swap": { "gainEur": "50", "taxableGainEur": "50" }, "sell": { "gainEur": "50", "taxableGainEur": "50" } },
+        "years": {
+          "2024": {
+            "privateSalesEur": "100",
+            "privateSalesTaxableEur": "0"
+          }
+        },
+        "sales": {
+          "swap": {
+            "gainEur": "50",
+            "taxableGainEur": "50"
+          },
+          "sell": {
+            "gainEur": "50",
+            "taxableGainEur": "50"
+          }
+        },
+        "issues": []
+      }
+    },
+    {
+      "title": "The user says that both prices are right: sold for the market value of what came (Rz. 58, sentence 2), 10,000 − 900 = 9,100 €",
+      "overrides": {
+        "confirmed": {
+          "swap|unusual-trade-price": true
+        }
+      },
+      "expect": {
+        "years": {
+          "2024": {
+            "privateSalesEur": "9150",
+            "privateSalesTaxableEur": "9150"
+          }
+        },
+        "sales": {
+          "swap": {
+            "gainEur": "9100",
+            "taxableGainEur": "9100"
+          },
+          "sell": {
+            "gainEur": "50",
+            "taxableGainEur": "50"
+          }
+        },
         "issues": []
       }
     }

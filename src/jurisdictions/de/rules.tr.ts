@@ -109,7 +109,7 @@ export const DE_RULE_TEXTS_TR: Record<DeRuleId, { title: string; summary: string
   'DE.VALUATION': {
     title: 'Euro değerleri ve fiyat kaynakları',
     summary:
-      'Değerler, işlem anındaki kurla euroya çevrilir. Bir alım satımın bir tarafı euro ise o tutar kullanılır. Değilse belgelenmiş bir kaynağın piyasa fiyatı kullanılır (borsa fiyatı; para birimleri için ECB referans kuru). Alımlar ve satışlar için aynı kaynak ve yöntem kullanılır.',
+      'Değerler, işlem anındaki kurla euroya çevrilir. Bir alım satımın bir tarafı euro ise o tutar kullanılır. Değilse belgelenmiş bir kaynağın piyasa fiyatı kullanılır (borsa fiyatı; para birimleri için ECB referans kuru). Alımlar ve satışlar için aynı kaynak ve yöntem kullanılır. Bir takasın iki tarafının piyasa değeri birbirinden çok uzaksa fiyatlardan biri büyük olasılıkla başka bir coine aittir; bu netleşene kadar iki taraf için de daha büyük piyasalarda işlem gören coinin fiyatı sayılır.',
   },
   'DE.FOREIGN_CURRENCY': {
     title: 'Yabancı para (USD, …)',

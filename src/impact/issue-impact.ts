@@ -217,7 +217,7 @@ class IssueRating {
       case 'unusual-trade-price': {
         // which number is wrong is not known: what is at stake is the gap between the two sides
         const difference = new Decimal(i.amount ?? 0);
-        this.about.push(step('fact', 'impact.unusualTradePrice', { difference: difference.toString() }));
+        this.about.push(step('fact', i.sides?.counted ? 'impact.onePriceForBoth' : 'impact.unusualTradePrice', { difference: difference.toString() }));
         return { level: 'may-change', amount: difference };
       }
       case 'missing-price':

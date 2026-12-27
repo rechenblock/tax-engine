@@ -1,9 +1,10 @@
 import { berlinDateOf, isFiat, isManualEntry, isNft, type Decimal, type Transaction } from '../model/index.js';
-import { step } from '../explain/explanation.js';
+import { step, type ExplanationStep } from '../explain/explanation.js';
 import type { EngineRun } from '../mechanics/run.js';
 import type { UnusableRow } from '../prepare/amounts.js';
 import type { PreparedInput } from '../prepare/input.js';
 import type { UserOverrides } from '../types.js';
+import { moreReliable } from '../valuation/reliable.js';
 import { isPriced, type Valuation } from '../valuation/valuate.js';
 
 /* Single transactions that cannot be right as they stand. */
@@ -73,14 +74,19 @@ function unusualGap(out: Decimal, inn: Decimal): { eur: Decimal; times: number |
  * A swap from a file or a wallet, both sides valued at the market, far apart: the amounts are what happened, so one of the
  * two prices is hardly that of these coins (another coin with the same ticker, a market with next to no trading). The
  * proceeds are the value of what came, the cost that of what was given; a wrong price of either makes a gain or a loss
- * nobody had. The calculation keeps both and says so. Whether it was asked about, or confirmed by the user.
+ * nobody had. Until the user answers, both sides count with the value of the more reliable coin (`counted`); where neither
+ * is, the calculation keeps both prices. The assumption says which. `confirmed`: the user said that both prices are right.
  */
-export function flagUnusualSwapPrices(run: EngineRun, swap: { txIds: string[]; timestamp: number; wallet: string; out: Valuation; inn: Valuation }): 'confirmed' | 'asked' | undefined {
+export function flagUnusualSwapPrices(run: EngineRun, swap: { txIds: string[]; timestamp: number; wallet: string; out: Valuation; inn: Valuation }): { confirmed: true } | { counted?: Valuation; assumed: ExplanationStep } | undefined {
   const { out, inn, timestamp, wallet } = swap;
   const gap = isPriced(out) && isPriced(inn) ? unusualGap(out.eur, inn.eur) : undefined;
   if (!gap) return undefined;
-  if (run.confirmed(swap.txIds[0]!, 'unusual-trade-price')) return 'confirmed';
-  const sides = { givenEur: out.eur.toString(), receivedEur: inn.eur.toString() };
+  if (run.confirmed(swap.txIds[0]!, 'unusual-trade-price')) return { confirmed: true };
+  const counted = moreReliable(out, inn);
+  const sides = { givenEur: out.eur.toString(), receivedEur: inn.eur.toString(), ...(counted ? { counted: counted === out ? ('given' as const) : ('received' as const) } : {}) };
+  const assumed = counted
+    ? step('assumption', 'issue.assumedReliablePrice', { asset: counted.amount.asset, out: out.amount, inn: inn.amount, value: counted.eur.toString() }, run.m.valuation)
+    : step('assumption', 'issue.assumedSwapPrices', { out: out.amount, proceeds: sides.receivedEur, inn: inn.amount, cost: sides.givenEur });
   run.issue('unusual-trade-price', 'warning', swap.txIds, timestamp, [
     step('warning', 'issue.unusualSwapPrices', {
       out: out.amount,
@@ -93,10 +99,10 @@ export function flagUnusualSwapPrices(run: EngineRun, swap: { txIds: string[]; t
       date: berlinDateOf(timestamp),
       times: gap.times,
     }, run.m.valuation),
-    step('assumption', 'issue.assumedSwapPrices', { out: out.amount, proceeds: sides.receivedEur, inn: inn.amount, cost: sides.givenEur }),
+    assumed,
     step('advice', 'advice.unusualSwapPrices', {}),
   ], { wallet, asset: inn.amount.asset, amount: gap.eur.toString(), sides });
-  return 'asked';
+  return { ...(counted ? { counted } : {}), assumed };
 }
 
 /** "Kraken ETH/EUR": where a price comes from; null for a value without a price point. */

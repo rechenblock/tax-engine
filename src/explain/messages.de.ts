@@ -534,6 +534,8 @@ export const de: Messages = {
   'issue.assumedOwnWallet': () => 'Annahme: Die Coins sind weiter im eigenen Besitz, übertragen auf eine nicht erfasste eigene Wallet; keine Veräußerung.',
   'issue.assumedMarketPurchase': (p, f) => `Annahme: Anschaffung zum Marktwert am Tag des Zugangs${p.value === null ? '' : ` (${f.eur(p.value)})`}.`,
   'issue.assumedSwapPrices': (p, f) => `Annahme: Beide Kurse stimmen; ${f.amount(p.out)} wurden für ${f.eur(p.proceeds)} veräußert, ${f.amount(p.inn)} für ${f.eur(p.cost)} angeschafft.`,
+  'issue.assumedReliablePrice': (p, f) =>
+    `Annahme: Der Kurs von ${p.asset} stimmt, denn dieser Coin wird an vielen großen Märkten gehandelt; ${f.amount(p.out)} wurden für ${f.eur(p.value)} veräußert, ${f.amount(p.inn)} für denselben Betrag angeschafft.`,
   'issue.assumedZeroCost': () => 'Annahme: Anschaffung am Veräußerungstag zu 0 €; der gesamte Erlös ist steuerpflichtig.',
   'issue.assumedNoCurrencyGain': () => 'Annahme: kein Währungsgewinn auf diesen Teil.',
   'issue.giftOriginNotApplied': () =>
@@ -661,6 +663,8 @@ export const de: Messages = {
       : `Die andere Einzahlung gilt als Kauf zum Marktwert (${f.eur(p.value)}). Sind beide dieselben Coins, werden sie doppelt gezählt.`,
   'impact.unusualTradePrice': (p, f) =>
     `Gerechnet wird mit diesen Zahlen. Ist eine davon falsch, ändert sich ein Veräußerungs- oder Anschaffungspreis um bis zu ${f.eur(p.difference)}.`,
+  'impact.onePriceForBoth': (p, f) =>
+    `Beide Seiten zählen mit demselben Wert. Stimmt der andere Kurs oder stimmen beide, ändert sich ein Veräußerungs- oder Anschaffungspreis um bis zu ${f.eur(p.difference)}.`,
   'impact.unknownValue': () => 'Der Wert ist unbekannt, deshalb lässt sich die Wirkung auf die Steuer nicht berechnen; er zählt mit 0 €, bis Sie ihn eingeben.',
   'impact.priceDoubt': (p, f) => `Mit dem Kurs der anderen Börse wäre der Wert ${f.eur(p.checkValue)} statt ${f.eur(p.value)}.`,
   'impact.notCalculated': (p, f) => (p.value === null ? 'Nicht berechnet; der Wert ist unbekannt.' : `Nicht berechnet: ${f.eur(p.value)} sind nirgends enthalten.`),

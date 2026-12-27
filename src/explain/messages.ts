@@ -702,6 +702,8 @@ export const en = {
     `Assumed: bought at the market value on the day they arrived${p.value === null ? '' : ` (${f.eur(p.value)})`}.`,
   'issue.assumedSwapPrices': (p: { out: AssetAmount; proceeds: string; inn: AssetAmount; cost: string }, f: Formatter) =>
     `Assumed: both prices are right; ${f.amount(p.out)} were sold for ${f.eur(p.proceeds)}, ${f.amount(p.inn)} cost ${f.eur(p.cost)}.`,
+  'issue.assumedReliablePrice': (p: { asset: string; out: AssetAmount; inn: AssetAmount; value: string }, f: Formatter) =>
+    `Assumed: the price of ${p.asset} is right, a coin traded in many large markets; ${f.amount(p.out)} were sold for ${f.eur(p.value)}, and ${f.amount(p.inn)} cost the same.`,
   'issue.assumedZeroCost': () => 'Assumed: acquired on the day of the sale for 0 €; the whole proceeds are taxable.',
   'issue.assumedNoCurrencyGain': () => 'Assumed: no currency gain on this part.',
   'issue.assumedGift': () => 'Assumed: cost 0 € and the day of arrival as the day of purchase.',
@@ -828,6 +830,8 @@ export const en = {
       : `The other deposit counts as a purchase at market value (${f.eur(p.value)}). If both are the same coins, they are counted twice.`,
   'impact.unusualTradePrice': (p: { difference: string }, f: Formatter) =>
     `The calculation uses these numbers. If one of them is wrong, a sale price or a purchase price changes by up to ${f.eur(p.difference)}.`,
+  'impact.onePriceForBoth': (p: { difference: string }, f: Formatter) =>
+    `Both sides count with the same value. If the other price is right, or both are, a sale price or a purchase price changes by up to ${f.eur(p.difference)}.`,
   'impact.unknownValue': () => 'The value is not known, so its effect on the tax cannot be computed; it counts as 0 € until you enter it.',
   'impact.priceDoubt': (p: { value: string; checkValue: string }, f: Formatter) =>
     `At the other exchange’s price the value would be ${f.eur(p.checkValue)} instead of ${f.eur(p.value)}.`,

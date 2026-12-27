@@ -79,6 +79,16 @@ const sum = (xs: Decimal[]) => xs.reduce((a, x) => a.plus(x), NONE);
 const isMoney = (asset: string) => asset === 'EUR' || asset === 'USD';
 /** What a margin position is paid in. */
 const isQuote = (asset: string) => isMoney(asset) || asset === 'USDT';
+/** Coins whose price is hardly ever that of another coin, the surest first. */
+const SURE = ['USDT', 'BTC', 'ETH'];
+/** What the two sides of a swap count with: far apart (three times, from 10 €) one price is wrong, and the surer coin's counts for both. */
+const valuesOf = (given: { coin: string; eur: Decimal }, received: { coin: string; eur: Decimal }): [Decimal, Decimal] => {
+  const [low, high] = [Decimal.min(given.eur, received.eur), Decimal.max(given.eur, received.eur)];
+  const surest = SURE.find((coin) => coin === given.coin || coin === received.coin);
+  if (high.lessThan(10) || high.lessThan(low.times(3)) || surest === undefined) return [given.eur, received.eur];
+  const eur = surest === given.coin ? given.eur : received.eur;
+  return [eur, eur];
+};
 
 export function referenceCalculation(transactions: Transaction[], price: (coin: string, at: number) => Decimal, settings: ReferenceSettings): Reference {
   const allSales: Sale[] = [];
@@ -207,7 +217,9 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
     let arrived = new Decimal(received.amount);
     // what money moved says what the trade was worth, else each coin its market price
     const money = isMoney(given.asset) ? given : isMoney(received.asset) ? received : undefined;
-    const [valueGiven, valueReceived] = money ? [worth(money, at), worth(money, at)] : [worth(given, at), worth(received, at)];
+    const [valueGiven, valueReceived] = money
+      ? [worth(money, at), worth(money, at)]
+      : valuesOf({ coin: given.asset, eur: worth(given, at) }, { coin: received.asset, eur: worth(received, at) });
     const buying = isMoney(given.asset);
     const costOfBuying = buying && !isMoney(received.asset) ? true : !isMoney(received.asset) && settings.swapFees === 'acquisition-cost';
 

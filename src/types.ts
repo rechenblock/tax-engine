@@ -880,8 +880,11 @@ export interface Issue {
   amount?: DecimalString;
   /** The two prices of an "uncertain-price" issue. */
   price?: PriceDoubt;
-  /** What was given and what was received, at the market, of an "unusual-trade-price" issue. */
-  sides?: { givenEur: DecimalString; receivedEur: DecimalString };
+  /**
+   * What was given and what was received, at the market, of an "unusual-trade-price" issue. `counted`: the side whose value
+   * the calculation takes for both, because its coin has the more reliable price; without it both values count.
+   */
+  sides?: { givenEur: DecimalString; receivedEur: DecimalString; counted?: 'given' | 'received' };
   /**
    * A "missing-history" issue whose coins arrived in the wallet soon after (two records' clocks may differ): the arrivals
    * that cover the shortfall and a moment just after them, to calculate the transaction at ({@link UserOverrides.timestamps}).

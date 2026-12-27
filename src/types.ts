@@ -1259,6 +1259,21 @@ export interface TaxYearReport {
   beforeResidence?: BeforeResidence;
   /** Coins received as pay for work this year (declared elsewhere), when there were any. */
   payReceived?: PayReceivedYear;
+  /** Rules that change this year's taxable amount and are not calculated: its figures are not the final ones. Only when there are any. */
+  notCalculated?: NotCalculated[];
+}
+
+/** A rule of the law this calculation leaves out, in a year where it matters. The explanation of the pot says the same. */
+export interface NotCalculated {
+  code:
+    /** Costs above the income from services of another year: they reduce the income of this kind here. */
+    | 'services-loss'
+    /** Losses of other years above 1 million €: the law caps what may be deducted. */
+    | 'loss-cap'
+    /** Losses on tokens that may be shares themselves: they would only offset gains from shares. */
+    | 'share-losses';
+  pot: TaxPot;
+  explanation: Explanation;
 }
 
 /** What a year held before the move to Germany: in no total; in the year of the move perhaps for the tax rate. */

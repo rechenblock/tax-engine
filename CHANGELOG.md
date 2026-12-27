@@ -23,6 +23,11 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ### Added
 
+- `TaxYearReport.notCalculated`: rules that change the taxable amount of a year and are left out, named in the year they matter for, with a
+  code. So far the first was said only in the year of the loss, the last only in the rule:
+  - `services-loss`: costs above the income from services in another year (§ 22 Nr. 3 Satz 4 EStG), with the amount they could take off here;
+  - `loss-cap`: losses of more than 1 million € (§ 10d Abs. 1, 2 EStG);
+  - `share-losses`: a loss on a token the user calls a security and that may be a share itself (§ 20 Abs. 6 Satz 4 EStG).
 - `berlinMoments(date, time)`: the moments a German clock showed a time: two in the hour that comes twice, none in the one left out.
 - `berlinTimestamp` reads milliseconds.
 

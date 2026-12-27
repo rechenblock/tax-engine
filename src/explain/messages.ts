@@ -986,6 +986,8 @@ export const en = {
     `The costs are ${f.eur(p.loss)} higher than the income: nothing is taxable. This loss reduces no other income, only income of this kind of the year before or of later years (§ 22 Nr. 3 Satz 3, 4 EStG); it is not carried over here.`,
   'threshold.none': (p: { amount: string; limit: string }, f: Formatter) =>
     `No income of this kind (${f.eur(p.amount)}); limit ${f.eur(p.limit)}.`,
+  'report.income.lossOfOtherYear': (p: { amount: string; taxable: string }, f: Formatter) =>
+    `Not calculated: in another year the costs of such income were higher than the income. That loss can reduce the ${f.eur(p.taxable)} taxable here by up to ${f.eur(p.amount)} (§ 22 Nr. 3 Satz 4, § 10d EStG). Declare the loss in its year, so that the tax office records it and deducts it here.`,
   'report.payReceived': (p: { year: number; count: number; wage: string; business: string }, f: Formatter) =>
     `${p.count} ${p.count === 1 ? 'payment' : 'payments'} in coins received in ${p.year}: ${[p.wage !== '0' ? `wages ${f.eur(p.wage)}` : '', p.business !== '0' ? `business income ${f.eur(p.business)}` : ''].filter(Boolean).join(', ') || f.eur('0')}.`,
   'report.payElsewhere': () =>
@@ -1121,6 +1123,10 @@ export const en = {
     `${p.count} ${p.count === 1 ? 'disposal' : 'disposals'} of new holdings (planned reform, draft): gains ${f.eur(p.gains)} − losses ${f.eur(p.losses)} = ${f.eur(p.net)} (selling costs of ${f.eur(p.fees)} already deducted).`,
   'capital.securitySales': (p: { count: number; gains: string; losses: string; fees: string; net: string }, f: Formatter) =>
     `${p.count} ${p.count === 1 ? 'sale' : 'sales'} of shares and ETFs in token form: gains ${f.eur(p.gains)} − losses ${f.eur(p.losses)} = ${f.eur(p.net)} (selling costs of ${f.eur(p.fees)} already deducted).`,
+  'capital.shareLosses': (p: { loss: string; assets: string }, f: Formatter) =>
+    `Check what these tokens are (${p.assets}): their loss of ${f.eur(p.loss)} is offset here against all capital income. That holds for certificates and for contracts on a price. If a token is the share itself, its loss may only be offset against gains on shares (§ 20 Abs. 6 Satz 4 EStG) and does not belong in the line for losses other than those on shares. That is not calculated: the taxable amount would be higher. The issuer’s terms say what the token is.`,
+  'capital.shareLossesCarried': (p: { used: string }, f: Formatter) =>
+    `The ${f.eur(p.used)} of losses carried forward contain a loss on tokens you call securities. If they are shares themselves, it may only be offset against gains on shares (§ 20 Abs. 6 Satz 4 EStG): not calculated, the taxable amount would be higher.`,
   'capital.cryptoIncome': (p: { count: number; total: string }, f: Formatter) =>
     `${p.count} staking or lending ${p.count === 1 ? 'reward' : 'rewards'} as capital income (planned reform, draft): ${f.eur(p.total)}.`,
   'capital.remaining': (p: { year: number; remaining: string }, f: Formatter) =>

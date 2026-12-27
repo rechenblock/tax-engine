@@ -769,6 +769,8 @@ export const tr: Messages = {
   'threshold.servicesLoss': (p, f) =>
     `Masraflar gelirden ${f.eur(p.loss)} fazla: vergiye tabi bir şey yok. Bu zarar başka gelirleri azaltmaz; yalnızca önceki yılın veya sonraki yılların bu türden gelirlerinden düşülür (§ 22 Nr. 3 Satz 3, 4 EStG). Devri burada hesaplanmaz.`,
   'threshold.none': (p, f) => `Bu türden gelir yok (${f.eur(p.amount)}); sınır ${f.eur(p.limit)}.`,
+  'report.income.lossOfOtherYear': (p, f) =>
+    `Hesaplanmadı: Başka bir yılda bu tür gelirlerin giderleri gelirden yüksekti. Bu zarar, burada vergiye tabi olan ${f.eur(p.taxable)} tutarını en fazla ${f.eur(p.amount)} azaltabilir (§ 22 Nr. 3 Satz 4, § 10d EStG). Zararı kendi yılının beyannamesinde bildirin; vergi dairesi onu tespit eder ve burada düşer.`,
   'report.payReceived': (p, f) =>
     `${p.year} yılında coin olarak ${p.count} ödeme alındı: ${[p.wage !== '0' ? `maaş ${f.eur(p.wage)}` : '', p.business !== '0' ? `işletme geliri ${f.eur(p.business)}` : ''].filter(Boolean).join(', ') || f.eur('0')}.`,
   'report.payElsewhere': () =>
@@ -885,6 +887,10 @@ export const tr: Messages = {
     `Yeni varlıklardan ${p.count} elden çıkarma (planlanan reform, tasarı): kazançlar ${f.eur(p.gains)} − zararlar ${f.eur(p.losses)} = ${f.eur(p.net)} (satış giderleri ${f.eur(p.fees)} zaten düşüldü).`,
   'capital.securitySales': (p, f) =>
     `Token biçimindeki hisse senetleri ve ETF’lerden ${p.count} satış: kazançlar ${f.eur(p.gains)} − zararlar ${f.eur(p.losses)} = ${f.eur(p.net)} (satış giderleri ${f.eur(p.fees)} zaten düşüldü).`,
+  'capital.shareLosses': (p, f) =>
+    `Bu token’ların ne olduğunu kontrol edin (${p.assets}): ${f.eur(p.loss)} tutarındaki zararları burada tüm sermaye gelirlerinden düşülür. Bu, sertifikalar ve fiyata bağlı sözleşmeler için geçerlidir. Token hissenin kendisiyse zararı yalnızca hisse kazançlarından düşülebilir (§ 20 Abs. 6 Satz 4 EStG) ve hisse zararları dışındaki zararların satırına yazılmaz. Bu hesaplanmadı: Vergiye tabi tutar daha yüksek olurdu. Token’ın ne olduğu, ihraççının koşullarında yazar.`,
+  'capital.shareLossesCarried': (p, f) =>
+    `Düşülen geçmiş yıl zararlarında (${f.eur(p.used)}), menkul kıymet saydığınız token’lardan gelen bir zarar var. Bunlar hissenin kendisiyse zarar yalnızca hisse kazançlarından düşülebilir (§ 20 Abs. 6 Satz 4 EStG): Bu hesaplanmadı, vergiye tabi tutar daha yüksek olurdu.`,
   'capital.cryptoIncome': (p, f) => `Sermaye geliri olarak ${p.count} staking/borç verme ödülü (planlanan reform, tasarı): ${f.eur(p.total)}.`,
   'capital.remaining': (p, f) => `31.12.${p.year} itibarıyla kalan devreden sermaye zararı: ${f.eur(p.remaining)}.`,
   'capital.estimate': () => 'Zarar mahsupları, burada hesaplanan yıllardan ve girdiklerinizden tahmin edilir. Resmî rakamları Finanzamt belirler.',

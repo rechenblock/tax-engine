@@ -18,6 +18,7 @@ import type { YearReportInput } from '../types.js';
 import { anlageSoLines } from './anlage-so.js';
 import { buildCapitalYears, capitalYears } from './capital.js';
 import { carryLosses, type YearPosition } from './losses.js';
+import { withNotCalculated } from './not-calculated.js';
 import { beforeResidence } from './residence.js';
 import { salesTotals, type SalesTotals } from './sales.js';
 import { otherIncomeLimit, privateSalesLimit } from './thresholds.js';
@@ -30,6 +31,8 @@ import { otherIncomeLimit, privateSalesLimit } from './thresholds.js';
  *   1. per year: crypto totals + other private sales → Freigrenze  (draftYear)
  *   2. across years: loss carry-back / carry-forward                (losses.ts)
  *   3. per year: explanations and form lines                        (finishYear)
+ *
+ * What the law has beyond that is named in the years it matters for (not-calculated.ts).
  */
 
 function threshold(amount: Decimal, limit: Decimal, rule: string, kind: 'privateSales' | 'otherIncome'): ThresholdResult {
@@ -101,7 +104,7 @@ function yearReports({ disposals, incomes, capitalIncome, issues, pay, taxInputs
     );
   const losses = carryLosses(drafts.map((d) => d.position), taxInputs);
   const capital = buildCapitalYears([...years], { records: capitalIncome, disposals, incomes }, taxInputs, settings);
-  return drafts.map((d) => {
+  const reports = drafts.map((d): TaxYearReport => {
     const moved = before.get(d.year);
     const paid = pay.filter((e) => e.taxYear === d.year);
     return {
@@ -111,6 +114,7 @@ function yearReports({ disposals, incomes, capitalIncome, issues, pay, taxInputs
       ...(paid.length > 0 ? { payReceived: payReceived(d.year, paid) } : {}),
     };
   });
+  return withNotCalculated(reports, disposals, settings);
 }
 
 /** Coins received as pay in a year: wages (Anlage N, from the payslip) and business income (the business's accounts). */

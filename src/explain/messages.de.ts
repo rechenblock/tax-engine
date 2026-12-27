@@ -804,6 +804,8 @@ export const de: Messages = {
   'threshold.servicesLoss': (p, f) =>
     `Die Werbungskosten übersteigen die Einnahmen um ${f.eur(p.loss)}: Nichts ist steuerpflichtig. Dieser Verlust mindert keine anderen Einkünfte, sondern nur Einkünfte aus Leistungen des Vorjahres oder späterer Jahre (§ 22 Nr. 3 Satz 3, 4 EStG); der Übertrag wird hier nicht berechnet.`,
   'threshold.none': (p, f) => `Keine Einkünfte dieser Art (${f.eur(p.amount)}); Freigrenze ${f.eur(p.limit)}.`,
+  'report.income.lossOfOtherYear': (p, f) =>
+    `Nicht berechnet: In einem anderen Jahr waren die Werbungskosten solcher Einkünfte höher als die Einnahmen. Dieser Verlust kann die hier steuerpflichtigen ${f.eur(p.taxable)} um bis zu ${f.eur(p.amount)} mindern (§ 22 Nr. 3 Satz 4, § 10d EStG). Erklären Sie den Verlust in seinem Jahr, damit das Finanzamt ihn feststellt und hier abzieht.`,
   'report.payReceived': (p, f) =>
     `${p.count} ${p.count === 1 ? 'Zahlung' : 'Zahlungen'} in Kryptowerten im Jahr ${p.year} erhalten: ${[p.wage !== '0' ? `Arbeitslohn ${f.eur(p.wage)}` : '', p.business !== '0' ? `Betriebseinnahmen ${f.eur(p.business)}` : ''].filter(Boolean).join(', ') || f.eur('0')}.`,
   'report.payElsewhere': () =>
@@ -922,6 +924,10 @@ export const de: Messages = {
     `${p.count} ${p.count === 1 ? 'Veräußerung' : 'Veräußerungen'} von Neubestand (geplante Reform, Entwurf): Gewinne ${f.eur(p.gains)} − Verluste ${f.eur(p.losses)} = ${f.eur(p.net)} (Veräußerungskosten von ${f.eur(p.fees)} bereits abgezogen).`,
   'capital.securitySales': (p, f) =>
     `${p.count} ${p.count === 1 ? 'Veräußerung' : 'Veräußerungen'} von Aktien und ETFs in Token-Form: Gewinne ${f.eur(p.gains)} − Verluste ${f.eur(p.losses)} = ${f.eur(p.net)} (Veräußerungskosten von ${f.eur(p.fees)} bereits abgezogen).`,
+  'capital.shareLosses': (p, f) =>
+    `Prüfen Sie, was diese Token sind (${p.assets}): Ihr Verlust von ${f.eur(p.loss)} wird hier mit allen Kapitalerträgen verrechnet. Das gilt für Zertifikate und für Kontrakte auf einen Kurs. Ist ein Token die Aktie selbst, darf ihr Verlust nur mit Gewinnen aus Aktien verrechnet werden (§ 20 Abs. 6 Satz 4 EStG) und gehört nicht in die Zeile für Verluste ohne Aktienveräußerungsverluste. Das ist nicht berechnet: Der steuerpflichtige Betrag wäre höher. Was der Token ist, steht in den Bedingungen des Emittenten.`,
+  'capital.shareLossesCarried': (p, f) =>
+    `Die verrechneten Verluste aus Vorjahren (${f.eur(p.used)}) enthalten einen Verlust aus Token, die Sie als Wertpapiere zählen. Sind es Aktien selbst, darf er nur mit Gewinnen aus Aktien verrechnet werden (§ 20 Abs. 6 Satz 4 EStG): nicht berechnet, der steuerpflichtige Betrag wäre höher.`,
   'capital.cryptoIncome': (p, f) => `${p.count} ${p.count === 1 ? 'Ertrag' : 'Erträge'} aus Staking oder Lending als Kapitalerträge (geplante Reform, Entwurf): ${f.eur(p.total)}.`,
   'capital.remaining': (p, f) => `Verbleibender Verlustvortrag aus Kapitalvermögen zum 31.12.${p.year}: ${f.eur(p.remaining)}.`,
   'capital.estimate': () =>

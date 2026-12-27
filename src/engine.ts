@@ -37,6 +37,7 @@ import { chainName } from './prepare/chains.js';
 import { buildEvents, type EngineEvent } from './prepare/events.js';
 import { checkBalances } from './prepare/balance-checks.js';
 import { buildLedger } from './prepare/ledger.js';
+import { takeInOrder } from './prepare/moments.js';
 import { acrossChains, carriesFees, matchTransfers, roundingExcess } from './prepare/transfers.js';
 import { PreparedInput } from './prepare/input.js';
 import {
@@ -213,19 +214,24 @@ class CalculationRun implements EngineRun {
     this.receipts = new Receipts(this, transactions);
     this.protocols = new Protocols(this, groupRows(transactions, (t) => (t.label === 'defi-withdrawal' && t.incoming && this.tracked(t.incoming.asset) ? Protocols.rowKey(t) : undefined)), new Set(transactions.map((t) => t.wallet)), (txId) => this.overrides.protocols?.[txId]);
     this.forks = new Forks(this, free.filter((t) => t.incoming && this.jurisdiction.treatment(t, this.settings).kind === 'hard-fork'));
-    for (const event of events) {
+    const { reordered, waited } = takeInOrder(events, {
+      tracked: (asset) => this.tracked(asset),
+      queue: (wallet, asset) => this.lots.key(wallet, asset),
+      holds: (wallet, asset, amount) => !this.lots.missing(wallet, asset, amount).greaterThan(this.protocols.holding(wallet, asset)),
+      borrows: (tx) => tx.label === 'margin-trade' || (tx.label === 'liquidation' && this.marginWallets.has(tx.wallet)),
+    }, (event) => {
       this.forks.advance(event.timestamp);
       this.process(event);
-    }
+    });
     flagReportableTrades(this, transactions, this.prices);
     this.margin.finish();
     this.loans.finish();
     this.protocols.finish();
-    const ledger = buildLedger(transactions, this.protocols.movements);
+    const ledger = buildLedger(transactions, this.protocols.movements, reordered);
     flagNegativeFiat(this, ledger, transactions, this.marginWallets);
     const balanceChecks = checkBalances([...(this.overrides.statedBalances ?? []), ...this.fileBalances], ledger, this.prices);
     flagBalanceMismatches(this, balanceChecks);
-    this.input.explain({ disposals: this.disposals, incomes: this.incomes, capital: this.settled.records, neutral: this.neutral, issues: this.issues });
+    this.input.explain({ disposals: this.disposals, incomes: this.incomes, capital: this.settled.records, neutral: this.neutral, issues: this.issues }, new Map([...waited].map((id) => [id, step('fact', 'order.sameMoment', {}, this.m.missingHistory)])));
     // after `explain`: these ask about a coin or a whole year, a correction of one transaction is not their beginning
     flagSecurityTokens(this, transactions);
     flagLostCoins(this, this.neutral);

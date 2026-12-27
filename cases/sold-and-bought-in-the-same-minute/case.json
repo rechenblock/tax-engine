@@ -1,0 +1,30 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A file that lists the sale before the purchase of the same minute",
+  "about": "Many files list the newest row first, and rows of one minute then stand the wrong way round. 2 ETH are sold for 3,500 €, 1,750 € each, and one of them was bought in that very minute. First in, first out: the one of January 2023 cost 1,250 € and is held for more than a year, 1,750 − 1,250 = 500 € tax-free; the new one cost 1,700 €, 1,750 − 1,700 = 50 € within the year. Taken as listed, the second coin would have no purchase and cost 0 €.",
+  "rules": [
+    "DE.MISSING_HISTORY",
+    "DE.23.FIFO_PER_WALLET"
+  ],
+  "expect": {
+    "years": {
+      "2024": {
+        "privateSalesEur": "50",
+        "privateSalesTaxableEur": "0",
+        "taxFreeGainEur": "500"
+      }
+    },
+    "sales": {
+      "sell": {
+        "gainEur": "550",
+        "taxableGainEur": "50"
+      }
+    },
+    "balances": {
+      "Exchange": {
+        "EUR": "10550"
+      }
+    },
+    "issues": []
+  }
+}

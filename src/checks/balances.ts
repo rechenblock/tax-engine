@@ -20,7 +20,10 @@ export function flagBalanceMismatches(run: EngineRun, checks: readonly BalanceCh
   }
 }
 
-/** Money below zero in an account that was imported: a deposit is missing. Said once per wallet and currency. */
+/**
+ * Money below zero in an account that was imported: a deposit is missing. Said once per wallet and currency. Records of one
+ * moment have no order: what is back above zero when the moment is over never was below.
+ */
 export function flagNegativeFiat(run: EngineRun, ledger: readonly LedgerEntry[], transactions: readonly Transaction[], marginWallets: ReadonlySet<WalletId>): void {
   // A wallet with only manual entries (e.g. "Cash" for P2P purchases) has no
   // fiat deposits to miss: the money came from outside any account.
@@ -28,15 +31,23 @@ export function flagNegativeFiat(run: EngineRun, ledger: readonly LedgerEntry[],
   // money paid by bank transfer between the two sides of a marketplace trade never was in the wallet
   const paidOutside = new Set(transactions.filter((t) => t.paidOutside).map((t) => t.id));
   const outside = new Map<string, Decimal>();
-  const flagged = new Set<string>();
+  // tolerate rounding dust
+  const below = (balance: Decimal) => balance.lessThan(-0.01);
+  const known: { e: LedgerEntry; key: string; balance: Decimal }[] = [];
+  const atTheEnd = new Map<string, Decimal>();
+  const moment = (key: string, e: LedgerEntry) => `${key}|${e.timestamp}`;
   for (const e of ledger) {
     // on margin, euros below zero are the money borrowed
     if (!isFiat(e.asset) || !imported.has(e.wallet) || marginWallets.has(e.wallet)) continue;
     const key = `${e.wallet}|${e.asset}`;
     if (paidOutside.has(e.txId)) outside.set(key, (outside.get(key) ?? ZERO).plus(e.change));
     const balance = new Decimal(e.balance).minus(outside.get(key) ?? ZERO);
-    // tolerate rounding dust
-    if (flagged.has(key) || !balance.lessThan(-0.01)) continue;
+    known.push({ e, key, balance });
+    atTheEnd.set(moment(key, e), balance);
+  }
+  const flagged = new Set<string>();
+  for (const { e, key, balance } of known) {
+    if (flagged.has(key) || !below(balance) || !below(atTheEnd.get(moment(key, e))!)) continue;
     flagged.add(key);
     run.issue('negative-fiat-balance', 'info', [e.txId], e.timestamp, [
       step('warning', 'issue.negativeFiat', { asset: e.asset, wallet: e.wallet, date: berlinDateOf(e.timestamp), balance: balance.toString() }),

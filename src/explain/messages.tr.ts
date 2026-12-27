@@ -86,6 +86,8 @@ export const tr: Messages = {
   'source.manualEntry': (p) => `Elle girdiniz (${p.wallet}), içe aktarılan bir dosyadan gelmiyor${p.note ? `; not: “${p.note}”` : ''}.`,
   'correction.label': (p) =>
     `Türünü siz değiştirdiniz: “${TX_LABEL_NAMES_TR[p.from]}” olarak içe aktarıldı${inFile(p.rawLabel)}, “${TX_LABEL_NAMES_TR[p.to]}” olarak hesaplandı.`,
+  'order.sameMoment': () =>
+    'Verilerinizde bu kaydın saati başka kayıtlarla aynı ve hangisinin önce olduğu yazmıyor. Coinleri getiren kayıttan sonra hesaplandı.',
   'correction.time': (p, f) =>
     `Saati siz düzelttiniz: kayıtta ${f.date(p.recordedDate)} ${p.recordedTime}, hesapta ${p.correctedDate === p.recordedDate ? '' : `${f.date(p.correctedDate)} `}${p.correctedTime}, yani ${after(Math.abs(p.seconds))} ${p.seconds < 0 ? 'daha erken' : 'daha geç'}${p.reason ? `; gerekçe: “${p.reason}”` : ' (iki kaydın saatleri birbirini tutmuyor)'}.`,
   'correction.fee': (p, f) =>

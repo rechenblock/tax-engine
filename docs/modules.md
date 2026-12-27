@@ -20,13 +20,19 @@ amounts none can have (`amounts.ts`). It remembers what it changed and puts it b
 - One transaction with one end on one side and several on the other (a withdrawal paying two own wallets) is linked as a whole when
   the several together fit the one (`splitByHash`): a pair per end; the largest also carries the network fee.
 - Coins that arrive in a wallet shortly after it sold them are named in the issue (`issue.arrivedLater`), because two records' clocks
-  may differ. The order of the data is never changed by itself.
+  may differ. What was recorded at different times is never put into another order by itself.
 - `findAmbiguousTransfers`: when another deposit of almost the same amount in a third wallet fits an automatic link just as well, the
   engine asks instead of guessing. `findTransferCandidates` proposes partners for linking by hand.
 - Pairs are listed by the time of the withdrawal, ties by id: the order of the input decides nothing.
 
 **`events.ts`** builds the ordered events (a transaction, a transfer, a trade linked from two rows) and suggests what may belong
 together: money leaving one wallet while coins arrive in another, and the two halves of a delisting (`Transaction.delisting`).
+
+**`moments.ts`** hands the events to the engine. Data name a moment but no order within it. At equal times what brings coins goes
+first, then transfers, trades and what only takes coins; an event that lacks coins another one of that moment brings waits for it
+(bought and withdrawn in one minute, two swaps listed the wrong way round). Nothing moves while the coins suffice, nor when no record
+of that moment brings them. Its explanation says so (`order.sameMoment`), and the balances of such a moment are listed in the
+same order.
 
 **`ledger.ts`** keeps running balances per wallet and coin; **`balance-checks.ts`** compares them with balances somebody stated
 (`UserOverrides.statedBalances`) or a file states (`EngineInput.fileBalances`). The tolerance is half a unit of the last digit

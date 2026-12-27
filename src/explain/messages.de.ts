@@ -86,6 +86,8 @@ export const de: Messages = {
   'source.manualEntry': (p) => `Von Ihnen manuell erfasst (${p.wallet}), nicht aus einer importierten Datei${p.note ? `; Notiz: „${p.note}“` : ''}.`,
   'correction.label': (p) =>
     `Art von Ihnen geändert: importiert als „${TX_LABEL_NAMES_DE[p.from]}“${p.rawLabel ? ` (Datei: „${p.rawLabel}“)` : ''}, berechnet als „${TX_LABEL_NAMES_DE[p.to]}“.`,
+  'order.sameMoment': () =>
+    'Dieser Eintrag trägt in Ihren Daten dieselbe Zeit wie andere, eine Reihenfolge nennen sie nicht. Er wird nach dem Eintrag berechnet, mit dem die Coins kamen.',
   'correction.time': (p, f) =>
     `Zeitpunkt von Ihnen korrigiert: erfasst ${f.date(p.recordedDate)} ${p.recordedTime}, berechnet ${p.correctedDate === p.recordedDate ? 'um' : `am ${f.date(p.correctedDate)} um`} ${p.correctedTime}, ${nach(Math.abs(p.seconds))} ${p.seconds < 0 ? 'früher' : 'später'}${p.reason ? `; Begründung: „${p.reason}“` : ' (die Uhren zweier Einträge weichen voneinander ab)'}.`,
   'correction.fee': (p, f) =>

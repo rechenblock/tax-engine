@@ -6,6 +6,18 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+- Records with the same time (many files give only the minute) are calculated in an order in which the coins are there. Coins bought and
+  moved to another wallet in the same minute, or a sale the file lists before the purchase of that minute, counted as sold without a
+  purchase, at a cost of 0 €: a gain nobody had. Now the one that lacks coins comes after the one that brings them. Whoever has no
+  `missing-history` at such a moment sees no change (`DE.MISSING_HISTORY`, BMF 06.03.2025, Rz. 55, 92).
+
+### Fixed
+
+- A deposit of money recorded in the same moment as the purchase it paid for, but listed after it, no longer raises
+  `negative-fiat-balance`.
+
 ## 0.5.0 – 2026-12-27
 
 ### Figures

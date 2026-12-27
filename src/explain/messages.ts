@@ -170,6 +170,8 @@ export const en = {
     `Entered by you manually (${p.wallet}), not from an imported file${p.note ? `; note: “${p.note}”` : ''}.`,
   'correction.label': (p: { from: TxLabel; to: TxLabel; rawLabel: string }) =>
     `Type changed by you: imported as “${TX_LABEL_NAMES_EN[p.from]}”${p.rawLabel ? ` (file: “${p.rawLabel}”)` : ''}, calculated as “${TX_LABEL_NAMES_EN[p.to]}”.`,
+  'order.sameMoment': () =>
+    'Your data give this record the same time as others and do not say which came first. It is calculated after the one that brought the coins.',
   'correction.time': (p: { recordedDate: LocalDate; recordedTime: string; correctedDate: LocalDate; correctedTime: string; seconds: number; reason: string }, f: Formatter) =>
     `Time corrected by you: recorded ${f.date(p.recordedDate)} ${p.recordedTime}, calculated at ${p.correctedDate === p.recordedDate ? '' : `${f.date(p.correctedDate)} `}${p.correctedTime}, ${after(Math.abs(p.seconds))} ${p.seconds < 0 ? 'earlier' : 'later'}${p.reason ? `; reason: “${p.reason}”` : ' (the clocks of two records differ)'}.`,
   'correction.fee': (p: { recorded: AssetAmount | null; corrected: AssetAmount | null; reason: string }, f: Formatter) =>

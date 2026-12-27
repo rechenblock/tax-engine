@@ -21,7 +21,7 @@ Every arrow adds steps to an explanation. At the end `checks/` and `impact/` say
 | `model/` | The language of the project: `Transaction`, the types it can have (`TX_LABELS`), amounts as strings, `Decimal`, German calendar days |
 | `types.ts` | What goes in and comes out, each field with its meaning |
 | `engine.ts` | The run: takes one event after the other, asks the jurisdiction what it is, lets the mechanics do it, records the result with its explanation |
-| `prepare/` | Before the run: corrections (`input.ts`), own transfers (`transfers.ts`), the order of events (`events.ts`), balances (`ledger.ts`, `balance-checks.ts`) |
+| `prepare/` | Before the run: corrections (`input.ts`), own transfers (`transfers.ts`), the order of events (`events.ts`, within one moment `moments.ts`), balances (`ledger.ts`, `balance-checks.ts`) |
 | `lots/` | Queues of purchases per wallet and coin (`lot-book.ts`), what is owed (`loan-book.ts`), positions at any past moment (`positions.ts`) |
 | `mechanics/` | Margin, loans, receipt tokens, pools, protocols, hard forks, token sales, settled results: what happens to coins, not what it means for the tax |
 | `valuation/` | Euro values with their source; tokens valued by what they give back; prices by hand |

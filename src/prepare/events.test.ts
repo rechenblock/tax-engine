@@ -29,3 +29,90 @@ describe('several things in the same second', () => {
     expect(run(sold, sent, arrived, received)).toEqual({ missing: [], sold: [['BTC', 'B', '50000']] });
   });
 });
+
+/** What the two kinds of order above leave open: coins that only another trade, or a transfer, of the same moment brings. */
+describe('one record of a moment needs the coins another one brings', () => {
+  const minute = '2024-03-01T12:00:00Z';
+  const p = prices([
+    { asset: 'ETH', date: minute, eur: '3000' },
+    { asset: 'USDT', date: minute, eur: '0.9' },
+    { asset: 'BNB', date: minute, eur: '300' },
+  ]);
+  const run = (rows: ReturnType<typeof tx>[], settings = {}) => calculate({ transactions: [...funded('A', 'B'), ...rows], prices: p, settings });
+  const codes = (r: ReturnType<typeof run>) => r.issues.map((i) => i.code);
+  const sales = (r: ReturnType<typeof run>) => r.disposals.map((d) => [d.asset, Number(d.costEur), Number(d.gainEur)]);
+  const waited = (r: ReturnType<typeof run>) => [...r.disposals, ...r.neutralEvents].filter((x) => x.explanation.some((s) => s.message.key === 'order.sameMoment'));
+
+  it('bought and moved in the same minute: the coins move with their cost', () => {
+    const bought = tx(minute, 'A', 'trade', { out: '3000 EUR', in: '1 ETH' });
+    const sent = tx(minute, 'A', 'withdrawal', { out: '1 ETH' });
+    const arrived = tx('2024-03-01T12:09:00Z', 'B', 'deposit', { in: '1 ETH' });
+    const sold = tx('2024-03-02', 'B', 'trade', { out: '1 ETH', in: '3100 EUR' });
+    for (const rows of [[bought, sent, arrived, sold], [sold, arrived, sent, bought]]) {
+      for (const costBasisScope of ['per-wallet', 'universal'] as const) {
+        const r = run(rows, { costBasisScope });
+        expect(codes(r)).toEqual([]);
+        expect(sales(r)).toEqual([['ETH', 3000, 100]]);
+        expect(waited(r).map((x) => ('kind' in x ? x.kind : ''))).toEqual(['transfer']);
+      }
+    }
+  });
+
+  it('a chain of trades and a transfer listed backwards is taken from its beginning, balances too', () => {
+    const buy = tx(minute, 'A', 'trade', { out: '900 EUR', in: '1000 USDT' });
+    const swap = tx(minute, 'A', 'trade', { out: '1000 USDT', in: '0.3 ETH' });
+    const [sent, arrived] = [tx(minute, 'A', 'withdrawal', { out: '0.3 ETH' }), tx(minute, 'B', 'deposit', { in: '0.3 ETH' })];
+    const sold = tx(minute, 'B', 'trade', { out: '0.3 ETH', in: '950 EUR' });
+    const r = run([sold, arrived, sent, swap, buy]);
+    expect(codes(r)).toEqual([]);
+    expect(sales(r)).toEqual([['USDT', 900, 0], ['ETH', 900, 50]]);
+    expect(r.ledger.filter((e) => Number(e.balance) < 0)).toEqual([]);
+  });
+
+  it('a fee in a coin bought in the same minute waits too; one paid out of what arrives does not', () => {
+    const swap = tx(minute, 'A', 'trade', { out: '3000 EUR', in: '1 ETH', fee: '0.01 BNB' });
+    const bnb = tx(minute, 'A', 'trade', { out: '290 EUR', in: '1 BNB' });
+    expect(sales(run([swap, bnb]))).toEqual([['BNB', 2.9, 0.1]]);
+    const own = tx(minute, 'A', 'trade', { out: '3000 EUR', in: '1 ETH', fee: '0.01 ETH' });
+    const more = tx(minute, 'A', 'trade', { out: '3000 EUR', in: '1 ETH' });
+    expect(waited(run([own, more]))).toEqual([]);
+  });
+
+  it('coins of an older purchase suffice: the order of the rows stays', () => {
+    const old = tx('2023-01-10', 'A', 'trade', { out: '1000 EUR', in: '1 ETH' });
+    const [sell, buy] = [tx(minute, 'A', 'trade', { out: '1 ETH', in: '3000 EUR' }), tx(minute, 'A', 'trade', { out: '3000 EUR', in: '1 ETH' })];
+    const r = run([old, sell, buy]);
+    expect([sales(r), waited(r), r.ledger.filter((e) => e.asset === 'ETH').map((e) => e.balance)]).toEqual([[['ETH', 1000, 2000]], [], ['1', '0', '1']]);
+  });
+
+  it('what no record of the moment brings is still missing, and only that much', () => {
+    const [sell, buy] = [tx(minute, 'A', 'trade', { out: '3 ETH', in: '9000 EUR' }), tx(minute, 'A', 'trade', { out: '3000 EUR', in: '1 ETH' })];
+    const r = run([sell, buy]);
+    expect(r.issues.map((i) => [i.code, i.amount])).toEqual([['missing-history', '2']]);
+    expect(sales(r)).toEqual([['ETH', 3000, 6000]]);
+    // the purchase of another wallet is none of this one
+    const elsewhere = tx(minute, 'B', 'trade', { out: '3000 EUR', in: '1 ETH' });
+    expect(run([sell, elsewhere]).issues.map((i) => [i.code, i.amount])).toEqual([['missing-history', '3']]);
+  });
+
+  it('two that wait for each other: the first goes as before, and is asked about', () => {
+    const a = tx(minute, 'A', 'trade', { out: '1000 USDT', in: '0.3 ETH' });
+    const b = tx(minute, 'A', 'trade', { out: '0.3 ETH', in: '1000 USDT' });
+    const r = run([a, b]);
+    expect(r.issues.map((i) => [i.code, i.asset])).toEqual([['missing-history', 'USDT']]);
+    expect(r.disposals.map((d) => d.asset)).toEqual(['USDT', 'ETH']);
+  });
+
+  it('coins sold on margin before they are bought were lent: a short sale does not wait', () => {
+    const short = tx(minute, 'A', 'margin-trade', { out: '1 ETH', in: '3000 EUR' });
+    const cover = tx(minute, 'A', 'margin-trade', { out: '2900 EUR', in: '1 ETH' });
+    const [sale] = run([short, cover]).disposals;
+    expect(sale!.matches.map((x) => x.short)).toEqual(['covered']);
+  });
+
+  it('money that comes in the same moment, listed after what it paid for, is not missing', () => {
+    const [buy, bank] = [tx(minute, 'C', 'trade', { out: '3000 EUR', in: '1 ETH' }), tx(minute, 'C', 'non-taxable-in', { in: '3000 EUR' })];
+    expect(codes(run([buy, bank]))).toEqual([]);
+    expect(codes(run([buy, tx('2024-03-01T12:01:00Z', 'C', 'non-taxable-in', { in: '3000 EUR' })]))).toEqual(['negative-fiat-balance']);
+  });
+});

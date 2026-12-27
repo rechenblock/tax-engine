@@ -8,7 +8,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 
 Rules shown:
 
-- `DE.MISSING_HISTORY` Sold more than known holdings: [BMF 06.03.2025, Rz. 89, 90, 92](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
+- `DE.MISSING_HISTORY` Sold more than known holdings: [BMF 06.03.2025, Rz. 55, 89, 90, 92](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 
 ## Tax year 2024
 

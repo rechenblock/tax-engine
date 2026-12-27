@@ -12,8 +12,9 @@ export type EngineEvent =
 
 /**
  * Ordering of events at the same timestamp: things that add assets first, then
- * transfers and trades, then things that only remove assets. This avoids
- * artificial "sold before bought" situations inside one second.
+ * transfers and trades, then things that only remove assets. Where that order
+ * leaves an event without coins that come at the same moment, it waits for them
+ * (moments.ts).
  */
 function priority(e: EngineEvent): number {
   if (e.type === 'transfer') return 1;

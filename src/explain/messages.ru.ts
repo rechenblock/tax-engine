@@ -97,6 +97,8 @@ export const ru: Messages = {
   'source.manualEntry': (p) => `Введено вами вручную (${p.wallet}), не из импортированного файла${p.note ? `; заметка: «${p.note}»` : ''}.`,
   'correction.label': (p) =>
     `Тип изменён вами: импортировано как «${TX_LABEL_NAMES_RU[p.from]}»${p.rawLabel ? ` (в файле: «${p.rawLabel}»)` : ''}, рассчитано как «${TX_LABEL_NAMES_RU[p.to]}».`,
+  'order.sameMoment': () =>
+    'В ваших данных у этой записи то же время, что и у других, а порядок не указан. Она рассчитана после той, которая принесла монеты.',
   'correction.time': (p, f) =>
     `Время исправлено вами: записано ${f.date(p.recordedDate)} ${p.recordedTime}, рассчитано ${p.correctedDate === p.recordedDate ? 'в' : `${f.date(p.correctedDate)} в`} ${p.correctedTime}, на ${later(Math.abs(p.seconds))} ${p.seconds < 0 ? 'раньше' : 'позже'}${p.reason ? `; причина: «${p.reason}»` : ' (часы двух записей расходятся)'}.`,
   'correction.fee': (p, f) =>

@@ -170,7 +170,8 @@ export class LotBook {
     this.context = context;
   }
 
-  private key(wallet: WalletId, asset: AssetSymbol): string {
+  /** The queue the coins of a wallet are in: its own, or one for all wallets. */
+  key(wallet: WalletId, asset: AssetSymbol): string {
     return `${this.scope === 'per-wallet' ? wallet : '*'}\u0000${asset}`;
   }
 
@@ -420,6 +421,16 @@ export class LotBook {
 
   balance(wallet: WalletId, asset: AssetSymbol): Decimal {
     return this.pool(wallet, asset).reduce((acc, l) => acc.plus(l.remaining), ZERO);
+  }
+
+  /** How much of `amount` is not in the wallet; counts no further than needed. */
+  missing(wallet: WalletId, asset: AssetSymbol, amount: Decimal): Decimal {
+    let open = amount;
+    for (const lot of this.pools.get(this.key(wallet, asset)) ?? []) {
+      if (!open.greaterThan(lot.remaining)) return ZERO;
+      open = open.minus(lot.remaining);
+    }
+    return open;
   }
 
   /** Lots of `asset` currently in `wallet`, oldest first (live objects — do not mutate outside the book). */

@@ -1,0 +1,6 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-05-06 09:00,Exchange,non-taxable-in,700,EUR,,,bank
+2024-05-06 14:30,Exchange,buy,10,LTC,700,EUR,buy
+2024-05-06 14:30,Exchange,withdrawal,,,10,LTC,out
+2024-05-06 14:42,Wallet,deposit,10,LTC,,,in
+2024-05-07 10:00,Wallet,sell,820,EUR,10,LTC,sell

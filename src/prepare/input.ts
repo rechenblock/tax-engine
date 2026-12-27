@@ -70,14 +70,19 @@ export class PreparedInput {
     return this.withheld.get(id)?.credited;
   }
 
-  /** Puts what was entered, corrected or kept back before the explanation of every result. */
-  explain({ disposals, incomes, capital, neutral, issues }: Results): void {
+  /**
+   * Puts what was entered, corrected or kept back before the explanation of every result, and `noted`: what the run found out
+   * about a transaction as a whole.
+   */
+  explain({ disposals, incomes, capital, neutral, issues }: Results, noted: ReadonlyMap<string, ExplanationStep> = new Map()): void {
     const first = (explanation: Explanation, steps: ExplanationStep[]) => {
       if (steps.length > 0) explanation.unshift(...steps);
     };
-    for (const r of [...disposals, ...incomes]) first(r.explanation, [...this.facts(r.txId), ...this.withheldFact(r.txId)]);
-    for (const n of neutral) first(n.explanation, [...n.txIds.flatMap((id) => this.facts(id)), ...n.txIds.flatMap((id) => this.withheldFact(id))]);
-    for (const c of capital) first(c.explanation, this.facts(c.txId));
+    // once for the two rows of a transfer
+    const note = (ids: string[]) => ids.flatMap((id) => noted.get(id) ?? []).slice(0, 1);
+    for (const r of [...disposals, ...incomes]) first(r.explanation, [...this.facts(r.txId), ...this.withheldFact(r.txId), ...note([r.txId])]);
+    for (const n of neutral) first(n.explanation, [...n.txIds.flatMap((id) => this.facts(id)), ...n.txIds.flatMap((id) => this.withheldFact(id)), ...note(n.txIds)]);
+    for (const c of capital) first(c.explanation, [...this.facts(c.txId), ...note([c.txId])]);
     // a type that was not applied: the issue says so itself, the other corrections have nothing to do with it
     for (const i of issues) first(i.explanation, i.txIds.flatMap((id) => (i.code === 'label-correction-ignored' ? this.origin(id) : this.facts(id))));
   }

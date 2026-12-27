@@ -1,0 +1,29 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Bought and moved to an own wallet in the same minute",
+  "about": "The file of the exchange gives times to the minute: 10 LTC bought for 700 € and withdrawn at 14:30. No order is recorded, but coins can only leave after they came. So the purchase comes first, the coins move with their date and cost of 700 €, and the sale for 820 € the next day brings 820 − 700 = 120 €, below the limit of 1,000 €. Nothing is missing, and nothing is asked.",
+  "rules": [
+    "DE.MISSING_HISTORY",
+    "DE.TRANSFER"
+  ],
+  "expect": {
+    "years": {
+      "2024": {
+        "privateSalesEur": "120",
+        "privateSalesTaxableEur": "0"
+      }
+    },
+    "sales": {
+      "sell": {
+        "gainEur": "120",
+        "taxableGainEur": "120"
+      }
+    },
+    "balances": {
+      "Wallet": {
+        "EUR": "820"
+      }
+    },
+    "issues": []
+  }
+}

@@ -428,6 +428,12 @@ export class Protocols {
     }
   }
 
+  /** What the protocols of a wallet hold of a coin, as far as {@link takeFrom} finds it. */
+  holding(wallet: WalletId, asset: AssetSymbol): Decimal {
+    if (this.run.settings.costBasisScope === 'universal') return ZERO;
+    return (this.places.get(wallet) ?? []).reduce((sum, place) => sum.plus(this.held.get(this.key(place, asset)) ?? ZERO), ZERO);
+  }
+
   /**
    * Coins left the wallet that are still in its protocols according to the data (liquidated
    * collateral, a withdrawal straight to somewhere else): they come from there. `pledged`: a

@@ -62,6 +62,22 @@ describe('every result, on random histories', () => {
     }
   });
 
+  it('records of one moment lack no coins because of the order they are listed in', () => {
+    // a file that gives only the day, its rows listed as they happened or the newest first
+    const day = 24 * 60 * 60_000;
+    let moved = 0;
+    for (const seed of SEEDS) {
+      const listed = history(seed).map((t) => ({ ...t, timestamp: Math.floor(t.timestamp / day) * day }));
+      for (const scope of SCOPES) {
+        const missing = (r: EngineResult) => sum(r.issues.filter((i) => i.code === 'missing-history').map((i) => i.amount!)).toString();
+        const [forward, backward] = [run(listed, scope), run([...listed].reverse(), scope)];
+        expect(missing(backward), `seed ${seed} ${scope}`).toBe(missing(forward));
+        moved += backward.disposals.filter((d) => d.explanation.some((s) => s.message.key === 'order.sameMoment')).length;
+      }
+    }
+    expect(moved).toBeGreaterThan(0);
+  });
+
   it('the open lots of a coin add up to its balance, in every wallet whose history is complete', () => {
     for (const seed of SEEDS) {
       for (const scope of SCOPES) {

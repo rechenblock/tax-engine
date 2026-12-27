@@ -13,11 +13,16 @@ export interface LedgerMovement {
  * "Ledger mode": running balance per wallet and asset after every movement.
  * Independent of tax rules — this is plain bookkeeping and the first place to
  * look when a balance goes negative (missing or duplicated transactions).
+ *
+ * `reordered`: the transactions of moments the calculation took in another order than the data list them (prepare/moments.ts).
  */
-export function buildLedger(transactions: Transaction[], movements: readonly LedgerMovement[] = []): LedgerEntry[] {
+export function buildLedger(transactions: Transaction[], movements: readonly LedgerMovement[] = [], reordered: readonly string[] = []): LedgerEntry[] {
   const extra = new Map<string, LedgerMovement[]>();
   for (const m of movements) pushTo(extra, m.txId, m);
-  const ordered = [...transactions].sort((a, b) => a.timestamp - b.timestamp);
+  const place = new Map(reordered.map((id, i) => [id, i]));
+  // at such a moment a transaction that is not in its list belongs to an earlier one (an arrival of coins sent before)
+  const placeOf = (tx: Transaction) => place.get(tx.id) ?? -1;
+  const ordered = [...transactions].sort((a, b) => a.timestamp - b.timestamp || placeOf(a) - placeOf(b));
   const balances = new Map<string, Decimal>();
   const entries: LedgerEntry[] = [];
 

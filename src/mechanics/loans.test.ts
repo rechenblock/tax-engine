@@ -204,3 +204,21 @@ describe('the same coin borrowed at two platforms', () => {
     expect(r.disposals.filter((d) => d.kind === 'payment')).toEqual([]);
   });
 });
+
+describe('two coins borrowed on one platform', () => {
+  it('each debt is its own: what goes beyond the borrowed ether is interest, though dollars are still owed', () => {
+    const r = calculate({
+      transactions: [
+        ...funded('Nexo'),
+        tx('2024-02-01', 'Nexo', 'loan-received', { in: '1 ETH' }),
+        tx('2024-02-01', 'Nexo', 'loan-received', { in: '1000 USDT' }),
+        tx('2024-05-20', 'Nexo', 'trade', { out: '40 EUR', in: '0.02 ETH' }),
+        tx('2024-06-01', 'Nexo', 'loan-repaid', { out: '1.02 ETH' }),
+      ],
+      prices: p,
+    });
+    // 0.02 × 3,497.68 = 69.9536 €, bought for 40 €
+    expect(r.disposals.map((d) => [d.kind, d.amount, d.proceedsEur, d.gainEur])).toEqual([['payment', '0.02', '69.9536', '29.9536']]);
+    expect(r.loans.map((l) => [l.asset, l.outstanding])).toEqual([['ETH', '0'], ['USDT', '1000']]);
+  });
+});

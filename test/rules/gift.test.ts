@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from '../../src/engine.js';
-import { prices, tx } from '../helpers.js';
+import { funded, prices, tx } from '../helpers.js';
 import type { UserOverrides } from '../../src/types.js';
 
 /** A gift takes over the giver's purchases (§ 23 Abs. 1 S. 3 EStG): as the user entered them, else 0 € on arrival. */
@@ -56,5 +56,16 @@ describe('gifts received', () => {
   it('a part dated after the gift arrived is not used either', () => {
     const r = run({ giftOrigins: { [gift.id]: [{ amount: '0.3', acquiredDate: '2024-06-02', costEur: '9000' }] } });
     expect(r.issues.map((i) => i.code)).toEqual(['gift-received']);
+  });
+});
+
+describe('more given away than is there', () => {
+  it('is said, though no figure hangs on it', () => {
+    const r = calculate({
+      transactions: [...funded('A'), tx('2024-01-01', 'A', 'trade', { out: '1000 EUR', in: '1 ETH' }), tx('2024-02-01', 'A', 'gift-out', { out: '3 ETH' })],
+      prices: prices([]),
+    });
+    expect(r.issues.filter((i) => i.code === 'missing-history')).toMatchObject([{ severity: 'warning', wallet: 'A', asset: 'ETH', amount: '2' }]);
+    expect(r.disposals).toEqual([]);
   });
 });

@@ -90,3 +90,24 @@ describe('a pool without pool tokens (LabDefi2)', () => {
     expect(holdings(r, 'MM · DeFi', 'ETH')).toMatchObject({ lots: 0.2, ledger: 0.2 });
   });
 });
+
+describe('several coins back at once', () => {
+  it('the network fee of every row is spent', () => {
+    const day = '2024-06-01';
+    const r = calculate({
+      transactions: [
+        ...funded('MM'),
+        tx('2024-01-01', 'MM', 'trade', { out: '2020 EUR', in: '1.01 ETH' }),
+        tx('2024-01-02', 'MM', 'trade', { out: '900 EUR', in: '1000 USDC' }),
+        tx('2024-02-01', 'MM', 'defi-deposit', { out: '1 ETH' }),
+        tx('2024-02-01', 'MM', 'defi-deposit', { out: '1000 USDC' }),
+        tx(day, 'MM', 'defi-withdrawal', { in: '1 ETH', fee: '0.001 ETH' }),
+        tx(day, 'MM', 'defi-withdrawal', { in: '1000 USDC', fee: '0.002 ETH' }),
+      ],
+      prices: prices([at('ETH', day, '3000'), at('USDC', day, '0.9')]),
+    });
+    // 3 − 2 = 1 € and 6 − 4 = 2 €
+    expect(r.disposals.map((d) => [d.kind, d.asset, d.amount, d.gainEur])).toEqual([['fee', 'ETH', '0.001', '1'], ['fee', 'ETH', '0.002', '2']]);
+    expect([r.incomes, r.issues]).toEqual([[], []]);
+  });
+});

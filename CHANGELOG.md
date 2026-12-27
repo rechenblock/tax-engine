@@ -26,6 +26,9 @@ section: **Figures** says which results change, for whom and by which rule. What
   So far all of it counted as a network fee, that is as sold (`DE.TRANSFER`, Rz. 54).
 - A link by hand where more arrived than left: what is on top counts as acquired at the market on arrival (`unmatched-deposit`). So far
   it was coins without a purchase, at a cost of 0 € (`DE.UNKNOWN_DEPOSIT`, Rz. 89, 90).
+- A sale of a hundred-millionth of a coin more than the wallet held, or of coins worth less than a cent: a difference of rounding, no
+  `missing-history`. It belongs to the last coins sold, at no cost, so a sale after the holding period stays tax-free as a whole; until
+  now less than a cent of it was taxable and an error asked for a purchase. The gain is the same (`DE.MISSING_HISTORY`, Rz. 90, 92).
 
 ### Added
 

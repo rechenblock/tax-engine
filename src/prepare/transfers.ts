@@ -26,6 +26,17 @@ export const acrossChains = (w: Transaction, d: Transaction): { from: string; to
  */
 export const ROUNDING_EXCESS = dec('0.00000001');
 
+const CENT = dec('0.01');
+
+/**
+ * Is what a wallet lacks no more than a difference of rounding: at most one unit in the eighth decimal place, or worth
+ * less than a cent? A purchase that is missing would lack more, and no answer to a question about it could move the tax.
+ * `worth`: its value in euros where it is known.
+ */
+export function onlyRounding(missing: Decimal, worth: Decimal = ZERO): boolean {
+  return !missing.greaterThan(ROUNDING_EXCESS) || (worth.greaterThan(0) && worth.lessThan(CENT));
+}
+
 /** Can `received` be what arrived of `sent`: at least `minRatio` of it and at most all of it, more only by rounding. */
 export function amountsFit(sent: Decimal, received: Decimal, minRatio: number): boolean {
   return sent.greaterThan(0) && received.minus(sent).lessThan(ROUNDING_EXCESS) && !received.lessThan(sent.times(minRatio));

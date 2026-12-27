@@ -1,0 +1,28 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A hundred-millionth of a coin more sold than bought",
+  "about": "Three purchases for 500 € each are written with eight decimals, 0.33333333 ETH, and add up to 0.99999999 ETH; the sale more than a year later says 1 ETH. The missing 0.00000001 ETH is worth less than a cent, no purchase anybody forgot: it belongs to the last coins used, at no cost. So 2,700 − 1,500 = 1,200 €, all of it after the holding period and tax-free, and nothing is asked.",
+  "rules": [
+    "DE.MISSING_HISTORY"
+  ],
+  "expect": {
+    "years": {
+      "2024": {
+        "privateSalesEur": "0",
+        "privateSalesTaxableEur": "0"
+      }
+    },
+    "sales": {
+      "sell": {
+        "gainEur": "1200",
+        "taxableGainEur": "0"
+      }
+    },
+    "balances": {
+      "Exchange": {
+        "EUR": "2700"
+      }
+    },
+    "issues": []
+  }
+}

@@ -286,6 +286,8 @@ export const en = {
   'disposal.fees': (p: { fees: string }, f: Formatter) => `Selling costs (Werbungskosten) of ${f.eur(p.fees)} reduce the gain.`,
   'disposal.missingHistory': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `${f.amount(p.amount)} of this sale were never bought or received in “${p.wallet}” according to your data. Assumption: acquired on the day of the sale for 0 € (taxable). Import the missing history to correct this.`,
+  'disposal.heldLess': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
+    `“${p.wallet}” held ${f.amount(p.amount)} less than was sold. That is worth less than a cent, as happens when records round amounts differently: it belongs to the last coins used, at no cost.`,
   'disposal.missingHistoryFiat': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `${f.amount(p.amount)} were not found in your data for “${p.wallet}”. Assumption: no currency gain on this part.`,
   'disposal.fifo': (p: { lots: number; wallet: string | null }) =>
@@ -382,6 +384,8 @@ export const en = {
     `${p.count} own withdrawals arrived in “${p.wallet}” as one deposit of ${f.amount(p.total)}; ${f.amount(p.part)} of it came from “${p.from}”. Each withdrawal is linked with its part; one of them also carries what the parts leave of the whole (the network fee, for example).`,
   'transfer.shortfall': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `${f.amount(p.amount)} of this transfer were not found in “${p.wallet}” — some earlier history is missing.`,
+  'transfer.heldLess': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
+    `“${p.wallet}” held ${f.amount(p.amount)} less than left it: a difference of rounding between two records.`,
   'transfer.rounding': (p: { sent: AssetAmount; received: AssetAmount; excess: AssetAmount }, f: Formatter) =>
     `${f.amount(p.sent)} left and ${f.amount(p.received)} arrived: ${f.amount(p.excess)} more, less than the eighth decimal place, because the two records round the amount differently. The extra units join the coins that moved, with their purchase date, at no cost.`,
   'neutral.feeNeutral': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>

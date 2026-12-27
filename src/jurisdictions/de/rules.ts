@@ -326,7 +326,7 @@ export const DE_RULES = {
     id: 'DE.MISSING_HISTORY',
     title: 'Sold more than known holdings',
     summary:
-      'If a wallet sells more units than were ever recorded as bought or received, the missing units are assumed to have been acquired on the day of the sale for 0 € (crypto) — the most conservative assumption — and flagged. Import the missing history to fix this. For foreign fiat no gain is assumed. Records of the same moment have no order: one that lacks coins which another of them brings is calculated after it, so nothing is missing.',
+      'If a wallet sells more units than were ever recorded as bought or received, the missing units are assumed to have been acquired on the day of the sale for 0 € (crypto) — the most conservative assumption — and flagged. Import the missing history to fix this. For foreign fiat no gain is assumed. Records of the same moment have no order: one that lacks coins which another of them brings is calculated after it, so nothing is missing. A difference of rounding (at most 0.00000001 of a coin, or less than a cent) is no missing purchase: it belongs to the last coins sold, at no cost.',
     refs: [bmf('55, 89, 90, 92')],
   },
   'DE.23.MARGIN': {

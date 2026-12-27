@@ -32,6 +32,8 @@ export interface EngineRun {
   acquire(p: AcquisitionInput): InternalLot;
   /** Coins leave without a sale; what the wallet does not have is an issue. */
   removeNeutral(wallet: WalletId, amount: AssetAmount, txId: string, timestamp: number): TakenNeutrally;
+  /** The step for coins a wallet lacks only by a difference of rounding. */
+  heldLess(wallet: WalletId, missing: AssetAmount): ExplanationStep;
   /** Records income at market value and the purchase that goes with it. */
   earn(p: IncomeInput): void;
   /** Pays a fee: coins are disposed of or leave neutrally (setting); `margin`: see {@link DisposalInput.margin}, `more`: what else is to say about it. Returns its euro value. */

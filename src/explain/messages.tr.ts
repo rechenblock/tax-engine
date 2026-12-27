@@ -168,6 +168,8 @@ export const tr: Messages = {
   'disposal.fees': (p, f) => `Satış giderleri (Werbungskosten) kazancı azaltır: ${f.eur(p.fees)}.`,
   'disposal.missingHistory': (p, f) =>
     `Verilerinize göre bu satıştaki ${f.amount(p.amount)} “${p.wallet}” cüzdanında hiç alınmamış, oraya hiç gelmemiş. Varsayım: satış günü 0 € karşılığında edinildi (vergiye tabi). Düzeltmek için eksik geçmişi içe aktarın.`,
+  'disposal.heldLess': (p, f) =>
+    `“${p.wallet}” cüzdanında satılandan ${f.amount(p.amount)} az vardı. Bunun değeri bir sentten düşük; kayıtlar tutarları farklı yuvarlayınca böyle olur: fark, en son kullanılan coinlere maliyetsiz olarak eklenir.`,
   'disposal.missingHistoryFiat': (p, f) => `“${p.wallet}” için verilerinizde ${f.amount(p.amount)} bulunamadı. Varsayım: bu kısımda kur kazancı yok.`,
   'disposal.fifo': (p) =>
     `Satılan birimler, ${p.wallet ? `“${p.wallet}” cüzdanında` : 'tüm cüzdanlarda (ortak havuz)'} hâlâ duran ${p.lots === 1 ? 'en eski alımdan' : `en eski ${p.lots} alımdan`} gelir (ilk giren ilk çıkar).`,
@@ -251,6 +253,7 @@ export const tr: Messages = {
   'transfer.splitIn': (p, f) =>
     `Kendi ${p.count} çıkışınız “${p.wallet}” cüzdanına ${f.amount(p.total)} tutarında tek bir giriş olarak ulaştı; bunun ${f.amount(p.part)} kadarı “${p.from}” cüzdanından geldi. Her çıkış kendi payıyla bağlıdır; biri, toplamdan paylar çıkınca kalanı da (örneğin ağ ücreti) taşır.`,
   'transfer.shortfall': (p, f) => `Bu transferdeki ${f.amount(p.amount)} “${p.wallet}” cüzdanında bulunamadı: daha eski kayıtların bir kısmı eksik.`,
+  'transfer.heldLess': (p, f) => `“${p.wallet}” cüzdanında çıkandan ${f.amount(p.amount)} az vardı: iki kayıt tutarı farklı yuvarlıyor.`,
   'transfer.rounding': (p, f) =>
     `${f.amount(p.sent)} çıktı, ${f.amount(p.received)} geldi: ${f.amount(p.excess)} fazla. Fark sekizinci ondalık basamaktan küçük, çünkü iki kayıt tutarı farklı yuvarlıyor. Fazla birimler, taşınan coinlere onların alış tarihiyle ve maliyetsiz olarak eklenir.`,
   'neutral.feeNeutral': (p, f) => `“${p.wallet}” cüzdanından çıkan ücret (${f.amount(p.amount)}) satış sayılmadı (ayar).`,

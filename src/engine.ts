@@ -40,7 +40,7 @@ import { checkBalances } from './prepare/balance-checks.js';
 import { buildLedger } from './prepare/ledger.js';
 import { takeInOrder } from './prepare/moments.js';
 import { suggestTransferLinks } from './prepare/transfer-candidates.js';
-import { acrossChains, carriesFees, matchTransfers, ROUNDING_EXCESS, roundingExcess } from './prepare/transfers.js';
+import { acrossChains, carriesFees, matchTransfers, onlyRounding, ROUNDING_EXCESS, roundingExcess } from './prepare/transfers.js';
 import { PreparedInput } from './prepare/input.js';
 import {
   DEFAULT_SETTINGS,
@@ -552,7 +552,7 @@ class CalculationRun implements EngineRun {
     const date = berlinDateOf(p.timestamp);
     const qty = d(p.amount.amount);
     const asset = p.amount.asset;
-    const { slices, shortfall, steps: source } = p.position
+    const { slices, shortfall: lacking, steps: source } = p.position
       ? { slices: [this.unboughtSlice(p, qty, p.position.cost, 'position')], shortfall: ZERO, steps: [] }
       : this.take(p.wallet, asset, qty, p.txId, { select: p.select, pledgedFirst: p.kind === 'liquidation' && !p.margin });
     const explanation: Explanation = [];
@@ -580,6 +580,14 @@ class CalculationRun implements EngineRun {
     explanation.push(...source);
 
     const parts: LotSlice[] = [...slices];
+    // A difference of rounding belongs to the last coins sold; with none there at all it stays an assumption, but no error.
+    const rounding = lacking.greaterThan(0) && onlyRounding(lacking, p.proceeds.times(lacking).dividedBy(qty));
+    const last = rounding ? parts.pop() : undefined;
+    const shortfall = last ? ZERO : lacking;
+    if (last) {
+      parts.push({ ...last, amount: last.amount.plus(lacking) });
+      explanation.push(step('fact', 'disposal.heldLess', { amount: amt(asset, lacking), wallet: p.wallet }, this.m.missingHistory));
+    }
     // Margin: what the wallet does not have was lent by the exchange. Otherwise its purchase is missing:
     // crypto counts as bought today for 0 € (conservative), fiat without a gain.
     const lent = p.margin === true && shortfall.greaterThan(0);
@@ -595,7 +603,7 @@ class CalculationRun implements EngineRun {
         ...later.steps,
         step('assumption', fiat ? 'disposal.missingHistoryFiat' : 'disposal.missingHistory', { amount: amt(asset, shortfall), wallet: p.wallet }, this.m.missingHistory),
       );
-      this.issue('missing-history', fiat ? 'warning' : 'error', [p.txId], p.timestamp, [
+      this.issue('missing-history', rounding ? 'info' : fiat ? 'warning' : 'error', [p.txId], p.timestamp, [
         step('warning', 'issue.missingHistory', { amount: amt(asset, shortfall), wallet: p.wallet, date }, this.m.missingHistory),
         ...later.steps,
         step('assumption', fiat ? 'issue.assumedNoCurrencyGain' : 'issue.assumedZeroCost', {}, this.m.missingHistory),
@@ -789,6 +797,7 @@ class CalculationRun implements EngineRun {
   removeNeutral(wallet: WalletId, amount: AssetAmount, txId: string, timestamp: number, pledgedFirst = false): TakenNeutrally {
     const taken = this.take(wallet, amount.asset, d(amount.amount), txId, { pledgedFirst });
     if (taken.shortfall.greaterThan(0) && !isFiat(amount.asset)) {
+      if (onlyRounding(taken.shortfall)) return { ...taken, steps: [...taken.steps, this.heldLess(wallet, amt(amount.asset, taken.shortfall))] };
       const later = this.arrivedLater(wallet, amount.asset, timestamp, taken.shortfall);
       this.issue('missing-history', 'warning', [txId], timestamp, [
         step('warning', 'issue.outflowShortfall', { amount: amt(amount.asset, taken.shortfall), wallet, date: berlinDateOf(timestamp) }, this.m.missingHistory),
@@ -1197,8 +1206,14 @@ class CalculationRun implements EngineRun {
     if (lot) this.lots.grow(lot, excess);
   }
 
-  /** More was moved than the wallet held: asked about; the step for the move's own explanation. */
+  /** A wallet lacks no more of the coins that leave it than two records round differently: said, not asked about. */
+  heldLess(wallet: WalletId, missing: AssetAmount): ExplanationStep {
+    return step('fact', 'transfer.heldLess', { amount: missing, wallet }, this.m.missingHistory);
+  }
+
+  /** More was moved than the wallet held: asked about, unless it is a difference of rounding; the step for the move's own explanation. */
   private movedMoreThanHeld(txIds: string[], wallet: WalletId, missing: AssetAmount, timestamp: number): ExplanationStep {
+    if (onlyRounding(d(missing.amount))) return this.heldLess(wallet, missing);
     const later = this.arrivedLater(wallet, missing.asset, timestamp, d(missing.amount));
     this.issue('missing-history', 'warning', txIds, timestamp, [
       step('warning', 'issue.outflowShortfall', { amount: missing, wallet, date: berlinDateOf(timestamp) }, this.m.missingHistory),

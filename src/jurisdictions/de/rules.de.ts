@@ -179,7 +179,7 @@ export const DE_RULE_TEXTS_DE: Record<DeRuleId, { title: string; summary: string
   'DE.MISSING_HISTORY': {
     title: 'Veräußerungen über den Bestand',
     summary:
-      'Wurden mehr Einheiten veräußert als angeschafft, werden die fehlenden Einheiten am Veräußerungstag mit Anschaffungskosten von 0 € eingebucht (Kryptowerte) bzw. ohne Währungsgewinn (Fremdwährungen) und gesondert ausgewiesen. Einträge mit derselben Zeit haben keine Reihenfolge: Fehlen einem Eintrag Coins, die ein anderer davon bringt, wird er nach diesem berechnet, und es fehlt nichts.',
+      'Wurden mehr Einheiten veräußert als angeschafft, werden die fehlenden Einheiten am Veräußerungstag mit Anschaffungskosten von 0 € eingebucht (Kryptowerte) bzw. ohne Währungsgewinn (Fremdwährungen) und gesondert ausgewiesen. Einträge mit derselben Zeit haben keine Reihenfolge: Fehlen einem Eintrag Coins, die ein anderer davon bringt, wird er nach diesem berechnet, und es fehlt nichts. Eine Rundungsdifferenz (höchstens 0,00000001 eines Coins oder weniger als ein Cent) ist kein fehlender Kauf: Sie gehört zu den zuletzt veräußerten Coins, ohne Kosten.',
   },
   'DE.23.MARGIN': {
     title: 'Margin-Handel mit echten Coins',

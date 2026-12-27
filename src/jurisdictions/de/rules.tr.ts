@@ -179,7 +179,7 @@ export const DE_RULE_TEXTS_TR: Record<DeRuleId, { title: string; summary: string
   'DE.MISSING_HISTORY': {
     title: 'Bilinen varlıktan fazlası satıldı',
     summary:
-      'Bir cüzdan, alındığı veya geldiği kaydedilenden daha fazla birim satarsa, eksik birimlerin satış günü 0 € karşılığında edinildiği varsayılır (kripto): en ihtiyatlı varsayım budur ve işaretlenir. Düzeltmek için eksik geçmişi içe aktarın. Yabancı parada kazanç varsayılmaz. Saati aynı olan kayıtların sırası yoktur: birinde eksik olan coinleri bir diğeri getiriyorsa, o kayıt bunu getirenden sonra hesaplanır ve hiçbir şey eksik kalmaz.',
+      'Bir cüzdan, alındığı veya geldiği kaydedilenden daha fazla birim satarsa, eksik birimlerin satış günü 0 € karşılığında edinildiği varsayılır (kripto): en ihtiyatlı varsayım budur ve işaretlenir. Düzeltmek için eksik geçmişi içe aktarın. Yabancı parada kazanç varsayılmaz. Saati aynı olan kayıtların sırası yoktur: birinde eksik olan coinleri bir diğeri getiriyorsa, o kayıt bunu getirenden sonra hesaplanır ve hiçbir şey eksik kalmaz. Yuvarlama farkı (en çok 0,00000001 coin veya bir sentten az) eksik bir alım değildir: en son satılan coinlere maliyetsiz olarak eklenir.',
   },
   'DE.23.MARGIN': {
     title: 'Gerçek coinlerle marjinli işlemler',

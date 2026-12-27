@@ -2,6 +2,7 @@ import { Decimal, ZERO, berlinDateOf, min, protocolWallet, type AssetAmount, typ
 import { step, type ExplanationStep } from '../explain/explanation.js';
 import type { LotSlice } from '../lots/lot-book.js';
 import type { LedgerMovement } from '../prepare/ledger.js';
+import { onlyRounding } from '../prepare/transfers.js';
 import type { NeutralEvent, ProtocolDeposit } from '../types.js';
 import { isPriced, type Valuation } from '../valuation/valuate.js';
 import { exchangeInPool, isDust, sumOf } from './pool-exchange.js';
@@ -173,6 +174,7 @@ export class Protocols {
     if (!missing.greaterThan(0)) return [];
     const { run } = this;
     const amount = amt(asset, missing);
+    if (onlyRounding(missing)) return [run.heldLess(wallet, amount)];
     run.issue('missing-history', 'warning', [tx.id], tx.timestamp, [
       step('warning', 'issue.outflowShortfall', { amount, wallet, date: berlinDateOf(tx.timestamp) }, run.m.missingHistory),
     ], { wallet, asset, amount: amount.amount });

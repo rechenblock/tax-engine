@@ -30,6 +30,17 @@ function expectBalanced(t: FundsTrace) {
 }
 
 describe('traceFunds', () => {
+  it('a sale of a hundred-millionth more than was bought: all of it comes from the purchase', () => {
+    const deposit = tx('2025-01-10', 'Ex', 'non-taxable-in', { in: '100 EUR' });
+    const buy = tx('2025-01-15', 'Ex', 'trade', { out: '100 EUR', in: '1000 DOGE' });
+    const sell = tx('2025-03-01', 'Ex', 'trade', { out: '1000.00000001 DOGE', in: '300 EUR' });
+    const payout = tx('2025-03-05', 'Ex', 'non-taxable-out', { out: '300 EUR' });
+    const t = ok(trace([deposit, buy, sell, payout], { kind: 'transaction', txId: payout.id }));
+    expect(origins(t)).toEqual({ 'bank-deposit': '100' });
+    expect(t.changeEur).toBe('200');
+    expectBalanced(t);
+  });
+
   it('follows a euro payout back through a sale and a purchase to the bank deposit', () => {
     const deposit = tx('2025-01-10', 'Ex', 'non-taxable-in', { in: '9000 EUR' });
     const buy = tx('2025-01-15', 'Ex', 'trade', { out: '9000 EUR', in: '0.1 BTC' });

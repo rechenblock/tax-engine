@@ -176,6 +176,8 @@ export const de: Messages = {
   'disposal.fees': (p, f) => `Werbungskosten von ${f.eur(p.fees)} mindern den Gewinn.`,
   'disposal.missingHistory': (p, f) =>
     `${f.amount(p.amount)} dieser Veräußerung wurden laut Daten in „${p.wallet}“ nie angeschafft oder empfangen. Annahme: Anschaffung am Veräußerungstag zu 0 € (steuerpflichtig).`,
+  'disposal.heldLess': (p, f) =>
+    `In „${p.wallet}“ waren ${f.amount(p.amount)} weniger als veräußert. Das ist weniger als einen Cent wert und kommt vor, wenn Einträge Beträge verschieden runden: Der Unterschied gehört zu den zuletzt verwendeten Coins, ohne Kosten.`,
   'disposal.missingHistoryFiat': (p, f) =>
     `${f.amount(p.amount)} wurden in den Daten von „${p.wallet}“ nicht gefunden. Annahme: kein Währungsgewinn auf diesen Teil.`,
   'disposal.fifo': (p) =>
@@ -263,6 +265,7 @@ export const de: Messages = {
   'transfer.splitIn': (p, f) =>
     `${p.count} eigene Auszahlungen kamen in „${p.wallet}“ als eine Einzahlung von ${f.amount(p.total)} an; davon stammen ${f.amount(p.part)} aus „${p.from}“. Jede Auszahlung ist mit ihrem Teil verknüpft; eine davon trägt auch, was die Teile vom Ganzen übrig lassen (etwa die Netzwerkgebühr).`,
   'transfer.shortfall': (p, f) => `${f.amount(p.amount)} dieser Übertragung wurden in „${p.wallet}“ nicht gefunden – frühere Daten fehlen.`,
+  'transfer.heldLess': (p, f) => `In „${p.wallet}“ waren ${f.amount(p.amount)} weniger als abgingen: eine Rundungsdifferenz zwischen zwei Einträgen.`,
   'transfer.rounding': (p, f) =>
     `${f.amount(p.sent)} gingen ab und ${f.amount(p.received)} kamen an: ${f.amount(p.excess)} mehr, weniger als die achte Nachkommastelle, weil die beiden Einträge den Betrag verschieden runden. Die zusätzlichen Einheiten gehören zu den übertragenen Coins, mit deren Anschaffungsdatum und ohne Kosten.`,
   'neutral.feeNeutral': (p, f) => `Gebühr von ${f.amount(p.amount)} aus „${p.wallet}“ ohne Veräußerung ausgebucht (Einstellung).`,

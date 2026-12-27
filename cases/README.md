@@ -2,7 +2,7 @@
 
 # Cases
 
-85 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
+86 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
 
 | Case | Shows |
 | --- | --- |
@@ -75,6 +75,7 @@
 | [short-sale-before-the-move](short-sale-before-the-move/explained.md) | Short sales before and after moving to Germany |
 | [short-sale-still-open](short-sale-still-open/explained.md) | Borrowed coins sold and not replaced yet |
 | [small-daily-rewards](small-daily-rewards/explained.md) | Ten days of small rewards |
+| [sold-a-hundred-millionth-more](sold-a-hundred-millionth-more/explained.md) | A hundred-millionth of a coin more sold than bought |
 | [sold-and-bought-in-the-same-minute](sold-and-bought-in-the-same-minute/explained.md) | A file that lists the sale before the purchase of the same minute |
 | [sold-at-a-loss-and-bought-back](sold-at-a-loss-and-bought-back/explained.md) | A loss realised, the coin bought back at once |
 | [sold-without-a-purchase](sold-without-a-purchase/explained.md) | Sold more than was ever bought |
@@ -130,7 +131,7 @@
 | `DE.TOKEN_MIGRATION` | Token migration | [token-moved-to-a-new-version](token-moved-to-a-new-version/explained.md) |
 | `DE.NON_TAXABLE_IN` | Cashback and other coins received that are no income | [cashback](cashback/explained.md) |
 | `DE.UNKNOWN_DEPOSIT` | Deposits of unknown origin | [deposit-of-unknown-origin](deposit-of-unknown-origin/explained.md), [less-and-more-come-back-after-months](less-and-more-come-back-after-months/explained.md) |
-| `DE.MISSING_HISTORY` | Sold more than known holdings | [bought-and-moved-in-the-same-minute](bought-and-moved-in-the-same-minute/explained.md), [sale-recorded-before-its-purchase](sale-recorded-before-its-purchase/explained.md), [sold-and-bought-in-the-same-minute](sold-and-bought-in-the-same-minute/explained.md), [sold-without-a-purchase](sold-without-a-purchase/explained.md) |
+| `DE.MISSING_HISTORY` | Sold more than known holdings | [bought-and-moved-in-the-same-minute](bought-and-moved-in-the-same-minute/explained.md), [sale-recorded-before-its-purchase](sale-recorded-before-its-purchase/explained.md), [sold-a-hundred-millionth-more](sold-a-hundred-millionth-more/explained.md), [sold-and-bought-in-the-same-minute](sold-and-bought-in-the-same-minute/explained.md), [sold-without-a-purchase](sold-without-a-purchase/explained.md) |
 | `DE.23.MARGIN` | Margin trades with real coins | [margin-long](margin-long/explained.md), [margin-short](margin-short/explained.md) |
 | `DE.23.SHORT_SALE` | Sold before bought (short sale) | [loan-sold-and-bought-back](loan-sold-and-bought-back/explained.md), [margin-short](margin-short/explained.md), [short-sale-before-the-move](short-sale-before-the-move/explained.md), [short-sale-still-open](short-sale-still-open/explained.md) |
 | `DE.LOAN` | Crypto loans: borrowing and paying back | [forced-liquidation](forced-liquidation/explained.md), [loan-repaid-with-the-same-coins](loan-repaid-with-the-same-coins/explained.md), [loan-sold-and-bought-back](loan-sold-and-bought-back/explained.md), [stablecoins-borrowed](stablecoins-borrowed/explained.md) |

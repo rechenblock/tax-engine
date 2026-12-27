@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.6.0 – 2026-12-27
+
 ### Figures
 
 - Records with the same time (many files give only the minute) are calculated in an order in which the coins are there. Coins bought and

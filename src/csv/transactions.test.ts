@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { calculate } from '../engine.js';
 import { TX_LABELS, type TxLabel } from '../model/index.js';
+import { EMPTY_PRICE_BOOK } from '../valuation/price-book.js';
 import { readTransactions, writeTransactions } from './index.js';
 
 const HEADER = 'time,wallet,type,in_amount,in_asset,out_amount,out_asset,fee_amount,fee_asset,value_eur,tx_hash,protocol,note,id';
@@ -45,6 +47,30 @@ describe('the table of transactions', () => {
     expect(at('2024-07-15')).toBe('2024-07-15T10:00:00.000Z');
     expect(at('2024-07-15T10:30:00Z')).toBe('2024-07-15T10:30:00.000Z');
     expect(at('2024-07-15T10:30:00+05:30')).toBe('2024-07-15T05:00:00.000Z');
+  });
+
+  it('keeps milliseconds however the time is written, and cuts off what is finer', () => {
+    const at = (time: string) => iso(read(`${time},A,staking,1,ETH`).transactions[0]!.timestamp);
+    for (const time of ['2025-01-02 10:00:00.283', '2025-01-02T10:00:00.2839', '2025-01-02T10:00:00.283+01:00', '2025-01-02T09:00:00.2839Z']) expect(at(time), time).toBe('2025-01-02T09:00:00.283Z');
+    expect(at('2025-01-02 10:00:00.9')).toBe('2025-01-02T09:00:00.900Z');
+  });
+
+  it('takes the first of the hour that comes twice, the second with its offset, and refuses the hour left out', () => {
+    const at = (time: string) => iso(read(`${time},A,staking,1,ETH`).transactions[0]!.timestamp);
+    expect(at('2025-10-26 02:30')).toBe('2025-10-26T00:30:00.000Z');
+    expect(at('2025-10-26T02:30:00+01:00')).toBe('2025-10-26T01:30:00.000Z');
+    expect(problemOf('2025-03-30 02:30,A,staking,1,ETH')).toContain('was on no clock in Germany');
+    expect(at('2025-03-30T02:30:00Z')).toBe('2025-03-30T02:30:00.000Z');
+  });
+
+  it.each(['', '+01:00', 'Z'])('two purchases within one second are used up in their order, whatever that of the rows (%s)', (zone) => {
+    const table = ['2025-01-02T10:00:00.900ZONE,W,buy,1,BTC,2000,EUR', '2025-01-02T10:00:00.100ZONE,W,buy,1,BTC,1000,EUR', '2025-01-05T10:00:00ZONE,W,sell,2500,EUR,1,BTC'];
+    for (const rows of [table, [table[1]!, table[0]!, table[2]!]]) {
+      const { transactions, problems } = read(...rows.map((r) => r.replace('ZONE', zone)));
+      expect(problems).toEqual([]);
+      const { privateSales } = calculate({ transactions, prices: EMPTY_PRICE_BOOK }).years[0]!;
+      expect([privateSales.costEur, privateSales.losses.taxableEur]).toEqual(['1000', '1500']);
+    }
   });
 
   it('gives a quoted cell with a line end its place and counts the lines after it', () => {

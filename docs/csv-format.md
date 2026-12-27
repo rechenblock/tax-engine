@@ -20,7 +20,7 @@ overlooked silently.
 
 | Column | Holds |
 | --- | --- |
-| `time` | `2024-01-10 12:00` as a clock in Germany showed it (`:30` for seconds if known); `2024-01-10T11:00:00Z` or with an offset for an exact moment; `2024-01-10` alone counts as noon |
+| `time` | `2024-01-10 12:00` as a clock in Germany showed it (`:30` for seconds, `:30.250` for milliseconds if known); `2024-01-10T11:00:00Z` or with an offset for an exact moment; `2024-01-10` alone counts as noon. Order and summer time: [times](#times) |
 | `wallet` | The wallet or the account, by any name; the queue of purchases is kept per name |
 | `type` | What happened: [the types](#types) |
 | `in_amount`, `in_asset` | What arrived in this wallet |
@@ -36,6 +36,14 @@ overlooked silently.
   direction.
 - **Coins** by their usual ticker, currencies by their code (`EUR`, `USD`). Two coins of the same ticker need two names.
 - **Separator:** comma, semicolon or tab, recognised by the header. Cells with one in them stand in double quotes. UTF-8.
+
+### Times
+
+- **Order:** purchases are used up in the order of their times, so keep what the source has, milliseconds too. Rows of one moment count
+  in the order of the table; what is finer than a millisecond is cut off.
+- **End of summer time:** the hour from 2 to 3 comes twice. Without an offset it is the first of the two; for the second write
+  `2024-10-27T02:30:00+01:00`.
+- **Beginning of summer time:** the hour from 2 to 3 is left out. A time in it is an error: it probably is UTC, so write it with a `Z`.
 
 ## Types
 

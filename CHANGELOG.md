@@ -18,6 +18,18 @@ section: **Figures** says which results change, for whom and by which rule. What
     in several parts. Two cases here had it: `pool-returns-another-mix` and `pool-returns-more-of-both`.
 
   Parts of an amount now add up to the amount, and every limit, line and text uses the same total.
+- The table of transactions (`/csv`, command line, playground): a time **without** an offset lost its milliseconds, so two purchases within one
+  second were used up in the order of the rows instead of that of their times. With `Z` or an offset they were kept. Now they always are.
+
+### Added
+
+- `berlinMoments(date, time)`: the moments a German clock showed a time: two in the hour that comes twice, none in the one left out.
+- `berlinTimestamp` reads milliseconds.
+
+### Changed
+
+- The table of transactions: a time without an offset in the hour that is left out when summer time begins is an error of its row. It was
+  read as an hour later.
 
 ## 0.9.0 – 2026-12-27
 

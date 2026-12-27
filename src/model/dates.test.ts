@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { berlinDateOf, berlinDayEndAt, berlinTimeOf, berlinTimestamp } from './dates.js';
+import { berlinDateOf, berlinDayEndAt, berlinMoments, berlinTimeOf, berlinTimestamp } from './dates.js';
 
 const intl = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' });
 
@@ -60,6 +60,20 @@ describe('berlinTimestamp', () => {
     expect(iso('2024-10-27', '02:30')).toBe('2024-10-27T00:30:00.000Z');
     expect(iso('2024-10-27', '03:00')).toBe('2024-10-27T02:00:00.000Z');
     expect(iso('2024-03-31', '02:30')).toBe('2024-03-31T01:30:00.000Z'); // 03:30, the clocks have moved
+  });
+
+  it('keeps milliseconds', () => {
+    expect(iso('2024-01-15', '10:30:07.283')).toBe('2024-01-15T09:30:07.283Z');
+    expect(iso('2024-07-15', '10:30:07.5')).toBe('2024-07-15T08:30:07.500Z');
+    expect(iso('2024-03-31', '02:30:00.5')).toBe('2024-03-31T01:30:00.500Z');
+  });
+
+  it('there are two moments in the hour that comes twice and none in the one left out', () => {
+    const all = (date: string, time: string) => berlinMoments(date, time).map((at) => new Date(at).toISOString());
+    expect(all('2025-10-26', '02:30')).toEqual(['2025-10-26T00:30:00.000Z', '2025-10-26T01:30:00.000Z']);
+    expect(all('2025-03-30', '02:30')).toEqual([]);
+    expect(all('2025-03-30', '03:30')).toEqual(['2025-03-30T01:30:00.000Z']);
+    expect(all('2025-12-31', '23:59:59')).toEqual(['2025-12-31T22:59:59.000Z']);
   });
 
   it('undoes berlinDateOf and berlinTimeOf for every hour of a year but the one that comes twice', () => {

@@ -51,16 +51,30 @@ export function berlinTimeOf(timestampMs: number): string {
 }
 
 /**
+ * The moments (UTC milliseconds) at which a German clock showed this date and time ("09:05", "09:05:07", "09:05:07.250"):
+ * one, two in the hour that comes twice when summer time ends, none in the hour left out when it begins. What is finer than
+ * a millisecond is cut off.
+ */
+export function berlinMoments(date: LocalDate, time = '12:00'): number[] {
+  const clock = clockAt(date, time);
+  const second = new Date(clock).toISOString().slice(0, 19).replace('T', ' ');
+  return [clock - 2 * HOUR_MS, clock - HOUR_MS].filter((at) => `${berlinDateOf(at)} ${berlinTimeOf(at)}` === second);
+}
+
+/**
  * The moment (UTC milliseconds) a German clock showed this date and time. The hour that comes twice when summer time ends
  * is the first of the two; the one left out when it begins is the hour after.
  */
 export function berlinTimestamp(date: LocalDate, time = '12:00'): number {
+  return berlinMoments(date, time)[0] ?? clockAt(date, time) - HOUR_MS;
+}
+
+/** A date and time as if they were UTC. */
+function clockAt(date: LocalDate, time: string): number {
   const { year, month, day } = parseLocalDate(date);
-  const [h = 0, m = 0, s = 0] = time.split(':').map(Number);
-  const clock = Date.UTC(year, month - 1, day, h, m, s);
-  const shows = (at: number) => `${berlinDateOf(at)} ${berlinTimeOf(at)}` === new Date(clock).toISOString().slice(0, 19).replace('T', ' ');
-  const [summer, winter] = [clock - 2 * HOUR_MS, clock - HOUR_MS];
-  return shows(summer) ? summer : winter;
+  const [h = 0, m = 0, s = 0] = time.replace(/\.\d*$/, '').split(':').map(Number);
+  const fraction = /\.(\d+)$/.exec(time)?.[1] ?? '';
+  return Date.UTC(year, month - 1, day, h, m, s, Number(fraction.slice(0, 3).padEnd(3, '0')));
 }
 
 /** The last moment of 31 December in Germany (UTC+1 in winter). */

@@ -140,6 +140,7 @@ exports[`the public names > @rechenblock/tax-engine/model 1`] = `
   "addYearsClamped",
   "berlinDateOf",
   "berlinDayEndAt",
+  "berlinMoments",
   "berlinTimeOf",
   "berlinTimestamp",
   "chainHashOf",

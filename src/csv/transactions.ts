@@ -1,4 +1,4 @@
-import { berlinTimestamp, compatibleLabels, normalizeAsset, parseDecimal, TX_LABELS, type AssetAmount, type DecimalString, type Transaction, type TxLabel } from '../model/index.js';
+import { berlinMoments, compatibleLabels, normalizeAsset, parseDecimal, TX_LABELS, type AssetAmount, type DecimalString, type Transaction, type TxLabel } from '../model/index.js';
 import { formatRow, parseTable } from './table.js';
 
 /**
@@ -32,9 +32,14 @@ export interface CsvTransactions {
   problems: CsvProblem[];
 }
 
+class RowError extends Error {}
+
 const TIME = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?))?(Z|[+-]\d{2}:\d{2})?$/;
 
-/** "2024-01-15 10:30" is what a German clock showed; with "Z" or an offset it is that moment; a day alone is its noon. */
+/**
+ * "2024-01-15 10:30" is what a German clock showed; with "Z" or an offset it is that moment; a day alone is its noon. Both
+ * keep the milliseconds: they are the order of what happened in one second.
+ */
 function timeOf(raw: string): number | undefined {
   const [, date, time, zone] = TIME.exec(raw) ?? [];
   if (!date) return undefined;
@@ -42,12 +47,15 @@ function timeOf(raw: string): number | undefined {
   const real = new Date(Date.UTC(y, m - 1, d));
   if (real.getUTCMonth() !== m - 1 || real.getUTCDate() !== d) return undefined;
   if (time && !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?$/.test(time)) return undefined;
-  if (!zone) return berlinTimestamp(date, time?.replace(/\.\d+$/, ''));
+  if (!zone) {
+    // the first of the hour that comes twice
+    const [at] = berlinMoments(date, time);
+    if (at === undefined) throw new RowError(`"${raw}" was on no clock in Germany: summer time began and the hour from 2 to 3 was left out. With an offset (…+01:00) or in UTC (…Z) it is a moment`);
+    return at;
+  }
   const at = Date.parse(`${date}T${time ?? '12:00'}${zone}`);
   return Number.isNaN(at) ? undefined : at;
 }
-
-class RowError extends Error {}
 
 function amountOf(side: string, amount: string, asset: string): AssetAmount | undefined {
   if (amount === '' && asset === '') return undefined;

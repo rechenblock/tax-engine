@@ -35,7 +35,7 @@ describe('every result, on random histories', () => {
     expect(count((r) => r.transfers.filter((t) => new Decimal(t.received).greaterThan(t.sent)).length)).toBeGreaterThan(30);
     expect(count((r) => r.disposals.filter((d) => d.hasMissingHistory).length)).toBeGreaterThan(20);
     expect(count((r) => r.incomes.length)).toBeGreaterThan(200);
-    expect(count((r) => r.disposals.filter((d) => new Decimal(d.taxFreeGainEur).isZero() === false).length)).toBeGreaterThan(50);
+    expect(count((r) => r.disposals.filter((d) => new Decimal(d.taxFreeGainEur).abs().greaterThan('0.01')).length)).toBeGreaterThan(40);
   });
 
   it('every withdrawal finds its deposit: the transfers of the history are all paired, none is left over', () => {

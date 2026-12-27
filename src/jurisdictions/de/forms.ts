@@ -1,4 +1,5 @@
 import { Decimal } from '../../model/index.js';
+import { euroTotal } from '../../model/euros.js';
 
 /**
  * Anlage SO line numbers per tax year. They move every year, so they live in a
@@ -22,7 +23,7 @@ import { Decimal } from '../../model/index.js';
  * positive amounts) up. A line that is a difference of other lines is the difference of their rounded amounts.
  */
 export function wholeEuros(value: Decimal | string, side: 'income' | 'cost'): Decimal {
-  return new Decimal(value).toDecimalPlaces(0, side === 'income' ? Decimal.ROUND_FLOOR : Decimal.ROUND_CEIL);
+  return euroTotal(new Decimal(value)).toDecimalPlaces(0, side === 'income' ? Decimal.ROUND_FLOOR : Decimal.ROUND_CEIL);
 }
 
 interface AnlageSoCommon {

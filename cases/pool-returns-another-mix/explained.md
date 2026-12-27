@@ -21,10 +21,10 @@ Rules shown:
 
 ### Lines of the tax return
 
-- Anlage SO, Zeile 44: Veräußerungspreis – €3,149.00
+- Anlage SO, Zeile 44: Veräußerungspreis – €3,150.00
 - Anlage SO, Zeile 45: Anschaffungskosten – €3,130.00
-- Anlage SO, Zeile 47: Gewinn / Verlust – €19.00
-- Anlage SO, Zeile 54: Zurechnung (Steuerpflichtige Person) – €19.00
+- Anlage SO, Zeile 47: Gewinn / Verlust – €20.00
+- Anlage SO, Zeile 54: Zurechnung (Steuerpflichtige Person) – €20.00
 
 ### Sales, swaps and coins spent
 

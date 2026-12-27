@@ -1,4 +1,5 @@
 import { Decimal, ZERO } from '../../model/index.js';
+import { euroTotal } from '../../model/euros.js';
 import { step } from '../../explain/explanation.js';
 import type { TaxPot, TaxYearReport } from '../../types.js';
 import type { TaxEffect } from '../types.js';
@@ -22,16 +23,16 @@ export function germanTaxEffect(year: number, report: TaxYearReport | undefined,
     case 'private-sales': {
       const before = new Decimal(report?.privateSales.totalNetEur ?? 0);
       const limit = privateSalesLimit(year);
-      return limitEffect(before, before.plus(delta), limit, (p) => step('rule', 'impact.taxPrivateSales', { year, ...p }, 'DE.23.FREIGRENZE'));
+      return limitEffect(before, euroTotal(before.plus(delta)), limit, (p) => step('rule', 'impact.taxPrivateSales', { year, ...p }, 'DE.23.FREIGRENZE'));
     }
     case 'other-income': {
       const before = new Decimal(report?.otherIncome.netEur ?? 0);
       const limit = otherIncomeLimit(year);
-      return limitEffect(before, before.plus(delta), limit, (p) => step('rule', 'impact.taxOtherIncome', { year, ...p }, 'DE.22.3.FREIGRENZE'), false);
+      return limitEffect(before, euroTotal(before.plus(delta)), limit, (p) => step('rule', 'impact.taxOtherIncome', { year, ...p }, 'DE.22.3.FREIGRENZE'), false);
     }
     case 'capital-income': {
       const before = new Decimal(report?.capitalIncome.totalNetEur ?? 0);
-      const after = before.plus(delta);
+      const after = euroTotal(before.plus(delta));
       const allowance = saverAllowance(year).minus(report?.capitalIncome.allowanceUsedElsewhereEur ?? 0);
       const taxable = (x: Decimal) => (x.lessThan(0) ? x : Decimal.max(ZERO, x.minus(allowance)));
       const taxableBefore = taxable(before);

@@ -1,4 +1,5 @@
 import { Decimal, ZERO } from '../../model/index.js';
+import { euroTotal } from '../../model/euros.js';
 import { step, type Explanation } from '../../explain/explanation.js';
 import { isSecurityToken } from '../../securities.js';
 import type { CapitalIncomeRecord, CapitalIncomeYear, CapitalTotals, Disposal, EngineSettings, FormLine, IncomeRecord, LotMatch, TaxInputs } from '../../types.js';
@@ -47,6 +48,11 @@ export interface CapitalSources {
 
 const capitalMatches = (d: Disposal): LotMatch[] => d.matches.filter((m) => m.regime === 'capital');
 
+function totalsOf(...sums: [gains: Decimal, losses: Decimal, fees: Decimal]): CapitalTotals {
+  const [gains, losses, fees] = sums.map(euroTotal) as [Decimal, Decimal, Decimal];
+  return { gainsEur: gains.toString(), lossesEur: losses.toString(), feesEur: fees.toString(), netEur: gains.minus(losses).minus(fees).toString() };
+}
+
 /** Gains / losses (before selling costs) and selling costs of the capital parts of disposals. */
 function salesTotals(disposals: Disposal[]): CapitalTotals {
   let gains = ZERO;
@@ -58,7 +64,7 @@ function salesTotals(disposals: Disposal[]): CapitalTotals {
     else losses = losses.plus(result.negated());
     fees = fees.plus(m.feesEur);
   }
-  return { gainsEur: gains.toString(), lossesEur: losses.toString(), feesEur: fees.toString(), netEur: gains.minus(losses).minus(fees).toString() };
+  return totalsOf(gains, losses, fees);
 }
 
 /** Gross totals of the records: positive results, negative results, fees. */
@@ -72,7 +78,7 @@ export function capitalTotals(records: CapitalIncomeRecord[]): CapitalTotals {
     else losses = losses.plus(result.negated());
     fees = fees.plus(r.feesEur);
   }
-  return { gainsEur: gains.toString(), lossesEur: losses.toString(), feesEur: fees.toString(), netEur: gains.minus(losses).minus(fees).toString() };
+  return totalsOf(gains, losses, fees);
 }
 
 /** Years that need a capital-income figure: with capital income in the data or other capital income entered. */
@@ -132,7 +138,7 @@ function capitalYear(
   const derivatives = capitalTotals(records);
   const securitySales = salesTotals(securities);
   const cryptoSales = salesTotals(newHoldings);
-  const cryptoIncome = incomes.reduce((a, i) => a.plus(i.valueEur), ZERO);
+  const cryptoIncome = euroTotal(incomes.reduce((a, i) => a.plus(i.valueEur), ZERO));
   const net = new Decimal(derivatives.netEur).plus(securitySales.netEur).plus(cryptoSales.netEur).plus(cryptoIncome);
   const hasCrypto = records.length + disposals.length + incomes.length > 0;
   const other = new Decimal(inputs.years?.[year]?.otherCapitalIncomeEur ?? 0);
@@ -282,6 +288,7 @@ function kapLines(year: number, sources: CapitalSources, securities: Disposal[],
     if (net.greaterThan(0)) gains = gains.plus(net);
     else losses = losses.plus(net.negated());
   }
+  [gains, losses] = [euroTotal(gains), euroTotal(losses)];
   const net = gains.minus(losses);
   const line = (field: { line: string; kz: string }, label: string, value: Decimal, side: 'income' | 'cost', explanation: Explanation): FormLine => ({
     form: 'Anlage KAP',
@@ -301,8 +308,8 @@ function kapLines(year: number, sources: CapitalSources, securities: Disposal[],
   if (d.mode === 'separate') {
     // Derivative losses have a line of their own; gains and losses of other items are netted in the foreign income, and
     // the line for the losses contained in it is not verified for these years.
-    const securityNet = securityItems.reduce((a, v) => a.plus(v), ZERO);
-    const securityLosses = securityItems.filter((v) => v.lessThan(0)).reduce((a, v) => a.minus(v), ZERO);
+    const securityNet = euroTotal(securityItems.reduce((a, v) => a.plus(v), ZERO));
+    const securityLosses = euroTotal(securityItems.filter((v) => v.lessThan(0)).reduce((a, v) => a.minus(v), ZERO));
     const lines: FormLine[] = [
       allowance,
       line(layout.foreignIncome, 'Ausländische Kapitalerträge', gains.plus(securityNet), 'income', [

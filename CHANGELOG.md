@@ -6,6 +6,19 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+- **Totals are exact.** A part of an amount that has no end as a decimal number (a sixth of 200 €, a sale price divided over six purchases)
+  left a trace in the 37th place of the year's totals. It is far below a cent, but it decided two things:
+  - A year whose gain is exactly at an exemption limit (1,000 €, 600 € until 2023, 256 €) could count as below it and be tax-free. § 23 Abs. 3
+    Satz 5 and § 22 Nr. 3 Satz 2 EStG free only what is *below* the limit. Case
+    [sold-in-six-parts-at-the-limit](cases/sold-in-six-parts-at-the-limit/explained.md).
+  - A line of Anlage SO or KAP whose amount is a whole number of euros could be one euro off, and with it the gain: 1,999 instead of 2,000 €
+    of sale prices, 201 instead of 200 € of costs. This met anybody who sold in one go what was bought in several purchases, or a purchase
+    in several parts. Two cases here had it: `pool-returns-another-mix` and `pool-returns-more-of-both`.
+
+  Parts of an amount now add up to the amount, and every limit, line and text uses the same total.
+
 ## 0.9.0 – 2026-12-27
 
 ### Figures

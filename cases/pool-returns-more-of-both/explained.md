@@ -28,10 +28,10 @@ Rules shown:
 ### Lines of the tax return
 
 - Anlage SO, Zeile 11: Einnahmen im Zusammenhang mit Kryptowerten (§ 22 Nr. 3 EStG) – €58.00
-- Anlage SO, Zeile 44: Veräußerungspreis – €5,789.00
+- Anlage SO, Zeile 44: Veräußerungspreis – €5,790.00
 - Anlage SO, Zeile 45: Anschaffungskosten – €4,759.00
-- Anlage SO, Zeile 47: Gewinn / Verlust – €1,030.00
-- Anlage SO, Zeile 54: Zurechnung (Steuerpflichtige Person) – €1,030.00
+- Anlage SO, Zeile 47: Gewinn / Verlust – €1,031.00
+- Anlage SO, Zeile 54: Zurechnung (Steuerpflichtige Person) – €1,031.00
 
 ### Sales, swaps and coins spent
 

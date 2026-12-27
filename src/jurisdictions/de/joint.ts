@@ -1,4 +1,5 @@
 import { Decimal, ZERO, isFiat, type LocalDate } from '../../model/index.js';
+import { euroTotal } from '../../model/euros.js';
 import { step, type Explanation } from '../../explain/explanation.js';
 import type { Disposal, EngineResult, TaxInputs } from '../../types.js';
 import { anlageSoLayout } from './forms.js';
@@ -187,7 +188,8 @@ function lossPerson(p: JointPerson, years: number[], of: (p: JointPerson, year: 
   return { inputs, positions: years.map((year) => position(year, totalSales(of(p, year)))) };
 }
 
-const totalSales = (y: PersonYear) => new Decimal(y.sales.netEur).plus(y.sales.otherNetEur);
+/** The figures of a spouse may have been stored by an earlier version, whose totals still held traces of divided amounts. */
+const totalSales = (y: PersonYear) => euroTotal(new Decimal(y.sales.netEur).plus(y.sales.otherNetEur));
 
 function position(year: number, total: Decimal): YearPosition {
   const belowLimit = total.greaterThan(0) && total.lessThan(privateSalesLimit(year));
@@ -252,7 +254,7 @@ function incomeTogether(year: number, persons: readonly [JointPerson, JointPerso
   const limit = otherIncomeLimit(year);
   const [a, b] = years.map((y): JointIncome => {
     const { other, costs } = services(y);
-    const total = new Decimal(y.income.totalEur).plus(other).minus(costs);
+    const total = euroTotal(new Decimal(y.income.totalEur).plus(other).minus(costs));
     const belowLimit = total.greaterThan(0) && total.lessThan(limit);
     return { totalEur: total.toString(), limitEur: limit.toString(), belowLimit, taxableEur: belowLimit || total.lessThan(0) ? '0' : total.toString() };
   });
@@ -277,7 +279,7 @@ function capitalTogether(
   const pairs = [[0, 1], [1, 0]] as const;
   for (const year of years) {
     const own = persons.map((p) => of(p, year).capital);
-    const totals = own.map((c) => new Decimal(c.netEur).plus(c.otherNetEur));
+    const totals = own.map((c) => euroTotal(new Decimal(c.netEur).plus(c.otherNetEur)));
     // 1. each one's losses of earlier years against their own income
     const forward = totals.map((t, i) => (t.greaterThan(0) ? Decimal.min(pools[i]!, t) : ZERO));
     const rest = totals.map((t, i) => (t.greaterThan(0) ? t.minus(forward[i]!) : ZERO));

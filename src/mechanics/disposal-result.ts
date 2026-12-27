@@ -1,4 +1,5 @@
 import { Decimal, ZERO } from '../model/index.js';
+import { divideEuros } from '../model/euros.js';
 import { step, type ExplanationStep } from '../explain/explanation.js';
 import type { MechanicsRules } from '../jurisdictions/types.js';
 import type { Disposal, LotMatch } from '../types.js';
@@ -59,8 +60,9 @@ export function refreshResult(disposal: Disposal, m: MechanicsRules, added: Expl
 
 /** A cost that belongs to a disposal, shared out over its matches by amount. */
 export function addSellingCost(disposal: Disposal, cost: Decimal): void {
-  for (const match of disposal.matches) {
-    const share = cost.times(match.amount).dividedBy(disposal.amount);
+  const shares = divideEuros(cost, disposal.matches.map((x) => new Decimal(x.amount)));
+  for (const [i, match] of disposal.matches.entries()) {
+    const share = shares[i]!;
     match.feesEur = share.plus(match.feesEur).toString();
     if (match.short === 'open') match.costEur = openShortCost(match).toString();
     else match.gainEur = new Decimal(match.gainEur).minus(share).toString();

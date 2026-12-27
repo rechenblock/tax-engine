@@ -14,6 +14,7 @@ import {
   type Transaction,
   type WalletId,
 } from './model/index.js';
+import { divideEuros } from './model/euros.js';
 import { usableOverrides, validGiftOrigins } from './corrections.js';
 import { flagBalanceMismatches, flagNegativeFiat } from './checks/balances.js';
 import { flagAmbiguousTransfers, flagCrossWalletTrades, flagDelistingTrades } from './checks/links.js';
@@ -632,7 +633,9 @@ class CalculationRun implements EngineRun {
       ], { wallet: p.wallet, asset, amount: shortfall.toString(), ...(later.laterArrival ? { laterArrival: later.laterArrival } : {}) });
     }
 
-    const matches = parts.map((s) => this.match(p, date, qty, s));
+    const amounts = parts.map((s) => s.amount);
+    const [proceeds, fees] = [divideEuros(p.proceeds, amounts), divideEuros(p.fees, amounts)];
+    const matches = parts.map((s, i) => this.match(p, date, s, proceeds[i]!, fees[i]!));
     const borrowed = matches.filter((x) => x.short === 'open');
     if (borrowed.length > 0) {
       const amount = amt(asset, borrowed.reduce((acc, x) => acc.plus(x.amount), ZERO));
@@ -683,12 +686,9 @@ class CalculationRun implements EngineRun {
     return [...forks.values()].map((f) => step('fact', 'disposal.forkedCost', { asset, coin: f.asset, date: f.date, share: f.share.toString() }, this.m.hardFork));
   }
 
-  /** One lot's part of a disposal. */
-  private match(p: DisposalInput, date: LocalDate, qty: Decimal, s: LotSlice): LotMatch {
+  /** One lot's part of a disposal, with its part of the proceeds and fees. */
+  private match(p: DisposalInput, date: LocalDate, s: LotSlice, proceeds: Decimal, fees: Decimal): LotMatch {
     const asset = p.amount.asset;
-    const share = s.amount.dividedBy(qty);
-    const proceeds = p.proceeds.times(share);
-    const fees = p.fees.times(share);
     const base = {
       lotId: s.lot.id,
       asset,

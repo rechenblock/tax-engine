@@ -1,0 +1,12 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "One purchase sold in six parts, 1,000 € gain exactly",
+  "about": "6 ETH cost 200 €, each is sold for 200 €. A sixth of 200 € is 33.333… € and has no end, but the six parts together cost 200 €, so the year’s gain is 1,200 − 200 = 1,000 €: not below the limit, taxable in full, as if all had been sold at once. In the form 1,200 − 200 = 1,000 as well.",
+  "rules": ["DE.23.FREIGRENZE", "DE.23.FIFO_PER_WALLET"],
+  "expect": {
+    "years": { "2025": { "privateSalesEur": "1000", "privateSalesTaxableEur": "1000" } },
+    "sales": { "sell-1": { "gainEur": "166.67", "taxableGainEur": "166.67" }, "sell-6": { "gainEur": "166.67", "taxableGainEur": "166.67" } },
+    "balances": { "Exchange": { "EUR": "1200" } },
+    "issues": []
+  }
+}

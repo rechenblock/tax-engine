@@ -1,4 +1,5 @@
 import { Decimal, ZERO, berlinDateOf, isFiat, sum, yearOf } from '../../model/index.js';
+import { euroTotal } from '../../model/euros.js';
 import { step, type Explanation } from '../../explain/explanation.js';
 import type {
   Disposal,
@@ -114,7 +115,7 @@ function yearReports({ disposals, incomes, capitalIncome, issues, pay, taxInputs
 
 /** Coins received as pay in a year: wages (Anlage N, from the payslip) and business income (the business's accounts). */
 function payReceived(year: number, events: NeutralEvent[]): PayReceivedYear {
-  const total = (kind: PayKind) => sum(events.filter((e) => e.pay === kind).map((e) => new Decimal(e.valueEur ?? 0)));
+  const total = (kind: PayKind) => euroTotal(sum(events.filter((e) => e.pay === kind).map((e) => new Decimal(e.valueEur ?? 0))));
   const wage = total('wage');
   const business = total('business');
   return {
@@ -197,7 +198,7 @@ function finishYear(draft: YearDraft, losses: LossCarryover, taxInputs: TaxInput
   salesExplanation.push(...losses.explanation);
 
   /* § 22 Nr. 3 ------------------------------------------------------------- */
-  const totalIncome = sum(incomes.map((i) => new Decimal(i.valueEur)));
+  const totalIncome = euroTotal(sum(incomes.map((i) => new Decimal(i.valueEur))));
   const byCategory: Partial<Record<IncomeCategory, Decimal>> = {};
   for (const i of incomes) byCategory[i.category] = (byCategory[i.category] ?? ZERO).plus(i.valueEur);
   const otherServices = new Decimal(taxInputs.years?.[year]?.otherServicesIncomeEur ?? 0);

@@ -1,4 +1,5 @@
 import { Decimal, ZERO, berlinDateOf, min, type AssetAmount, type AssetSymbol, type LocalDate, type Transaction, type WalletId } from '../model/index.js';
+import { euroPart } from '../model/euros.js';
 import { step, type ExplanationStep } from '../explain/explanation.js';
 import { LoanBook, type OpenShort } from '../lots/loan-book.js';
 import type { LotSlice } from '../lots/lot-book.js';
@@ -175,13 +176,13 @@ export class Loans {
     for (const short of this.book.openShorts(p.amount.asset, p.wallet, true)) {
       if (!left.greaterThan(0)) break;
       const amount = min(left, short.amount);
-      const cost = p.cost.times(amount).dividedBy(bought);
+      const cost = euroPart(p.cost, amount, bought);
       sold.push(short.disposal.date);
       this.cover(short, { amount, cost, lotId: run.nextId('S'), acquiredIn: p.wallet, acquiredAt: p.timestamp, acquiredDate: date, origin: 'purchase', originTxId: p.txId });
       left = left.minus(amount);
     }
     const covered = bought.minus(left);
-    const coveredCost = p.cost.times(covered).dividedBy(bought);
+    const coveredCost = euroPart(p.cost, covered, bought);
     if (covered.greaterThan(0)) {
       const amount = amt(p.amount.asset, covered);
       run.neutralEvent({
@@ -205,9 +206,8 @@ export class Loans {
     const { jurisdiction: j, settings, m } = this.run;
     const { disposal, match } = short;
     const { amount, cost, ...lot } = by;
-    const share = amount.dividedBy(match.amount);
-    const proceeds = share.times(match.proceedsEur);
-    const fees = share.times(match.feesEur);
+    const proceeds = euroPart(new Decimal(match.proceedsEur), amount, new Decimal(match.amount));
+    const fees = euroPart(new Decimal(match.feesEur), amount, new Decimal(match.amount));
     const after = by.acquiredAt >= disposal.timestamp;
     const asset = disposal.asset;
     // Own units bought before the sale: the seller owned the coins, it was no short sale after all.

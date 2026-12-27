@@ -1,4 +1,5 @@
 import { Decimal, ZERO, isFiat, type AssetSymbol, type DecimalString, type WalletId } from '../../model/index.js';
+import { euroTotal } from '../../model/euros.js';
 import type { Disposal } from '../../types.js';
 
 /* Sums over private sales (§ 23 EStG), taxable and tax-free parts apart: of a year, and per coin and platform. */
@@ -44,7 +45,16 @@ export function salesTotals(disposals: readonly Disposal[]): SalesTotals {
       else t.losses = t.losses.plus(gain.negated());
     }
   }
-  return t;
+  return {
+    proceeds: euroTotal(t.proceeds),
+    cost: euroTotal(t.cost),
+    fees: euroTotal(t.fees),
+    gains: euroTotal(t.gains),
+    losses: euroTotal(t.losses),
+    taxFreeGain: euroTotal(t.taxFreeGain),
+    taxFreeProceeds: euroTotal(t.taxFreeProceeds),
+    open: { count: t.open.count, proceeds: euroTotal(t.open.proceeds) },
+  };
 }
 
 /** The dates for the form's one pair of date fields: the earliest acquisition and the last sale of the taxable parts. */

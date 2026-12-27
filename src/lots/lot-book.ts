@@ -1,4 +1,5 @@
 import { Decimal, ZERO, berlinDateOf, min, pushTo, type AssetSymbol, type LocalDate, type WalletId } from '../model/index.js';
+import { divideEuros, euroPart } from '../model/euros.js';
 import type { CostBasisScope, Lot, LotHistory, LotOrder, LotOrigin } from '../types.js';
 
 /** A hard fork that took part of these coins' cost to the new coin (kept when the coins move on). */
@@ -295,7 +296,7 @@ export class LotBook {
 
   /** Takes a part out of one lot and records it there. */
   private takeFrom(pool: InternalLot[], lot: InternalLot, take: Decimal): LotSlice {
-    const cost = take.equals(lot.remaining) ? lot.remainingCost : lot.remainingCost.times(take).dividedBy(lot.remaining);
+    const cost = euroPart(lot.remainingCost, take, lot.remaining);
     const outflow: InternalOutflow = { timestamp: this.context?.timestamp ?? lot.since, txId: this.context?.txId ?? '', amount: take };
     lot.outflows.push(outflow);
     const slice = { lot: { ...lot }, amount: take, cost, outflow };
@@ -333,9 +334,9 @@ export class LotBook {
   /** A cost of receiving these coins (a network fee): spread over them by amount. */
   addCost(lots: readonly InternalLot[], cost: Decimal): void {
     const held = lots.filter((l) => l.remaining.greaterThan(0));
-    const total = held.reduce((sum, l) => sum.plus(l.remaining), ZERO);
-    for (const lot of held) {
-      const share = cost.times(lot.remaining).dividedBy(total);
+    const shares = divideEuros(cost, held.map((l) => l.remaining));
+    for (const [i, lot] of held.entries()) {
+      const share = shares[i]!;
       lot.cost = lot.cost.plus(share);
       lot.fees = lot.fees.plus(share);
       lot.remainingCost = lot.remainingCost.plus(share);

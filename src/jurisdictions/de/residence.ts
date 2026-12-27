@@ -1,4 +1,5 @@
 import { type Decimal, ZERO, type LocalDate } from '../../model/index.js';
+import { euroTotal } from '../../model/euros.js';
 import { step } from '../../explain/explanation.js';
 import type { BeforeResidence, CapitalIncomeRecord, Disposal, EngineSettings, IncomeRecord } from '../../types.js';
 import { assessHolding, assessShortSale } from './assess.js';
@@ -37,7 +38,7 @@ export function beforeResidence(
   for (const c of capital) of(c.taxYear).capital = of(c.taxYear).capital.plus(c.netEur);
   return new Map(
     [...years].map(([year, y]) => {
-      const p = { since, sales: y.sales.toString(), income: y.income.toString(), capital: y.capital.toString() };
+      const p = { since, sales: euroTotal(y.sales).toString(), income: euroTotal(y.income).toString(), capital: euroTotal(y.capital).toString() };
       return [
         year,
         {

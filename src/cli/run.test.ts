@@ -105,6 +105,8 @@ describe('the command line', () => {
   it.each([
     [['none.csv'], 'cannot read none.csv'],
     [['my.csv', '--year', '2019'], '--year 2019: the file has 2024, 2025'],
+    [['my.csv', '--year', '2024', '--json'], '--json is the whole result: without --year'],
+    [['my.csv', '--short', '--json'], '--json is the whole result: without --short'],
     [['my.csv', '--lang', 'fr'], '--lang fr: one of en, de, ru, tr'],
     [['my.csv', '--nonsense'], "Unknown option '--nonsense'"],
     [['my.csv', '--input', 'broken.json'], 'broken.json is no JSON'],

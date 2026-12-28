@@ -33,7 +33,7 @@ Options
   --year <year>       only this year
   --lang <language>   ${LANGUAGES.join(', ')} (default: en)
   --short             only the totals of each year
-  --json              the whole result as JSON
+  --json              the whole result as JSON, not with --year or --short
   --factor <number>   disguise: multiply every amount by this number, which you keep to yourself
   -h, --help          -v, --version
 
@@ -143,6 +143,8 @@ export function run(args: string[], files: Files): CommandResult {
     const { values, positionals } = parse(args);
     const language = languageOf(values.lang);
     const [first, second] = positionals;
+    const partly = values.json && (values.year !== undefined ? '--year' : values.short ? '--short' : undefined);
+    if (partly) throw new UsageError(`--json is the whole result: without ${partly}`);
     if (values.version) return done(`${ENGINE_VERSION}\n`);
     if (values.help || first === undefined) return done(HELP);
     if (first === 'types') return done(types());

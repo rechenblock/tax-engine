@@ -15,6 +15,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **Two rows linked by hand as one trade** (`manualTradeLinks`): a row that is a whole trade already is not joined with another. The link of a
   sale and a purchase took the proceeds of the one and the price of the other out of the calculation: the sale became a swap, a gain of 20,000 €
   a loss. The link is not applied and not listed as a correction; rows that only give and only receive are joined as before.
+- **A fee in foreign money on a movement of euros** (`trackForeignFiat`, on by default): a withdrawal of 10 € with a fee of 10 USD took the
+  dollars from the balance but not from the purchases, so dollars that were gone could be sold once more, at a cost of their own.
 
 ### Fixed
 

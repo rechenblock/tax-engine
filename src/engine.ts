@@ -330,8 +330,8 @@ class CalculationRun implements EngineRun {
       case 'money-interest':
         return this.income.moneyInterest(tx);
       case 'ignore':
-        // Euros need no record, coins paid as a fee on their row do.
-        if (tx.fee && !isFiat(tx.fee.asset)) this.fees.ofReceipt(tx);
+        // Euros need no record; coins and foreign money paid as a fee on their row do.
+        if (tx.fee && this.tracked(tx.fee.asset)) this.fees.ofReceipt(tx);
         return;
       case 'unsupported':
         return this.unsupported(tx);

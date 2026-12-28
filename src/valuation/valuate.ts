@@ -1,4 +1,5 @@
 import { BASE_CURRENCY, Decimal, ZERO, dec, isNft, type AssetAmount } from '../model/index.js';
+import { isPossibleValue } from '../corrections.js';
 import { step, type ExplanationStep } from '../explain/explanation.js';
 import type { PriceBook, PriceCheck, PriceChoice, PricePoint } from '../types.js';
 import { isManualPrice } from './manual-prices.js';
@@ -52,11 +53,18 @@ export function valueAmount(amount: AssetAmount, timestamp: number, prices: Pric
   if (amount.asset === BASE_CURRENCY) return { eur: qty, method: 'eur', amount };
   // No market price, and no price source is asked for it.
   if (isNft(amount.asset)) return { eur: ZERO, method: 'missing', amount };
-  const found = prices.get(amount.asset, timestamp);
+  const found = usablePrice(prices.get(amount.asset, timestamp));
   if (!found) return { eur: ZERO, method: 'missing', amount };
   const chosen = choice && found.check ? choice : undefined;
   const price = chosen === 'check' ? swapCheck(found as PricePoint & { check: PriceCheck }) : found;
   return { eur: qty.times(price.eur), method: 'market', amount, price, ...(chosen ? { choice: chosen } : {}) };
+}
+
+/** A price that is none (no number, below zero) is a missing one; a second price that is none does not count. */
+function usablePrice(found: PricePoint | undefined): PricePoint | undefined {
+  if (!found || !isPossibleValue(found.eur)) return undefined;
+  const { check, ...alone } = found;
+  return check && !isPossibleValue(check.eur) ? alone : found;
 }
 
 /** The second exchange's price as the price used, with the first one as its check. */

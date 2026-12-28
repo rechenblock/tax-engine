@@ -11,6 +11,9 @@ const FILES: Record<string, string> = {
   'prices.json': '{ "ETH": { "2024-03-01": "3000" } }',
   'input.json': '{ "taxInputs": { "years": { "2024": { "servicesCostsEur": "100" } } } }',
   'broken.json': '{',
+  'typo.json': '{ "setings": { "lostCoins": "loss" }, "settings": { "residentsince": "2025-01-01", "lostCoins": "Loss", "residentSince": "2025-1-1", "securityTokens": { "X": "yes" } }, "overrides": { "label": {} }, "taxInputs": { "years": { "24": {}, "2024": { "servicesCostEur": "1", "servicesCostsEur": "1,5", "waiveLossCarryBack": "yes" } }, "lossCarryForward": { "year": "2023", "amountEur": "5" } } }',
+  'list.json': '[]',
+  'bad-prices.json': '{ "ETH": { "2024-03-01": "-5", "2024-02-30": "5", "2024-03-02": 3000 }, "BTC": "5" }',
   'case/case.json': JSON.stringify({ title: 'A case', about: '', rules: [], prices: { ETH: { '2024-03-01': '3000' } }, expect: { years: { 2025: { taxFreeGainEur: '1200' } } } }),
   'case/transactions.csv': TABLE,
   'wrong/case.json': JSON.stringify({ title: 'Wrong', about: '', rules: [], expect: { years: { 2025: { taxFreeGainEur: '1' } } } }),
@@ -53,6 +56,29 @@ describe('the command line', () => {
     expect(out).not.toContain('2025');
     const result = JSON.parse(cli('my.csv', '--prices', 'prices.csv', '--json', '--input', 'input.json').out);
     expect(result.years[0].otherIncome.netEur).toBe('200');
+  });
+
+  it('names what it does not know in the settings and prices given as JSON', () => {
+    const typo = cli('my.csv', '--input', 'typo.json');
+    expect([typo.code, typo.out]).toEqual([2, '']);
+    expect(typo.err.split('\n')).toEqual([
+      'tax-engine: typo.json: setings is not known: settings, overrides, taxInputs',
+      'typo.json: settings.residentsince is not known (docs/settings.md)',
+      'typo.json: settings.lostCoins: "Loss" is not one of neutral, loss',
+      'typo.json: settings.securityTokens.X: "yes" is not true or false',
+      'typo.json: overrides.label is not known (UserOverrides in src/types.ts)',
+      'typo.json: taxInputs.years.24 is no year',
+      'typo.json: taxInputs.years.2024.servicesCostEur is not known (TaxInputs in src/types.ts)',
+      'typo.json: taxInputs.years.2024.waiveLossCarryBack: "yes" is not true or false',
+      'typo.json: taxInputs.lossCarryForward.year: "2023" is no year',
+      'typo.json: settings.residentSince: "2025-1-1" is no day (2025-01-31)',
+      'typo.json: taxInputs.years.2024.servicesCostsEur: "1,5" is no amount of euros (1234.56)',
+    ]);
+    expect(cli('prices', 'my.csv', '--input', 'typo.json').code).toBe(2);
+    expect(cli('my.csv', '--input', 'list.json').err).toBe('tax-engine: list.json: { "settings": {}, "overrides": {}, "taxInputs": {} } is expected');
+    expect(cli('my.csv', '--prices', 'bad-prices.json').err).toBe(
+      'tax-engine: bad-prices.json: ETH.2024-03-01: "-5" is no price in euros (decimal point: 1234.56)\nbad-prices.json: ETH.2024-02-30: "2024-02-30" is neither a day (2024-01-15) nor a moment (2024-01-15T09:30:00Z)\nbad-prices.json: BTC: { "2024-03-01": "57000" } is expected',
+    );
   });
 
   it('disguises a table, with a factor nobody is told', () => {

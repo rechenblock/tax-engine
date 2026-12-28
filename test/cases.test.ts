@@ -3,6 +3,7 @@ import { Ajv } from 'ajv';
 import { describe, expect, it } from 'vitest';
 import { CASES, generated, listCases, onDisk, readCase, RULES_WITHOUT_CASE } from '../scripts/case-files.js';
 import { runCase } from '../src/cases/index.js';
+import { inputProblems } from '../src/cli/input-file.js';
 import { readTransactions, writeTransactions } from '../src/csv/index.js';
 import { DE_RULES } from '../src/jurisdictions/de/index.js';
 
@@ -19,6 +20,8 @@ describe.each(cases)('case $slug', ({ slug, taxCase, csv }) => {
     expect(valid.errors ?? []).toEqual([]);
     expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
     expect(problems).toEqual([]);
+    // a setting with a typing mistake would change nothing, and the case would show the default
+    for (const { settings = {}, overrides = {}, taxInputs = {} } of [taxCase, ...(taxCase.views ?? [])]) expect(inputProblems({ settings, overrides, taxInputs })).toEqual([]);
     expect(taxCase.rules.filter((id) => !(id in DE_RULES))).toEqual([]);
   });
 

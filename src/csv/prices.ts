@@ -29,8 +29,7 @@ export function readPrices(text: string): CsvPrices {
     const key = `${coin}|${at.length === 10 ? at : Date.parse(at)}`;
     const earlier = read.get(key);
     if (asset === '') problems.push({ line, message: 'no coin' });
-    else if (!isPriceTime(at)) problems.push({ line, message: `"${at}" is neither a day (2024-01-15) nor a moment (2024-01-15T09:30:00Z)` });
-    else if (!value || value.isNegative()) problems.push({ line, message: `"${eur}" is no price in euros (decimal point: 1234.56)` });
+    else if (!value || priceProblem(at, eur)) problems.push({ line, message: priceProblem(at, eur)! });
     else if (earlier && !earlier.equals(value)) problems.push({ line, message: `${coin} has another price at ${at} already: ${earlier.toString()}` });
     else if (!earlier) {
       read.set(key, value);
@@ -38,6 +37,13 @@ export function readPrices(text: string): CsvPrices {
     }
   }
   return { prices, problems: problems.sort((a, b) => a.line - b.line) };
+}
+
+/** What is wrong with a price or its time, if something is. */
+export function priceProblem(at: string, eur: string): string | undefined {
+  if (!isPriceTime(at)) return `"${at}" is neither a day (2024-01-15) nor a moment (2024-01-15T09:30:00Z)`;
+  const value = parseDecimal(eur);
+  return !value || value.isNegative() ? `"${eur}" is no price in euros (decimal point: 1234.56)` : undefined;
 }
 
 /** A day of the calendar or a moment in UTC. */

@@ -1,4 +1,4 @@
-import { Decimal, berlinDateOf, compatibleLabels, pushTo, type AssetAmount, type AssetSymbol, type DecimalString, type LocalDate, type Transaction, type TxLabel } from './model/index.js';
+import { Decimal, berlinDateOf, compatibleLabels, isLocalDate, pushTo, type AssetAmount, type AssetSymbol, type DecimalString, type LocalDate, type Transaction, type TxLabel } from './model/index.js';
 import {
   manualPriceKey,
   parseConfirmKey,
@@ -74,7 +74,7 @@ export const isPossibleTime = (at: number): boolean => Number.isFinite(at) && at
 /** A value or a price in euros the user may set: a number, not below zero. Anything else (a damaged file) is not applied. */
 export const isPossibleValue = (eur: string): boolean => isNumber(eur) && !new Decimal(eur).isNegative();
 
-function isNumber(value: string): boolean {
+export function isNumber(value: string): boolean {
   try {
     return new Decimal(value).isFinite();
   } catch {
@@ -111,7 +111,7 @@ export function validGiftOrigins(parts: readonly GiftOrigin[], amount: string, a
   if (parts.length === 0) return false;
   const ok = (p: GiftOrigin) => {
     try {
-      return /^\d{4}-\d{2}-\d{2}$/.test(p.acquiredDate) && p.acquiredDate <= arrived && new Decimal(p.amount).gt(0) && new Decimal(p.costEur).gte(0);
+      return isLocalDate(p.acquiredDate) && p.acquiredDate <= arrived && new Decimal(p.amount).gt(0) && new Decimal(p.costEur).gte(0);
     } catch {
       return false;
     }

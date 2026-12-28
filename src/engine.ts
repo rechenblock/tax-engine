@@ -31,6 +31,7 @@ import { Transfers } from './mechanics/transfers.js';
 import { EuroValues } from './mechanics/values.js';
 import { checkBalances } from './prepare/balance-checks.js';
 import { buildEvents, type EngineEvent } from './prepare/events.js';
+import { impossibleFigures } from './prepare/figures-given.js';
 import { PreparedInput } from './prepare/input.js';
 import { buildLedger } from './prepare/ledger.js';
 import { takeInOrder } from './prepare/moments.js';
@@ -112,6 +113,8 @@ class CalculationRun implements EngineRun {
   private counter = 0;
 
   constructor(private readonly input: EngineInput) {
+    const impossible = impossibleFigures(input);
+    if (impossible.length > 0) throw new Error(impossible.join('; '));
     const overrides = (this.overrides = usableOverrides(input.overrides ?? {}));
     this.settings = { ...DEFAULT_SETTINGS, ...input.settings };
     this.jurisdiction = jurisdictionFor(this.settings);

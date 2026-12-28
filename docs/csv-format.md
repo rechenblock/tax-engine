@@ -129,4 +129,5 @@ What is no transaction goes into a JSON file for `--input`:
 ```
 
 `settings`: [settings.md](settings.md). `overrides` (corrections and answers) and `taxInputs`: `UserOverrides` and `TaxInputs` in
-[`src/types.ts`](../src/types.ts), each field with its meaning.
+[`src/types.ts`](../src/types.ts), each field with its meaning. A name that is not known, a value a setting cannot have, a day no calendar has or
+an amount that is no number is an error with its place in the file.

@@ -17,6 +17,12 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **A damaged table no longer loses rows silently** (`readTransactions`, `readPrices`, the command line, the playground): a quote that is never
   closed or has text after it, a column that is there twice, a cell beyond the last column are problems with their line. So are a price for a
   day no calendar has and two different prices for one time.
+- **What is no price, no day or no amount is not calculated with.** A price below zero or one that is no number counts as missing and is listed
+  (`missing-price`). `calculate` throws an error that names the place when `residentSince` is no day of the calendar or a figure in `taxInputs` is
+  no number: `2025-1-1` was compared as text and put a whole year before the move to Germany. A purchase of the giver on a day no calendar
+  has is not applied.
+- **The command line reads `--input` and prices in JSON strictly**: a name it does not know (`setings`), a value a setting cannot have and
+  a price that is none are errors with their place in the file. A setting with a typing mistake was ignored before.
 
 ### Changed
 

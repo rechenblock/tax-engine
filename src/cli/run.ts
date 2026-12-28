@@ -7,9 +7,11 @@ import { deRuleText, DE_RULES } from '../jurisdictions/de/index.js';
 import { parseDecimal, TX_LABELS } from '../model/index.js';
 import { collectPriceRequests } from '../price-requests.js';
 import { describeResult } from '../text/describe.js';
-import type { EngineInput, EngineSettings, TaxInputs, UserOverrides } from '../types.js';
+import type { EngineInput } from '../types.js';
+import { priceProblem } from '../csv/prices.js';
 import { ENGINE_VERSION } from '../version.js';
 import { createPriceTable, type PriceTable } from '../valuation/price-table.js';
+import { inputProblems, type InputFile } from './input-file.js';
 
 /**
  * The command line: reads files, calculates, prints. It is also the shortest example of how an application uses the
@@ -67,13 +69,6 @@ const OPTIONS = {
   version: { type: 'boolean', short: 'v', default: false },
 } as const;
 
-/** What `--input` may hold. */
-interface InputFile {
-  settings?: Partial<EngineSettings>;
-  overrides?: UserOverrides;
-  taxInputs?: TaxInputs;
-}
-
 const listProblems = (file: string, problems: readonly CsvProblem[]) => problems.map((p) => `${file}:${p.line}: ${p.message}`).join('\n');
 
 function readFile(files: Files, path: string): string {
@@ -93,9 +88,36 @@ function readJson<T>(files: Files, path: string): T {
   }
 }
 
+function refuse(path: string, problems: readonly string[]): void {
+  if (problems.length > 0) throw new UsageError(problems.map((p) => `${path}: ${p}`).join('\n'));
+}
+
+function tableProblems(table: unknown): string[] {
+  const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+  if (!isObject(table)) return ['{ "BTC": { "2024-03-01": "57000" } } is expected'];
+  return Object.entries(table).flatMap(([asset, list]) => {
+    if (!isObject(list)) return [`${asset}: { "2024-03-01": "57000" } is expected`];
+    return Object.entries(list).flatMap(([at, eur]) => {
+      const problem = priceProblem(at, String(eur));
+      return problem === undefined ? [] : [`${asset}.${at}: ${problem}`];
+    });
+  });
+}
+
+function inputFrom(files: Files, path: string | undefined): InputFile {
+  if (path === undefined) return {};
+  const given = readJson<InputFile>(files, path);
+  refuse(path, inputProblems(given));
+  return given;
+}
+
 function pricesFrom(files: Files, path: string | undefined): PriceTable {
   if (!path) return {};
-  if (path.endsWith('.json')) return readJson<PriceTable>(files, path);
+  if (path.endsWith('.json')) {
+    const table = readJson<PriceTable>(files, path);
+    refuse(path, tableProblems(table));
+    return table;
+  }
   const { prices, problems } = readPrices(readFile(files, path));
   if (problems.length > 0) throw new UsageError(listProblems(path, problems));
   return prices;
@@ -137,7 +159,7 @@ export function run(args: string[], files: Files): CommandResult {
       const hidden = disguise({ transactions, valuesEur }, { factor: factor.toString() });
       return done(writeTransactions(hidden.transactions, hidden.valuesEur));
     }
-    const given = values.input ? readJson<InputFile>(files, values.input) : {};
+    const given = inputFrom(files, values.input);
     const input: Omit<EngineInput, 'prices'> = {
       ...given,
       transactions,

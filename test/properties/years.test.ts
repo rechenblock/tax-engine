@@ -27,6 +27,7 @@ interface Person {
 
 function person(seed: number): Person {
   const rnd = random(seed);
+  const bankRnd = random(seed + 1_000_003);
   const pick = <T,>(xs: readonly T[]): T => xs[Math.floor(rnd() * xs.length)]!;
   const cents = (max: number) => new Decimal(rnd() * max).toDecimalPlaces(2);
   /** Amounts at a limit, one cent beside it, or anywhere. */
@@ -46,8 +47,15 @@ function person(seed: number): Person {
   const years: Record<number, TaxYearInput> = {};
   const results: YearResults[] = [];
   for (let year = FIRST; year <= LAST; year++) {
-    if (rnd() < 0.2) continue;
-    const input: TaxYearInput = {};
+    const usedByBanks = bankRnd() < 0.4 ? new Decimal(bankRnd() * 2000).toDecimalPlaces(2) : new Decimal(0);
+    const input: TaxYearInput = usedByBanks.isZero() ? {} : { allowanceUsedElsewhereEur: usedByBanks.toFixed() };
+    // a year with nothing in it, but perhaps a bank that used the allowance
+    if (rnd() < 0.2) {
+      if (usedByBanks.isZero()) continue;
+      years[year] = input;
+      results.push({ year, sales: new Decimal(0), waived: false, income: new Decimal(0), capital: new Decimal(0), usedByBanks });
+      continue;
+    }
     const [sales, otherSales] = split(signed([600, 1000, 2000], 6000));
     const [income, otherIncome] = split(around([256], 700));
     const [capital, otherCapital] = split(signed([801, 1000, 1602, 2000], 5000));
@@ -78,6 +86,7 @@ function person(seed: number): Person {
       waived: input.waiveLossCarryBack === true,
       income: income.plus(otherIncome ?? 0),
       capital: capital.plus(otherCapital ?? 0),
+      usedByBanks,
     });
   }
   const notice = rnd() < 0.3 ? { year: FIRST - 1 + Math.floor(rnd() * 7), amount: cents(4000) } : undefined;
@@ -104,6 +113,10 @@ describe('what is taxable of every year, calculated twice', () => {
     expect(count((y) => y.privateSales.losses.usedEur !== '0')).toBeGreaterThan(50);
     expect(count((y) => y.otherIncome.netEur === '256')).toBeGreaterThan(20);
     expect(count((y) => y.capitalIncome.lossUsedEur !== '0')).toBeGreaterThan(50);
+    expect(count((y) => y.capitalIncome.allowanceUsedElsewhereEur !== '0' && y.capitalIncome.taxableEur !== '0')).toBeGreaterThan(50);
+    const banks = SEEDS.flatMap((seed) => person(seed).results.years).filter((y) => !y.usedByBanks.isZero());
+    expect(banks.filter((y) => isEmpty(y)).length).toBeGreaterThan(20);
+    expect(banks.filter((y) => y.usedByBanks.greaterThan(1000)).length).toBeGreaterThan(50);
   });
 
   it('for one person', () => {

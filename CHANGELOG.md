@@ -6,7 +6,11 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
-No figure changes.
+### Figures
+
+- **Joint return, what banks used of the saver's allowance** (`DE.JOINT.CAPITAL`, § 20 Abs. 9 Satz 2, 3 EStG): `personFigures` passed on at most one
+  person's half, and nothing at all for a year in which a spouse had entered nothing else. The joint return then deducted too much. Banks used
+  1,500 € for one, the other has 3,000 €: 2,500 € are taxable, not 2,000 €. For spouses only; the figures of one person stay.
 
 ### Changed
 

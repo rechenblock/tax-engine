@@ -18,6 +18,8 @@ export interface YearResults {
   income: Decimal;
   /** § 20: the net result of the year. */
   capital: Decimal;
+  /** § 20 Abs. 9: what banks used of the allowance for other income; of a joint exemption order perhaps more than a half. */
+  usedByBanks: Decimal;
 }
 
 export interface PersonResults {
@@ -52,7 +54,7 @@ export function taxedYears(persons: PersonResults[], together = Infinity): Taxed
   const last = Math.max(...known);
   const calendar = Array.from({ length: last - first + 1 }, (_, i) => first + i);
   const of = (owner: number, year: number): YearResults =>
-    persons[owner]!.years.find((y) => y.year === year) ?? { year, sales: NONE, waived: false, income: NONE, capital: NONE };
+    persons[owner]!.years.find((y) => y.year === year) ?? { year, sales: NONE, waived: false, income: NONE, capital: NONE, usedByBanks: NONE };
   const owners = persons.map((_, i) => i);
   const joint = (year: number) => persons.length === 2 && year >= together;
 
@@ -106,11 +108,17 @@ export function taxedYears(persons: PersonResults[], together = Infinity): Taxed
     const half = new Decimal(year < 2023 ? 801 : 1000);
     const now = owners.map((owner): Item => ({ owner, year, left: Decimal.max(0, of(owner, year).capital) }));
     for (const gain of now) offset(gain, capitalLosses.filter((l) => l.owner === gain.owner));
-    // the allowance: a half each; what one does not need of theirs is the other's
+    // the allowance: a half each, less what banks used of it; what one does not need of theirs is the other's
     const needs = now.map((gain) => gain.left);
+    const used = owners.map((owner) => of(owner, year).usedByBanks);
+    const forBoth = Decimal.max(0, half.times(2).minus(used[0]!).minus(used[1] ?? 0));
+    const parts = owners.map((owner) => {
+      const part = Decimal.max(0, half.minus(used[owner]!));
+      return joint(year) ? Decimal.min(part, forBoth) : part;
+    });
     const allowance = owners.map((owner) => {
-      const spare = joint(year) ? Decimal.max(0, half.minus(needs[1 - owner]!)) : NONE;
-      return Decimal.min(needs[owner]!, half.plus(spare));
+      const spare = joint(year) ? Decimal.max(0, parts[1 - owner]!.minus(needs[1 - owner]!)) : NONE;
+      return Decimal.min(needs[owner]!, parts[owner]!.plus(spare));
     });
     now.forEach((gain, owner) => (gain.left = gain.left.minus(allowance[owner]!)));
     const madeNow = owners.flatMap((owner): Item[] => (of(owner, year).capital.isNegative() ? [{ owner, year, left: of(owner, year).capital.negated() }] : []));

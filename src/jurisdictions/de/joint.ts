@@ -1,7 +1,7 @@
 import { Decimal, isFiat, type LocalDate } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
 import type { Explanation } from '../../explain/explanation.js';
-import type { Disposal, EngineResult, TaxInputs } from '../../types.js';
+import type { Disposal, EngineResult, TaxInputs, TaxYearInput, TaxYearReport } from '../../types.js';
 import { capitalOverYears, type CapitalPosition, type CapitalState } from './capital-offset.js';
 import { anlageSoLayout } from './forms.js';
 import { againstLimit } from './freigrenze.js';
@@ -55,7 +55,10 @@ export interface PersonYear {
   };
   /** § 22 Nr. 3: the rewards; entered by hand: other income of this kind, costs. */
   income: { count: number; totalEur: string; otherEur: string; costsEur: string };
-  /** § 20: from the data, and entered by hand; the part of the allowance banks used for income not declared. */
+  /**
+   * § 20: from the data, and entered by hand; what banks used of the allowance for income not declared, as entered: with a
+   * joint exemption order it can be more than one person's half.
+   */
   capital: { netEur: string; otherNetEur: string; allowanceUsedElsewhereEur?: string };
 }
 
@@ -111,38 +114,54 @@ export interface JointYear {
 
 /** What the joint return needs of a person's calculation. */
 export function personFigures(result: EngineResult): PersonFigures {
-  const official = result.taxInputs.lossCarryForward;
+  const { lossCarryForward, years: entered = {} } = result.taxInputs;
+  const reported = new Map(result.years.map((y) => [y.year, y]));
+  // a year in which banks used the allowance and nothing else happened has no report, but the spouse has less of it
+  const bankOnly = Object.keys(entered).map(Number).filter((year) => !reported.has(year) && usedByBanks(entered[year]) !== undefined);
+  const years = [...reported.keys(), ...bankOnly].sort((a, b) => a - b);
   return {
-    years: result.years.map((y) => {
-      const { privateSales: s, otherIncome: i, capitalIncome: c } = y;
-      const ids = new Set(s.disposalIds);
-      const sales = result.disposals.filter((d) => ids.has(d.id));
-      const taxable = taxableSales(sales);
-      const datesOf = (some: Disposal[]) => {
-        const { firstAcquired, lastSold } = saleDates(some);
-        return { firstAcquired, lastSold };
-      };
-      const crypto = taxable.filter((d) => !isFiat(d.asset));
-      const { foreignMoney: m } = s;
-      return {
-        year: y.year,
-        sales: {
-          count: taxable.length,
-          ...(crypto.length > 0 ? { dates: datesOf(crypto) } : {}),
-          ...(m ? { money: { count: m.count, dates: datesOf(taxable.filter((d) => isFiat(d.asset))), proceedsEur: m.proceedsEur, costEur: m.costEur, feesEur: m.feesEur } } : {}),
-          ...(crypto.length > 0 && anlageSoLayout(y.year)?.crypto === 'per-coin' ? { perCoin: salesPerCoin(sales) } : {}),
-          proceedsEur: s.proceedsEur,
-          costEur: s.costEur,
-          feesEur: s.feesEur,
-          netEur: s.netEur,
-          otherNetEur: s.otherNetEur,
-          ...(result.taxInputs.years?.[y.year]?.waiveLossCarryBack ? { waiveLossCarryBack: true as const } : {}),
-        },
-        income: { count: i.incomeIds.length, totalEur: i.totalEur, otherEur: i.otherEur, costsEur: i.costsEur },
-        capital: { netEur: c.netEur, otherNetEur: c.otherNetEur, ...(new Decimal(c.allowanceUsedElsewhereEur).isZero() ? {} : { allowanceUsedElsewhereEur: c.allowanceUsedElsewhereEur }) },
-      };
+    years: years.map((year) => {
+      const report = reported.get(year);
+      const figures = report ? personYear(report, result) : NO_YEAR(year);
+      const used = usedByBanks(entered[year]);
+      return used === undefined ? figures : { ...figures, capital: { ...figures.capital, allowanceUsedElsewhereEur: used } };
     }),
-    ...(official ? { lossCarryForward: official } : {}),
+    ...(lossCarryForward ? { lossCarryForward } : {}),
+  };
+}
+
+/** As entered: a report of one person shows at most that person's allowance, of a joint exemption order banks can use more. */
+const usedByBanks = (input: TaxYearInput | undefined): string | undefined => {
+  const amount = input?.allowanceUsedElsewhereEur;
+  return amount !== undefined && new Decimal(amount).greaterThan(0) ? amount : undefined;
+};
+
+function personYear({ year, privateSales: s, otherIncome: i, capitalIncome: c }: TaxYearReport, result: EngineResult): PersonYear {
+  const ids = new Set(s.disposalIds);
+  const sales = result.disposals.filter((d) => ids.has(d.id));
+  const taxable = taxableSales(sales);
+  const datesOf = (some: Disposal[]) => {
+    const { firstAcquired, lastSold } = saleDates(some);
+    return { firstAcquired, lastSold };
+  };
+  const crypto = taxable.filter((d) => !isFiat(d.asset));
+  const { foreignMoney: m } = s;
+  return {
+    year,
+    sales: {
+      count: taxable.length,
+      ...(crypto.length > 0 ? { dates: datesOf(crypto) } : {}),
+      ...(m ? { money: { count: m.count, dates: datesOf(taxable.filter((d) => isFiat(d.asset))), proceedsEur: m.proceedsEur, costEur: m.costEur, feesEur: m.feesEur } } : {}),
+      ...(crypto.length > 0 && anlageSoLayout(year)?.crypto === 'per-coin' ? { perCoin: salesPerCoin(sales) } : {}),
+      proceedsEur: s.proceedsEur,
+      costEur: s.costEur,
+      feesEur: s.feesEur,
+      netEur: s.netEur,
+      otherNetEur: s.otherNetEur,
+      ...(result.taxInputs.years?.[year]?.waiveLossCarryBack ? { waiveLossCarryBack: true as const } : {}),
+    },
+    income: { count: i.incomeIds.length, totalEur: i.totalEur, otherEur: i.otherEur, costsEur: i.costsEur },
+    capital: { netEur: c.netEur, otherNetEur: c.otherNetEur },
   };
 }
 

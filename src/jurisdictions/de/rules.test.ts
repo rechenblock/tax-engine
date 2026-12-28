@@ -29,6 +29,12 @@ describe('legal references', () => {
     for (const id of ['DE.PROTOCOL', 'DE.22.3.PROTOCOL', 'DE.LIQUIDITY_POOL', 'DE.RECEIPT_TOKEN'] as const) expect(DE_RULES[id].disputed).toBe(true);
   });
 
+  it('a rule that waits for a pending case is marked as disputed', () => {
+    const waiting = Object.values(DE_RULES).filter((r) => r.refs.some((ref) => ref.label.includes('(anhängig)')));
+    expect(waiting.map((r) => r.id)).toEqual(expect.arrayContaining(['DE.23.FIFO_PER_WALLET', 'DE.22.3.LENDING']));
+    expect(waiting.filter((r) => !('disputed' in r && r.disputed)).map((r) => r.id)).toEqual([]);
+  });
+
   it('no void judgment (FG Baden-Württemberg 10 K 1091/23, by BFH VIII R 11/24)', () => {
     expect(cited.filter((c) => c.label.includes('1091/23'))).toEqual([]);
   });

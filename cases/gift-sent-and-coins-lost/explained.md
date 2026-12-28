@@ -10,7 +10,7 @@ Rules shown:
 
 - `DE.GIFT` Gifts: [§ 23 Abs. 1 Satz 3 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 75](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 - `DE.LOST` Lost or stolen coins, insolvency, worthless tokens: [§ 23 Abs. 1 Satz 1 Nr. 2, Abs. 3 EStG](https://www.gesetze-im-internet.de/estg/__23.html), BFH 12.06.2018, VIII R 32/16 (Veräußerung von Aktien zu jedem Preis), [BMF, Antwort auf eine Presseanfrage (test.de, 14.11.2022)](https://www.test.de/Kryptoanlagen-Kryptoboerse-FTX-friert-Kundengelder-ein-5938967-0/)
-- `DE.23.FIFO_PER_WALLET` First in, first out — per wallet: [§ 23 Abs. 1 Satz 1 Nr. 2 Satz 3 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 61–62](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
+- `DE.23.FIFO_PER_WALLET` First in, first out — per wallet: [§ 23 Abs. 1 Satz 1 Nr. 2 Satz 3 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 61–62](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf), FG Niedersachsen 25.09.2026, 10 K 165/23, BFH IX R 17/26 (anhängig), [§ 363 Abs. 2 Satz 2 AO](https://www.gesetze-im-internet.de/ao_1977/__363.html)
 
 ## Tax year 2024
 

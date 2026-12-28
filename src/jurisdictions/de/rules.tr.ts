@@ -19,7 +19,7 @@ export const DE_RULE_TEXTS_TR: Record<DeRuleId, { title: string; summary: string
   'DE.23.FIFO_PER_WALLET': {
     title: 'İlk giren ilk çıkar (FIFO), cüzdan başına',
     summary:
-      'Birimler tek tek ayırt edilemiyorsa, elde tutma süresi için ilk alınan birimler ilk satılmış sayılır (FIFO). Maliyet için BMF, eldeki coinlerin ortalama maliyetini esas alır ve kolaylık olarak FIFO yöntemine izin verir; bu hesaplama ikisi için de FIFO kullanır. Yöntem her cüzdan / borsa hesabı ve her varlık için ayrı uygulanır; bir cüzdandaki bir coin için seçilen yöntem, oradaki o adlı coinlerin tümü satılana kadar korunur.',
+      'Birimler tek tek ayırt edilemiyorsa, elde tutma süresi için ilk alınan birimler ilk satılmış sayılır (FIFO). Maliyet için BMF, eldeki coinlerin ortalama maliyetini esas alır ve kolaylık olarak FIFO yöntemine izin verir; bu hesaplama ikisi için de FIFO kullanır. Yöntem her cüzdan / borsa hesabı ve her varlık için ayrı uygulanır; bir cüzdandaki bir coin için seçilen yöntem, oradaki o adlı coinlerin tümü satılana kadar korunur. Cüzdan başına hesaplama BMF görüşüdür. Aşağı Saksonya Finanzgericht’i, bir alım satım platformunda satılan bitcoinler için bunu onayladı (25.09.2026): sahibinin donanım cüzdanındaki daha eski bitcoinler satışı vergisiz yapmadı. Davacı temyize gitti; Bundesfinanzhof, tüm cüzdanların birlikte sayılıp sayılmayacağına IX R 17/26 numarasıyla karar verecek. Tüm cüzdanlar birlikte sayıldığında daha az vergi ödeyecek olanlar, o zamana kadar bir vergi tahakkukunu bu davayı anan bir itirazla (Einspruch) açık tutabilir; işlem o zaman karara kadar yasa gereği durur.',
   },
   'DE.23.HOLDING_PERIOD': {
     title: 'Bir yıllık elde tutma süresi (Haltefrist)',

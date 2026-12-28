@@ -47,8 +47,15 @@ export const DE_RULES = {
     id: 'DE.23.FIFO_PER_WALLET',
     title: 'First in, first out — per wallet',
     summary:
-      'When units cannot be identified individually, the units bought first count as sold first for the holding period (FIFO). For the cost the BMF names the average cost of the coins held and allows FIFO as a simplification; this calculation uses FIFO for both. It is applied separately for every wallet / exchange account and asset, and a method chosen for a coin in a wallet is kept until all coins of that name there are sold.',
-    refs: [{ label: '§ 23 Abs. 1 Satz 1 Nr. 2 Satz 3 EStG', url: ESTG_23.url }, bmf('61–62')],
+      'When units cannot be identified individually, the units bought first count as sold first for the holding period (FIFO). For the cost the BMF names the average cost of the coins held and allows FIFO as a simplification; this calculation uses FIFO for both. It is applied separately for every wallet / exchange account and asset, and a method chosen for a coin in a wallet is kept until all coins of that name there are sold. Counting per wallet is the BMF’s view. The Finanzgericht of Lower Saxony agreed for bitcoin sold on a trading platform (25.09.2026): older bitcoin on the owner’s hardware wallet did not make the sale tax-free. The plaintiff appealed; the Bundesfinanzhof decides under IX R 17/26 whether all wallets count together. Until then, whoever would pay less with one queue for all wallets can keep a tax notice open with an objection that names the case — the procedure then rests by law until the decision.',
+    refs: [
+      { label: '§ 23 Abs. 1 Satz 1 Nr. 2 Satz 3 EStG', url: ESTG_23.url },
+      bmf('61–62'),
+      { label: 'FG Niedersachsen 25.09.2026, 10 K 165/23' },
+      { label: 'BFH IX R 17/26 (anhängig)' },
+      { label: '§ 363 Abs. 2 Satz 2 AO', url: 'https://www.gesetze-im-internet.de/ao_1977/__363.html' },
+    ],
+    disputed: true,
   },
   'DE.23.HOLDING_PERIOD': {
     id: 'DE.23.HOLDING_PERIOD',

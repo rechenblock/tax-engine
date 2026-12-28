@@ -8,6 +8,12 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 No figure changes.
 
+### Changed
+
+- `DE.23.FIFO_PER_WALLET` is marked as disputed and names the case that will decide it: **BFH IX R 17/26**, whether the one-year period is
+  counted per wallet or over all wallets. The court below, FG Niedersachsen 25.09.2026, 10 K 165/23, confirmed the view of the BMF, per wallet.
+  The default stays `per-wallet`; the other view is the setting `costBasisScope: 'universal'`, as before.
+
 ### Fixed
 
 - `DE.22.3.LENDING` names the right case: the appeal against FG Köln 3 K 194/23 (interest for lent bitcoin) is **BFH VIII R 22/25**. The number

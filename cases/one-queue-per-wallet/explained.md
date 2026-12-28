@@ -8,7 +8,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 
 Rules shown:
 
-- `DE.23.FIFO_PER_WALLET` First in, first out — per wallet: [§ 23 Abs. 1 Satz 1 Nr. 2 Satz 3 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 61–62](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
+- `DE.23.FIFO_PER_WALLET` First in, first out — per wallet: [§ 23 Abs. 1 Satz 1 Nr. 2 Satz 3 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 61–62](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf), FG Niedersachsen 25.09.2026, 10 K 165/23, BFH IX R 17/26 (anhängig), [§ 363 Abs. 2 Satz 2 AO](https://www.gesetze-im-internet.de/ao_1977/__363.html)
 
 ## Tax year 2024
 

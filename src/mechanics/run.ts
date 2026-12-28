@@ -6,45 +6,61 @@ import type { InternalLot, LotBook, LotSelection, LotSlice } from '../lots/lot-b
 import type { ConfirmedAssumption, Disposal, DisposalKind, EngineSettings, IncomeCategory, Issue, IssueCode, IssueSeverity, LotOrigin, NeutralEvent, PayKind, PriceUse } from '../types.js';
 import type { Valuation } from '../valuation/valuate.js';
 
-/**
- * What the calculation offers the mechanics next to it (loans, margin costs, receipt tokens,
- * protocols) and the checks of the data (checks/): valuing amounts, taking and adding lots, and recording results with their
- * explanation. Implemented by the calculation run in engine.ts.
+/*
+ * What a part of the calculation may use of the running one. Each part names the roles it needs, so its first lines say what
+ * it can do: a check of the data (checks/) asks, but records no result. Implemented by the run in engine.ts.
  */
-export interface EngineRun {
+
+/** The law, and the settings it is asked with. */
+export interface Law {
   readonly jurisdiction: Jurisdiction;
   readonly m: MechanicsRules;
   readonly settings: EngineSettings;
-  readonly lots: LotBook;
+}
 
-  /** Is this asset tracked with lots (crypto always, foreign fiat if enabled, EUR never)? */
-  tracked(asset: AssetSymbol): boolean;
-  /** Market value; may be missing. */
+/** What is asked of the user, and what they answered. */
+export interface Questions {
+  issue(code: IssueCode, severity: IssueSeverity, txIds: string[], timestamp: number, explanation: Explanation, extra?: IssueDetails): PendingIssue;
+  /** The user looked at this assumption and says it is right (`UserOverrides.confirmed`). */
+  confirmed(txId: string, what: ConfirmedAssumption): boolean;
+}
+
+/** What amounts are worth in euros. */
+export interface Values {
+  /** Market value, with the price the user chose where two exchanges disagree; may be missing. */
   market(amount: AssetAmount, timestamp: number, txId: string): Valuation;
-  /** Market value that must exist: a missing or doubtful price is an issue. */
+  /** Market value that must exist: a missing or doubtful price is an issue. `uses`: what the value counts for. */
   value(amount: AssetAmount, timestamp: number, txId: string, uses?: PriceUse[]): Valuation;
   /** The value the user entered for a transaction. */
   manual(txId: string, amount: AssetAmount): Valuation | undefined;
-  /** The user looked at this assumption and says it is right (`UserOverrides.confirmed`). */
-  confirmed(txId: string, what: ConfirmedAssumption): boolean;
+}
 
-  dispose(p: DisposalInput): Disposal;
+/** The coins, lot by lot. */
+export interface Coins {
+  readonly lots: LotBook;
+  /** Is this asset tracked with lots (crypto always, foreign fiat if enabled, EUR never)? */
+  tracked(asset: AssetSymbol): boolean;
   acquire(p: AcquisitionInput): InternalLot;
-  /** Coins leave without a sale; what the wallet does not have is an issue. */
+  /** Coins leave without a sale (gift, loss, neutral fee, conversion); what the wallet does not have is an issue. */
   removeNeutral(wallet: WalletId, amount: AssetAmount, txId: string, timestamp: number): TakenNeutrally;
-  /** The step for coins a wallet lacks only by a difference of rounding. */
-  heldLess(wallet: WalletId, missing: AssetAmount): ExplanationStep;
+}
+
+/** What goes into the result, with its explanation. */
+export interface Results {
+  dispose(p: DisposalInput): Disposal;
   /** Records income at market value and the purchase that goes with it. */
   earn(p: IncomeInput): void;
-  /** Pays a fee: coins are disposed of or leave neutrally (setting); `margin`: see {@link DisposalInput.margin}, `more`: what else is to say about it. Returns its euro value. */
-  feePaid(fee: AssetAmount, wallet: WalletId, timestamp: number, txId: string, context?: 'trade' | 'network' | 'receipt', margin?: boolean, more?: ExplanationStep[]): Decimal;
+  /** Pays a fee: its coins are sold or leave neutrally. Returns its euro value. */
+  feePaid(p: FeeInput): Decimal;
   /** Records a tax-neutral event. */
   neutralEvent(p: NeutralInput): NeutralEvent;
-  issue(code: IssueCode, severity: IssueSeverity, txIds: string[], timestamp: number, explanation: Explanation, extra?: IssueDetails): PendingIssue;
   nextId(prefix: string): string;
-  /** Coins were given for a token, or it gave them back: from now on the token is worth as many. */
-  tokenRate(token: AssetAmount, coins: AssetAmount, timestamp: number): void;
 }
+
+export interface EngineRun extends Law, Questions, Values, Coins, Results {}
+
+/** What the checks of the data use. */
+export type Checking = Law & Questions & Pick<Values, 'market'>;
 
 /** What an issue is about besides its transactions. */
 export type IssueDetails = Pick<Issue, 'wallet' | 'asset' | 'amount' | 'since' | 'price' | 'sides' | 'laterArrival' | 'deposits'>;
@@ -79,10 +95,25 @@ export interface AcquisitionInput {
   acquiredAt?: number;
 }
 
+/** What a fee was paid for: a trade, moving coins, receiving them. */
+export type FeePurpose = 'trade' | 'network' | 'receipt';
+
+export interface FeeInput {
+  txId: string;
+  timestamp: number;
+  wallet: WalletId;
+  fee: AssetAmount;
+  paidFor: FeePurpose;
+  /** Paid for a margin position: see {@link DisposalInput.margin}. */
+  margin?: boolean;
+  /** What else is to say about it. */
+  more?: ExplanationStep[];
+}
+
 export interface TakenNeutrally {
   slices: LotSlice[];
   shortfall: Decimal;
-  /** Where the coins came from, if not simply from the wallet (see protocol.ts). */
+  /** Where the coins came from, if not simply from the wallet (see protocols.ts). */
   steps: ExplanationStep[];
 }
 
@@ -120,6 +151,9 @@ export const amt = (asset: AssetSymbol, amount: Decimal): AssetAmount => ({ asse
 
 /** What an event of its own takes from its transaction. */
 export const eventOf = (tx: Transaction): Pick<NeutralInput, 'txIds' | 'timestamp' | 'wallet'> => ({ txIds: [tx.id], timestamp: tx.timestamp, wallet: tx.wallet });
+
+/** What a lot, a sale or a fee takes from its transaction. */
+export const rowOf = (tx: Transaction): { txId: string; timestamp: number; wallet: WalletId } => ({ txId: tx.id, timestamp: tx.timestamp, wallet: tx.wallet });
 
 /** A fee in the coin that arrives: what it takes from the arrival, what is left of that, and what coins held before pay. */
 export function feeOnArrival(arriving: Decimal, fee: Decimal): { taken: Decimal; left: Decimal; rest: Decimal } {

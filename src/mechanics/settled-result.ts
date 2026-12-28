@@ -3,7 +3,7 @@ import { step, type Explanation, type ExplanationStep } from '../explain/explana
 import type { Treatment } from '../jurisdictions/types.js';
 import type { CapitalIncomeRecord, PriceUse } from '../types.js';
 import { valuationStep, type Valuation } from '../valuation/valuate.js';
-import { amt, eventOf, feeOnArrival, type EngineRun } from './run.js';
+import { amt, eventOf, feeOnArrival, rowOf, type EngineRun } from './run.js';
 
 type Derivative = Extract<Treatment, { kind: 'derivative' }>;
 type Prediction = Extract<Treatment, { kind: 'prediction' }>;
@@ -111,7 +111,7 @@ export class SettledResults {
     // A fee in the coin of the result is taken from it; one in another coin is paid like any trade's fee.
     const fee = tx.fee;
     const sameAsset = fee !== undefined && fee.asset === main.asset;
-    const feeEur = !fee ? ZERO : sameAsset ? v.eur.times(fee.amount).dividedBy(main.amount) : this.run.feePaid(fee, tx.wallet, tx.timestamp, tx.id, 'trade');
+    const feeEur = !fee ? ZERO : sameAsset ? v.eur.times(fee.amount).dividedBy(main.amount) : this.run.feePaid({ ...rowOf(tx), fee, paidFor: 'trade' });
     const steps: Explanation = [
       step('fact', profit ? 'prediction.profit' : 'prediction.loss', { amount: main, wallet: tx.wallet, date, rawLabel: tx.source.rawLabel }),
       valuationStep(v, m.valuation),
@@ -125,15 +125,13 @@ export class SettledResults {
         const beyond = amt(main.asset, rest);
         const note = step('fact', 'fee.beyondArrival', { fee: fee!, arrived: main, rest: beyond }, m.fees);
         steps.push(note);
-        this.run.feePaid(beyond, tx.wallet, tx.timestamp, tx.id, 'trade', false, [note]);
+        this.run.feePaid({ ...rowOf(tx), fee: beyond, paidFor: 'trade', more: [note] });
       }
     } else if (this.run.tracked(main.asset)) {
       // the stake lost paid for the position: its coins are given for it at market value
       const out = sameAsset ? amt(main.asset, new Decimal(main.amount).plus(fee.amount)) : main;
       this.run.dispose({
-        txId: tx.id,
-        timestamp: tx.timestamp,
-        wallet: tx.wallet,
+        ...rowOf(tx),
         amount: out,
         kind: 'swap',
         proceeds: sameAsset ? v.eur.plus(feeEur) : v.eur,
@@ -150,9 +148,7 @@ export class SettledResults {
     }
     // closing the position: profit = what was paid out, loss = the stake (its cost); the fee a cost of the sale
     this.run.dispose({
-      txId: tx.id,
-      timestamp: tx.timestamp,
-      wallet: tx.wallet,
+      ...rowOf(tx),
       amount: position,
       kind: 'position',
       proceeds: profit ? v.eur : ZERO,
@@ -178,7 +174,7 @@ export class SettledResults {
   private paidOut(tx: Transaction, amount: AssetAmount, cost: Decimal, origin: 'derivative' | 'prediction'): ExplanationStep[] {
     const { m, jurisdiction, settings } = this.run;
     if (!this.run.tracked(amount.asset) || !new Decimal(amount.amount).greaterThan(0)) return [];
-    const lot = this.run.acquire({ txId: tx.id, timestamp: tx.timestamp, wallet: tx.wallet, amount, cost, origin });
+    const lot = this.run.acquire({ ...rowOf(tx), amount, cost, origin });
     const arrived = { amount, value: cost.toString(), taxFreeFrom: jurisdiction.taxFreeFrom(lot, settings) };
     return [origin === 'prediction' ? step('rule', 'prediction.paidOut', arrived, m.prediction) : step('rule', 'derivative.newLot', arrived, m.derivativeSettlement)];
   }
@@ -192,9 +188,7 @@ export class SettledResults {
     if (!this.run.tracked(amount.asset)) return [];
     if (how === 'disposal') {
       this.run.dispose({
-        txId: tx.id,
-        timestamp: tx.timestamp,
-        wallet: tx.wallet,
+        ...rowOf(tx),
         amount,
         kind: 'settlement',
         proceeds: valueEur,

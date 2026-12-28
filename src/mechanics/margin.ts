@@ -4,7 +4,7 @@ import type { InternalLot } from '../lots/lot-book.js';
 import type { Disposal, NeutralEvent } from '../types.js';
 import { addSellingCost, refreshResult } from './disposal-result.js';
 import type { Loans } from './loans.js';
-import type { EngineRun } from './run.js';
+import { rowOf, type Law, type Results } from './run.js';
 
 /**
  * Interest and fees of margin positions traded with real coins: costs of the sale that closes
@@ -34,9 +34,16 @@ export class MarginCosts {
   private readonly perSale = new Map<Disposal, { count: number; total: Decimal }>();
 
   constructor(
-    private readonly run: EngineRun,
+    private readonly run: Law & Results,
     private readonly loans: Loans,
+    /** Wallets with margin trades in real coins: their margin fees are costs of those trades. */
+    readonly wallets: ReadonlySet<WalletId>,
   ) {}
+
+  /** Are coins bought and sold on margin in this wallet? */
+  trades(wallet: WalletId): boolean {
+    return this.wallets.has(wallet);
+  }
 
   /** A margin trade disposed of coins: a position was sold, unless they only paid for one. */
   sold(disposal: Disposal): void {
@@ -67,7 +74,7 @@ export class MarginCosts {
   charged(tx: Transaction, fee: AssetAmount): void {
     const { run } = this;
     const { wallet, timestamp } = tx;
-    const eur = run.feePaid(fee, wallet, timestamp, tx.id, 'network', true);
+    const eur = run.feePaid({ ...rowOf(tx), fee, paidFor: 'network', margin: true });
     const event = run.neutralEvent({
       kind: 'margin-fee',
       txIds: [tx.id],

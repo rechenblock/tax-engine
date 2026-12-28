@@ -2,7 +2,7 @@ import { berlinDateOf, Decimal, isFiat, ZERO, type AssetSymbol, type Transaction
 import { step, type Explanation, type ExplanationStep } from '../explain/explanation.js';
 import type { PriceUse, TokenSale } from '../types.js';
 import { valuationStep, type Valuation } from '../valuation/valuate.js';
-import { amt, type EngineRun } from './run.js';
+import { amt, rowOf, type Coins, type Law, type Results, type Values } from './run.js';
 
 /** A sale as it can be calculated: its transactions found and checked. */
 interface Sale {
@@ -32,7 +32,7 @@ export class TokenSales {
   private readonly byTx = new Map<string, Sale>();
 
   constructor(
-    private readonly run: EngineRun,
+    private readonly run: Law & Values & Coins & Results,
     sales: readonly TokenSale[],
     transactions: readonly Transaction[],
   ) {
@@ -106,11 +106,11 @@ export class TokenSales {
       valuationStep(v, run.m.valuation),
     ];
     if (run.tracked(out.asset)) {
-      run.dispose({ txId: tx.id, timestamp: tx.timestamp, wallet: tx.wallet, amount: out, kind: 'swap', proceeds: v.eur, fees: ZERO, counter: amt(sale.token, sale.bought), steps });
+      run.dispose({ ...rowOf(tx), amount: out, kind: 'swap', proceeds: v.eur, fees: ZERO, counter: amt(sale.token, sale.bought), steps });
     } else {
       run.neutralEvent({ kind: 'token-sale-paid', txIds: [tx.id], timestamp: tx.timestamp, wallet: tx.wallet, amount: out, explanation: steps, valueEur: v.eur });
     }
-    if (tx.fee) sale.feeEur = run.feePaid(tx.fee, tx.wallet, tx.timestamp, tx.id, 'trade');
+    if (tx.fee) sale.feeEur = run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'trade' });
   }
 
   private delivered(sale: Sale, tx: Transaction): void {
@@ -122,9 +122,7 @@ export class TokenSales {
     const cost = price.times(inn.amount).dividedBy(sale.bought);
     const acquiredAt = sale.contractDate ? sale.payment.timestamp : tx.timestamp;
     const lot = run.acquire({
-      txId: tx.id,
-      timestamp: tx.timestamp,
-      wallet: tx.wallet,
+      ...rowOf(tx),
       amount: inn,
       cost,
       fees: fee.times(inn.amount).dividedBy(sale.bought),
@@ -149,7 +147,7 @@ export class TokenSales {
     ];
     // what claiming the coins cost (the network fee) is part of their price
     if (tx.fee) {
-      const feeEur = run.feePaid(tx.fee, tx.wallet, tx.timestamp, tx.id, 'receipt');
+      const feeEur = run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'receipt' });
       run.lots.addCost([lot], feeEur);
       explanation.push(step('rule', 'receipt.feeInCost', { fee: tx.fee, feeEur: feeEur.toString() }, run.m.fees));
     }

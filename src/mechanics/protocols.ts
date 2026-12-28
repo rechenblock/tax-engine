@@ -6,7 +6,8 @@ import { onlyRounding } from '../prepare/transfers.js';
 import type { NeutralEvent, ProtocolDeposit } from '../types.js';
 import { isPriced, type Valuation } from '../valuation/valuate.js';
 import { exchangeInPool, isDust, sumOf } from './pool-exchange.js';
-import { amt, type EngineRun } from './run.js';
+import { amt, rowOf, type EngineRun } from './run.js';
+import { askAboutShortfall, heldLess } from './shortfall.js';
 
 /** What is worth less (euros) raises no question: a surplus, the yield of another deposit, coins that stayed behind. */
 const ASKED_FROM_EUR = 10;
@@ -162,7 +163,7 @@ export class Protocols {
       ],
       slices: moved.slices,
     });
-    if (tx.fee) run.feePaid(tx.fee, tx.wallet, tx.timestamp, tx.id, 'network');
+    if (tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'network' });
   }
 
   private namedByHand(tx: Transaction): ExplanationStep[] {
@@ -174,10 +175,8 @@ export class Protocols {
     if (!missing.greaterThan(0)) return [];
     const { run } = this;
     const amount = amt(asset, missing);
-    if (onlyRounding(missing)) return [run.heldLess(wallet, amount)];
-    run.issue('missing-history', 'warning', [tx.id], tx.timestamp, [
-      step('warning', 'issue.outflowShortfall', { amount, wallet, date: berlinDateOf(tx.timestamp) }, run.m.missingHistory),
-    ], { wallet, asset, amount: amount.amount });
+    if (onlyRounding(missing)) return [heldLess(run, wallet, amount)];
+    askAboutShortfall(run, [tx.id], wallet, amount, tx.timestamp);
     return [step('warning', 'transfer.shortfall', { amount, wallet }, run.m.missingHistory)];
   }
 
@@ -204,7 +203,7 @@ export class Protocols {
       }
       const more = this.bringBack(row, place).toDecimalPlaces(18);
       if (!isDust(more, new Decimal(row.incoming!.amount))) surplus.push({ tx: row, place, amount: amt(row.incoming!.asset, more) });
-      if (row.fee) run.feePaid(row.fee, row.wallet, row.timestamp, row.id, 'network');
+      if (row.fee) run.feePaid({ ...rowOf(row), fee: row.fee, paidFor: 'network' });
     }
     for (const place of new Set(known.map((r) => r.place))) {
       const rows = known.filter((r) => r.place === place);

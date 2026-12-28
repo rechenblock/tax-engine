@@ -6,7 +6,7 @@ import type { LotSlice } from '../lots/lot-book.js';
 import type { Disposal, LoanRecord, LotMatch } from '../types.js';
 import { isPriced, valuationStep } from '../valuation/valuate.js';
 import { openShortCost, refreshResult } from './disposal-result.js';
-import { amt, type EngineRun } from './run.js';
+import { amt, rowOf, type EngineRun } from './run.js';
 
 /**
  * Borrowed assets. Receiving them is no purchase: they enter the wallet as lots of origin "loan".
@@ -51,7 +51,7 @@ export class Loans {
       ],
       valueEur: isPriced(v) ? v.eur : undefined,
     });
-    if (tx.fee) run.feePaid(tx.fee, tx.wallet, tx.timestamp, tx.id, 'network');
+    if (tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'network' });
   }
 
   repaid(tx: Transaction): void {
@@ -62,7 +62,7 @@ export class Loans {
     if (debt.greaterThan(0)) this.payBack(tx, amt(out.asset, debt));
     const extra = paid.minus(debt);
     if (extra.greaterThan(0) && run.tracked(out.asset)) this.payExtra(tx, amt(out.asset, extra), debt.isZero());
-    if (tx.fee) run.feePaid(tx.fee, tx.wallet, tx.timestamp, tx.id, 'network');
+    if (tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'network' });
   }
 
   private payBack(tx: Transaction, debt: AssetAmount): void {
@@ -134,9 +134,7 @@ export class Loans {
     const part = new Decimal(extra.amount).dividedBy(out.amount);
     const v = total ? { ...total, amount: extra, eur: total.eur.times(part) } : run.value(extra, tx.timestamp, tx.id, [{ kind: 'proceeds', asset: extra.asset }]);
     run.dispose({
-      txId: tx.id,
-      timestamp: tx.timestamp,
-      wallet: tx.wallet,
+      ...rowOf(tx),
       amount: extra,
       kind: 'payment',
       proceeds: v.eur,

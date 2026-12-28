@@ -1,6 +1,6 @@
 import { type Decimal, ZERO, berlinDateOf, isFiat, pushTo, type AssetSymbol, type Transaction } from '../model/index.js';
 import { step, type Explanation } from '../explain/explanation.js';
-import { amt, type EngineRun } from '../mechanics/run.js';
+import { amt, type Checking } from '../mechanics/run.js';
 import type { PredictionResult } from '../mechanics/settled-result.js';
 import { unansweredSecurity } from '../securities.js';
 import type { Disposal, IncomeRecord, NeutralEvent, PriceBook } from '../types.js';
@@ -15,7 +15,7 @@ import { valueAmount } from '../valuation/valuate.js';
  * Coins known as securities in token form that the user has not answered for: counted as securities (the jurisdiction
  * says what that means), asked once per coin.
  */
-export function flagSecurityTokens(run: EngineRun, transactions: readonly Transaction[]): void {
+export function flagSecurityTokens(run: Checking, transactions: readonly Transaction[]): void {
   const byAsset = new Map<AssetSymbol, Transaction[]>();
   for (const tx of transactions) {
     const assets = new Set([tx.incoming?.asset, tx.outgoing?.asset, tx.fee?.asset]);
@@ -46,7 +46,7 @@ export function flagSecurityTokens(run: EngineRun, transactions: readonly Transa
  * Coins lost or stolen (neutral, the default) while some of them were in their holding period: a loss the other view
  * would deduct. A loss after the holding period would count under neither view and needs no question.
  */
-export function flagLostCoins(run: EngineRun, events: readonly NeutralEvent[]): void {
+export function flagLostCoins(run: Checking, events: readonly NeutralEvent[]): void {
   for (const event of events) {
     if (event.kind !== 'lost' || !event.lots) continue;
     let amount = ZERO;
@@ -75,7 +75,7 @@ export function flagLostCoins(run: EngineRun, events: readonly NeutralEvent[]): 
  * A liquidation counted as a sale raises a question when the data do not say what the coins brought, or when its
  * result is taxable: the other view (`forcedLiquidation: 'neutral'`) would count nothing.
  */
-export function flagLiquidations(run: EngineRun, disposals: readonly Disposal[], atMarketValue: ReadonlySet<string>): void {
+export function flagLiquidations(run: Checking, disposals: readonly Disposal[], atMarketValue: ReadonlySet<string>): void {
   for (const sale of disposals) {
     if (sale.kind !== 'liquidation') continue;
     const taxed = sale.matches.filter((m) => m.taxable || m.regime === 'capital');
@@ -103,7 +103,7 @@ export function flagLiquidations(run: EngineRun, disposals: readonly Disposal[],
  * settings chose; the other views are a click away. Positions for which the user keeps that view (`records`: where they count)
  * are asked about no more.
  */
-export function flagPredictions(run: EngineRun, results: readonly PredictionResult[], records: readonly { txId: string; explanation: Explanation }[]): void {
+export function flagPredictions(run: Checking, results: readonly PredictionResult[], records: readonly { txId: string; explanation: Explanation }[]): void {
   const years = new Map<number, { txIds: string[]; timestamp: number; result: Decimal }>();
   for (const p of results) {
     if (run.confirmed(p.txId, 'prediction-market')) {
@@ -129,7 +129,7 @@ export function flagPredictions(run: EngineRun, results: readonly PredictionResu
  * Income that may be a business's (in Germany mining, a node of one's own): said on every reward and on every sale of
  * its coins, and asked once per year; what the user says is none stays a fact on the rewards.
  */
-export function flagBusiness(run: EngineRun, incomes: readonly IncomeRecord[], disposals: readonly Disposal[]): void {
+export function flagBusiness(run: Checking, incomes: readonly IncomeRecord[], disposals: readonly Disposal[]): void {
   const ruleOf = run.m.businessOf ?? {};
   const years = new Map<number, { records: IncomeRecord[]; rule: string }>();
   const open = new Map<string, string>();
@@ -166,7 +166,7 @@ export function flagBusiness(run: EngineRun, incomes: readonly IncomeRecord[], d
 }
 
 /** Trades that may have to be reported beside the tax (in Germany to the Bundesbank): a hint, never part of the tax. */
-export function flagReportableTrades(run: EngineRun, transactions: readonly Transaction[], prices: PriceBook): void {
+export function flagReportableTrades(run: Checking, transactions: readonly Transaction[], prices: PriceBook): void {
   if (!run.jurisdiction.reportableTrade) return;
   for (const tx of transactions) {
     if (!tx.outgoing || !tx.incoming || run.jurisdiction.treatment(tx, run.settings).kind !== 'trade') continue;

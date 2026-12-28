@@ -1,7 +1,7 @@
 import { Decimal, ZERO, berlinDateOf, yearOf, type Transaction } from '../model/index.js';
 import { step } from '../explain/explanation.js';
 import type { PotMove } from '../impact/result-range.js';
-import type { EngineRun } from '../mechanics/run.js';
+import type { Checking } from '../mechanics/run.js';
 import type { EngineResult, EngineSettings, Issue, IssueCode, NeutralEvent, TaxPot, TaxYearReport } from '../types.js';
 
 /*
@@ -31,7 +31,7 @@ const RESULT: Record<TaxPot, (y: TaxYearReport | undefined) => string | undefine
  * has is not compared: its figures would be wrong. Nor is one the user has decided on for every transaction it concerns: the
  * view that counts stays, and what they said stands with it (`neutral`).
  */
-export function flagOtherViews(run: EngineRun, transactions: readonly Transaction[], own: { years: readonly TaxYearReport[]; issues: readonly Asked[]; neutral: readonly NeutralEvent[] }, recalculate: Recalculate): ViewMoves {
+export function flagOtherViews(run: Checking, transactions: readonly Transaction[], own: { years: readonly TaxYearReport[]; issues: readonly Asked[]; neutral: readonly NeutralEvent[] }, recalculate: Recalculate): ViewMoves {
   const moves = new Map<IssueCode, readonly PotMove[]>();
   const unpriced = new Set(own.issues.flatMap(missingPrice));
   for (const { code, view, change, rule, concerns } of run.jurisdiction.otherViews?.(run.settings) ?? []) {
@@ -72,7 +72,7 @@ function difference(own: readonly TaxYearReport[], other: readonly TaxYearReport
 }
 
 /** The year in which the most becomes taxable, or stops being it. */
-function mostTaxed(run: EngineRun, own: readonly TaxYearReport[], moves: readonly PotMove[]): { year: number; by: Decimal } | undefined {
+function mostTaxed(run: Checking, own: readonly TaxYearReport[], moves: readonly PotMove[]): { year: number; by: Decimal } | undefined {
   const byYear = new Map<number, Decimal>();
   for (const m of moves) {
     const effect = run.jurisdiction.taxEffect(m.year, own.find((y) => y.year === m.year), m.pot, m.delta);

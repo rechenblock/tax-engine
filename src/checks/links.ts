@@ -1,7 +1,9 @@
 import { berlinDateOf, type Transaction } from '../model/index.js';
 import { step } from '../explain/explanation.js';
-import type { EngineRun } from '../mechanics/run.js';
+import type { PendingIssue } from '../impact/issue-impact.js';
+import type { Checking } from '../mechanics/run.js';
 import { suggestDelistingLinks, suggestTradeLinks } from '../prepare/events.js';
+import { suggestTransferLinks } from '../prepare/transfer-candidates.js';
 import { findAmbiguousTransfers } from '../prepare/transfers.js';
 import type { TransferMatch, UserOverrides } from '../types.js';
 
@@ -10,7 +12,7 @@ import type { TransferMatch, UserOverrides } from '../types.js';
 const linkedByHand = (overrides: UserOverrides): Set<string> => new Set((overrides.manualTradeLinks ?? []).flatMap((l) => [l.outgoingId, l.incomingId]));
 
 /** Money that left one wallet and coins that arrived in another at the same moment: perhaps one trade. */
-export function flagCrossWalletTrades(run: EngineRun, transactions: Transaction[], transfers: TransferMatch[], overrides: UserOverrides): void {
+export function flagCrossWalletTrades(run: Checking, transactions: Transaction[], transfers: TransferMatch[], overrides: UserOverrides): void {
   const linked = linkedByHand(overrides);
   const byId = new Map(transactions.map((t) => [t.id, t]));
   for (const s of suggestTradeLinks(transactions, transfers)) {
@@ -30,7 +32,7 @@ export function flagCrossWalletTrades(run: EngineRun, transactions: Transaction[
 }
 
 /** A coin the platform took on delisting and, later, what it paid for it: offered as one trade. */
-export function flagDelistingTrades(run: EngineRun, transactions: Transaction[], overrides: UserOverrides): void {
+export function flagDelistingTrades(run: Checking, transactions: Transaction[], overrides: UserOverrides): void {
   const linked = linkedByHand(overrides);
   const byId = new Map(transactions.map((t) => [t.id, t]));
   for (const s of suggestDelistingLinks(transactions.filter((t) => !linked.has(t.id)))) {
@@ -44,7 +46,7 @@ export function flagDelistingTrades(run: EngineRun, transactions: Transaction[],
 }
 
 /** An automatic transfer link where another unmatched deposit fits as well (possible "mirror" entry). */
-export function flagAmbiguousTransfers(run: EngineRun, transactions: Transaction[], transfers: TransferMatch[], overrides: UserOverrides): void {
+export function flagAmbiguousTransfers(run: Checking, transactions: Transaction[], transfers: TransferMatch[], overrides: UserOverrides): void {
   const byId = new Map(transactions.map((t) => [t.id, t]));
   for (const { match, otherDepositId } of findAmbiguousTransfers(transactions, transfers, run.settings, overrides.rejectedTransferLinks)) {
     const w = byId.get(match.withdrawalId)!;
@@ -62,5 +64,25 @@ export function flagAmbiguousTransfers(run: EngineRun, transactions: Transaction
       }, run.m.transfer),
       step('advice', 'advice.ambiguousTransfer', {}),
     ], { wallet: w.wallet, asset: match.asset });
+  }
+}
+
+/** Movements without a counterpart that fit together: named with the questions about them, linked only by the user. */
+export function proposeLinks(run: Checking, transactions: readonly Transaction[], issues: readonly PendingIssue[], overrides: UserOverrides): void {
+  const byId = new Map(transactions.map((t) => [t.id, t]));
+  // an amount: only a part of the movement is without a counterpart, the rest of it is linked
+  const open = issues.filter((i) => (i.code === 'unmatched-withdrawal' || i.code === 'unmatched-deposit') && i.amount === undefined);
+  const sets = suggestTransferLinks(open.flatMap((i) => byId.get(i.txIds[0]!) ?? []), run.settings, overrides.rejectedTransferLinks);
+  const setOf = new Map(sets.flatMap((links) => links.flatMap((l) => [l.withdrawalId, l.depositId].map((id) => [id, links] as const))));
+  const rowsOf = (ids: string[]) => [...new Set(ids)].map((id) => {
+    const t = byId.get(id)!;
+    return { amount: (t.outgoing ?? t.incoming)!, wallet: t.wallet, date: berlinDateOf(t.timestamp) };
+  });
+  for (const issue of open) {
+    const links = setOf.get(issue.txIds[0]!);
+    if (!links) continue;
+    issue.links = links;
+    const advice = issue.explanation.findIndex((s) => s.kind === 'advice');
+    issue.explanation.splice(advice, 0, step('fact', 'issue.fittingLinks', { left: rowsOf(links.map((l) => l.withdrawalId)), arrived: rowsOf(links.map((l) => l.depositId)) }), step('advice', 'advice.fittingLinks', {}));
   }
 }

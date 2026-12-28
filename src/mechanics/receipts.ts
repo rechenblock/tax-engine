@@ -1,9 +1,10 @@
 import { Decimal, ZERO, type AssetAmount, type AssetSymbol, type Transaction, pushTo } from '../model/index.js';
 import { step, type ExplanationStep } from '../explain/explanation.js';
 import type { InternalLot, LotSlice, Wrapped } from '../lots/lot-book.js';
+import type { TokenRate } from '../types.js';
 import { isPriced } from '../valuation/valuate.js';
 import { exchangeInPool, isDust, sumOf } from './pool-exchange.js';
-import { amt, type EngineRun } from './run.js';
+import { amt, rowOf, type Coins, type Law, type Results, type Values } from './run.js';
 
 /**
  * Tokens that stand for coins given away for a while: receipts of lending protocols (aETH,
@@ -30,6 +31,8 @@ interface Part {
 }
 
 export class Receipts {
+  /** What the tokens were worth in coins, each time some were given for the other; may still grow. */
+  readonly rates: TokenRate[] = [];
   private readonly done = new Set<string>();
   /** The rows of a pool that leave it together, by {@link exitKey}. */
   private readonly exits: ReadonlyMap<string, Transaction[]>;
@@ -37,7 +40,7 @@ export class Receipts {
   private readonly pools: ReadonlyMap<AssetSymbol, ReadonlySet<AssetSymbol>>;
 
   constructor(
-    private readonly run: EngineRun,
+    private readonly run: Law & Values & Coins & Results,
     transactions: readonly Transaction[],
   ) {
     const rows = transactions.filter((t) => t.label === 'liquidity-pool' && t.outgoing && t.incoming);
@@ -105,11 +108,20 @@ export class Receipts {
         wraps: unknownDeposit ? undefined : { asset: out.asset, coins, tokens, pool, at: tx.timestamp, ...(s.lot.wraps ? { inner: s.lot.wraps } : {}) },
       });
     });
-    if (!pool) run.tokenRate(...(unknownDeposit ? ([out, inn] as const) : ([inn, out] as const)), tx.timestamp);
+    if (!pool) this.rated(...(unknownDeposit ? ([out, inn] as const) : ([inn, out] as const)), tx.timestamp);
     this.record([tx], pool, out, slices, [
       step('fact', unknownDeposit ? 'receipt.returnedUnknown' : 'receipt.entered', { given: out, received: inn, wallet: tx.wallet, lots: slices.length }),
       ...steps,
     ]);
+  }
+
+  /** Coins were given for a token, or it gave them back: from now on the token is worth as many. */
+  private rated(token: AssetAmount, coins: AssetAmount, timestamp: number): void {
+    if (new Decimal(token.amount).isZero()) return;
+    const perToken = new Decimal(coins.amount).dividedBy(token.amount).toSignificantDigits(18).toString();
+    const last = this.rates.filter((r) => r.token === token.asset).at(-1);
+    if (last?.asset === coins.asset && last.perToken === perToken) return;
+    this.rates.push({ token: token.asset, asset: coins.asset, perToken, since: timestamp });
   }
 
   /** Token → coins. */
@@ -166,7 +178,7 @@ export class Receipts {
       if (gone) steps.push(step('rule', 'receipt.lost', { amount: amt(c.asset, c.difference.abs()) }, pool ? run.m.liquidityPool : run.m.receiptToken));
     }
     this.record(rows, pool, given, taken, steps);
-    if (!pool) run.tokenRate(given, first.incoming!, timestamp);
+    if (!pool) this.rated(given, first.incoming!, timestamp);
 
     if (exchanged) {
       exchangeInPool(run, {
@@ -256,7 +268,7 @@ export class Receipts {
     for (const row of rows) {
       if (!row.fee) continue;
       run.lots.setContext({ txId: row.id, timestamp: row.timestamp });
-      run.feePaid(row.fee, row.wallet, row.timestamp, row.id, 'network');
+      run.feePaid({ ...rowOf(row), fee: row.fee, paidFor: 'network' });
     }
     run.lots.setContext({ txId: tx.id, timestamp: tx.timestamp });
   }

@@ -2,7 +2,7 @@ import { Decimal, ZERO, berlinDateOf, chainSplitOf, type AssetAmount, type Asset
 import { step, type ExplanationStep } from '../explain/explanation.js';
 import type { InternalLot } from '../lots/lot-book.js';
 import { isPriced, valuationStep } from '../valuation/valuate.js';
-import { amt, type EngineRun } from './run.js';
+import { amt, type Coins, type Law, type Values } from './run.js';
 
 /**
  * Hard forks. Whoever held the original coins at the last block both chains share has the same coins on the new chain,
@@ -47,7 +47,7 @@ export class Forks {
   private next = 0;
 
   /** `rows`: the transactions that credit coins of a hard fork. */
-  constructor(private readonly run: EngineRun, rows: Transaction[]) {
+  constructor(private readonly run: Law & Values & Pick<Coins, 'lots' | 'acquire'>, rows: Transaction[]) {
     const splits = new Map<string, Split>();
     for (const tx of rows) {
       const coin = tx.incoming!.asset;

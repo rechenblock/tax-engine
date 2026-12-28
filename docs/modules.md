@@ -60,18 +60,32 @@ with the lot book's own split of costs. It ends exactly at the open lots.
 
 ## What happens to coins: `mechanics/`
 
+Every type of transaction has one of these, chosen in `engine.ts` (`single`) by what the jurisdiction says it is (`treatment.ts`):
+
 | File | Handles |
 | --- | --- |
+| `trades.ts` | One thing given for another, from one row or two linked ones, in this order: what both sides are worth (`worthOf`), the fees and who bears them (`feesOf`), the sale (`give`), the purchase (`receive`). A forced liquidation is a trade with `forced`: the platform's price for both sides, pledged coins first |
+| `transfers.ts` | Coins between own wallets, with what does not arrive (a fee, or coins still somewhere) and what arrives on top |
+| `income.ts` | Rewards and other income, also split at the turn of a year (`accrued.ts`); interest on money |
+| `acquisitions.ts` | Coins that arrive without a trade and are no income: airdrops, gifts, pay, hard forks, deposits of unknown origin |
+| `departures.ts` | Coins that leave with nothing in return on the row: payments, collateral taken, lost coins, gifts, withdrawals to an unknown place |
+| `migrations.ts` | A token replaced by its successor |
 | `margin.ts`, `loans.ts` | Margin trades, short sales, loans and their repayment |
 | `receipts.ts`, `pool-exchange.ts` | Receipt and wrapped tokens, liquidity pools |
 | `protocols.ts` | Coins locked in a protocol. The place is a wallet of its own, `"<wallet> · DeFi: <protocol>"`; a return is looked for under its own name, then without one, then in the other places of that wallet. |
 | `token-sales.ts` | Coins paid for now and delivered later: the payment is a swap, each delivery its share of the price |
 | `forks.ts` | Hard forks: the cost of the holdings is divided at the moment of the fork (`LotBook.moveCost`); the credited rows take their part later |
 | `settled-result.ts` | Positions known only by their result: futures, prediction markets, bets |
-| `run.ts` | What a mechanic may use of the running calculation |
 
-Forced liquidations are in `engine.ts` (`trade` with `forced`: the platform's price for both sides, pledged coins first).
-Whether a type goes to a mechanic or is a plain trade is decided by the jurisdiction (`treatment.ts`).
+They share these:
+
+| File | Does |
+| --- | --- |
+| `run.ts` | What a part may use of the running calculation, in roles (`Law`, `Questions`, `Values`, `Coins`, `Results`). Each part names those it needs: a check can ask, but records no result |
+| `disposals.ts`, `disposal-result.ts` | Every sale: the lots that leave, what each part cost, its gain, whether it is taxable |
+| `outflows.ts`, `shortfall.ts` | Which lots leave a wallet, its protocols included; what is said and asked when they are too few |
+| `fees.ts` | A fee paid beside something else: its coins are sold or leave neutrally; the fee of coins received is part of their cost |
+| `values.ts`, `swap-prices.ts` | What an amount is worth, the word of the user first; a missing or doubtful price is asked about |
 
 ## Values: `valuation/`
 
@@ -100,7 +114,7 @@ None of them changes a figure.
   made only to be compared use `calculateOnce`, which leaves these questions out
 
 Each is a function of the running calculation; `execute` in `engine.ts` calls them. What comes up while a transaction is
-calculated (a missing price, a shortfall) is raised there.
+calculated (a missing price, a shortfall, a swap whose sides are far apart) is raised by its mechanic.
 
 ## What a question could change: `impact/`
 

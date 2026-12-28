@@ -1,12 +1,12 @@
 import { Decimal, ZERO, berlinDateOf, isFiat, isManualEntry, type Transaction, type WalletId } from '../model/index.js';
 import { step } from '../explain/explanation.js';
-import type { EngineRun } from '../mechanics/run.js';
+import type { Checking } from '../mechanics/run.js';
 import type { BalanceCheck, LedgerEntry } from '../types.js';
 
 /* Balances that cannot be, or that somebody knows better: transactions are missing. */
 
 /** A stated balance that differs from the calculation: transactions are missing. */
-export function flagBalanceMismatches(run: EngineRun, checks: readonly BalanceCheck[]): void {
+export function flagBalanceMismatches(run: Checking, checks: readonly BalanceCheck[]): void {
   const wrong = checks.filter((c) => c.status !== 'match');
   // a file states the balance at every year end: one issue per coin, for the last one that differs
   const coin = (c: BalanceCheck) => `${c.wallet}\u0000${c.asset}`;
@@ -24,7 +24,7 @@ export function flagBalanceMismatches(run: EngineRun, checks: readonly BalanceCh
  * Money below zero in an account that was imported: a deposit is missing. Said once per wallet and currency. Records of one
  * moment have no order: what is back above zero when the moment is over never was below.
  */
-export function flagNegativeFiat(run: EngineRun, ledger: readonly LedgerEntry[], transactions: readonly Transaction[], marginWallets: ReadonlySet<WalletId>): void {
+export function flagNegativeFiat(run: Checking, ledger: readonly LedgerEntry[], transactions: readonly Transaction[], marginWallets: ReadonlySet<WalletId>): void {
   // A wallet with only manual entries (e.g. "Cash" for P2P purchases) has no
   // fiat deposits to miss: the money came from outside any account.
   const imported = new Set(transactions.filter((t) => !isManualEntry(t)).map((t) => t.wallet));

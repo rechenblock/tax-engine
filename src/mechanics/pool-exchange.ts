@@ -2,7 +2,7 @@ import { Decimal, ZERO, type AssetAmount, type WalletId } from '../model/index.j
 import { step } from '../explain/explanation.js';
 import type { LotSelection } from '../lots/lot-book.js';
 import { valuationStep } from '../valuation/valuate.js';
-import { amt, type EngineRun } from './run.js';
+import { amt, type Coins, type Law, type Results, type Values } from './run.js';
 
 /**
  * A liquidity pool gives back another mix of coins than went in: what is missing of one coin was
@@ -19,7 +19,7 @@ export interface PoolExchange {
   assumed: boolean;
 }
 
-export function exchangeInPool(run: EngineRun, p: PoolExchange): void {
+export function exchangeInPool(run: Law & Values & Coins & Results, p: PoolExchange): void {
   const { m } = run;
   const received = p.surplus.map((s) => ({ ...s, v: run.value(s.amount, p.timestamp, s.txId, [{ kind: 'cost', asset: s.amount.asset }, ...p.missing.map((x) => ({ kind: 'proceeds' as const, asset: x.amount.asset }))]) }));
   const total = received.reduce((sum, r) => sum.plus(r.v.eur), ZERO);

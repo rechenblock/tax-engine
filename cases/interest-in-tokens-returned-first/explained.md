@@ -9,7 +9,7 @@ Transactions: [transactions.csv](transactions.csv). Prices, settings and expecte
 Rules shown:
 
 - `DE.RECEIPT_TOKEN` Receipt and wrapped tokens, collateral: [§ 39 Abs. 2 Nr. 1 AO](https://www.gesetze-im-internet.de/ao_1977/__39.html), [BMF 06.03.2025, Rz. 54](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
-- `DE.22.3.LENDING` Income from lending coins (§ 22 Nr. 3 EStG, disputed): [§ 22 Nr. 3 EStG](https://www.gesetze-im-internet.de/estg/__22.html), [BMF 06.03.2025, Rz. 65](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf), FG Köln 10.09.2025, 3 K 194/23, BFH VIII R 23/25 (anhängig), [§ 363 Abs. 2 Satz 2 AO](https://www.gesetze-im-internet.de/ao_1977/__363.html)
+- `DE.22.3.LENDING` Income from lending coins (§ 22 Nr. 3 EStG, disputed): [§ 22 Nr. 3 EStG](https://www.gesetze-im-internet.de/estg/__22.html), [BMF 06.03.2025, Rz. 65](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf), FG Köln 10.09.2025, 3 K 194/23, BFH VIII R 22/25 (anhängig), [§ 363 Abs. 2 Satz 2 AO](https://www.gesetze-im-internet.de/ao_1977/__363.html)
 - `DE.22.3.ACQUISITION` Rewards count as a purchase: [BMF 06.03.2025, Rz. 54, 65, 75](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 
 ## Tax year 2025

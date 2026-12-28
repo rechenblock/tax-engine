@@ -153,12 +153,12 @@ export const DE_RULES = {
     id: 'DE.22.3.LENDING',
     title: 'Income from lending coins (§ 22 Nr. 3 EStG, disputed)',
     summary:
-      'Interest for lending coins is counted like staking rewards: other income at the market value on receipt, taxed at the personal rate (the BMF’s view, followed here). The Finanzgericht Köln agreed for bitcoin lent through a platform (10.09.2025): bitcoin is not legal tender, so lending it is no claim to money and not capital income at the flat 25 % rate. The plaintiff appealed; the Bundesfinanzhof decides under VIII R 23/25. Until then a tax notice can be kept open with an objection that names the case — the procedure then rests by law until the decision.',
+      'Interest for lending coins is counted like staking rewards: other income at the market value on receipt, taxed at the personal rate (the BMF’s view, followed here). The Finanzgericht Köln agreed for bitcoin lent through a platform (10.09.2025): bitcoin is not legal tender, so lending it is no claim to money and not capital income at the flat 25 % rate. The plaintiff appealed; the Bundesfinanzhof decides under VIII R 22/25. Until then a tax notice can be kept open with an objection that names the case — the procedure then rests by law until the decision.',
     refs: [
       ESTG_22,
       bmf('65'),
       { label: 'FG Köln 10.09.2025, 3 K 194/23' },
-      { label: 'BFH VIII R 23/25 (anhängig)' },
+      { label: 'BFH VIII R 22/25 (anhängig)' },
       { label: '§ 363 Abs. 2 Satz 2 AO', url: 'https://www.gesetze-im-internet.de/ao_1977/__363.html' },
     ],
     disputed: true,

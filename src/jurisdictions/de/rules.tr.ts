@@ -84,7 +84,7 @@ export const DE_RULE_TEXTS_TR: Record<DeRuleId, { title: string; summary: string
   'DE.22.3.LENDING': {
     title: 'Coin borç vermenin geliri (§ 22 Nr. 3 EStG, tartışmalı)',
     summary:
-      'Coin borç vermenin faizi, staking ödülleri gibi sayılır: alındığı andaki piyasa değeriyle diğer gelir, kişisel oranla vergilenir (BMF görüşü, burada bu izlenir). Finanzgericht Köln, bir platform üzerinden ödünç verilen bitcoin için aynı yönde karar verdi (10.09.2025): bitcoin yasal ödeme aracı değildir, bu yüzden onu ödünç vermek bir para alacağı ve 25 % sabit oranlı sermaye geliri doğurmaz. Davacı temyize gitti; Bundesfinanzhof VIII R 23/25 numarasıyla karar verecek. O zamana kadar bir vergi tahakkuku, bu davayı anan bir itirazla (Einspruch) açık tutulabilir; işlem o zaman karara kadar yasa gereği durur.',
+      'Coin borç vermenin faizi, staking ödülleri gibi sayılır: alındığı andaki piyasa değeriyle diğer gelir, kişisel oranla vergilenir (BMF görüşü, burada bu izlenir). Finanzgericht Köln, bir platform üzerinden ödünç verilen bitcoin için aynı yönde karar verdi (10.09.2025): bitcoin yasal ödeme aracı değildir, bu yüzden onu ödünç vermek bir para alacağı ve 25 % sabit oranlı sermaye geliri doğurmaz. Davacı temyize gitti; Bundesfinanzhof VIII R 22/25 numarasıyla karar verecek. O zamana kadar bir vergi tahakkuku, bu davayı anan bir itirazla (Einspruch) açık tutulabilir; işlem o zaman karara kadar yasa gereği durur.',
   },
   'DE.AWV': {
     title: 'Bundesbank’a bildirim (§ 67 AWV): vergi değildir',

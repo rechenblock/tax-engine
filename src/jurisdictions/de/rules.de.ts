@@ -84,7 +84,7 @@ export const DE_RULE_TEXTS_DE: Record<DeRuleId, { title: string; summary: string
   'DE.22.3.LENDING': {
     title: 'Einkünfte aus dem Verleihen von Coins (§ 22 Nr. 3 EStG, umstritten)',
     summary:
-      'Zinsen für verliehene Coins werden wie Staking-Belohnungen behandelt: sonstige Einkünfte zum Marktwert bei Zufluss, besteuert mit dem persönlichen Steuersatz (Auffassung des BMF, der hier gefolgt wird). Das Finanzgericht Köln hat das für über eine Plattform verliehene Bitcoin bestätigt (10.09.2025): Bitcoin ist kein gesetzliches Zahlungsmittel, das Verleihen begründet also keine Kapitalforderung und führt nicht zu Kapitalerträgen mit dem Abgeltungsteuersatz von 25 %. Der Kläger hat Revision eingelegt; der Bundesfinanzhof entscheidet unter VIII R 23/25. Bis dahin lässt sich ein Steuerbescheid mit einem Einspruch unter Hinweis auf das Verfahren offenhalten – das Einspruchsverfahren ruht dann kraft Gesetzes bis zur Entscheidung.',
+      'Zinsen für verliehene Coins werden wie Staking-Belohnungen behandelt: sonstige Einkünfte zum Marktwert bei Zufluss, besteuert mit dem persönlichen Steuersatz (Auffassung des BMF, der hier gefolgt wird). Das Finanzgericht Köln hat das für über eine Plattform verliehene Bitcoin bestätigt (10.09.2025): Bitcoin ist kein gesetzliches Zahlungsmittel, das Verleihen begründet also keine Kapitalforderung und führt nicht zu Kapitalerträgen mit dem Abgeltungsteuersatz von 25 %. Der Kläger hat Revision eingelegt; der Bundesfinanzhof entscheidet unter VIII R 22/25. Bis dahin lässt sich ein Steuerbescheid mit einem Einspruch unter Hinweis auf das Verfahren offenhalten – das Einspruchsverfahren ruht dann kraft Gesetzes bis zur Entscheidung.',
   },
   'DE.AWV': {
     title: 'Meldung an die Bundesbank (§ 67 AWV) – keine Steuer',

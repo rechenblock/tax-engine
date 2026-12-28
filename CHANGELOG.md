@@ -6,6 +6,14 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+No figure changes.
+
+### Fixed
+
+- `DE.22.3.LENDING` names the right case: the appeal against FG Köln 3 K 194/23 (interest for lent bitcoin) is **BFH VIII R 22/25**. The number
+  used until now, VIII R 23/25, comes from the court's press release and belongs to another case, about working-time accounts, decided on
+  20.10.2026. This matters for objections: a procedure rests by law only because of a case that is pending (§ 363 Abs. 2 Satz 2 AO).
+
 ## 0.11.0 – 2026-12-28
 
 No figure changes.

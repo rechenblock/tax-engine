@@ -91,6 +91,13 @@ test('German page, German explanations; the address keeps what is chosen', async
   await expect(page).toHaveURL(/lang=de/);
 });
 
+test('the licences of what the page is built with come with it', async ({ page, request }) => {
+  await page.goto('./');
+  const href = await page.getByRole('link', { name: 'Licences of others' }).getAttribute('href');
+  const text = await (await request.get(href!)).text();
+  for (const name of ['react-dom', 'decimal.js', 'source-sans-3', 'Permission is hereby granted', 'SIL OPEN FONT LICENSE']) expect(text).toContain(name);
+});
+
 for (const address of ['./', './?lang=de&case=futures-in-stablecoins-and-coins', 'rules/', 'de/rules/DE.LOST.html', 'cases/margin-short.html', 'imprint.html']) {
   test(`${address} can be used by everybody, in light and dark, and fits a phone`, async ({ page }) => {
     for (const colorScheme of ['light', 'dark'] as const) {

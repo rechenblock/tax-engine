@@ -99,6 +99,7 @@ const en = {
   kinds: { fact: 'Fact', rule: 'Rule', calculation: 'Working', assumption: 'Assumption', warning: 'Warning', advice: 'What you can do' },
 
   noAdvice: 'A calculation, not tax advice.',
+  licences: 'Licences of others',
   imprint: 'Imprint and privacy',
   version: (v: string) => `Engine ${v}`,
 };
@@ -202,6 +203,7 @@ const de: Words = {
   kinds: { fact: 'Tatsache', rule: 'Regel', calculation: 'Rechnung', assumption: 'Annahme', warning: 'Warnung', advice: 'Was Sie tun können' },
 
   noAdvice: 'Eine Berechnung, keine Steuerberatung.',
+  licences: 'Lizenzen Dritter',
   imprint: 'Impressum und Datenschutz',
   version: (v) => `Engine ${v}`,
 };

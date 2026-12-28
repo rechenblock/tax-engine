@@ -71,6 +71,7 @@ export function Footer() {
       <span>{words.noAdvice}</span>
       <a href={`${REPOSITORY}/releases`}>{words.version(ENGINE_VERSION)}</a>
       <a href={`${REPOSITORY}/blob/main/LICENSE`}>Apache-2.0</a>
+      <a href={`${import.meta.env.BASE_URL}licences.txt`}>{words.licences}</a>
       <a href="https://rechenblock.de">rechenblock.de</a>
       <a href={`${import.meta.env.BASE_URL}imprint.html`}>{words.imprint}</a>
     </footer>

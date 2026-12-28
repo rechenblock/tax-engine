@@ -22,7 +22,7 @@ export default defineConfig(({ command }) => ({
   plugins: [react(), policy],
   // while working on the engine the page follows its source; the built page uses the package as npm would install it
   resolve: command === 'serve' ? { alias: ENGINE_SOURCE } : {},
-  build: { target: 'es2023', modulePreload: { polyfill: false }, chunkSizeWarningLimit: 1500 },
+  build: { target: 'es2023', license: { fileName: 'licences.txt' }, modulePreload: { polyfill: false }, chunkSizeWarningLimit: 1500 },
   server: { port: 5180, fs: { allow: ['..'] } },
   preview: { port: 5181 },
 }));

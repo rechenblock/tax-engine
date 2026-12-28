@@ -6,6 +6,16 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+No figure changes.
+
+### Added
+
+- `ConfirmedAssumption`: an answer for questions that had none but a setting or another type, "it is right as it is". The question is settled
+  for these transactions, a new one is asked about again, and the explanation names it as the user's statement.
+  - The view that counts stays: `forced-liquidation` (an unknown amount is still asked for), `loan-view`, `pool-view`, `prediction-market`.
+  - `hard-fork-simplified`: the coins stay acquired for 0 €.
+  - Not part of the calculation and looked after elsewhere: `money-interest`, `foreign-currency`, `reportable-trade`.
+
 ## 0.10.0 – 2026-12-28
 
 ### Figures

@@ -765,6 +765,14 @@ export const en = {
       'protocol-rest': 'You confirmed: the rest is still in the protocol.',
       'protocol-gone': 'You stated: the rest will not come back.',
       'lost-coins': 'You confirmed: these coins are lost, and no loss is deducted.',
+      'forced-liquidation': 'You confirmed: this liquidation counts as a sale.',
+      'loan-view': 'You confirmed: borrowing counts as no purchase and paying back as no sale.',
+      'pool-view': 'You confirmed: joining and leaving the pool count as no swap.',
+      'prediction-market': 'You confirmed: this result counts in the view chosen here.',
+      'hard-fork-simplified': 'You confirmed: these coins count as acquired for 0 € on the day of receipt.',
+      'money-interest': 'You stated: this interest is looked after outside this calculation.',
+      'foreign-currency': 'You stated: this currency exchange is looked after outside this calculation.',
+      'reportable-trade': 'You stated: the question of a report to the Bundesbank is settled.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p: { amount: AssetAmount; most: AssetAmount; place: string; value: string }, f: Formatter) =>

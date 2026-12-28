@@ -77,3 +77,23 @@ _A calculation, not tax advice._
 - Anlage SO, Zeile 45: Anschaffungskosten – €18,400.00
 
 _A calculation, not tax advice._
+
+## Seen another way: The user keeps the sale: the same figures, and nothing is open
+
+### Tax year 2024
+
+#### Private sales (§ 23 EStG)
+
+- 2 disposals in 2024, 2 of them with units held one year or less.
+- Taxable part: sale prices €40,480.00 − purchase costs €38,400.00 − fees €0.00. Gains €2,080.00, losses €0.00 → net €2,080.00. `DE.23.GAIN`
+- Not counted: €0.00 gain on units held longer than one year (sale prices €0.00). `DE.23.HOLDING_PERIOD`
+- €2,080.00 reaches the exemption limit of €1,000.00 → the full amount is taxable (it is a limit, not an allowance). `DE.23.FREIGRENZE`
+
+#### Lines of the tax return
+
+- Anlage SO, Zeile 44: Veräußerungspreis – €40,480.00
+- Anlage SO, Zeile 45: Anschaffungskosten – €38,400.00
+- Anlage SO, Zeile 47: Gewinn / Verlust – €2,080.00
+- Anlage SO, Zeile 54: Zurechnung (Steuerpflichtige Person) – €2,080.00
+
+_A calculation, not tax advice._

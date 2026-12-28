@@ -3,6 +3,7 @@ import type { WayId } from '../compare/types.js';
 import type { Explanation, ExplanationStep } from '../explain/explanation.js';
 import type {
   CapitalIncomeRecord,
+  ConfirmedAssumption,
   Disposal,
   EngineSettings,
   IncomeCategory,
@@ -197,8 +198,8 @@ export interface TaxEffect {
 
 /** A disputed treatment and the setting for its other view: what that would change is asked, if it is much (checks/other-views.ts). */
 export interface OtherView {
-  /** The question about it. */
-  code: IssueCode;
+  /** The question about it, and the user's answer that the view which counts stays. */
+  code: Extract<IssueCode, ConfirmedAssumption>;
   /** Which words the question uses. */
   view: 'loan' | 'pool';
   change: Partial<EngineSettings>;

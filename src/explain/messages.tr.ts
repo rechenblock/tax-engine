@@ -560,6 +560,14 @@ export const tr: Messages = {
       'protocol-rest': 'Kalanın hâlâ protokolde olduğunu onayladınız.',
       'protocol-gone': 'Kalanın geri gelmeyeceğini belirttiniz.',
       'lost-coins': 'Bu coinlerin kaybolduğunu onayladınız; zarar indirilmiyor.',
+      'forced-liquidation': 'Bu likidasyonun satış sayıldığını onayladınız.',
+      'loan-view': 'Ödünç almanın alım, geri ödemenin satış sayılmadığını onayladınız.',
+      'pool-view': 'Havuza giriş ve çıkışın takas sayılmadığını onayladınız.',
+      'prediction-market': 'Bu sonucun burada seçilen görüşe göre sayıldığını onayladınız.',
+      'hard-fork-simplified': 'Bu coinlerin geldikleri gün 0 € karşılığında edinilmiş sayıldığını onayladınız.',
+      'money-interest': 'Bu faizin bu hesaplamanın dışında dikkate alındığını belirttiniz.',
+      'foreign-currency': 'Bu döviz işleminin bu hesaplamanın dışında dikkate alındığını belirttiniz.',
+      'reportable-trade': 'Bundesbank’a bildirim konusunun çözüldüğünü belirttiniz.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p, f) =>

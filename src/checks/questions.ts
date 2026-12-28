@@ -1,5 +1,5 @@
 import { type Decimal, ZERO, berlinDateOf, isFiat, pushTo, type AssetSymbol, type Transaction } from '../model/index.js';
-import { step } from '../explain/explanation.js';
+import { step, type Explanation } from '../explain/explanation.js';
 import { amt, type EngineRun } from '../mechanics/run.js';
 import type { PredictionResult } from '../mechanics/settled-result.js';
 import { unansweredSecurity } from '../securities.js';
@@ -83,6 +83,11 @@ export function flagLiquidations(run: EngineRun, disposals: readonly Disposal[],
     const gain = taxed.reduce((s, m) => s.plus(m.gainEur), ZERO);
     const atMarket = atMarketValue.has(sale.txId);
     if (gain.isZero() && !atMarket) continue;
+    // what the coins brought stays open, whoever is right about the sale
+    if (!atMarket && run.confirmed(sale.txId, 'forced-liquidation')) {
+      sale.explanation.push(step('fact', 'issue.confirmed', { what: 'forced-liquidation' }));
+      continue;
+    }
     run.issue('forced-liquidation', atMarket ? 'warning' : 'info', [sale.txId], sale.timestamp, [
       step('fact', 'issue.liquidation', { amount: { asset: sale.asset, amount: sale.amount }, wallet: sale.wallet, date: sale.date, gainEur: gain.toString() }),
       ...(atMarket ? [step('assumption', 'liquidation.marketValue', {}, run.m.liquidation)] : []),
@@ -95,11 +100,16 @@ export function flagLiquidations(run: EngineRun, disposals: readonly Disposal[],
 
 /**
  * Prediction markets are a disputed point: one question per year with all its positions' results, in the view the
- * settings chose; the other views are a click away.
+ * settings chose; the other views are a click away. Positions for which the user keeps that view (`records`: where they count)
+ * are asked about no more.
  */
-export function flagPredictions(run: EngineRun, results: readonly PredictionResult[]): void {
+export function flagPredictions(run: EngineRun, results: readonly PredictionResult[], records: readonly { txId: string; explanation: Explanation }[]): void {
   const years = new Map<number, { txIds: string[]; timestamp: number; result: Decimal }>();
   for (const p of results) {
+    if (run.confirmed(p.txId, 'prediction-market')) {
+      for (const r of records) if (r.txId === p.txId) r.explanation.push(step('fact', 'issue.confirmed', { what: 'prediction-market' }));
+      continue;
+    }
     const y = years.get(p.year) ?? { txIds: [], timestamp: p.timestamp, result: ZERO };
     y.txIds.push(p.txId);
     y.result = y.result.plus(p.result);
@@ -165,7 +175,7 @@ export function flagReportableTrades(run: EngineRun, transactions: readonly Tran
     const value = valueAmount(side, tx.timestamp, prices);
     if (value.method === 'missing') continue;
     const reportable = run.jurisdiction.reportableTrade(tx, value.eur);
-    if (!reportable) continue;
+    if (!reportable || run.confirmed(tx.id, 'reportable-trade')) continue;
     run.issue('reportable-trade', 'info', [tx.id], tx.timestamp, [
       step('fact', 'issue.reportableTrade', {
         out: tx.outgoing,

@@ -117,7 +117,7 @@ Source: `jurisdictions/de/treatment.ts`.
 | `gift-in` / `gift-out` | free acquisition (0 €) / neutral outflow |
 | `hard-fork` | the dates of the parent lots held at the fork, and a share of their cost by market value |
 | `staking`, `interest`, `mining`, `masternode`, `bounty`, `income-other` | § 22 Nr. 3 income + acquisition at that value; in euros or foreign money: income only |
-| `interest` in euros or foreign money | not counted, issue `money-interest` (`DE.20.MONEY_INTEREST`) |
+| `interest` in euros or foreign money | not counted, issue `money-interest` (`DE.20.MONEY_INTEREST`) until the user says that it is looked after elsewhere (`confirmed`) |
 | `payment` | disposal (proceeds = market value of the coins given) |
 | `fee` (standalone) | fee payment (`DE.NETWORK_FEE`) |
 | `redeemed` | neutral outflow (`DE.UTILITY_TOKEN`) |
@@ -391,7 +391,7 @@ off; the stake lost is given for the position — a swap of those coins at marke
 go the derivative way (capital income, the coins as with a derivative). As a bet only the coins move.
 
 Every year with such rows raises one question (`prediction-market`, info): the year's result, the view in force, what the
-next view would change.
+next view would change. Positions for which the user keeps the view in force (`confirmed`) are left out of it.
 
 **Not covered:** outcome shares as tokens of their own (ERC-1155 on a blockchain) — only the settled results of positions.
 
@@ -453,7 +453,8 @@ How it is calculated:
 - **Fee.** A selling cost, also when kept back from the collateral.
 - **The debt.** Paying it is a `loan-repaid` of its own, as the statements show it.
 - **Amount unknown.** Market value as a documented assumption; an issue asks for the amount (a `warning`).
-- **What is asked.** `forced-liquidation` when the result is taxable: what the other view would leave out.
+- **What is asked.** `forced-liquidation` when the result is taxable: what the other view would leave out. Whoever keeps the sale says so
+  (`confirmed`); an unknown amount stays a question.
 
 **Receipt tokens and pools.** The lots move into the token (amounts scaled) and back. More of the same coin
 back = income (`DE.22.3.PROTOCOL`). A pool that returns another mix: the shortfall of one coin is sold for
@@ -487,7 +488,7 @@ borrowed one stays with a new date. So the same data is calculated a second time
 the years are compared. Where what is taxable in a year differs by 100 € or more (`NOTICEABLE`, generic, not law), one question names
 the view that counts and what the other would change (`loan-view`, `pool-view`); less is no question. The figures stay those of the
 setting. Whoever chose the other view is not asked, nor is anybody where the other view needs a price that nobody has: its figures
-would be wrong.
+would be wrong. Whoever keeps the view that counts says so for these transactions (`confirmed`) and is asked again when a new one comes.
 
 **NFTs.** Asset code with a number ("PUNK #42"); no price request, no logo request. How what
 moved in one blockchain transaction becomes rows:

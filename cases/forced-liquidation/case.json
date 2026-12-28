@@ -15,6 +15,15 @@
       "title": "Forced sale as no sale",
       "settings": { "forcedLiquidation": "neutral" },
       "expect": { "years": {}, "sales": { "sell": { "gainEur": "0", "taxableGainEur": "0" } }, "issues": [] }
+    },
+    {
+      "title": "The user keeps the sale: the same figures, and nothing is open",
+      "overrides": { "confirmed": { "liquidation|forced-liquidation": true } },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "2080", "privateSalesTaxableEur": "2080" } },
+        "sales": { "sell": { "gainEur": "0", "taxableGainEur": "0" }, "liquidation": { "gainEur": "2080", "taxableGainEur": "2080" } },
+        "issues": []
+      }
     }
   ]
 }

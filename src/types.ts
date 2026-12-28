@@ -177,8 +177,12 @@ export interface UserOverrides {
  * to "protocol-rest" is "protocol-gone": what the protocol kept will not come back, the coins are lost. The other answer to
  * "transfer-loss" (what did not arrive was the fee) is "transfer-rest": the coins are somewhere else or lost, and not sold.
  * "lost-coins": they are lost, and no loss is deducted for them (the default view of `EngineSettings.lostCoins`).
+ * "forced-liquidation", "loan-view", "pool-view", "prediction-market": the view that counts stays, for these transactions; a new
+ * one is asked about again. "hard-fork-simplified": the coins stay acquired for 0 €. What is no part of the calculation and
+ * looked after elsewhere: "money-interest" (taxed by the bank or entered in the return), "foreign-currency", "reportable-trade".
  */
-export type ConfirmedAssumption = 'protocol-surplus' | 'transfer-loss' | 'transfer-rest' | 'came-back' | 'business-question' | 'same-coin-trade' | 'unusual-trade-price' | 'protocol-mix' | 'protocol-rest' | 'protocol-gone' | 'lost-coins';
+export type ConfirmedAssumption = 'protocol-surplus' | 'transfer-loss' | 'transfer-rest' | 'came-back' | 'business-question' | 'same-coin-trade' | 'unusual-trade-price' | 'protocol-mix' | 'protocol-rest' | 'protocol-gone' | 'lost-coins'
+  | 'forced-liquidation' | 'loan-view' | 'pool-view' | 'prediction-market' | 'hard-fork-simplified' | 'money-interest' | 'foreign-currency' | 'reportable-trade';
 
 /** Key of `UserOverrides.confirmed`: one answer per transaction and assumption. */
 export const confirmKey = (txId: string, what: ConfirmedAssumption): string => `${txId}|${what}`;

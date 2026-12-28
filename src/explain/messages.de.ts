@@ -596,6 +596,14 @@ export const de: Messages = {
       'protocol-rest': 'Nach Ihrer Angabe liegt der Rest noch im Protokoll.',
       'protocol-gone': 'Nach Ihrer Angabe kommt der Rest nicht zurück.',
       'lost-coins': 'Nach Ihrer Angabe sind diese Coins verloren; ein Verlust wird nicht abgezogen.',
+      'forced-liquidation': 'Nach Ihrer Angabe zählt diese Liquidation als Veräußerung.',
+      'loan-view': 'Nach Ihrer Angabe gilt das Leihen nicht als Anschaffung und die Rückzahlung nicht als Veräußerung.',
+      'pool-view': 'Nach Ihrer Angabe gelten Ein- und Ausstieg aus dem Pool nicht als Tausch.',
+      'prediction-market': 'Nach Ihrer Angabe zählt dieses Ergebnis nach der hier gewählten Ansicht.',
+      'hard-fork-simplified': 'Nach Ihrer Angabe gelten diese Einheiten als am Zuflusstag zu 0 € angeschafft.',
+      'money-interest': 'Nach Ihrer Angabe sind diese Zinsen außerhalb dieser Berechnung berücksichtigt.',
+      'foreign-currency': 'Nach Ihrer Angabe ist dieser Währungstausch außerhalb dieser Berechnung berücksichtigt.',
+      'reportable-trade': 'Nach Ihrer Angabe ist die Frage einer Meldung an die Bundesbank geklärt.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p, f) =>

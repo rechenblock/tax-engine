@@ -2,7 +2,7 @@ import { Decimal, ZERO, berlinDateOf, yearOf, type Transaction } from '../model/
 import { step } from '../explain/explanation.js';
 import type { PotMove } from '../impact/result-range.js';
 import type { EngineRun } from '../mechanics/run.js';
-import type { EngineResult, EngineSettings, Issue, IssueCode, TaxPot, TaxYearReport } from '../types.js';
+import type { EngineResult, EngineSettings, Issue, IssueCode, NeutralEvent, TaxPot, TaxYearReport } from '../types.js';
 
 /*
  * Disputed treatments whose other view moves a whole chain of lots (loans, liquidity pools): what it would give cannot be
@@ -28,14 +28,20 @@ const RESULT: Record<TaxPot, (y: TaxYearReport | undefined) => string | undefine
 
 /**
  * One question per disputed view that would noticeably change what is taxable in a year. A view that needs a price nobody
- * has is not compared: its figures would be wrong.
+ * has is not compared: its figures would be wrong. Nor is one the user has decided on for every transaction it concerns: the
+ * view that counts stays, and what they said stands with it (`neutral`).
  */
-export function flagOtherViews(run: EngineRun, transactions: readonly Transaction[], own: { years: readonly TaxYearReport[]; issues: readonly Asked[] }, recalculate: Recalculate): ViewMoves {
+export function flagOtherViews(run: EngineRun, transactions: readonly Transaction[], own: { years: readonly TaxYearReport[]; issues: readonly Asked[]; neutral: readonly NeutralEvent[] }, recalculate: Recalculate): ViewMoves {
   const moves = new Map<IssueCode, readonly PotMove[]>();
   const unpriced = new Set(own.issues.flatMap(missingPrice));
   for (const { code, view, change, rule, concerns } of run.jurisdiction.otherViews?.(run.settings) ?? []) {
     const about = transactions.filter(concerns).sort((a, b) => a.timestamp - b.timestamp);
     if (about.length === 0) continue;
+    if (about.every((t) => run.confirmed(t.id, code))) {
+      const ids = new Set(about.map((t) => t.id));
+      for (const event of own.neutral) if (event.txIds.some((id) => ids.has(id))) event.explanation.push(step('fact', 'issue.confirmed', { what: code }));
+      continue;
+    }
     const other = recalculate(change);
     if (other.issues.flatMap(missingPrice).some((key) => !unpriced.has(key))) continue;
     const moved = difference(own.years, other.years);

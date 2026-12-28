@@ -253,13 +253,13 @@ class CalculationRun implements EngineRun {
     flagSecurityTokens(this, transactions);
     flagLostCoins(this, this.neutral);
     flagLiquidations(this, this.disposals, this.liquidatedAtMarket);
-    flagPredictions(this, this.settled.predictions);
+    flagPredictions(this, this.settled.predictions, [...this.disposals.filter((s) => s.kind === 'position'), ...this.settled.records, ...this.neutral.map((n) => ({ txId: n.txIds[0]!, explanation: n.explanation }))]);
     flagBusiness(this, this.incomes, this.disposals);
 
     this.issues.sort((a, b) => a.timestamp - b.timestamp);
     const lotHistory = this.lots.history((l) => this.jurisdiction.taxFreeFrom(l, this.settings));
     let years = this.yearReports();
-    const views = underOtherView ? flagOtherViews(this, transactions, { years, issues: this.issues }, underOtherView) : undefined;
+    const views = underOtherView ? flagOtherViews(this, transactions, { years, issues: this.issues, neutral: this.neutral }, underOtherView) : undefined;
     if (views && views.size > 0) {
       // the reports name the questions of their year
       this.issues.sort((a, b) => a.timestamp - b.timestamp);
@@ -838,7 +838,7 @@ class CalculationRun implements EngineRun {
     const outTracked = this.tracked(out.asset);
     const inTracked = this.tracked(inn.asset);
     if (!outTracked && !inTracked) {
-      if (out.asset !== inn.asset) {
+      if (out.asset !== inn.asset && !this.confirmed(p.primaryId, 'foreign-currency')) {
         this.issue('foreign-currency', 'info', p.txIds, timestamp, [
           step('fact', 'issue.fiatExchange', { out, inn }, this.m.foreignCurrency),
         ]);
@@ -1401,6 +1401,7 @@ class CalculationRun implements EngineRun {
     const v = this.manual(tx.id, inn) ?? this.value(inn, tx.timestamp, tx.id, []);
     const lot = this.tracked(inn.asset) ? this.acquire({ txId: tx.id, timestamp: tx.timestamp, wallet: tx.wallet, amount: inn, cost: v.eur, origin: 'non-taxable-in' }) : undefined;
     this.feeOfReceipt(tx, lot ? [lot] : []);
+    if (this.confirmed(tx.id, 'money-interest')) return;
     this.issue('money-interest', 'warning', [tx.id], tx.timestamp, [
       step('warning', 'issue.moneyInterest', { amount: inn, value: v.eur.toString(), wallet: tx.wallet, date: berlinDateOf(tx.timestamp) }, this.m.moneyInterest),
       step('advice', 'advice.moneyInterest', {}),
@@ -1608,9 +1609,11 @@ class CalculationRun implements EngineRun {
     } else {
       const lot = this.acquire({ txId: tx.id, timestamp: tx.timestamp, wallet: tx.wallet, amount: inn, cost: ZERO, origin: 'hard-fork' });
       const event = this.neutralEvent({ ...eventOf(tx), kind: 'hard-fork', amount: inn, explanation: [step('assumption', 'neutral.hardForkUnknown', { amount: inn, wallet: tx.wallet }, this.m.hardFork)] });
-      this.issue('hard-fork-simplified', 'warning', [tx.id], tx.timestamp, [
-        step('warning', 'issue.hardForkSimplified', { amount: inn, wallet: tx.wallet }, this.m.hardFork),
-      ], { wallet: tx.wallet, asset: inn.asset });
+      if (this.confirmed(tx.id, 'hard-fork-simplified')) event.explanation.push(step('fact', 'issue.confirmed', { what: 'hard-fork-simplified' }));
+      else
+        this.issue('hard-fork-simplified', 'warning', [tx.id], tx.timestamp, [
+          step('warning', 'issue.hardForkSimplified', { amount: inn, wallet: tx.wallet }, this.m.hardFork),
+        ], { wallet: tx.wallet, asset: inn.asset });
       this.feeOfReceipt(tx, [lot], event.explanation);
     }
   }

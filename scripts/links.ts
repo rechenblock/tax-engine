@@ -15,7 +15,7 @@ const note = (url: string, place: string) => {
 };
 
 for (const rule of Object.values<RuleDefinition>(DE_RULES)) for (const ref of rule.refs) if (ref.url) note(ref.url, rule.id);
-for (const file of globSync(['*.md', 'docs/**/*.md', 'cases/*/README.md'])) {
+for (const file of globSync(['*.md', 'llms.txt', 'docs/**/*.md', 'cases/*/README.md'])) {
   for (const [url] of readFileSync(file, 'utf8').matchAll(/https?:\/\/[^\s)<>"'`…]+/g)) note(url.replace(/[.,;:]+$/, ''), file);
 }
 

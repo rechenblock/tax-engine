@@ -20,6 +20,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **Anlage SO 2026, line 49** (only with `airdropSaleTaxable: false`): sale prices of airdropped coins sold within a year no longer stand there; the
   form asks for what was held for more than a year. The tax does not change. `Lot.taxFreeFrom` of such coins, and with it `taxFreeSchedule`, is the
   day they came: their sale is not taxable by this setting, so there is no year to wait for.
+- **Draft of the 2027 reform** (only with `cryptoReform2027: 'draft'`): a reward earned over the turn of the year 2026/27 is split at 31 December, and
+  the part that counts as received in 2026 stays income from services (§ 22 Nr. 3 EStG). All of it was capital income before.
 
 ### Fixed
 

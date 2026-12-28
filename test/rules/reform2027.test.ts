@@ -94,6 +94,19 @@ describe('switch "draft"', () => {
     expect(r.openLots.map((l) => l.taxFreeFrom)).toEqual(['2027-12-21', null]);
   });
 
+  it('a reward earned over the turn of the year: what counts as received in 2026 stays § 22 Nr. 3, only the rest is capital income', () => {
+    // 20 SUI in 20 days, claimed at the end of the 10th of January: 10 by 31 December, worth 5 € each, 10 after it, 6 € each
+    const claim = { ...tx('2027-01-10T23:00:00Z', 'Sui', 'staking', { in: '20 SUI' }), accruedSince: ts('2026-12-21T23:00:00Z') };
+    const p = prices([{ asset: 'SUI', date: '2026-12-31T22:59:59.999Z', eur: '5' }, { asset: 'SUI', date: '2027-01-10T23:00:00Z', eur: '6' }]);
+    const run = (settings: Partial<EngineSettings>) => calculate({ transactions: [claim], prices: p, settings });
+    const r = run(draft);
+    expect(r.incomes.map((i) => [i.date, i.regime ?? null, Number(i.valueEur).toFixed(2)])).toEqual([['2026-12-31', null, '50.00'], ['2027-01-11', 'capital', '60.00']]);
+    expect(r.years.map((y) => [y.year, Number(y.otherIncome.totalEur).toFixed(2), Number(y.capitalIncome.netEur).toFixed(2)])).toEqual([[2026, '50.00', '0.00'], [2027, '0.00', '60.00']]);
+    expect(r.openLots.map((l) => [l.acquiredDate, l.taxFreeFrom])).toEqual([['2026-12-31', '2028-01-01'], ['2027-01-11', null]]);
+    // nothing of 2026 depends on the draft
+    expect(r.years[0]).toEqual(run({}).years[0]);
+  });
+
   it('a bounty from 2027 is received at 0 € and taxed on sale, not as income', () => {
     const r = calculate({ transactions: [tx('2027-04-01', 'Ex', 'bounty', { in: '50 XYZ' })], prices: prices([]), settings: draft });
     expect(r.incomes).toEqual([]);

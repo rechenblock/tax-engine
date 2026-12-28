@@ -21,7 +21,7 @@ export class Income {
     const inn = tx.incoming!;
     // a reward claimed after cut-offs of the law (a value entered by the user is taken as it is)
     const cuts = tx.accruedSince !== undefined && run.manual(tx.id, inn) === undefined ? (run.jurisdiction.accrualCuts?.(tx.accruedSince, tx.timestamp) ?? []) : [];
-    if (cuts.length > 0) return this.accrued(tx, category, regime, cuts);
+    if (cuts.length > 0) return this.accrued(tx, category, cuts);
     const { lot, explanation } = this.earn({
       ...rowOf(tx),
       amount: inn,
@@ -35,9 +35,9 @@ export class Income {
 
   /**
    * A reward that grew past cut-offs of the law before it was claimed: the part earned up to each cut-off counts as
-   * received then, at its value then, as a lot of its own; the claim takes the rest (`accruedParts`).
+   * received then, at its value and by the law of that day, as a lot of its own; the claim takes the rest (`accruedParts`).
    */
-  private accrued(tx: Transaction, category: IncomeCategory, regime: 'capital' | undefined, cuts: number[]): void {
+  private accrued(tx: Transaction, category: IncomeCategory, cuts: number[]): void {
     const { run } = this;
     const inn = tx.incoming!;
     const parts = accruedParts(tx, cuts);
@@ -46,13 +46,14 @@ export class Income {
     for (const part of parts) {
       const amount = { asset: inn.asset, amount: part.amount.toString() };
       const [from, to] = [berlinDateOf(part.from), berlinDateOf(part.to)];
+      const then = run.jurisdiction.treatment({ ...tx, timestamp: part.to }, run.settings);
       const { lot, explanation } = this.earn({
         txId: tx.id,
         timestamp: part.to,
         wallet: tx.wallet,
         amount,
         category,
-        regime,
+        regime: then.kind === 'income' ? then.regime : undefined,
         fact: step('fact', 'income.accruedPart', { amount, wallet: tx.wallet, from, to }),
         more: [
           step('rule', 'income.accrualCut', { total: inn, since: berlinDateOf(tx.accruedSince!), claimed: berlinDateOf(tx.timestamp), parts: parts.length }, run.m.accrual),

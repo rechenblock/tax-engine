@@ -37,6 +37,7 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **`describeResult` for one year** names the open points of earlier years its figures rest on, too: coins received in 2024 without a price and sold
   in 2025 were a gain of the whole sale price, and the text about 2025 said nothing of it. Pay in coins and what was before the move to
   Germany have a section of their own; a year with nothing else was a heading only.
+- Playground: the factor that hides the amounts of a case is never 1.
 
 ### Changed
 

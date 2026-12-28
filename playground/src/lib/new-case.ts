@@ -51,13 +51,3 @@ export function issueLink(kind: 'wrong-figure' | 'case', { csv, json }: CaseText
 }
 
 export const emptyForm = (kind: 'wrong-figure' | 'case') => `${ISSUES}?template=${kind}.yml`;
-
-/** A number nobody would guess, so that amounts cannot be traced back: 0.21 … 2.99. */
-export function randomFactor(): string {
-  const steps = 279;
-  // the 65,536 numbers are no multiple of 279: those above the last whole one are drawn again, or small factors would come more often
-  for (;;) {
-    const [n = 0] = crypto.getRandomValues(new Uint16Array(1));
-    if (n < 65_536 - (65_536 % steps)) return ((21 + (n % steps)) / 100).toFixed(2);
-  }
-}

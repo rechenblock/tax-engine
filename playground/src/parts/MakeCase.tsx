@@ -2,7 +2,8 @@ import { useId, useMemo, useState } from 'react';
 import { usePage } from '../context';
 import { download } from '../lib/browser';
 import type { Outcome, PlaygroundInput } from '../lib/calculate';
-import { disguisedCase, emptyForm, issueLink, randomFactor, type CaseText } from '../lib/new-case';
+import { randomFactor } from '../lib/factor';
+import { disguisedCase, emptyForm, issueLink, type CaseText } from '../lib/new-case';
 import { Dialog } from './Dialog';
 
 /** What is on the screen as a case for the repository, disguised and shown before it goes anywhere. */

@@ -17,6 +17,9 @@ section: **Figures** says which results change, for whom and by which rule. What
   a loss. The link is not applied and not listed as a correction; rows that only give and only receive are joined as before.
 - **A fee in foreign money on a movement of euros** (`trackForeignFiat`, on by default): a withdrawal of 10 € with a fee of 10 USD took the
   dollars from the balance but not from the purchases, so dollars that were gone could be sold once more, at a cost of their own.
+- **Anlage SO 2026, line 49** (only with `airdropSaleTaxable: false`): sale prices of airdropped coins sold within a year no longer stand there; the
+  form asks for what was held for more than a year. The tax does not change. `Lot.taxFreeFrom` of such coins, and with it `taxFreeSchedule`, is the
+  day they came: their sale is not taxable by this setting, so there is no year to wait for.
 
 ### Fixed
 

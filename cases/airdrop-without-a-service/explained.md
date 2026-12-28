@@ -60,7 +60,8 @@ _A calculation, not tax advice._
 
 - 1 disposal in 2024, 0 of them with units held one year or less.
 - Taxable part: sale prices €0.00 − purchase costs €0.00 − fees €0.00. Gains €0.00, losses €0.00 → net €0.00. `DE.23.GAIN`
-- Not counted: €6,000.00 gain on units held longer than one year (sale prices €6,000.00). `DE.23.HOLDING_PERIOD`
+- Not counted: €3,000.00 gain on units held longer than one year (sale prices €3,000.00). `DE.23.HOLDING_PERIOD`
+- Not counted either: €3,000.00 gain on coins from airdrops sold within a year (sale prices €3,000.00). They were never bought, so by your setting their sale is not taxable. `DE.AIRDROP`
 - Net result €0.00: no taxable gain. The limit of €1,000.00 does not matter. `DE.23.FREIGRENZE`
 
 ### Open points

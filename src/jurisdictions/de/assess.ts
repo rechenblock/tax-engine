@@ -41,7 +41,7 @@ export function assessHolding(lot: Parameters<Jurisdiction['assessHolding']>[0],
   if (lot.origin === 'airdrop' && !settings.airdropSaleTaxable) {
     return {
       taxable: false,
-      taxFreeFrom: freeFrom,
+      taxFreeFrom: lot.acquiredDate,
       daysHeld: days,
       explanation: step('rule', 'holding.airdropNotTaxable', { acquired: lot.acquiredDate }, 'DE.AIRDROP'),
     };

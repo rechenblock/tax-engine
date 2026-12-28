@@ -179,9 +179,10 @@ function finishYear(draft: YearDraft, losses: LossCarryover, taxInputs: TaxInput
       net: net.toString(),
     }, 'DE.23.GAIN'),
     step('rule', 'report.sales.taxFree', {
-      gain: t.taxFreeGain.toString(),
-      proceeds: t.taxFreeProceeds.toString(),
+      gain: t.taxFreeGain.minus(t.withinYear.gain).toString(),
+      proceeds: t.taxFreeProceeds.minus(t.withinYear.proceeds).toString(),
     }, 'DE.23.HOLDING_PERIOD'),
+    ...(t.withinYear.proceeds.isZero() ? [] : [step('rule', 'report.sales.neverBought', { gain: t.withinYear.gain.toString(), proceeds: t.withinYear.proceeds.toString() }, 'DE.AIRDROP')]),
   ];
   if (!other.isZero()) {
     salesExplanation.push(

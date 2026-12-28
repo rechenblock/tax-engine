@@ -1006,6 +1006,8 @@ export const en = {
     `Taxable part: sale prices ${f.eur(p.proceeds)} − purchase costs ${f.eur(p.cost)} − fees ${f.eur(p.fees)}. Gains ${f.eur(p.gains)}, losses ${f.eur(p.losses)} → net ${f.eur(p.net)}.`,
   'report.sales.taxFree': (p: { gain: string; proceeds: string }, f: Formatter) =>
     `Not counted: ${f.eur(p.gain)} gain on units held longer than one year (sale prices ${f.eur(p.proceeds)}).`,
+  'report.sales.neverBought': (p: { gain: string; proceeds: string }, f: Formatter) =>
+    `Not counted either: ${f.eur(p.gain)} gain on coins from airdrops sold within a year (sale prices ${f.eur(p.proceeds)}). They were never bought, so by your setting their sale is not taxable.`,
   'report.sales.lossCarry': (p: { loss: string }, f: Formatter) =>
     `Declare the loss of ${f.eur(p.loss)}: it can be offset against private-sale gains of the previous year or carried forward.`,
   'report.sales.other': (p: { other: string }, f: Formatter) =>
@@ -1205,6 +1207,8 @@ export const en = {
     Number(p.value) === 0
       ? 'Nothing of this coin was sold here after more than one year: enter 0.'
       : `Sale prices of what you had held for more than one year: ${f.eur(p.value)}. They are tax-free and do not change the tax; the form asks for them so that the tax office can compare them with what the platforms report.`,
+  'form.neverBought': (p: { value: string }, f: Formatter) =>
+    `Not in this line: ${f.eur(p.value)} from coins of airdrops sold within a year. By your setting their sale is not taxable, but the form asks here only for what was held for more than a year.`,
   'form.onlyTaxFree': (p: { value: string; line: string; from: string; to: string }, f: Formatter) =>
     `Not in the form: ${f.eur(p.value)} from coins sold on their platform only after more than one year. The form asks for line ${p.line} only together with entries in lines ${p.from} to ${p.to}. These sales are in the list you attach.`,
   'form.noGainLine': (p: { value: string }, f: Formatter) =>

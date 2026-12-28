@@ -209,12 +209,14 @@ function salesByCoin(input: AnlageSoInput, layout: AnlageSoPerCoin, adder: (abou
   entries.forEach((e, i) => {
     const { asset, wallet } = e;
     const sales = taxable.filter((d) => d.asset === asset && d.wallet === wallet);
+    const { proceeds: neverBought } = salesTotals(input.disposals.filter((d) => d.asset === asset && d.wallet === wallet)).withinYear;
     const steps: Record<(typeof COIN_FIELDS)[number]['line'], Explanation> = {
       salesProceeds: [total('form.proceeds', e.proceedsEur, e.count), ...perCoinSteps(layout)],
       salesCost: [total('form.cost', e.costEur, e.count), ...openShorts(sales)],
       salesFees: [total('form.fees', e.feesEur, e.count)],
       salesAfterHoldingPeriod: [
         step('fact', 'form.afterHoldingPeriod', { value: e.taxFreeProceedsEur }, 'DE.23.HOLDING_PERIOD'),
+        ...(neverBought.isZero() ? [] : [step('fact', 'form.neverBought', { value: neverBought.toString() }, 'DE.AIRDROP')]),
         ...onlyTaxFree(layout, otherTaxFreeProceedsEur),
         ...(i === entries.length - 1 ? [noGainLine(taxable), ...(money.length > 0 ? [] : closing)] : []),
       ],

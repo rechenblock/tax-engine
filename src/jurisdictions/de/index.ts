@@ -86,9 +86,11 @@ export const germany: Jurisdiction = {
   outsideLiability: (date, settings) =>
     settings.residentSince !== undefined && date < settings.residentSince ? step('rule', 'income.beforeResidence', { date, residentSince: settings.residentSince }, 'DE.RESIDENCE') : undefined,
   // Securities in token form and new holdings under the 2027 reform draft never become tax-free, borrowed coins were never
-  // bought.
-  taxFreeFrom: (lot, settings) =>
-    lot.origin === 'loan' || isSecurityToken(lot.asset, settings) || isNewHolding(lot, settings) ? null : taxFreeFrom(lot.acquiredDate),
+  // bought. Coins of an airdrop were never bought either: where their sale is not taxable, it is not from the first day.
+  taxFreeFrom: (lot, settings) => {
+    if (lot.origin === 'loan' || isSecurityToken(lot.asset, settings) || isNewHolding(lot, settings)) return null;
+    return lot.origin === 'airdrop' && !settings.airdropSaleTaxable ? lot.acquiredDate : taxFreeFrom(lot.acquiredDate);
+  },
 
   assessHolding,
   assessShortSale,

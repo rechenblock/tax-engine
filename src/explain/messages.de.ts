@@ -824,6 +824,8 @@ export const de: Messages = {
     `Steuerpflichtiger Teil: Veräußerungspreise ${f.eur(p.proceeds)} − Anschaffungskosten ${f.eur(p.cost)} − Werbungskosten ${f.eur(p.fees)}. Gewinne ${f.eur(p.gains)}, Verluste ${f.eur(p.losses)} → Ergebnis ${f.eur(p.net)}.`,
   'report.sales.taxFree': (p, f) =>
     `Nicht berücksichtigt: ${f.eur(p.gain)} Ergebnis aus Einheiten außerhalb der Haltefrist (Veräußerungspreise ${f.eur(p.proceeds)}).`,
+  'report.sales.neverBought': (p, f) =>
+    `Ebenfalls nicht berücksichtigt: ${f.eur(p.gain)} Ergebnis aus Airdrop-Einheiten, die innerhalb eines Jahres veräußert wurden (Veräußerungspreise ${f.eur(p.proceeds)}). Sie wurden nie angeschafft; ihre Veräußerung gilt nach der gewählten Einstellung als nicht steuerbar.`,
   'report.sales.lossCarry': (p, f) =>
     `Der Verlust von ${f.eur(p.loss)} ist zu erklären: Er kann mit Gewinnen aus privaten Veräußerungsgeschäften des Vorjahres verrechnet oder vorgetragen werden.`,
   'report.sales.other': (p, f) =>
@@ -997,6 +999,8 @@ export const de: Messages = {
     Number(p.value) === 0
       ? 'Von diesem Kryptowert wurde hier nichts nach mehr als einem Jahr veräußert: 0 eintragen.'
       : `Veräußerungspreise der länger als ein Jahr gehaltenen Teile: ${f.eur(p.value)}. Sie sind steuerfrei und ändern die Steuer nicht; das Formular fragt danach, um sie mit den Meldungen der Plattformen abzugleichen.`,
+  'form.neverBought': (p, f) =>
+    `Nicht in dieser Zeile: ${f.eur(p.value)} aus Airdrop-Einheiten, die innerhalb eines Jahres veräußert wurden. Ihre Veräußerung gilt nach der gewählten Einstellung als nicht steuerbar, das Formular fragt hier aber nur nach länger als ein Jahr gehaltenen Einheiten.`,
   'form.onlyTaxFree': (p, f) =>
     `Nicht im Formular: ${f.eur(p.value)} aus Kryptowerten, die auf ihrer Plattform nur nach mehr als einem Jahr veräußert wurden. Zeile ${p.line} verlangt das Formular nur bei Eintragungen in den Zeilen ${p.from} bis ${p.to}. Diese Veräußerungen stehen in der Einzelaufstellung.`,
   'form.noGainLine': (p, f) =>

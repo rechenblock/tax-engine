@@ -787,6 +787,8 @@ export const tr: Messages = {
   'report.sales.net': (p, f) =>
     `Vergiye tabi kısım: satış bedelleri ${f.eur(p.proceeds)} − alış maliyetleri ${f.eur(p.cost)} − ücretler ${f.eur(p.fees)}. Kazançlar ${f.eur(p.gains)}, zararlar ${f.eur(p.losses)} → net ${f.eur(p.net)}.`,
   'report.sales.taxFree': (p, f) => `Sayılmayan: bir yıldan uzun süre elde tutulan birimlerde ${f.eur(p.gain)} kazanç (satış bedelleri ${f.eur(p.proceeds)}).`,
+  'report.sales.neverBought': (p, f) =>
+    `Bu da sayılmaz: bir yıl içinde satılan airdrop coinlerinden ${f.eur(p.gain)} kazanç (satış bedelleri ${f.eur(p.proceeds)}). Bunlar satın alınmadı; ayarınıza göre satışları vergiye tabi değildir.`,
   'report.sales.lossCarry': (p, f) =>
     `Zararı (${f.eur(p.loss)}) beyan edin: önceki yılın özel satış kazançlarından mahsup edilebilir veya sonraki yıllara devredilebilir.`,
   'report.sales.other': (p, f) => `Bu yıl için girdiğiniz diğer özel satışlar (altın, döviz, gayrimenkul, …): ${f.eur(p.other)}.`,
@@ -958,6 +960,8 @@ export const tr: Messages = {
     Number(p.value) === 0
       ? 'Bu coinden burada bir yıldan uzun süre sonra satılan yok: 0 yazın.'
       : `Bir yıldan uzun süre elinizde tuttuğunuz kısmın satış bedelleri: ${f.eur(p.value)}. Bunlar vergisizdir ve vergiyi değiştirmez; form bunları, vergi dairesi platformların bildirdikleriyle karşılaştırabilsin diye sorar.`,
+  'form.neverBought': (p, f) =>
+    `Bu satırda yer almaz: bir yıl içinde satılan airdrop coinlerinden ${f.eur(p.value)}. Ayarınıza göre satışları vergiye tabi değildir, ama form burada yalnızca bir yıldan uzun süre elde tutulanları sorar.`,
   'form.onlyTaxFree': (p, f) =>
     `Formda yer almaz: bulundukları platformda yalnızca bir yıldan uzun süre sonra satılan coinlerden ${f.eur(p.value)}. Form ${p.line}. satırı yalnızca ${p.from}–${p.to}. satırlarda kayıt varsa ister. Bu satışlar eklediğiniz listededir.`,
   'form.noGainLine': (p, f) =>

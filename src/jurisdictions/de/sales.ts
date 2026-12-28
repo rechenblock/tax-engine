@@ -1,6 +1,7 @@
 import { Decimal, ZERO, isFiat, type AssetSymbol, type DecimalString, type WalletId } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
 import type { Disposal } from '../../types.js';
+import { isWithinHoldingPeriod } from './holding-period.js';
 
 /* Sums over private sales (§ 23 EStG), taxable and tax-free parts apart: of a year, and per coin and platform. */
 
@@ -12,6 +13,11 @@ export interface SalesTotals {
   losses: Decimal;
   taxFreeGain: Decimal;
   taxFreeProceeds: Decimal;
+  /**
+   * The part of both sold within the year: not taxable for another reason than the time (coins of an airdrop, never bought,
+   * under the setting `airdropSaleTaxable`). The form's line for sales after the period does not ask for it.
+   */
+  withinYear: { gain: Decimal; proceeds: Decimal };
   /** Short sales not bought back yet: in `proceeds` and, with the same value, in `cost`. */
   open: { count: number; proceeds: Decimal };
 }
@@ -25,6 +31,7 @@ export function salesTotals(disposals: readonly Disposal[]): SalesTotals {
     losses: ZERO,
     taxFreeGain: ZERO,
     taxFreeProceeds: ZERO,
+    withinYear: { gain: ZERO, proceeds: ZERO },
     open: { count: 0, proceeds: ZERO },
   };
   for (const d of disposals) {
@@ -35,6 +42,7 @@ export function salesTotals(disposals: readonly Disposal[]): SalesTotals {
       if (!m.taxable) {
         t.taxFreeGain = t.taxFreeGain.plus(gain);
         t.taxFreeProceeds = t.taxFreeProceeds.plus(m.proceedsEur);
+        if (isWithinHoldingPeriod(m.acquiredDate, d.date)) t.withinYear = { gain: t.withinYear.gain.plus(gain), proceeds: t.withinYear.proceeds.plus(m.proceedsEur) };
         continue;
       }
       t.proceeds = t.proceeds.plus(m.proceedsEur);
@@ -53,6 +61,7 @@ export function salesTotals(disposals: readonly Disposal[]): SalesTotals {
     losses: euroTotal(t.losses),
     taxFreeGain: euroTotal(t.taxFreeGain),
     taxFreeProceeds: euroTotal(t.taxFreeProceeds),
+    withinYear: { gain: euroTotal(t.withinYear.gain), proceeds: euroTotal(t.withinYear.proceeds) },
     open: { count: t.open.count, proceeds: euroTotal(t.open.proceeds) },
   };
 }
@@ -80,7 +89,7 @@ export interface CoinSales {
 /** What the form asks for from 2026 on: an entry per coin and platform where something was taxable. */
 export interface SalesPerCoin {
   entries: CoinSales[];
-  /** Sale prices of coins of which nothing was taxable on their platform: the form asks for no entry. */
+  /** The same of coins of which nothing was taxable on their platform: the form asks for no entry. */
   otherTaxFreeProceedsEur: DecimalString;
 }
 
@@ -97,12 +106,13 @@ export function salesPerCoin(disposals: readonly Disposal[]): SalesPerCoin {
     const sales = groups.get(key)!;
     const t = salesTotals(sales);
     const count = taxableSales(sales).length;
+    const afterPeriod = t.taxFreeProceeds.minus(t.withinYear.proceeds);
     if (count === 0) {
-      otherTaxFree = otherTaxFree.plus(t.taxFreeProceeds);
+      otherTaxFree = otherTaxFree.plus(afterPeriod);
       continue;
     }
     const { asset, wallet } = sales[0]!;
-    entries.push({ asset, wallet, count, proceedsEur: t.proceeds.toString(), costEur: t.cost.toString(), feesEur: t.fees.toString(), taxFreeProceedsEur: t.taxFreeProceeds.toString() });
+    entries.push({ asset, wallet, count, proceedsEur: t.proceeds.toString(), costEur: t.cost.toString(), feesEur: t.fees.toString(), taxFreeProceedsEur: afterPeriod.toString() });
   }
   return { entries, otherTaxFreeProceedsEur: otherTaxFree.toString() };
 }

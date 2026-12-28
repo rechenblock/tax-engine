@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.10.0 – 2026-12-28
+
 ### Figures
 
 - **Totals are exact.** A part of an amount that has no end as a decimal number (a sixth of 200 €, a sale price divided over six purchases)

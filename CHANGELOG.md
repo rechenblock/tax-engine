@@ -37,6 +37,7 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **`describeResult` for one year** names the open points of earlier years its figures rest on, too: coins received in 2024 without a price and sold
   in 2025 were a gain of the whole sale price, and the text about 2025 said nothing of it. Pay in coins and what was before the move to
   Germany have a section of their own; a year with nothing else was a heading only.
+- **The table keeps a trade at 0 €** (coins sold for nothing): `writeTransactions` wrote a row that `readTransactions` refused.
 - **Form lines as text and in the playground** come with their warnings, said once: a form that is not out yet, a short sale still open. The
   playground shows the lines of Anlage KAP also when gains and losses come to 0 €.
 - Playground: the built page carries the licences of what it is built with; the factor that hides the amounts of a case is never 1.

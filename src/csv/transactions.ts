@@ -1,4 +1,4 @@
-import { berlinMoments, compatibleLabels, isLocalDate, normalizeAsset, parseDecimal, TX_LABELS, type AssetAmount, type DecimalString, type Transaction, type TxLabel } from '../model/index.js';
+import { BASE_CURRENCY, berlinMoments, compatibleLabels, isLocalDate, normalizeAsset, parseDecimal, TX_LABELS, type AssetAmount, type DecimalString, type Transaction, type TxLabel } from '../model/index.js';
 import { formatRow, parseTable, type TableProblem } from './table.js';
 
 /**
@@ -14,7 +14,8 @@ export type CsvColumn = (typeof CSV_COLUMNS)[number];
 export const REQUIRED_COLUMNS = ['time', 'wallet', 'type', 'in_amount', 'in_asset', 'out_amount', 'out_asset'] as const satisfies readonly CsvColumn[];
 
 /** Words for a trade that say its direction; the amounts say it as well. */
-const TRADE_WORDS = new Set(['buy', 'sell', 'swap']);
+const TRADE_WORDS = new Set(['trade', 'buy', 'sell', 'swap']);
+const isTradeWord = (type: string): boolean => TRADE_WORDS.has(type.toLowerCase());
 
 export const CSV_IMPORTER = 'csv';
 
@@ -50,19 +51,20 @@ function timeOf(raw: string): number | undefined {
   return Number.isNaN(at) ? undefined : at;
 }
 
-function amountOf(side: string, amount: string, asset: string): AssetAmount | undefined {
+/** A 0 is an empty side, but for the euros of a trade (`trade`): coins sold for nothing are sold, not gone. */
+function amountOf(side: string, amount: string, asset: string, trade = false): AssetAmount | undefined {
   if (amount === '' && asset === '') return undefined;
   if (amount === '') throw new RowError(`${side}: ${asset} without an amount`);
   if (asset === '') throw new RowError(`${side}: the amount ${amount} without a coin`);
   const value = parseDecimal(amount);
   if (!value) throw new RowError(`${side}: "${amount}" is no number (decimal point, no thousands separators: 1234.56)`);
   if (value.isNegative()) throw new RowError(`${side}: "${amount}" is below zero; the column says the direction`);
-  return value.isZero() ? undefined : { asset: normalizeAsset(asset), amount: value.toString() };
+  const coin = normalizeAsset(asset);
+  return value.isZero() && !(trade && coin === BASE_CURRENCY) ? undefined : { asset: coin, amount: value.toString() };
 }
 
 function labelOf(raw: string, sides: { incoming?: unknown; outgoing?: unknown; fee?: unknown }): TxLabel {
-  const word = raw.toLowerCase();
-  const label = TRADE_WORDS.has(word) ? 'trade' : word;
+  const label = isTradeWord(raw) ? 'trade' : raw.toLowerCase();
   if (!Object.hasOwn(TX_LABELS, label)) throw new RowError(raw === '' ? 'no type' : `"${raw}" is no type (docs/csv-format.md lists them)`);
   const fitting = compatibleLabels(sides);
   if (label === 'transfer') throw new RowError('a transfer is two rows: a withdrawal from one wallet, a deposit into the other');
@@ -88,8 +90,9 @@ export function readTransactions(text: string, fileName = 'transactions.csv'): C
       if (timestamp === undefined) throw new RowError(`"${get('time')}" is no time (2024-01-15 10:30 as clocks in Germany show it, or 2024-01-15T09:30:00Z)`);
       const wallet = get('wallet');
       if (wallet === '') throw new RowError('no wallet');
-      const incoming = amountOf('in', get('in_amount'), get('in_asset'));
-      const outgoing = amountOf('out', get('out_amount'), get('out_asset'));
+      const trade = isTradeWord(get('type'));
+      const incoming = amountOf('in', get('in_amount'), get('in_asset'), trade);
+      const outgoing = amountOf('out', get('out_amount'), get('out_asset'), trade);
       const fee = amountOf('fee', get('fee_amount'), get('fee_asset'));
       const label = labelOf(get('type'), { incoming, outgoing, fee });
       const id = get('id') || `row-${place}`;

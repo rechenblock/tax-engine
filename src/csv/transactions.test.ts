@@ -146,6 +146,20 @@ describe('the table of transactions', () => {
     expect(writeTransactions(second.transactions, second.valuesEur)).toBe(text);
   });
 
+  it('keeps 0 € on one side of a trade: coins sold for nothing are sold, coins got for nothing are bought', () => {
+    const header = 'time,wallet,type,in_amount,in_asset,out_amount,out_asset,id';
+    const table = `${header}\n2025-01-10T11:00:00Z,W,trade,1,BTC,100,EUR,bought\n2025-03-10T11:00:00Z,W,trade,0,EUR,1,BTC,worthless\n2025-03-11T11:00:00Z,W,trade,5,XYZ,0,EUR,free\n`;
+    const { transactions, problems } = readTransactions(table);
+    expect(problems).toEqual([]);
+    expect(transactions.slice(1).map((t) => [t.incoming, t.outgoing])).toEqual([[{ asset: 'EUR', amount: '0' }, { asset: 'BTC', amount: '1' }], [{ asset: 'XYZ', amount: '5' }, { asset: 'EUR', amount: '0' }]]);
+    expect(writeTransactions(transactions)).toBe(table);
+    // 0 € − 100 €
+    expect(calculate({ transactions, prices: EMPTY_PRICE_BOOK }).disposals.map((d) => d.gainEur)).toEqual(['-100']);
+    // a 0 beside a movement of one side is an empty cell, and coins cannot be 0
+    expect(readTransactions(`${header}\n2025-01-10,W,deposit,1,BTC,0,EUR,a`).transactions[0]!.outgoing).toBeUndefined();
+    expect(readTransactions(`${header}\n2025-01-10,W,swap,0,ETH,1,BTC,a`).problems[0]!.message).toContain('it needs both sides');
+  });
+
   it('leaves out columns nobody uses', () => {
     expect(writeTransactions(read('2024-01-15T09:30:00Z,A,staking,1,ETH,,,,,,,,,x').transactions)).toBe('time,wallet,type,in_amount,in_asset,out_amount,out_asset,id\n2024-01-15T09:30:00Z,A,staking,1,ETH,,,x\n');
   });

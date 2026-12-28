@@ -6,6 +6,8 @@ export interface Words {
   privateSales: string;
   otherIncome: string;
   capitalIncome: string;
+  pay: string;
+  beforeResidence: string;
   formLines: string;
   sales: string;
   income: string;
@@ -24,6 +26,8 @@ export const WORDS: Record<Language, Words> = {
     privateSales: 'Private sales (§ 23 EStG)',
     otherIncome: 'Other income (§ 22 Nr. 3 EStG)',
     capitalIncome: 'Capital income (§ 20 EStG)',
+    pay: 'Pay in coins (declared elsewhere)',
+    beforeResidence: 'Before the move to Germany',
     formLines: 'Lines of the tax return',
     sales: 'Sales, swaps and coins spent',
     income: 'Income received',
@@ -39,6 +43,8 @@ export const WORDS: Record<Language, Words> = {
     privateSales: 'Private Veräußerungsgeschäfte (§ 23 EStG)',
     otherIncome: 'Einkünfte aus Leistungen (§ 22 Nr. 3 EStG)',
     capitalIncome: 'Einkünfte aus Kapitalvermögen (§ 20 EStG)',
+    pay: 'Vergütung in Kryptowerten (an anderer Stelle zu erklären)',
+    beforeResidence: 'Vor dem Zuzug nach Deutschland',
     formLines: 'Zeilen der Steuererklärung',
     sales: 'Verkäufe, Tauschgeschäfte und ausgegebene Coins',
     income: 'Erhaltene Einkünfte',
@@ -54,6 +60,8 @@ export const WORDS: Record<Language, Words> = {
     privateSales: 'Частные продажи (§ 23 EStG)',
     otherIncome: 'Прочие доходы (§ 22 Nr. 3 EStG)',
     capitalIncome: 'Доходы с капитала (§ 20 EStG)',
+    pay: 'Оплата труда в монетах (декларируется отдельно)',
+    beforeResidence: 'До переезда в Германию',
     formLines: 'Строки декларации',
     sales: 'Продажи, обмены и потраченные монеты',
     income: 'Полученные доходы',
@@ -69,6 +77,8 @@ export const WORDS: Record<Language, Words> = {
     privateSales: 'Özel satışlar (§ 23 EStG)',
     otherIncome: 'Diğer gelirler (§ 22 Nr. 3 EStG)',
     capitalIncome: 'Sermaye gelirleri (§ 20 EStG)',
+    pay: 'Coin olarak alınan ücret (başka yerde beyan edilir)',
+    beforeResidence: 'Almanya’ya taşınmadan önce',
     formLines: 'Beyanname satırları',
     sales: 'Satışlar, takaslar ve harcanan coinler',
     income: 'Alınan gelirler',

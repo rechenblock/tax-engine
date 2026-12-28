@@ -19,6 +19,11 @@ Rules shown:
 - Not counted: €0.00 gain on units held longer than one year (sale prices €0.00). `DE.23.HOLDING_PERIOD`
 - €1,150.00 reaches the exemption limit of €1,000.00 → the full amount is taxable (it is a limit, not an allowance). `DE.23.FREIGRENZE`
 
+### Pay in coins (declared elsewhere)
+
+- 2 payments in coins received in 2024: wages €1,950.00, business income €2,500.00.
+- This income is declared elsewhere — wages in Anlage N, business income in the business’s accounts — and is in no total of this report. The values are what the coins cost. `DE.PAY`
+
 ### Lines of the tax return
 
 - Anlage SO, Zeile 44: Veräußerungspreis – €3,100.00

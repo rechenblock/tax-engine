@@ -34,6 +34,9 @@ section: **Figures** says which results change, for whom and by which rule. What
   has is not applied.
 - **The command line reads `--input` and prices in JSON strictly**: a name it does not know (`setings`), a value a setting cannot have and
   a price that is none are errors with their place in the file. A setting with a typing mistake was ignored before.
+- **`describeResult` for one year** names the open points of earlier years its figures rest on, too: coins received in 2024 without a price and sold
+  in 2025 were a gain of the whole sale price, and the text about 2025 said nothing of it. Pay in coins and what was before the move to
+  Germany have a section of their own; a year with nothing else was a heading only.
 
 ### Changed
 

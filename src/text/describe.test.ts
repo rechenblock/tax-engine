@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runCase } from '../cases/index.js';
+import { runCase, type TaxCase } from '../cases/index.js';
 import { LANGUAGES } from '../explain/languages.js';
 import { describeResult } from './describe.js';
 
@@ -31,6 +31,27 @@ describe('a result as Markdown', () => {
   it('leaves out advice unless asked for it', () => {
     const count = (advice: boolean) => describeResult(result, { advice }).split('\n').length;
     expect(count(true)).toBeGreaterThan(count(false));
+  });
+
+  const HEAD = 'time,wallet,type,in_amount,in_asset,out_amount,out_asset,id\n';
+  const described = (rows: string, options: Parameters<typeof describeResult>[1] = {}, more: Partial<TaxCase> = {}) =>
+    describeResult(runCase({ title: '', about: '', rules: [], expect: {}, ...more }, HEAD + rows).runs[0]!.result, options);
+
+  it('one year names the open points of earlier years its figures rest on, and no others', () => {
+    // the reward of 2024 has no price, so the coins sold in 2025 cost 0 € and all 2,000 € are gain
+    const rows = '2024-12-10,W,staking,1,BTC,,,reward\n2024-12-11,W,staking,1,XYZ,,,other\n2025-01-20,W,sell,2000,EUR,1,BTC,sale';
+    const text = described(rows, { year: 2025 });
+    expect(text).toContain('**missing-price** (error, `reward`)');
+    expect(text).not.toContain('`other`');
+  });
+
+  it('no year is only a heading: wages in coins, and what was before the move to Germany', () => {
+    const wages = described('2025-01-10,W,salary,1,ETH,,,pay', { details: false }, { prices: { ETH: { '2025-01-10': '7000' } } });
+    expect(wages).toContain('### Pay in coins (declared elsewhere)');
+    expect(wages).toContain('wages €7,000.00');
+    const before = described('2024-01-10,W,buy,1,ETH,1000,EUR,b\n2024-02-10,W,sell,3000,EUR,1,ETH,s', { details: false }, { settings: { residentSince: '2024-06-01' } });
+    expect(before).toContain('### Before the move to Germany');
+    expect(before).toContain('€2,000.00');
   });
 
   it.each(LANGUAGES)('in %s: euros and dates in the writing of that language', (language) => {

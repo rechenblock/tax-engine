@@ -25,6 +25,11 @@ Rules shown:
 - 0 income transactions in 2024, total €0.00. `DE.22.3.INCOME`
 - No income of this kind (€0.00); limit €256.00. `DE.22.3.FREIGRENZE`
 
+### Before the move to Germany
+
+- Before you became resident in Germany on 2024-07-01: sales within the holding period €0.00 net, other income €300.00, capital income €0.00 — in none of this year’s totals. `DE.RESIDENCE`
+- In the year of the move, foreign income of the months before may count for the tax rate (Progressionsvorbehalt, § 32b Abs. 1 Satz 1 Nr. 2 EStG); whether crypto gains count as foreign income there is not settled. `DE.RESIDENCE`
+
 ### Lines of the tax return
 
 - Anlage SO, Zeile 44: Veräußerungspreis – €3,600.00

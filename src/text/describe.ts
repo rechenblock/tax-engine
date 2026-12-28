@@ -51,6 +51,8 @@ export function describeResult(result: EngineResult, options: DescribeOptions = 
     }
     if (incomes.length > 0 || !isZero(otherIncome.netEur)) section(words.otherIncome, [...otherIncome.explanation, ...otherIncome.freigrenze.explanation]);
     if (hasCapital) section(words.capitalIncome, capitalIncome.explanation);
+    if (y.payReceived) section(words.pay, y.payReceived.explanation);
+    if (y.beforeResidence) section(words.beforeResidence, y.beforeResidence.explanation);
 
     const forms = [...y.formLines, ...(hasCapital ? capitalIncome.formLines : [])].filter((l) => l.about !== undefined || !isZero(l.valueEur));
     if (forms.length > 0) {
@@ -82,7 +84,7 @@ export function describeResult(result: EngineResult, options: DescribeOptions = 
   const years = result.years.filter((y) => options.year === undefined || y.year === options.year);
   years.forEach(describeYear);
 
-  const issues = result.issues.filter((i) => options.year === undefined || years.some((y) => y.issueIds.includes(i.id)));
+  const issues = result.issues.filter((i) => options.year === undefined || restsOn(result, options.year).has(i.id));
   if (issues.length > 0) {
     add('', `## ${words.issues}`);
     for (const i of issues) {
@@ -92,4 +94,10 @@ export function describeResult(result: EngineResult, options: DescribeOptions = 
   }
   add('', `_${words.footer}_`);
   return `${lines.join('\n').trim()}\n`;
+}
+
+/** The open points of a year: its own, and earlier ones its figures rest on (a purchase without a price, sold now). */
+function restsOn({ years, ranges }: EngineResult, year: number): Set<string> {
+  const range = ranges.find((r) => r.year === year);
+  return new Set([...(years.find((y) => y.year === year)?.issueIds ?? []), ...(range?.unrated ?? []), ...(range?.pots.flatMap((p) => p.questions.map((q) => q.issueId)) ?? [])]);
 }

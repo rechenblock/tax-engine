@@ -20,6 +20,11 @@ Rules shown:
 - Not counted: €0.00 gain on units held longer than one year (sale prices €0.00). `DE.23.HOLDING_PERIOD`
 - €1,200.00 reaches the exemption limit of €1,000.00 → the full amount is taxable (it is a limit, not an allowance). `DE.23.FREIGRENZE`
 
+### Before the move to Germany
+
+- Before you became resident in Germany on 2024-07-01: sales within the holding period €400.00 net, other income €0.00, capital income €0.00 — in none of this year’s totals. `DE.RESIDENCE`
+- In the year of the move, foreign income of the months before may count for the tax rate (Progressionsvorbehalt, § 32b Abs. 1 Satz 1 Nr. 2 EStG); whether crypto gains count as foreign income there is not settled. `DE.RESIDENCE`
+
 ### Lines of the tax return
 
 - Anlage SO, Zeile 44: Veräußerungspreis – €3,200.00

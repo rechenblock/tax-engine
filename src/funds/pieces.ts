@@ -1,3 +1,4 @@
+import { isPossibleTradeLink } from '../corrections.js';
 import { BASE_CURRENCY, Decimal, ZERO, dec, isFiat, type AssetSymbol, type Transaction, type WalletId, pushTo } from '../model/index.js';
 import type { EngineResult, LotHistory, UserOverrides } from '../types.js';
 
@@ -256,7 +257,7 @@ function buildIndex(result: FundsResultInput, transactions: Transaction[], overr
     for (const id of n.txIds) group.set(id, n.txIds);
   }
   for (const link of overrides?.manualTradeLinks ?? []) {
-    if (group.has(link.outgoingId) || group.has(link.incomingId) || !txById.has(link.outgoingId) || !txById.has(link.incomingId)) continue;
+    if (group.has(link.outgoingId) || group.has(link.incomingId) || !isPossibleTradeLink(txById.get(link.outgoingId), txById.get(link.incomingId))) continue;
     const ids = [link.outgoingId, link.incomingId];
     group.set(link.outgoingId, ids);
     group.set(link.incomingId, ids);

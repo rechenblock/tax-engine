@@ -12,6 +12,10 @@ section: **Figures** says which results change, for whom and by which rule. What
   person's half, and nothing at all for a year in which a spouse had entered nothing else. The joint return then deducted too much. Banks used
   1,500 € for one, the other has 3,000 €: 2,500 € are taxable, not 2,000 €. For spouses only; the figures of one person stay.
 
+- **Two rows linked by hand as one trade** (`manualTradeLinks`): a row that is a whole trade already is not joined with another. The link of a
+  sale and a purchase took the proceeds of the one and the price of the other out of the calculation: the sale became a swap, a gain of 20,000 €
+  a loss. The link is not applied and not listed as a correction; rows that only give and only receive are joined as before.
+
 ### Fixed
 
 - **A damaged table no longer loses rows silently** (`readTransactions`, `readPrices`, the command line, the playground): a quote that is never

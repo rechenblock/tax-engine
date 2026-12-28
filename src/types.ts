@@ -91,7 +91,8 @@ export interface UserOverrides {
   rejectedTransferLinks?: { withdrawalId: string; depositId: string }[];
   /**
    * Manually linked outgoing → incoming pairs in *different* wallets that are one
-   * trade (e.g. EUR paid at one place, coins delivered to another wallet).
+   * trade (e.g. EUR paid at one place, coins delivered to another wallet). The one only gives, the other only
+   * receives: a link with a row that is a whole trade already is not applied.
    */
   manualTradeLinks?: { outgoingId: string; incomingId: string }[];
   /**

@@ -106,6 +106,14 @@ export function isPossibleFee(tx: Transaction, fee: AssetAmount | null): boolean
   return fee.asset !== '' && isNumber(fee.amount) && new Decimal(fee.amount).greaterThan(0);
 }
 
+/**
+ * One trade made of two rows: something only given in the one, something only received in the other. A row with both sides
+ * is a trade already; joined with another, its other side would be gone.
+ */
+export function isPossibleTradeLink(outgoing: Transaction | undefined, incoming: Transaction | undefined): boolean {
+  return outgoing?.outgoing !== undefined && !outgoing.incoming && incoming?.incoming !== undefined && !incoming.outgoing;
+}
+
 /** The giver's purchases fit the gift: each a positive amount at a cost of at least 0 €, none after it arrived, together all of it. */
 export function validGiftOrigins(parts: readonly GiftOrigin[], amount: string, arrived: LocalDate): boolean {
   if (parts.length === 0) return false;
@@ -143,10 +151,10 @@ const perTx = <V>(entries: Record<string, V>, { counted }: Data, fact: (tx: Tran
   });
 
 /** One fact per pair of transactions that both count. */
-const perPair = <L>(links: readonly L[], { counted }: Data, ids: (link: L) => [string, string], fact: (first: Transaction, second: Transaction) => Correction): Correction[] =>
+const perPair = <L>(links: readonly L[], { counted }: Data, ids: (link: L) => [string, string], fact: (first: Transaction, second: Transaction) => Correction | undefined): Correction[] =>
   links.flatMap((link) => {
     const [first, second] = ids(link).map((id) => counted.get(id));
-    return first && second ? [fact(first, second)] : [];
+    return (first && second && fact(first, second)) ?? [];
   });
 
 /** The type a transaction is calculated with: the user's where it fits what moved, else the recorded one. */
@@ -167,7 +175,8 @@ const reasonOf = ({ overrides }: Data, txId: string, what: ReasonedCorrection): 
 const FACTS: { [K in keyof Required<UserOverrides>]: (value: NonNullable<UserOverrides[K]>, data: Data) => Correction[] } = {
   transactionValuesEur: (values, data) =>
     perTx(values, data, (tx, valueEur) => (isPossibleValue(valueEur) ? { kind: 'value', tx, valueEur, reason: reasonOf(data, tx.id, 'value') } : undefined)),
-  manualTradeLinks: (links, data) => perPair(links, data, (l) => [l.outgoingId, l.incomingId], (outgoing, incoming) => ({ kind: 'trade-link', outgoing, incoming })),
+  manualTradeLinks: (links, data) =>
+    perPair(links, data, (l) => [l.outgoingId, l.incomingId], (outgoing, incoming) => (isPossibleTradeLink(outgoing, incoming) ? { kind: 'trade-link', outgoing, incoming } : undefined)),
   manualTransferLinks: (links, data) => perPair(links, data, (l) => [l.withdrawalId, l.depositId], (withdrawal, deposit) => ({ kind: 'transfer-link', withdrawal, deposit })),
   rejectedTransferLinks: (links, data) => perPair(links, data, (l) => [l.withdrawalId, l.depositId], (withdrawal, deposit) => ({ kind: 'transfer-rejected', withdrawal, deposit })),
   ignoredTransactionIds: (ids, { counted }) =>

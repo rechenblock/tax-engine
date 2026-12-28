@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from '../../src/engine.js';
+import { correctionsOf } from '../../src/index.js';
 import { funded, prices, tx } from '../helpers.js';
 
 const buy = [...funded('A'), tx('2024-01-02', 'A', 'trade', { out: '40000 EUR', in: '1 BTC' })];
@@ -30,5 +31,24 @@ describe('links made by hand', () => {
     expect(calculate({ transactions: [...buy, paid, inn], prices: book, overrides: links }).openLots.find((l) => l.wallet === 'B')!.remainingCostEur).toBe('1000');
     const r = calculate({ transactions: [...buy, paid, inn], prices: book, overrides: { ...links, labels: { [inn.id]: 'gift-in' } } });
     expect(r.issues.map((i) => i.code)).toContain('gift-received');
+  });
+
+  it('two rows that are each a whole trade are not one: neither the coins bought nor the sale disappear', () => {
+    // A: 1 BTC sold for 60,000 €, bought for 40,000 €. B: 10 ETH bought for 20,000 €
+    const sale = tx('2024-06-01', 'A', 'trade', { out: '1 BTC', in: '60000 EUR' });
+    const purchase = tx('2024-06-01', 'B', 'trade', { out: '20000 EUR', in: '10 ETH' });
+    const transactions = [...buy, ...funded('B'), sale, purchase];
+    const plain = calculate({ transactions, prices: book });
+    expect(plain.disposals.map((x) => [x.proceedsEur, x.gainEur])).toEqual([['60000', '20000']]);
+    expect(plain.openLots.filter((l) => l.asset === 'ETH').map((l) => [l.remainingAmount, l.remainingCostEur])).toEqual([['10', '20000']]);
+    const paid = tx('2024-06-01', 'A', 'withdrawal', { out: '1000 EUR' });
+    const arrived = tx('2024-06-01', 'B', 'deposit', { in: '0.3 ETH' });
+    for (const [outgoingId, incomingId] of [[sale.id, purchase.id], [sale.id, arrived.id], [paid.id, purchase.id], [sale.id, sale.id]] as [string, string][]) {
+      const rows = [...transactions, paid, arrived];
+      const overrides = { manualTradeLinks: [{ outgoingId, incomingId }] };
+      const [linked, alone] = [calculate({ transactions: rows, prices: book, overrides }), calculate({ transactions: rows, prices: book })];
+      expect([linked.disposals, linked.openLots, linked.ledger, linked.issues]).toEqual([alone.disposals, alone.openLots, alone.ledger, alone.issues]);
+      expect(correctionsOf(rows, overrides)).toEqual([]);
+    }
   });
 });

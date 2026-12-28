@@ -1,3 +1,4 @@
+import { isPossibleTradeLink } from '../corrections.js';
 import { berlinDateOf, type Transaction } from '../model/index.js';
 import { step } from '../explain/explanation.js';
 import type { PendingIssue } from '../impact/issue-impact.js';
@@ -9,12 +10,13 @@ import type { TransferMatch, UserOverrides } from '../types.js';
 
 /* Two transactions that may belong together, or not with the one they were linked to. */
 
-const linkedByHand = (overrides: UserOverrides): Set<string> => new Set((overrides.manualTradeLinks ?? []).flatMap((l) => [l.outgoingId, l.incomingId]));
+const linkedByHand = (byId: ReadonlyMap<string, Transaction>, overrides: UserOverrides): Set<string> =>
+  new Set((overrides.manualTradeLinks ?? []).filter((l) => isPossibleTradeLink(byId.get(l.outgoingId), byId.get(l.incomingId))).flatMap((l) => [l.outgoingId, l.incomingId]));
 
 /** Money that left one wallet and coins that arrived in another at the same moment: perhaps one trade. */
 export function flagCrossWalletTrades(run: Checking, transactions: Transaction[], transfers: TransferMatch[], overrides: UserOverrides): void {
-  const linked = linkedByHand(overrides);
   const byId = new Map(transactions.map((t) => [t.id, t]));
+  const linked = linkedByHand(byId, overrides);
   for (const s of suggestTradeLinks(transactions, transfers)) {
     if (linked.has(s.outgoingId) || linked.has(s.incomingId)) continue;
     const o = byId.get(s.outgoingId)!;
@@ -33,8 +35,8 @@ export function flagCrossWalletTrades(run: Checking, transactions: Transaction[]
 
 /** A coin the platform took on delisting and, later, what it paid for it: offered as one trade. */
 export function flagDelistingTrades(run: Checking, transactions: Transaction[], overrides: UserOverrides): void {
-  const linked = linkedByHand(overrides);
   const byId = new Map(transactions.map((t) => [t.id, t]));
+  const linked = linkedByHand(byId, overrides);
   for (const s of suggestDelistingLinks(transactions.filter((t) => !linked.has(t.id)))) {
     const o = byId.get(s.outgoingId)!;
     const i = byId.get(s.incomingId)!;

@@ -1,3 +1,4 @@
+import { isPossibleTradeLink } from '../corrections.js';
 import { isFiat, type Transaction } from '../model/index.js';
 import type { TransferMatch } from '../types.js';
 import { isAway } from './transfers.js';
@@ -55,7 +56,7 @@ export function buildEvents(
   for (const link of tradeLinks) {
     const outgoingTx = byId.get(link.outgoingId);
     const incomingTx = byId.get(link.incomingId);
-    if (!outgoingTx?.outgoing || !incomingTx?.incoming) continue;
+    if (!outgoingTx || !incomingTx || !isPossibleTradeLink(outgoingTx, incomingTx)) continue;
     if (consumed.has(outgoingTx.id) || consumed.has(incomingTx.id)) continue;
     consumed.add(outgoingTx.id).add(incomingTx.id);
     // Dated when the coins given left: from then on the coins received were owed (a delisting paid months later), and

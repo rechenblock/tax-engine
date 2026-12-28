@@ -44,11 +44,14 @@ was a reward is another tax.
 The engine tells what it needs and never fetches anything ([examples/prices.ts](../examples/prices.ts)):
 
 ```ts
-const requests = collectPriceRequests(input);             // [{ asset: 'ETH', timestamp: 1709290800000 }, …]
+const requests = collectPriceRequests(input)              // [{ asset: 'ETH', timestamp: 1709290800000 }, …]
+  .filter((r) => isPriceable(r.asset));
 const prices = createPriceBook(await lookUpAll(requests)); // yours
 const result = calculate({ ...input, prices });
 ```
 
+- `isPriceable` (from `@rechenblock/tax-engine/model`) says no to what no source knows and nobody should be asked about: a token that carries a
+  sentence or an address as its name. What it leaves out stays without a price and is listed (`missing-price`).
 - A price is euros for one coin, with its source (`provider`, `pair`, `method`, `at`). The explanation prints it, so fill it honestly.
 - Use one source and one time of day throughout; the ministry's letter (Rz. 91) asks for it.
 - Prices by day are enough: `createPriceTable({ ETH: { '2024-03-01': '3100' } })`.

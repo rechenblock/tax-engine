@@ -91,6 +91,18 @@ test('German page, German explanations; the address keeps what is chosen', async
   await expect(page).toHaveURL(/lang=de/);
 });
 
+test('the lines of the return: those of gains and losses that cancel out, and a note when the form is not out yet', async ({ page }) => {
+  const head = 'time,wallet,type,in_amount,in_asset,out_amount,out_asset\n';
+  const forms = result(page).locator('.card', { has: page.getByRole('heading', { name: 'Lines of the tax return' }) });
+  await page.goto('./');
+  await table(page).fill(`${head}2025-03-10,W,derivative-profit,3000,EUR,,\n2025-03-11,W,derivative-loss,,,3000,EUR\n`);
+  await expect(figure(page, 'Capital income, § 20')).toHaveText('€0.00');
+  await expect(forms).toContainText('Anlage KAP, Zeile 22');
+  await expect(forms).not.toContainText('not verified yet');
+  await table(page).fill(`${head}2027-01-10,W,buy,1,ETH,1000,EUR\n2027-02-10,W,sell,3000,EUR,1,ETH\n`);
+  await expect(forms.getByText('The 2027 form is not verified yet')).toHaveCount(1);
+});
+
 test('the licences of what the page is built with come with it', async ({ page, request }) => {
   await page.goto('./');
   const href = await page.getByRole('link', { name: 'Licences of others' }).getAttribute('href');

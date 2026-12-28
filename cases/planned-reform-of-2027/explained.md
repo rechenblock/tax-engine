@@ -21,6 +21,7 @@ Rules shown:
 ### Lines of the tax return
 
 - Anlage SO, Zeile 14: Leistungen im Zusammenhang mit Kryptowerten: Summe der Einnahmen – €300.00
+- ⚠ The 2027 form is not verified yet; line numbers are taken from the 2026 form. Check them before filing.
 
 ### Income received
 
@@ -84,6 +85,8 @@ _A calculation, not tax advice._
 #### Lines of the tax return
 
 - Anlage KAP, Zeile 16: Ausländische Kapitalerträge (Kz 234) – €300.00
+- ⚠ Includes crypto gains and rewards that are capital income only under the planned reform (draft, not law): no form lines exist for them yet. If the platform is in Germany, the domestic line (“Inländische Kapitalerträge”) applies instead. `DE.REFORM_2027`
+- ⚠ The 2027 Anlage KAP is not verified yet; line numbers are taken from the 2026 form. Check them before filing.
 
 ### Tax year 2028
 
@@ -106,5 +109,7 @@ _A calculation, not tax advice._
 #### Lines of the tax return
 
 - Anlage KAP, Zeile 16: Ausländische Kapitalerträge (Kz 234) – €19,000.00
+- ⚠ Includes crypto gains and rewards that are capital income only under the planned reform (draft, not law): no form lines exist for them yet. If the platform is in Germany, the domestic line (“Inländische Kapitalerträge”) applies instead. `DE.REFORM_2027`
+- ⚠ The 2028 Anlage KAP is not verified yet; line numbers are taken from the 2026 form. Check them before filing.
 
 _A calculation, not tax advice._

@@ -45,6 +45,13 @@ describe('a result as Markdown', () => {
     expect(text).not.toContain('`other`');
   });
 
+  it('says that a form is not out yet, once', () => {
+    const text = described('2027-01-10,W,buy,1,ETH,1000,EUR,b\n2027-02-10,W,sell,3000,EUR,1,ETH,s', { details: false });
+    expect(text).toContain('### Lines of the tax return');
+    expect(text.split('The 2027 form is not verified yet')).toHaveLength(2);
+    expect(described('2026-01-10,W,buy,1,ETH,1000,EUR,b\n2026-02-10,W,sell,3000,EUR,1,ETH,s')).not.toContain('not verified yet');
+  });
+
   it('no year is only a heading: wages in coins, and what was before the move to Germany', () => {
     const wages = described('2025-01-10,W,salary,1,ETH,,,pay', { details: false }, { prices: { ETH: { '2025-01-10': '7000' } } });
     expect(wages).toContain('### Pay in coins (declared elsewhere)');

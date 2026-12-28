@@ -16,7 +16,7 @@ export function YearFigures({ year }: { year: TaxYearReport }) {
     <div className="figures">
       <Figure title={words.privateSales} eur={privateSales.totalNetEur} taxable={privateSales.losses.taxableEur} why={[...privateSales.explanation, ...privateSales.freigrenze.explanation, ...privateSales.losses.explanation]} />
       <Figure title={words.otherIncome} eur={otherIncome.netEur} taxable={otherIncome.freigrenze.taxableEur} why={[...otherIncome.explanation, ...otherIncome.freigrenze.explanation]} />
-      {!isZero(capitalIncome.totalNetEur) && <Figure title={words.capital} eur={capitalIncome.totalNetEur} taxable={capitalIncome.taxableEur} why={capitalIncome.explanation} />}
+      {(capitalIncome.formLines.length > 0 || !isZero(capitalIncome.totalNetEur)) && <Figure title={words.capital} eur={capitalIncome.totalNetEur} taxable={capitalIncome.taxableEur} why={capitalIncome.explanation} />}
       <div className="figure">
         <h3>{words.taxFree}</h3>
         <p className="figure-eur">{format.eur(privateSales.taxFreeGainEur)}</p>
@@ -192,8 +192,11 @@ function Lots({ sale }: { sale: Disposal }) {
 
 export function FormLines({ year }: { year: TaxYearReport }) {
   const { words, format } = usePage();
-  const lines = [...year.formLines, ...(isZero(year.capitalIncome.totalNetEur) ? [] : year.capitalIncome.formLines)].filter((l) => l.about !== undefined || !isZero(l.valueEur));
+  // gains and losses of the same size: a result of 0 €, but both have a line
+  const lines = [...year.formLines, ...year.capitalIncome.formLines].filter((l) => l.about !== undefined || !isZero(l.valueEur));
   if (lines.length === 0) return null;
+  // a form that is not out yet, amounts it has no line for: said once, not at each line
+  const warnings = new Map(lines.flatMap((l) => l.explanation.filter((s) => s.kind === 'warning')).map((s) => [JSON.stringify(s), s]));
   return (
     <section className="card">
       <h2>{words.forms}</h2>
@@ -212,6 +215,7 @@ export function FormLines({ year }: { year: TaxYearReport }) {
           </tbody>
         </table>
       </div>
+      {warnings.size > 0 && <Steps steps={[...warnings.values()]} />}
       <p className="muted">
         {words.formsApp} <a href="https://rechenblock.de">rechenblock.de</a>
       </p>

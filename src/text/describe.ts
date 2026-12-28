@@ -54,10 +54,12 @@ export function describeResult(result: EngineResult, options: DescribeOptions = 
     if (y.payReceived) section(words.pay, y.payReceived.explanation);
     if (y.beforeResidence) section(words.beforeResidence, y.beforeResidence.explanation);
 
-    const forms = [...y.formLines, ...(hasCapital ? capitalIncome.formLines : [])].filter((l) => l.about !== undefined || !isZero(l.valueEur));
+    const forms = [...y.formLines, ...capitalIncome.formLines].filter((l) => l.about !== undefined || !isZero(l.valueEur));
     if (forms.length > 0) {
       add('', `### ${words.formLines}`, '');
       add(...forms.map((l) => `- ${l.form}, ${l.line}: ${l.label} – ${f.eur(l.entryEur)}`));
+      // a form that is not out yet, amounts it has no line for
+      steps(forms.flatMap((l) => l.explanation.filter((s) => s.kind === 'warning')));
     }
     if (!details) return;
 

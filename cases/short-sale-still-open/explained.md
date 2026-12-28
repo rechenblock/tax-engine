@@ -23,6 +23,7 @@ Rules shown:
 
 - Anlage SO, Zeile 44: Veräußerungspreis – €3,000.00
 - Anlage SO, Zeile 45: Anschaffungskosten – €3,000.00
+- ⚠ Sale prices and costs include a short sale for €3,000.00 not bought back yet: for now the sale price stands for the purchase cost, so the result is 0 €. Once the coins are replaced, this year has to be calculated again and corrected. `DE.23.SHORT_SALE`
 
 ### Sales, swaps and coins spent
 

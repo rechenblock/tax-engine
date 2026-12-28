@@ -3,8 +3,8 @@ import { euroTotal } from '../../model/euros.js';
 import type { ExplanationStep } from '../../explain/explanation.js';
 import { securityAnswer } from '../../securities.js';
 import type { Disposal, EngineSettings, NotCalculated, TaxYearReport } from '../../types.js';
-import { MILLION } from './losses.js';
 import { step } from './step.js';
+import { LOSS_CAP } from './thresholds.js';
 
 /**
  * Rules that would change a year's taxable amount and are not part of the calculation. Whoever looks only at one year has
@@ -23,7 +23,7 @@ export function withNotCalculated(years: TaxYearReport[], disposals: readonly Di
   const shares = shareLosses(years, disposals, settings);
   return years.map((y): TaxYearReport => {
     const { losses } = y.privateSales;
-    const capped = [losses.usedEur, losses.carriedBackInEur, losses.carriedBackOutEur].some((v) => new Decimal(v).greaterThan(MILLION));
+    const capped = [losses.usedEur, losses.carriedBackInEur, losses.carriedBackOutEur].some((v) => new Decimal(v).greaterThan(LOSS_CAP));
     const service = services.get(y.year);
     const share = shares.get(y.year);
     const open: NotCalculated[] = [

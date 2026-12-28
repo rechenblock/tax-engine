@@ -17,7 +17,8 @@ import type {
 import type { YearReportInput } from '../types.js';
 import { anlageSoLines } from './anlage-so.js';
 import { buildCapitalYears, capitalYears } from './capital.js';
-import { carryLosses, type YearPosition } from './losses.js';
+import { againstLimit } from './freigrenze.js';
+import { carryLosses, yearPosition, type YearPosition } from './losses.js';
 import { withNotCalculated } from './not-calculated.js';
 import { beforeResidence } from './residence.js';
 import { salesTotals, type SalesTotals } from './sales.js';
@@ -38,26 +39,22 @@ import { step } from './step.js';
  */
 
 function threshold(amount: Decimal, limit: Decimal, rule: DeRuleId, kind: 'privateSales' | 'otherIncome'): ThresholdResult {
-  const belowLimit = amount.lessThan(limit);
-  // a loss from services is offset against nothing else of the year (§ 22 Nr. 3 Satz 3 EStG)
-  const taxable = amount.lessThanOrEqualTo(0) ? (kind === 'privateSales' ? amount : ZERO) : belowLimit ? ZERO : amount;
-  const explanation: Explanation = [];
-  if (kind === 'otherIncome' && amount.lessThan(0)) {
-    explanation.push(step('rule', 'threshold.servicesLoss', { loss: amount.negated().toString() }, rule));
-  } else if (amount.lessThanOrEqualTo(0)) {
-    explanation.push(
-      step('rule', kind === 'privateSales' ? 'threshold.loss' : 'threshold.none', { amount: amount.toString(), limit: limit.toString() }, rule),
-    );
-  } else if (belowLimit) {
-    explanation.push(step('rule', 'threshold.below', { amount: amount.toString(), limit: limit.toString() }, rule));
-  } else {
-    explanation.push(step('rule', 'threshold.above', { amount: amount.toString(), limit: limit.toString() }, rule));
-  }
+  const { outcome, taxableGain } = againstLimit(amount, limit);
+  const sales = kind === 'privateSales';
+  const p = { amount: amount.toString(), limit: limit.toString() };
+  const explanation: Explanation = [
+    outcome === 'below' ? step('rule', 'threshold.below', p, rule)
+    : outcome === 'above' ? step('rule', 'threshold.above', p, rule)
+    : sales ? step('rule', 'threshold.loss', p, rule)
+    : outcome === 'loss' ? step('rule', 'threshold.servicesLoss', { loss: amount.negated().toString() }, rule)
+    : step('rule', 'threshold.none', p, rule),
+  ];
   return {
     limitEur: limit.toString(),
     amountEur: amount.toString(),
-    belowLimit: belowLimit && amount.greaterThan(0),
-    taxableEur: taxable.toString(),
+    belowLimit: outcome === 'below',
+    // a loss from services is offset against nothing else of the year (§ 22 Nr. 3 Satz 3 EStG)
+    taxableEur: (sales && outcome === 'loss' ? amount : taxableGain).toString(),
     explanation,
   };
 }
@@ -158,13 +155,7 @@ function draftYear(year: number, disposals: Disposal[], incomes: IncomeRecord[],
   const other = new Decimal(taxInputs.years?.[year]?.otherPrivateSalesEur ?? 0);
   const total = net.plus(other);
   const salesThreshold = threshold(total, privateSalesLimit(year), 'DE.23.FREIGRENZE', 'privateSales');
-  const position: YearPosition = {
-    year,
-    taxableGain: total.greaterThan(0) && !salesThreshold.belowLimit ? total : ZERO,
-    loss: total.lessThan(0) ? total.negated() : ZERO,
-    belowLimit: salesThreshold.belowLimit,
-  };
-  return { year, disposals, incomes, issueIds, totals, net, other, total, salesThreshold, position };
+  return { year, disposals, incomes, issueIds, totals, net, other, total, salesThreshold, position: yearPosition(year, total) };
 }
 
 function finishYear(draft: YearDraft, losses: LossCarryover, taxInputs: TaxInputs): Omit<TaxYearReport, 'capitalIncome'> {

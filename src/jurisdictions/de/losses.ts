@@ -1,7 +1,9 @@
 import { Decimal, ZERO } from '../../model/index.js';
 import type { Explanation } from '../../explain/explanation.js';
 import type { LossCarryover, TaxInputs } from '../../types.js';
+import { againstLimit } from './freigrenze.js';
 import { step } from './step.js';
+import { LAST_PARTIAL_WAIVER, LOSS_CAP, privateSalesLimit } from './thresholds.js';
 
 /**
  * Private-sale losses across years (§ 23 Abs. 3 Sätze 7–8 EStG, § 10d EStG).
@@ -30,11 +32,6 @@ import { step } from './step.js';
  */
 
 const RULE = 'DE.23.LOSS_CARRYOVER';
-/** § 10d caps (carry-back amount, minimum taxation) start at 1 million € — not applied here. */
-export const MILLION = new Decimal(1_000_000);
-
-/** The last year whose loss could be kept from the carry-back in part ("ganz oder teilweise", § 10d Abs. 1 S. 5 EStG a. F.; § 52 Abs. 18b). */
-const LAST_PARTIAL_WAIVER = 2021;
 
 /** A year's private-sale result after the Freigrenze, before losses of other years. */
 export interface YearPosition {
@@ -45,6 +42,12 @@ export interface YearPosition {
   loss: Decimal;
   /** The net result was a gain below the Freigrenze. */
   belowLimit: boolean;
+}
+
+export function yearPosition(year: number, total: Decimal): YearPosition {
+  const { outcome, taxableGain, loss } = againstLimit(total, privateSalesLimit(year));
+  // an amount that is no number stays in its year: the losses would carry it into every other
+  return { year, taxableGain: taxableGain.greaterThan(0) ? taxableGain : ZERO, loss, belowLimit: outcome === 'below' };
 }
 
 /** One person's private sales across the years. */
@@ -214,7 +217,7 @@ function toResult(s: YearState, previousHasData: boolean): LossCarryover {
   }
   if (s.remaining.greaterThan(0)) ex.push(step('calculation', 'losses.remaining', { year, remaining: s.remaining.toString() }, RULE));
   if (ex.length > 0) ex.push(step('assumption', 'losses.estimate', {}, RULE));
-  if ([s.used, s.carriedBackIn, s.carriedBackOut].some((v) => v.greaterThan(MILLION))) ex.push(step('warning', 'losses.limit', {}, RULE));
+  if ([s.used, s.carriedBackIn, s.carriedBackOut].some((v) => v.greaterThan(LOSS_CAP))) ex.push(step('warning', 'losses.limit', {}, RULE));
 
   return {
     broughtForwardEur: s.broughtForward.toString(),

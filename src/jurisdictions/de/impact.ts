@@ -3,6 +3,7 @@ import { euroTotal } from '../../model/euros.js';
 import type { TaxPot, TaxYearReport } from '../../types.js';
 import type { TaxEffect } from '../types.js';
 import { otherIncomeLimit, privateSalesLimit, saverAllowance } from './thresholds.js';
+import { againstLimit } from './freigrenze.js';
 import { step } from './step.js';
 
 /** The forms take whole euros: a smaller change of a taxable amount changes nothing. */
@@ -63,9 +64,12 @@ export function germanTaxEffect(year: number, report: TaxYearReport | undefined,
 
 type LimitParams = { before: string; after: string; limit: string; taxableBefore: string; taxableAfter: string; changes: boolean };
 
-/** Freigrenze: strictly below the limit nothing is taxable, at or above it the whole amount; a loss counts where it is offset (§ 23). */
+/** Against a Freigrenze; a loss counts where it is offset (§ 23). */
 function limitEffect(before: Decimal, after: Decimal, limit: Decimal, explain: (p: LimitParams) => TaxEffect['explanation'], lossCounts = true): TaxEffect {
-  const taxable = (x: Decimal) => (x.lessThan(0) && lossCounts ? x : x.lessThan(limit) ? ZERO : x);
+  const taxable = (x: Decimal) => {
+    const { outcome, taxableGain } = againstLimit(x, limit);
+    return outcome === 'loss' && lossCounts ? x : taxableGain;
+  };
   const taxableBefore = taxable(before);
   const taxableAfter = taxable(after);
   const changes = material(taxableBefore, taxableAfter);

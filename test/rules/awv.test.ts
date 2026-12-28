@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from '../../src/engine.js';
 import { prices, tx } from '../helpers.js';
-import { awvThreshold } from '../../src/jurisdictions/de/awv.js';
+import { awvThreshold } from '../../src/jurisdictions/de/thresholds.js';
 
 const book = prices([
   { asset: 'BTC', date: '2024-05-02', eur: '55000' },

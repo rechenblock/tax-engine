@@ -1,12 +1,14 @@
-import { Decimal, ZERO, isFiat, type LocalDate } from '../../model/index.js';
+import { Decimal, isFiat, type LocalDate } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
 import type { Explanation } from '../../explain/explanation.js';
 import type { Disposal, EngineResult, TaxInputs } from '../../types.js';
+import { capitalOverYears, type CapitalPosition, type CapitalState } from './capital-offset.js';
 import { anlageSoLayout } from './forms.js';
+import { againstLimit } from './freigrenze.js';
 import { jointFormLines, type JointFormLine } from './joint-form.js';
-import { lossesOverYears, MILLION, type LossPerson, type YearPosition, type YearState } from './losses.js';
+import { lossesOverYears, yearPosition, type LossPerson, type YearState } from './losses.js';
 import { saleDates, salesPerCoin, taxableSales, type SalesPerCoin } from './sales.js';
-import { FLAT_TAX_RATE, jointSaverAllowance, otherIncomeLimit, privateSalesLimit, saverAllowance, SOLIDARITY_SURCHARGE_RATE } from './thresholds.js';
+import { CAPITAL_LOSSES_SHARED_FROM, flatTax, jointSaverAllowance, LOSS_CAP, otherIncomeLimit, privateSalesLimit } from './thresholds.js';
 import { step } from './step.js';
 
 /**
@@ -24,9 +26,6 @@ import { step } from './step.js';
 
 const SALES = 'DE.JOINT.SALES';
 const CAPITAL = 'DE.JOINT.CAPITAL';
-
-/** § 20 Abs. 6 Satz 3 Halbsatz 2 EStG (JStG 2022); before, no loss passed between spouses (BFH 23.11.2021, VIII R 22/18). */
-const CAPITAL_LOSSES_SHARED_FROM = 2022;
 
 /** What a joint return needs of one spouse: the figures of the years, no transactions. Decimal strings. */
 export interface PersonFigures {
@@ -166,14 +165,14 @@ export function assessJointly(a: JointPerson, b: JointPerson, scope: { from?: nu
   const of = (p: JointPerson, year: number) => p.figures.years.find((y) => y.year === year) ?? NO_YEAR(year);
 
   const [lossesA, lossesB] = lossesOverYears(persons.map((p) => lossPerson(p, years, of)), together);
-  const capital = capitalTogether(persons, years, together, of);
+  const [capitalA, capitalB] = capitalOverYears(persons.map((p) => new Map(years.map((year) => [year, capitalPosition(of(p, year))]))), together);
   return years.filter(together).map((year) => {
     const [ya, yb] = [of(a, year), of(b, year)];
     return {
       year,
       sales: salesTogether(year, persons, [lossesA!.get(year)!, lossesB!.get(year)!]),
       income: incomeTogether(year, persons, [ya, yb]),
-      capital: capital.get(year)!,
+      capital: capitalTogether(year, [a.name, b.name], [ya.capital, yb.capital], [capitalA!.get(year)!, capitalB!.get(year)!]),
       formLines: jointFormLines(year, persons, [ya, yb]),
     };
   });
@@ -186,20 +185,15 @@ function lossPerson(p: JointPerson, years: number[], of: (p: JointPerson, year: 
     years: Object.fromEntries(p.figures.years.filter((y) => y.sales.waiveLossCarryBack).map((y) => [y.year, { waiveLossCarryBack: true }])),
     ...(p.figures.lossCarryForward ? { lossCarryForward: p.figures.lossCarryForward } : {}),
   };
-  return { inputs, positions: years.map((year) => position(year, totalSales(of(p, year)))) };
+  return { inputs, positions: years.map((year) => yearPosition(year, totalSales(of(p, year)))) };
 }
 
 /** The figures of a spouse may have been stored by an earlier version, whose totals still held traces of divided amounts. */
 const totalSales = (y: PersonYear) => euroTotal(new Decimal(y.sales.netEur).plus(y.sales.otherNetEur));
 
-function position(year: number, total: Decimal): YearPosition {
-  const belowLimit = total.greaterThan(0) && total.lessThan(privateSalesLimit(year));
-  return { year, taxableGain: total.greaterThan(0) && !belowLimit ? total : ZERO, loss: total.lessThan(0) ? total.negated() : ZERO, belowLimit };
-}
-
 /** A person's amount against their own exemption limit. */
 function ownLimit(name: string, kind: 'sales' | 'income', amount: Decimal, limit: Decimal) {
-  const outcome = amount.isZero() ? ('none' as const) : amount.lessThan(0) ? ('loss' as const) : amount.lessThan(limit) ? ('below' as const) : ('above' as const);
+  const { outcome } = againstLimit(amount, limit);
   return step(outcome === 'none' ? 'fact' : 'rule', 'joint.ownLimit', { name, kind, amount: amount.toString(), limit: limit.toString(), outcome }, SALES);
 }
 
@@ -230,7 +224,7 @@ function salesTogether(year: number, persons: readonly [JointPerson, JointPerson
   if (brought.every((x) => x.greaterThan(0)) && left.greaterThan(0) && left.lessThan(brought[0]!.plus(brought[1]!))) ex.push(step('assumption', 'joint.restDivided', {}, SALES));
   if (states.some((s) => [s.used, s.spouseLoss, s.spouseForward, s.carriedBackIn, s.spouseBack, s.remaining].some((x) => x.greaterThan(0)))) {
     ex.push(step('assumption', 'losses.estimate', {}, 'DE.23.LOSS_CARRYOVER'));
-    if (states.some((s) => s.position.taxableGain.greaterThan(MILLION) || s.position.loss.greaterThan(MILLION))) ex.push(step('warning', 'losses.limit', {}, 'DE.23.LOSS_CARRYOVER'));
+    if (states.some((s) => s.position.taxableGain.greaterThan(LOSS_CAP) || s.position.loss.greaterThan(LOSS_CAP))) ex.push(step('warning', 'losses.limit', {}, 'DE.23.LOSS_CARRYOVER'));
   }
   const [a, b] = states.map(
     (s, i): JointSales => ({
@@ -256,8 +250,8 @@ function incomeTogether(year: number, persons: readonly [JointPerson, JointPerso
   const [a, b] = years.map((y): JointIncome => {
     const { other, costs } = services(y);
     const total = euroTotal(new Decimal(y.income.totalEur).plus(other).minus(costs));
-    const belowLimit = total.greaterThan(0) && total.lessThan(limit);
-    return { totalEur: total.toString(), limitEur: limit.toString(), belowLimit, taxableEur: belowLimit || total.lessThan(0) ? '0' : total.toString() };
+    const { outcome, taxableGain } = againstLimit(total, limit);
+    return { totalEur: total.toString(), limitEur: limit.toString(), belowLimit: outcome === 'below', taxableEur: taxableGain.toString() };
   });
   const taxable = new Decimal(a!.taxableEur).plus(b!.taxableEur);
   const ex: Explanation = [a!, b!].map((p, i) => ownLimit(persons[i]!.name, 'income', new Decimal(p.totalEur), limit));
@@ -268,84 +262,48 @@ function incomeTogether(year: number, persons: readonly [JointPerson, JointPerso
 
 /* § 20 ---------------------------------------------------------------------- */
 
-/** The capital income of all years; each one's loss carry-forward runs through them, also the years assessed singly. */
-function capitalTogether(
-  persons: readonly [JointPerson, JointPerson],
-  years: number[],
-  together: (year: number) => boolean,
-  of: (p: JointPerson, year: number) => PersonYear,
-): Map<number, JointYear['capital']> {
-  const out = new Map<number, JointYear['capital']>();
-  const pools = [ZERO, ZERO] as [Decimal, Decimal];
-  const pairs = [[0, 1], [1, 0]] as const;
-  for (const year of years) {
-    const own = persons.map((p) => of(p, year).capital);
-    const totals = own.map((c) => euroTotal(new Decimal(c.netEur).plus(c.otherNetEur)));
-    // 1. each one's losses of earlier years against their own income
-    const forward = totals.map((t, i) => (t.greaterThan(0) ? Decimal.min(pools[i]!, t) : ZERO));
-    const rest = totals.map((t, i) => (t.greaterThan(0) ? t.minus(forward[i]!) : ZERO));
-    const loss = totals.map((t) => (t.lessThan(0) ? t.negated() : ZERO));
-    // 2. the allowance: half each, less what banks used of it (more than one's half: from the other's), then what one leaves over
-    const joint = together(year);
-    const half = saverAllowance(year);
-    const elsewhere = own.map((c) => new Decimal(c.allowanceUsedElsewhereEur ?? 0));
-    const beyond = (i: number) => (joint ? Decimal.max(ZERO, elsewhere[i]!.minus(half)) : ZERO);
-    const left = [0, 1].map((i) => Decimal.max(ZERO, half.minus(elsewhere[i]!).minus(beyond(1 - i))));
-    const allowed = rest.map((r, i) => Decimal.min(left[i]!, r));
-    if (joint) for (const [i, j] of pairs) allowed[i] = Decimal.min(rest[i]!, left[i]!.plus(left[j]!.minus(Decimal.min(left[j]!, rest[j]!))));
-    allowed.forEach((x, i) => (rest[i] = rest[i]!.minus(x)));
-    // 3. a loss of this year against the other's income
-    const spouse = [ZERO, ZERO];
-    if (joint && year >= CAPITAL_LOSSES_SHARED_FROM) {
-      for (const [from, to] of pairs) {
-        const x = Decimal.min(loss[from]!, rest[to]!);
-        loss[from] = loss[from]!.minus(x);
-        rest[to] = rest[to]!.minus(x);
-        spouse[to] = x;
-      }
-    }
-    for (const i of [0, 1] as const) pools[i] = pools[i].minus(forward[i]!).plus(loss[i]!);
-    if (!joint) continue;
+/** Everything netted; the losses carried forward and the allowance come after it (capital-offset.ts). */
+function capitalPosition({ year, capital: c }: PersonYear): CapitalPosition {
+  return { year, total: euroTotal(new Decimal(c.netEur).plus(c.otherNetEur)), allowanceElsewhere: new Decimal(c.allowanceUsedElsewhereEur ?? 0) };
+}
 
-    const names = persons.map((p) => p.name) as [string, string];
-    const taxable = rest[0]!.plus(rest[1]!);
-    const tax = taxable.times(FLAT_TAX_RATE).times(SOLIDARITY_SURCHARGE_RATE.plus(1)).toDecimalPlaces(2);
-    const ex: Explanation = [];
-    if (totals.some((t) => !t.isZero()) || pools.some((p) => p.greaterThan(0))) {
-      totals.forEach((t, i) => ex.push(step('calculation', 'joint.capitalOwn', { name: names[i]!, crypto: own[i]!.netEur, other: own[i]!.otherNetEur, total: t.toString() }, 'DE.20.LOSSES')));
-      forward.forEach((x, i) => {
-        if (x.greaterThan(0)) ex.push(step('rule', 'joint.ownForward', { name: names[i]!, amount: x.toString() }, 'DE.20.LOSSES'));
-      });
-      if (elsewhere.some((x) => x.greaterThan(0))) {
-        ex.push(step('fact', 'joint.allowanceElsewhere', { nameA: names[0], a: elsewhere[0]!.toString(), nameB: names[1], b: elsewhere[1]!.toString(), left: left[0]!.plus(left[1]!).toString() }, CAPITAL));
-      }
-      if (allowed.some((x) => x.greaterThan(0))) {
-        ex.push(step('rule', 'joint.allowance', { limit: jointSaverAllowance(year).toString(), nameA: names[0], a: allowed[0]!.toString(), nameB: names[1], b: allowed[1]!.toString() }, CAPITAL));
-      }
-      for (const [from, to] of pairs) {
-        if (spouse[to]!.greaterThan(0)) ex.push(step('rule', 'joint.capitalLoss', { name: names[to], spouse: names[from], amount: spouse[to]!.toString() }, CAPITAL));
-        else if (loss[from]!.greaterThan(0) && rest[to]!.greaterThan(0)) ex.push(step('rule', 'joint.capitalLossBefore', { spouse: names[from], from: CAPITAL_LOSSES_SHARED_FROM }, CAPITAL));
-        // the law speaks of the losses of the year; whether one brought along may pass to the spouse is open
-        if (pools[from]!.greaterThan(loss[from]!) && rest[to]!.greaterThan(0)) ex.push(step('assumption', 'joint.capitalForwardOwn', { spouse: names[from], amount: pools[from]!.minus(loss[from]!).toString() }, CAPITAL));
-      }
-      ex.push(step('calculation', 'joint.total', { nameA: names[0], a: rest[0]!.toString(), nameB: names[1], b: rest[1]!.toString(), total: taxable.toString() }, CAPITAL));
-      if (taxable.greaterThan(0)) ex.push(step('calculation', 'capital.tax', { taxable: taxable.toString(), tax: tax.toString() }, 'DE.20.FLAT_TAX'));
-      pools.forEach((p, i) => {
-        if (p.greaterThan(0)) ex.push(step('calculation', 'joint.remaining', { name: names[i]!, year, amount: p.toString() }, 'DE.20.LOSSES'));
-      });
-      ex.push(step('fact', 'joint.kapEach', {}, CAPITAL));
+function capitalTogether(year: number, names: readonly [string, string], own: readonly PersonYear['capital'][], states: [CapitalState, CapitalState]): JointYear['capital'] {
+  const [a, b] = states;
+  const taxable = a.taxable.plus(b.taxable);
+  const tax = flatTax(taxable);
+  const both = (value: (s: CapitalState) => Decimal) => ({ nameA: names[0], a: value(a).toString(), nameB: names[1], b: value(b).toString() });
+  const ex: Explanation = [];
+  if (states.some((s) => !s.position.total.isZero() || s.remaining.greaterThan(0))) {
+    states.forEach((s, i) => ex.push(step('calculation', 'joint.capitalOwn', { name: names[i]!, crypto: own[i]!.netEur, other: own[i]!.otherNetEur, total: s.position.total.toString() }, 'DE.20.LOSSES')));
+    states.forEach((s, i) => {
+      if (s.used.greaterThan(0)) ex.push(step('rule', 'joint.ownForward', { name: names[i]!, amount: s.used.toString() }, 'DE.20.LOSSES'));
+    });
+    if (states.some((s) => s.position.allowanceElsewhere.greaterThan(0))) {
+      ex.push(step('fact', 'joint.allowanceElsewhere', { ...both((s) => s.position.allowanceElsewhere), left: a.allowanceLeft.plus(b.allowanceLeft).toString() }, CAPITAL));
     }
-    const [a, b] = totals.map(
-      (t, i): JointCapital => ({
-        totalEur: t.toString(),
-        ownLossesEur: forward[i]!.toString(),
-        allowanceEur: allowed[i]!.toString(),
-        spouseLossesEur: spouse[i]!.toString(),
-        taxableEur: rest[i]!.toString(),
-        remainingEur: pools[i]!.toString(),
-      }),
-    );
-    out.set(year, { a: a!, b: b!, allowanceEur: jointSaverAllowance(year).toString(), taxableEur: taxable.toString(), estimatedTaxEur: tax.toString(), explanation: ex });
+    if (states.some((s) => s.allowance.greaterThan(0))) ex.push(step('rule', 'joint.allowance', { limit: jointSaverAllowance(year).toString(), ...both((s) => s.allowance) }, CAPITAL));
+    states.forEach((s, i) => {
+      const [name, to] = [names[i]!, states[1 - i]!];
+      if (to.spouseLoss.greaterThan(0)) ex.push(step('rule', 'joint.capitalLoss', { name: names[1 - i]!, spouse: name, amount: to.spouseLoss.toString() }, CAPITAL));
+      else if (s.lossLeft.greaterThan(0) && to.taxable.greaterThan(0)) ex.push(step('rule', 'joint.capitalLossBefore', { spouse: name, from: CAPITAL_LOSSES_SHARED_FROM }, CAPITAL));
+      // the law speaks of the losses of the year; whether one brought along may pass to the spouse is open
+      const forward = s.remaining.minus(s.lossLeft);
+      if (forward.greaterThan(0) && to.taxable.greaterThan(0)) ex.push(step('assumption', 'joint.capitalForwardOwn', { spouse: name, amount: forward.toString() }, CAPITAL));
+    });
+    ex.push(step('calculation', 'joint.total', { ...both((s) => s.taxable), total: taxable.toString() }, CAPITAL));
+    if (taxable.greaterThan(0)) ex.push(step('calculation', 'capital.tax', { taxable: taxable.toString(), tax: tax.toString() }, 'DE.20.FLAT_TAX'));
+    states.forEach((s, i) => {
+      if (s.remaining.greaterThan(0)) ex.push(step('calculation', 'joint.remaining', { name: names[i]!, year, amount: s.remaining.toString() }, 'DE.20.LOSSES'));
+    });
+    ex.push(step('fact', 'joint.kapEach', {}, CAPITAL));
   }
-  return out;
+  const figures = (s: CapitalState): JointCapital => ({
+    totalEur: s.position.total.toString(),
+    ownLossesEur: s.used.toString(),
+    allowanceEur: s.allowance.toString(),
+    spouseLossesEur: s.spouseLoss.toString(),
+    taxableEur: s.taxable.toString(),
+    remainingEur: s.remaining.toString(),
+  });
+  return { a: figures(a), b: figures(b), allowanceEur: jointSaverAllowance(year).toString(), taxableEur: taxable.toString(), estimatedTaxEur: tax.toString(), explanation: ex };
 }

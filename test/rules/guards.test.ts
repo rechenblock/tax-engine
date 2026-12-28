@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Decimal, type Transaction } from '../../src/model/index.js';
 import { calculate } from '../../src/engine.js';
-import { awvThreshold } from '../../src/jurisdictions/de/awv.js';
+import { awvThreshold } from '../../src/jurisdictions/de/thresholds.js';
 import { germanTaxEffect } from '../../src/jurisdictions/de/impact.js';
 import { saleDates } from '../../src/jurisdictions/de/sales.js';
 import { thresholdHeadroom } from '../../src/planning/schedule.js';

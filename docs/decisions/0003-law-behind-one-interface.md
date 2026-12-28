@@ -8,7 +8,7 @@ Then a changed law is a search through everything, and nobody can check the law 
 ## Decision
 
 Everything that is German law is in `src/jurisdictions/de/`. The mechanics ask through `Jurisdiction` and know no country.
-Limits and form lines are tables per year with their sources, not conditions in the code.
+Limits and form lines are tables per year with their sources (`thresholds.ts`, `forms.ts`), not conditions in the code.
 
 ## Consequences
 

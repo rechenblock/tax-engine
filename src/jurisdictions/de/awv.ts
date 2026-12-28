@@ -1,5 +1,6 @@
-import { berlinDateOf, Decimal, type LocalDate, type Transaction } from '../../model/index.js';
+import { berlinDateOf, type Decimal, type Transaction } from '../../model/index.js';
 import type { DeRuleId } from './rules.js';
+import { awvThreshold } from './thresholds.js';
 
 /**
  * Reporting to the Deutsche Bundesbank (§ 67 AWV): foreign-trade statistics, not tax. A resident reports payments, and
@@ -8,11 +9,6 @@ import type { DeRuleId } from './rules.js';
  * reported (§ 67 Abs. 2 AWV). Following the Bundesbank's explanations of 30.06.2026, a trade on a platform abroad above
  * the threshold is named as possibly reportable — never more than a hint.
  */
-
-/** More than this is reported: 12,500 € up to the reporting month December 2024, 50,000 € from January 2025. */
-export function awvThreshold(date: LocalDate): Decimal {
-  return new Decimal(date >= '2025-01-01' ? 50_000 : 12_500);
-}
 
 /**
  * Platforms whose company for customers in Germany has its seat abroad, by the importer that read the row or a word of

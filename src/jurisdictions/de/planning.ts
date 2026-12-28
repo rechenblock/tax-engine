@@ -3,6 +3,7 @@ import type { Explanation } from '../../explain/explanation.js';
 import type { TaxYearReport, ThresholdHeadroom } from '../../types.js';
 import type { HarvestFacts, PlanningRules } from '../types.js';
 import { privateSalesLimit } from './thresholds.js';
+import { againstLimit } from './freigrenze.js';
 import { step } from './step.js';
 
 /**
@@ -24,14 +25,15 @@ function headroom(year: number, report: TaxYearReport | undefined): ThresholdHea
   const crypto = new Decimal(sales?.netEur ?? 0);
   const other = new Decimal(sales?.otherNetEur ?? 0);
   const amount = new Decimal(sales?.totalNetEur ?? 0);
-  const below = amount.lessThan(limit);
+  const { outcome } = againstLimit(amount, limit);
+  const below = outcome !== 'above';
 
   const explanation: Explanation = [
     step('fact', 'planner.netSoFar', { year, crypto: crypto.toString(), other: other.toString(), total: amount.toString() }, 'DE.23.GAIN'),
   ];
-  if (!below) {
+  if (outcome === 'above') {
     explanation.push(step('rule', 'planner.reached', { amount: amount.toString(), limit: limit.toString(), excess: amount.minus(limit).toString() }, FREIGRENZE));
-  } else if (amount.greaterThan(0)) {
+  } else if (outcome === 'below') {
     explanation.push(step('rule', 'planner.below', { amount: amount.toString(), limit: limit.toString(), headroom: limit.minus(amount).toString() }, FREIGRENZE));
   } else {
     explanation.push(step('rule', 'planner.noGain', { amount: amount.toString(), limit: limit.toString(), headroom: limit.minus(amount).toString() }, FREIGRENZE));

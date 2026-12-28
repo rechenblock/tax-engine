@@ -54,9 +54,20 @@ the `Jurisdiction`:
 ESLint refuses an import of `jurisdictions/de` in generic code. Another country is a second folder beside `de/` with the same
 interface; lots, valuation, transfers and explanations stay as they are.
 
-Inside `jurisdictions/de/`: `rules.ts` (and `.de`, `.ru`, `.tr`: the same rules in other languages), `treatment.ts`,
-`holding-period.ts`, `thresholds.ts` (limits per year as a table), `losses.ts`, `capital.ts`, `forms.ts` (form lines per year as a
-table), `report.ts`, `joint.ts`, `planning.ts`, `reform.ts`.
+Inside `jurisdictions/de/`:
+
+| File | Holds |
+| --- | --- |
+| `rules.ts` (and `.de`, `.ru`, `.tr`) | The catalogue of rules with their sources, and its translations |
+| `thresholds.ts` | Every value and date of the law that changes with time |
+| `treatment.ts`, `holding-period.ts`, `assess.ts`, `fees.ts`, `accrual.ts` | What a transaction is, what a sale of a lot is, who bears a fee, when a reward counts as received |
+| `freigrenze.ts` | The one comparison of an amount with an exemption limit |
+| `losses.ts`, `capital-offset.ts` | Losses of private sales and capital income across the years, for one person and for two assessed together |
+| `report.ts`, `sales.ts`, `capital.ts`, `not-calculated.ts`, `residence.ts` | The report of a year |
+| `joint.ts`, `joint-form.ts` | The joint return of spouses |
+| `forms.ts`, `anlage-so.ts` | Form lines per year as a table, and what goes into them |
+| `planning.ts`, `impact.ts`, `other-views.ts`, `other-ways.ts` | The law behind the planner, the rating of questions and the comparisons |
+| `reform.ts`, `awv.ts` | The reform draft of 2027; the Bundesbank's reporting duty |
 
 ## Explanations
 
@@ -104,7 +115,8 @@ carries its `impact`: which amounts in which year an answer could move, and whet
 - **A type of transaction:** `TX_LABELS` in `model/transaction.ts` → `treatment.ts` of the country → a mechanic if none fits →
   the sentences → a case → [csv-format.md](csv-format.md).
 - **A rule:** `rules.ts` with its sources and the three translations → where it applies → [rules-de.md](rules-de.md) → a case.
-- **A new tax year:** `thresholds.ts` and `forms.ts`, both tables with their sources; tests of the lines.
+- **A new tax year:** compare `thresholds.ts` with the law and raise `VALUES_CHECKED_UNTIL`, then `forms.ts`, both tables with their
+  sources; tests of the lines. A form without the first step fails a test.
 - **A correction:** a field of `UserOverrides` → `prepare/input.ts` → `corrections.ts`, where the compiler asks for it.
 - **A sentence:** all four catalogues. If you do not speak one of the languages, write it as well as you can and say so in the
   pull request.

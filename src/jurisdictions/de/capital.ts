@@ -1,10 +1,11 @@
-import { Decimal, ZERO } from '../../model/index.js';
+import { Decimal, ZERO, min } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
 import type { Explanation } from '../../explain/explanation.js';
 import { isSecurityToken } from '../../securities.js';
 import type { CapitalIncomeRecord, CapitalIncomeYear, CapitalTotals, Disposal, EngineSettings, FormLine, IncomeRecord, LotMatch, TaxInputs } from '../../types.js';
+import { capitalOverYears, type CapitalState } from './capital-offset.js';
 import { anlageKapLayout, wholeEuros, type AnlageKapLayout } from './forms.js';
-import { FLAT_TAX_RATE, saverAllowance, SOLIDARITY_SURCHARGE_RATE } from './thresholds.js';
+import { flatTax, hadDerivativeLossCap, saverAllowance } from './thresholds.js';
 import { step } from './step.js';
 
 /**
@@ -13,22 +14,16 @@ import { step } from './step.js';
  * draft switched on also gains on new holdings and staking/lending rewards from
  * 2027, plus other capital income the user entered.
  *
- * Order of operations per year (BMF "Einzelfragen zur Abgeltungsteuer" of
- * 14.05.2025, Rz. 118, 119b):
- *   1. All capital income of the year is netted: profits − losses − fees of the
- *      crypto records plus other capital income entered (one general loss pot;
- *      the separate pot for share losses, § 20 Abs. 6 S. 4, is the user's
- *      business when entering the other figure).
- *   2. A loss carried forward from earlier years reduces a positive result
- *      (§ 20 Abs. 6 S. 3).
- *   3. Only what is still positive is reduced by the saver's allowance
- *      (Sparer-Pauschbetrag, § 20 Abs. 9); actual expenses are not deductible.
- *      There is one for all capital income of the year: what banks used for
- *      income left out here (exemption orders, § 44a) is not available again.
- *   4. A negative result is carried forward without time limit; no carry-back,
- *      no offset against other kinds of income (§ 20 Abs. 6 S. 1).
- *   5. The rest is taxed at 25 % plus solidarity surcharge (§ 32d Abs. 1, 3
- *      EStG; § 3 Abs. 3 S. 2, § 4 S. 4 SolZG) — shown as an estimate.
+ * Two passes, because a loss goes on into later years:
+ *   1. per year: everything is netted, profits − losses − fees of the crypto
+ *      records plus other capital income entered (draftYear): one general loss
+ *      pot; the separate pot for share losses, § 20 Abs. 6 S. 4, is the user's
+ *      business when entering the other figure. Actual expenses are not
+ *      deductible (Abs. 9 S. 1).
+ *   2. across years: losses brought forward, then the saver's allowance
+ *      (capital-offset.ts). What is left is taxed at 25 % plus solidarity
+ *      surcharge (§ 32d Abs. 1, 3 EStG; § 3 Abs. 3 S. 2, § 4 S. 4 SolZG) —
+ *      shown as an estimate; explanations and form lines (finishYear).
  *
  * Years without data count as years without capital income.
  */
@@ -54,8 +49,8 @@ function totalsOf(...sums: [gains: Decimal, losses: Decimal, fees: Decimal]): Ca
   return { gainsEur: gains.toString(), lossesEur: losses.toString(), feesEur: fees.toString(), netEur: gains.minus(losses).minus(fees).toString() };
 }
 
-/** Gains / losses (before selling costs) and selling costs of the capital parts of disposals. */
-function salesTotals(disposals: Disposal[]): CapitalTotals {
+/** Gains / losses (before selling costs, unlike the private sales in sales.ts) and selling costs of the capital parts of disposals. */
+function capitalSaleTotals(disposals: Disposal[]): CapitalTotals {
   let gains = ZERO;
   let losses = ZERO;
   let fees = ZERO;
@@ -104,10 +99,8 @@ export function buildCapitalYears(
   inputs: TaxInputs,
   settings: Pick<EngineSettings, 'securityTokens'>,
 ): Map<number, CapitalIncomeYear> {
-  const result = new Map<number, CapitalIncomeYear>();
-  let pool = ZERO;
-  for (const year of [...years].sort((a, b) => a - b)) {
-    const { figure, remaining } = capitalYear(
+  const drafts = years.map((year) =>
+    draftYear(
       year,
       {
         records: sources.records.filter((r) => r.taxYear === year),
@@ -115,52 +108,54 @@ export function buildCapitalYears(
         incomes: sources.incomes.filter((i) => i.taxYear === year && i.regime === 'capital'),
       },
       inputs,
-      pool,
       settings,
-    );
-    pool = remaining;
-    result.set(year, figure);
-  }
-  return result;
+    ),
+  );
+  const [states] = capitalOverYears([new Map(drafts.map((d) => [d.year, { year: d.year, total: d.total, allowanceElsewhere: d.elsewhere }]))], () => false);
+  return new Map(drafts.map((d) => [d.year, finishYear(d, states!.get(d.year)!, inputs)]));
 }
 
-function capitalYear(
-  year: number,
-  sources: CapitalSources,
-  inputs: TaxInputs,
-  broughtForward: Decimal,
-  settings: Pick<EngineSettings, 'securityTokens'>,
-): { figure: CapitalIncomeYear; remaining: Decimal } {
-  const { records, disposals, incomes } = sources;
+/** Pass 1: everything about a year that does not depend on other years. */
+interface YearDraft {
+  year: number;
+  sources: CapitalSources;
+  securities: Disposal[];
+  newHoldings: Disposal[];
+  derivatives: CapitalTotals;
+  securitySales: CapitalTotals;
+  cryptoSales: CapitalTotals;
+  cryptoIncome: Decimal;
+  /** Capital income in the data. */
+  net: Decimal;
+  /** Entered by the user. */
+  other: Decimal;
+  total: Decimal;
+  /** The part of the allowance banks used, at most all of it. */
+  elsewhere: Decimal;
+}
+
+function draftYear(year: number, sources: CapitalSources, inputs: TaxInputs, settings: Pick<EngineSettings, 'securityTokens'>): YearDraft {
   // the jurisdiction made every sale of a security token capital income, whenever bought; the other capital sales are
   // new holdings of the reform draft
-  const securities = disposals.filter((d) => isSecurityToken(d.asset, settings));
-  const newHoldings = disposals.filter((d) => !isSecurityToken(d.asset, settings));
-  const derivatives = capitalTotals(records);
-  const securitySales = salesTotals(securities);
-  const cryptoSales = salesTotals(newHoldings);
-  const cryptoIncome = euroTotal(incomes.reduce((a, i) => a.plus(i.valueEur), ZERO));
+  const securities = sources.disposals.filter((d) => isSecurityToken(d.asset, settings));
+  const newHoldings = sources.disposals.filter((d) => !isSecurityToken(d.asset, settings));
+  const derivatives = capitalTotals(sources.records);
+  const securitySales = capitalSaleTotals(securities);
+  const cryptoSales = capitalSaleTotals(newHoldings);
+  const cryptoIncome = euroTotal(sources.incomes.reduce((a, i) => a.plus(i.valueEur), ZERO));
   const net = new Decimal(derivatives.netEur).plus(securitySales.netEur).plus(cryptoSales.netEur).plus(cryptoIncome);
-  const hasCrypto = records.length + disposals.length + incomes.length > 0;
   const other = new Decimal(inputs.years?.[year]?.otherCapitalIncomeEur ?? 0);
-  const total = net.plus(other);
-  const limit = saverAllowance(year);
-  const elsewhere = Decimal.min(limit, new Decimal(inputs.years?.[year]?.allowanceUsedElsewhereEur ?? 0));
+  const elsewhere = min(saverAllowance(year), new Decimal(inputs.years?.[year]?.allowanceUsedElsewhereEur ?? 0));
+  return { year, sources, securities, newHoldings, derivatives, securitySales, cryptoSales, cryptoIncome, net, other, total: net.plus(other), elsewhere };
+}
 
-  let used = ZERO;
-  let remaining = broughtForward;
-  let allowanceUsed = ZERO;
-  let taxable = ZERO;
-  if (total.greaterThan(0)) {
-    used = Decimal.min(broughtForward, total);
-    remaining = broughtForward.minus(used);
-    const afterLosses = total.minus(used);
-    allowanceUsed = Decimal.min(limit.minus(elsewhere), afterLosses);
-    taxable = afterLosses.minus(allowanceUsed);
-  } else if (total.lessThan(0)) {
-    remaining = broughtForward.plus(total.negated());
-  }
-  const tax = taxable.times(FLAT_TAX_RATE).times(SOLIDARITY_SURCHARGE_RATE.plus(1)).toDecimalPlaces(2);
+function finishYear(draft: YearDraft, state: CapitalState, inputs: TaxInputs): CapitalIncomeYear {
+  const { year, securities, newHoldings, derivatives, securitySales, cryptoSales, cryptoIncome, net, other, total, elsewhere } = draft;
+  const { records, disposals, incomes } = draft.sources;
+  const { broughtForward, used, allowance: allowanceUsed, taxable, remaining } = state;
+  const hasCrypto = records.length + disposals.length + incomes.length > 0;
+  const limit = saverAllowance(year);
+  const tax = flatTax(taxable);
   const active = hasCrypto || !other.isZero() || broughtForward.greaterThan(0);
 
   const explanation: Explanation = [];
@@ -227,7 +222,7 @@ function capitalYear(
   if (remaining.greaterThan(0)) explanation.push(step('calculation', 'capital.remaining', { year, remaining: remaining.toString() }, LOSSES));
   if (broughtForward.greaterThan(0) || remaining.greaterThan(0)) explanation.push(step('assumption', 'capital.estimate', {}, LOSSES));
 
-  const figure: CapitalIncomeYear = {
+  return {
     recordIds: records.map((r) => r.id),
     disposalIds: newHoldings.map((d) => d.id),
     securityDisposalIds: securities.map((d) => d.id),
@@ -250,16 +245,11 @@ function capitalYear(
     formLines: hasCrypto ? kapLines(year, { records, disposals: newHoldings, incomes }, securities, inputs.years?.[year]?.allowanceUsedElsewhereEur === undefined ? undefined : elsewhere) : [],
     explanation,
   };
-  return { figure, remaining };
 }
 
-/**
- * § 20 Abs. 6 S. 5 EStG a. F. (losses from Termingeschäfte only against their
- * gains, max. 20,000 € a year) applied to losses from 2021 and is "auf alle
- * offenen Fälle nicht mehr anzuwenden" (§ 52 Abs. 28 S. 25 EStG, JStG 2024).
- */
+/** The cap on losses from derivatives, known to people from their earlier returns: it no longer applies. */
 function lossCapNote(year: number, records: CapitalIncomeRecord[]): Explanation {
-  if (year < 2021 || year > 2023 || !records.some((r) => new Decimal(r.netEur).lessThan(0))) return [];
+  if (!hadDerivativeLossCap(year) || !records.some((r) => new Decimal(r.netEur).lessThan(0))) return [];
   return [step('fact', 'capital.lossCapRepealed', { year }, LOSSES)];
 }
 

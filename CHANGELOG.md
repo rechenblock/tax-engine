@@ -48,6 +48,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 - For whoever reads the code: `engine.ts` keeps the order of the calculation, and every kind of transaction has a file in `mechanics/`; the
   values of the law that change with time are in one table, `jurisdictions/de/thresholds.ts`; a rule id the catalogue does not have
   no longer compiles.
+- Faster where very many rows carry one moment, and for a coin sold many thousand times on one platform in a year (Anlage SO from 2026): both took
+  four times as long for twice the rows.
 
 ## 0.11.1 – 2026-12-28
 

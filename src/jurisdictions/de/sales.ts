@@ -1,4 +1,4 @@
-import { Decimal, ZERO, isFiat, type AssetSymbol, type DecimalString, type WalletId } from '../../model/index.js';
+import { Decimal, ZERO, isFiat, pushTo, type AssetSymbol, type DecimalString, type WalletId } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
 import type { Disposal } from '../../types.js';
 import { isWithinHoldingPeriod } from './holding-period.js';
@@ -97,8 +97,7 @@ export function salesPerCoin(disposals: readonly Disposal[]): SalesPerCoin {
   const groups = new Map<string, Disposal[]>();
   for (const d of disposals) {
     if (isFiat(d.asset)) continue;
-    const key = JSON.stringify([d.asset, d.wallet]);
-    groups.set(key, [...(groups.get(key) ?? []), d]);
+    pushTo(groups, JSON.stringify([d.asset, d.wallet]), d);
   }
   const entries: CoinSales[] = [];
   let otherTaxFree = ZERO;

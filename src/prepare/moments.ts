@@ -38,7 +38,12 @@ export function takeInOrder(events: readonly EngineEvent[], stock: Stock, take: 
     else {
       const moment = events.slice(from, to);
       const order = takeMoment(moment, stock, take);
-      const late = order.filter((place, i) => order.slice(0, i).some((before) => before > place));
+      let furthest = -1;
+      const late = order.filter((place) => {
+        const passed = place < furthest;
+        furthest = Math.max(furthest, place);
+        return passed;
+      });
       // an arrival recorded at another moment has its place there
       if (late.length > 0) reordered.push(...order.flatMap((place) => rowsOf(moment[place]!).filter((t) => t.timestamp === moment[place]!.timestamp).map((t) => t.id)));
       for (const place of late) for (const { id } of rowsOf(moment[place]!)) waited.add(id);

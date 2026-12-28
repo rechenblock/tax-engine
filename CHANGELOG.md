@@ -12,6 +12,12 @@ section: **Figures** says which results change, for whom and by which rule. What
   person's half, and nothing at all for a year in which a spouse had entered nothing else. The joint return then deducted too much. Banks used
   1,500 € for one, the other has 3,000 €: 2,500 € are taxable, not 2,000 €. For spouses only; the figures of one person stay.
 
+### Fixed
+
+- **A damaged table no longer loses rows silently** (`readTransactions`, `readPrices`, the command line, the playground): a quote that is never
+  closed or has text after it, a column that is there twice, a cell beyond the last column are problems with their line. So are a price for a
+  day no calendar has and two different prices for one time.
+
 ### Changed
 
 - For whoever writes a jurisdiction of their own: `Jurisdiction` has two more members, `feeIsSale` (are coins paid as a fee sold?) and

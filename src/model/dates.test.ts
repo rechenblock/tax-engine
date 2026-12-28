@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { berlinDateOf, berlinDayEndAt, berlinMoments, berlinTimeOf, berlinTimestamp } from './dates.js';
+import { berlinDateOf, berlinDayEndAt, berlinMoments, berlinTimeOf, berlinTimestamp, isLocalDate } from './dates.js';
 
 const intl = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' });
 
@@ -80,5 +80,12 @@ describe('berlinTimestamp', () => {
     const wrong: string[] = [];
     for (let at = Date.UTC(2024, 0, 1); at < Date.UTC(2025, 0, 1); at += 3_600_000) if (berlinTimestamp(berlinDateOf(at), berlinTimeOf(at)) !== at) wrong.push(new Date(at).toISOString());
     expect(wrong).toEqual(['2024-10-27T01:00:00.000Z']);
+  });
+});
+
+describe('isLocalDate', () => {
+  it('is a day the calendar has, written with four, two and two digits', () => {
+    for (const day of ['2024-02-29', '2025-01-31', '2000-02-29', '2025-12-31']) expect(isLocalDate(day), day).toBe(true);
+    for (const text of ['2025-02-29', '1900-02-29', '2025-02-30', '2025-04-31', '2025-13-01', '2025-00-10', '2025-01-00', '2025-1-1', '01.01.2025', '12025-01-01', '2025-01-01T10:00:00Z', '']) expect(isLocalDate(text), text).toBe(false);
   });
 });

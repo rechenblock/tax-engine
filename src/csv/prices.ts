@@ -1,4 +1,4 @@
-import { normalizeAsset, parseDecimal, type AssetSymbol, type DecimalString } from '../model/index.js';
+import { isLocalDate, normalizeAsset, parseDecimal, type AssetSymbol, type Decimal, type DecimalString } from '../model/index.js';
 import { berlinDateOf } from '../model/dates.js';
 import type { PriceRequest } from '../types.js';
 import type { PriceTable } from '../valuation/price-table.js';
@@ -15,23 +15,33 @@ export interface CsvPrices {
 
 /** Reads a price list. A row without a price is one still to be filled in, not a problem. */
 export function readPrices(text: string): CsvPrices {
-  const { header, rows } = parseTable(text);
-  const names = header.map((h) => h.trim().toLowerCase());
+  const { header: names, rows, problems } = parseTable(text);
   const missing = PRICE_COLUMNS.filter((c) => !names.includes(c));
   if (missing.length > 0) return { prices: {}, problems: [{ line: 1, message: `the header lacks ${missing.join(', ')}` }] };
   const prices: Record<AssetSymbol, Record<string, DecimalString>> = {};
-  const problems: CsvProblem[] = [];
+  /** The price read for a coin and a time, however the time is written. */
+  const read = new Map<string, Decimal>();
   for (const { line, cells } of rows) {
     const [asset, at, eur] = PRICE_COLUMNS.map((c) => cells[names.indexOf(c)] ?? '') as [string, string, string];
     if (eur === '') continue;
     const value = parseDecimal(eur);
+    const coin = normalizeAsset(asset);
+    const key = `${coin}|${at.length === 10 ? at : Date.parse(at)}`;
+    const earlier = read.get(key);
     if (asset === '') problems.push({ line, message: 'no coin' });
-    else if (!/^\d{4}-\d{2}-\d{2}(T.+Z)?$/.test(at) || Number.isNaN(Date.parse(at))) problems.push({ line, message: `"${at}" is neither a day (2024-01-15) nor a moment (2024-01-15T09:30:00Z)` });
+    else if (!isPriceTime(at)) problems.push({ line, message: `"${at}" is neither a day (2024-01-15) nor a moment (2024-01-15T09:30:00Z)` });
     else if (!value || value.isNegative()) problems.push({ line, message: `"${eur}" is no price in euros (decimal point: 1234.56)` });
-    else (prices[normalizeAsset(asset)] ??= {})[at] = value.toString();
+    else if (earlier && !earlier.equals(value)) problems.push({ line, message: `${coin} has another price at ${at} already: ${earlier.toString()}` });
+    else if (!earlier) {
+      read.set(key, value);
+      (prices[coin] ??= {})[at] = value.toString();
+    }
   }
-  return { prices, problems };
+  return { prices, problems: problems.sort((a, b) => a.line - b.line) };
 }
+
+/** A day of the calendar or a moment in UTC. */
+const isPriceTime = (at: string): boolean => isLocalDate(at.slice(0, 10)) && (at.length === 10 || (/^.{10}T.+Z$/.test(at) && !Number.isNaN(Date.parse(at))));
 
 /** The price list a calculation needs, one row per coin and German day, the euros left open ({@link collectPriceRequests}). */
 export function writePriceRequests(requests: readonly PriceRequest[]): string {

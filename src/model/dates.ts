@@ -93,6 +93,12 @@ export function utcDateOf(timestampMs: number): LocalDate {
   return new Date(timestampMs).toISOString().slice(0, 10);
 }
 
+/** Whether the text is a day of the calendar: "2024-02-29", not "2025-02-29", "2025-1-1" or "01.01.2025". */
+export function isLocalDate(text: string): boolean {
+  const [, year, month, day] = (/^(\d{4})-(\d{2})-(\d{2})$/.exec(text) ?? []).map(Number);
+  return year !== undefined && month! >= 1 && month! <= 12 && day! >= 1 && day! <= daysInMonth(year, month!);
+}
+
 export function parseLocalDate(date: LocalDate): { year: number; month: number; day: number } {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   if (!match) throw new Error(`Invalid local date: ${date}`);

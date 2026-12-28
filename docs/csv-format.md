@@ -15,8 +15,8 @@ time,wallet,type,in_amount,in_asset,out_amount,out_asset,fee_amount,fee_asset,no
 
 ## Columns
 
-The first seven must be there, in any order; the others may be left out. An unknown column is an error, so that nothing is
-overlooked silently.
+The first seven must be there, in any order; the others may be left out. So that nothing is overlooked silently, these are errors: an
+unknown column, a column that is there twice, a cell beyond the last column, a quote that is never closed or has text after it.
 
 | Column | Holds |
 | --- | --- |
@@ -111,7 +111,8 @@ ETH,2024-04-02T07:15:00Z,3050
 
 `at` is a German calendar day, or a moment, which wins over the day. `eur` is the price of one coin in euros. An empty price is
 allowed and counts as missing: `tax-engine prices my.csv` writes such a list with exactly the prices a table needs, one per coin
-and day. Trades with euros on one side need none, their value is in the row.
+and day. Trades with euros on one side need none, their value is in the row. A day no calendar has and two different prices for one time
+are errors.
 
 Prices as JSON: `{ "ETH": { "2024-03-01": "3100.50" } }`.
 

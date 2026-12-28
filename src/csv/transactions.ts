@@ -1,5 +1,5 @@
-import { berlinMoments, compatibleLabels, normalizeAsset, parseDecimal, TX_LABELS, type AssetAmount, type DecimalString, type Transaction, type TxLabel } from '../model/index.js';
-import { formatRow, parseTable } from './table.js';
+import { berlinMoments, compatibleLabels, isLocalDate, normalizeAsset, parseDecimal, TX_LABELS, type AssetAmount, type DecimalString, type Transaction, type TxLabel } from '../model/index.js';
+import { formatRow, parseTable, type TableProblem } from './table.js';
 
 /**
  * Transactions as a plain table (docs/csv-format.md): one row per event, one column per field, nothing guessed. It is
@@ -18,11 +18,7 @@ const TRADE_WORDS = new Set(['buy', 'sell', 'swap']);
 
 export const CSV_IMPORTER = 'csv';
 
-export interface CsvProblem {
-  /** 1-based line of the file. */
-  line: number;
-  message: string;
-}
+export type CsvProblem = TableProblem;
 
 export interface CsvTransactions {
   transactions: Transaction[];
@@ -42,10 +38,7 @@ const TIME = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?))?(Z|
  */
 function timeOf(raw: string): number | undefined {
   const [, date, time, zone] = TIME.exec(raw) ?? [];
-  if (!date) return undefined;
-  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
-  const real = new Date(Date.UTC(y, m - 1, d));
-  if (real.getUTCMonth() !== m - 1 || real.getUTCDate() !== d) return undefined;
+  if (!date || !isLocalDate(date)) return undefined;
   if (time && !/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?$/.test(time)) return undefined;
   if (!zone) {
     // the first of the hour that comes twice
@@ -79,17 +72,16 @@ function labelOf(raw: string, sides: { incoming?: unknown; outgoing?: unknown; f
 
 /** Reads a table of transactions. A row without an `id` gets one from its place: `row-1`, `row-2` … */
 export function readTransactions(text: string, fileName = 'transactions.csv'): CsvTransactions {
-  const { header, rows } = parseTable(text);
-  const names = header.map((h) => h.trim().toLowerCase());
+  const { header: names, rows, problems: damaged } = parseTable(text);
   const missing = REQUIRED_COLUMNS.filter((c) => !names.includes(c));
   const unknown = names.filter((n) => !(CSV_COLUMNS as readonly string[]).includes(n));
-  const result: CsvTransactions = { transactions: [], valuesEur: {}, problems: [] };
+  const result: CsvTransactions = { transactions: [], valuesEur: {}, problems: [...damaged] };
   if (missing.length > 0) result.problems.push({ line: 1, message: `the header lacks ${missing.join(', ')}` });
   if (unknown.length > 0) result.problems.push({ line: 1, message: `unknown column ${unknown.map((n) => `"${n}"`).join(', ')}` });
-  if (result.problems.length > 0) return result;
+  if (missing.length + unknown.length > 0) return result;
 
   const ids = new Set<string>();
-  rows.forEach(({ line, cells }, index) => {
+  for (const { line, cells, place } of rows) {
     const get = (column: CsvColumn) => cells[names.indexOf(column)] ?? '';
     try {
       const timestamp = timeOf(get('time'));
@@ -100,7 +92,7 @@ export function readTransactions(text: string, fileName = 'transactions.csv'): C
       const outgoing = amountOf('out', get('out_amount'), get('out_asset'));
       const fee = amountOf('fee', get('fee_amount'), get('fee_asset'));
       const label = labelOf(get('type'), { incoming, outgoing, fee });
-      const id = get('id') || `row-${index + 1}`;
+      const id = get('id') || `row-${place}`;
       if (ids.has(id)) throw new RowError(`the id "${id}" is there twice`);
       const value = get('value_eur');
       const eur = value === '' ? undefined : parseDecimal(value);
@@ -124,7 +116,8 @@ export function readTransactions(text: string, fileName = 'transactions.csv'): C
       if (!(e instanceof RowError)) throw e;
       result.problems.push({ line, message: e.message });
     }
-  });
+  }
+  result.problems.sort((a, b) => a.line - b.line);
   return result;
 }
 

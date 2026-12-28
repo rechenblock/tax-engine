@@ -109,6 +109,27 @@ describe('the table of transactions', () => {
     expect(readTransactions('').problems).toHaveLength(1);
   });
 
+  it('a quote that is never closed is an error: all that follows would be read as one cell', () => {
+    const rows = (note: string) => `time,wallet,type,in_amount,in_asset,out_amount,out_asset,note\n2025-03-10,W,staking,1,ETH,,,${note}\n2025-05-10,W,sell,5000,EUR,1,ETH,done\n`;
+    expect(readTransactions(rows('"open'))).toMatchObject({ transactions: [], problems: [{ line: 2, message: 'a quote (") is opened here and never closed: nothing after it can be read' }] });
+    // closed by the quote of the next note: the row between would be gone
+    const swallowed = `${rows('"open').trimEnd().replace('done', '"done"')}\n2025-06-10,W,staking,1,ETH,,,\n`;
+    expect(readTransactions(swallowed)).toMatchObject({ transactions: [{ id: 'row-2' }], problems: [{ line: 2, message: expect.stringContaining('text after the closing quote') as string }] });
+    const good = readTransactions(rows('"two\nlines, and a ""quote"""'));
+    expect([good.problems, good.transactions.length, good.transactions[0]!.comment]).toEqual([[], 2, 'two\nlines, and a "quote"']);
+  });
+
+  it('refuses a column that is there twice, and a cell beyond the last column; empty ones there are none', () => {
+    const header = 'time,wallet,type,in_amount,in_asset,out_amount,out_asset';
+    const row = '2025-03-10,W,staking,1,ETH,,';
+    expect(readTransactions(`${header},value_eur,Value_EUR\n${row},100,5000`)).toMatchObject({ transactions: [], problems: [{ line: 1, message: 'the column "value_eur" is there twice' }] });
+    for (const mark of [',', ';', '\t']) {
+      const table = (cells: string) => `${header}\n${row}${cells}\n${row}`.replaceAll(',', mark);
+      expect(readTransactions(table(',5000'))).toMatchObject({ transactions: [{ id: 'row-2' }], problems: [{ line: 2, message: '"5000" stands beyond the last column of the header' }] });
+      expect(readTransactions(table(',,,')).problems).toEqual([]);
+    }
+  });
+
   it('writes what it reads, for every type a transaction can have', () => {
     const labels = (Object.keys(TX_LABELS) as TxLabel[]).filter((l) => l !== 'transfer');
     const rows = labels.map((label, i) => {

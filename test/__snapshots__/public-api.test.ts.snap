@@ -154,6 +154,7 @@ exports[`the public names > @rechenblock/tax-engine/model 1`] = `
   "groupBy",
   "homeWallet",
   "isFiat",
+  "isLocalDate",
   "isManualEntry",
   "isNft",
   "isPriceable",

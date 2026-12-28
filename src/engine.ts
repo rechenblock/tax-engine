@@ -24,7 +24,7 @@ import { flagImpossibleLabels, flagUnusable, flagUnusualManualPrices, flagUnusua
 import { step, type Explanation, type ExplanationStep } from './explain/explanation.js';
 import { assessIssues, type PendingIssue } from './impact/issue-impact.js';
 import { jurisdictionFor } from './jurisdictions/registry.js';
-import type { Jurisdiction, Treatment } from './jurisdictions/types.js';
+import type { ExchangeSide, Jurisdiction, Treatment } from './jurisdictions/types.js';
 import { LotBook, type InternalLot, type LotSelection, type LotSlice } from './lots/lot-book.js';
 import { accruedParts } from './mechanics/accrued.js';
 import { openShortCost, resultOf } from './mechanics/disposal-result.js';
@@ -858,8 +858,8 @@ class CalculationRun implements EngineRun {
     const fiatLeg = !eurLeg
       ? [out, inn].filter((a) => isFiat(a.asset)).map((a) => this.value(a, timestamp, p.primaryId))[0]
       : undefined;
-    let proceedsV: Valuation; // what the disposed asset was sold for (BMF Rz. 58: market value of what was received)
-    let costV: Valuation; // what the acquired asset cost (BMF Rz. 59: market value of what was given)
+    let proceedsV: Valuation; // what the disposed asset was sold for
+    let costV: Valuation; // what the acquired asset cost
     // the user says that the two sides are right although they are worth very different amounts
     const kept = () => [step('fact', 'issue.confirmed', { what: 'unusual-trade-price' })];
     let looked: ExplanationStep[] = p.byHand && !manual && this.confirmed(p.primaryId, 'unusual-trade-price') ? kept() : [];
@@ -870,15 +870,13 @@ class CalculationRun implements EngineRun {
     } else {
       const inMarket = this.market(inn, timestamp, p.primaryId);
       const outMarket = this.market(out, timestamp, p.primaryId);
-      if (p.forced) {
-        // The platform's price, in the coin it settles in, for both sides: at market value for the other side, a price
-        // below the market would count as a loss twice (on the coins taken, and later on what they brought).
-        const [price, other] = isQuote(out.asset) && !isQuote(inn.asset) ? [outMarket, inMarket] : [inMarket, outMarket];
-        proceedsV = costV = isPriced(price) ? price : other;
-      } else {
-        proceedsV = isPriced(inMarket) ? inMarket : outMarket;
-        costV = isPriced(outMarket) ? outMarket : inMarket;
-      }
+      const counts = this.jurisdiction.exchangeValues(p.forced ? { settledIn: isQuote(out.asset) && !isQuote(inn.asset) ? 'given' : 'received' } : {});
+      const valueOf = (side: ExchangeSide) => {
+        const [value, other] = side === 'given' ? [outMarket, inMarket] : [inMarket, outMarket];
+        return isPriced(value) ? value : other;
+      };
+      proceedsV = valueOf(counts.proceeds);
+      costV = valueOf(counts.cost);
       if (!isPriced(proceedsV)) this.value(inn, timestamp, p.primaryId); // records the missing-price issue
       for (const v of new Set([proceedsV, costV])) {
         const uses: PriceUse[] = [];
@@ -892,7 +890,7 @@ class CalculationRun implements EngineRun {
         const unusual = p.byHand ? undefined : flagUnusualSwapPrices(this, { txIds: p.txIds, timestamp, wallet: p.outWallet, out: outMarket, inn: inMarket });
         if (unusual && 'confirmed' in unusual) looked = kept();
         else if (unusual?.counted) {
-          // no market price of these coins was found for the other side: that of the first counts for both (BMF Rz. 58 S. 3)
+          // the other side has no market price that can be trusted: valued by the first, like a side without any
           proceedsV = costV = unusual.counted;
           looked = [unusual.assumed];
         }
@@ -1044,7 +1042,7 @@ class CalculationRun implements EngineRun {
       return d(fee.amount);
     }
     // A manual value on a transfer/withdrawal can only mean its fee; on trades and receipts it means the trade or the coins received.
-    const disposal = this.tracked(fee.asset) && this.settings.cryptoFeeTreatment === 'disposal' && !(isFiat(fee.asset) && context !== 'trade');
+    const disposal = this.tracked(fee.asset) && this.jurisdiction.feeIsSale({ asset: fee.asset, paidFor: context }, this.settings);
     const v = (context === 'network' ? this.manual(txId, fee) : undefined) ?? this.value(fee, timestamp, txId, disposal ? [{ kind: 'proceeds', asset: fee.asset }] : []);
     if (!this.tracked(fee.asset)) return v.eur;
     if (disposal) {

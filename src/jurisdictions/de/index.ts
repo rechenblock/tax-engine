@@ -4,7 +4,7 @@ import { assessHolding, assessShortSale } from './assess.js';
 import { germanOtherViews } from './other-views.js';
 import { explainWay } from './other-ways.js';
 import { reportableTrade } from './awv.js';
-import { germanTradeFee } from './fees.js';
+import { germanExchangeValues, germanFeeIsSale, germanTradeFee } from './fees.js';
 import { taxFreeFrom } from './holding-period.js';
 import { germanTaxEffect } from './impact.js';
 import { germanPlanning } from './planning.js';
@@ -77,6 +77,8 @@ export const germany: Jurisdiction = {
 
   treatment: germanTreatment,
   tradeFee: germanTradeFee,
+  feeIsSale: germanFeeIsSale,
+  exchangeValues: germanExchangeValues,
   reportableTrade,
   accrualCuts,
   explainWay,

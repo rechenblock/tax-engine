@@ -46,7 +46,8 @@ the `Jurisdiction`:
 
 - `treatment(tx, settings)`: what a transaction of this type is: a trade, income, a gift, not calculated …
 - `assessHolding(lot, day, settings)`: is this part of a sale taxable, and since when would it not be?
-- `tradeFee(…)`: which side of a swap bears the fee?
+- `tradeFee(…)`: which side of a swap bears the fee? `feeIsSale(…)`: are the coins it was paid in sold?
+- `exchangeValues(…)`: whose market value counts for which side of a swap?
 - `buildYearReports(…)`: limits, losses across years, form lines
 - `taxEffect(…)`: does this difference change what is taxable at all?
 - `mechanics`, `rules`: which rule a step cites, and what each rule says

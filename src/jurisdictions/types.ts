@@ -101,6 +101,8 @@ export interface TradeFeeSide<Rule extends string = string> {
   rule: Rule;
 }
 
+export type ExchangeSide = 'given' | 'received';
+
 /** Rule ids the generic mechanics cite in explanations. `Rule`: the ids of a jurisdiction's own catalogue, which checks them there. */
 export interface MechanicsRules<Rule extends string = string> {
   disposal: Rule;
@@ -216,6 +218,17 @@ export interface Jurisdiction {
   treatment(tx: Transaction, settings: EngineSettings): Treatment;
   /** Asked only where there is a choice: a trade of two assets that are both tracked with lots. */
   tradeFee(trade: { given: AssetSymbol; received: AssetSymbol }, settings: EngineSettings): TradeFeeSide;
+  /**
+   * Whether coins paid as a fee are sold with it, or just leave; asked for whatever is tracked with lots. `paidFor`: a
+   * trade, moving coins, receiving them.
+   */
+  feeIsSale(fee: { asset: AssetSymbol; paidFor: 'trade' | 'network' | 'receipt' }, settings: EngineSettings): boolean;
+  /**
+   * Two coins exchanged, without money on either side and without a value the user knows: which side's market value the
+   * coins given were sold for, and which one the coins received cost. A side without a price is valued by the other.
+   * `settledIn`: the platform sold the coins by force; the side it counts in.
+   */
+  exchangeValues(exchange: { settledIn?: ExchangeSide }): { proceeds: ExchangeSide; cost: ExchangeSide };
   /** First day a lot can be sold tax-free; null if never (e.g. a new holding under a capital-income regime). */
   taxFreeFrom(lot: { acquiredDate: LocalDate; asset: AssetSymbol; origin?: LotOrigin }, settings: EngineSettings): LocalDate | null;
   /** Is the disposal of (a part of) a lot taxable? */

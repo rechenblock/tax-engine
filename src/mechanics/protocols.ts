@@ -338,7 +338,7 @@ export class Protocols {
       const yielded = meant.map((o) => amt(asset, returned.minus(o.left))).reduce((a, b) => (new Decimal(b.amount).lessThan(a.amount) ? b : a));
       const value = run.market(yielded, tx.timestamp, back[0]!.tx.id);
       if (isPriced(value) && value.eur.lessThan(ASKED_FROM_EUR)) continue;
-      this.ask(k, back, amount, meant, [step('warning', 'issue.protocolMix', { amount, place: back[0]!.place, yield: yielded, value: isPriced(value) ? value.eur.toString() : null }, run.m.protocolIncome)]);
+      this.ask(k, back, amount, meant, [step('warning', 'issue.protocolMix', { amount, place: back[0]!.place, yield: yielded, value: isPriced(value) ? value.eur.toString() : null }, run.m.protocolIncome)], { yieldEur: isPriced(value) ? value.eur : null });
       return true;
     }
     return false;
@@ -357,7 +357,7 @@ export class Protocols {
       const values = surplus.map((s) => run.market(s.amount, tx.timestamp, s.tx.id));
       if (values.every(isPriced) && values.reduce((sum, v) => sum.plus(v.eur), ZERO).lessThan(ASKED_FROM_EUR)) return;
       const amount = sumOf(back.map((r) => r.tx.incoming!));
-      this.ask(k, back, amount, deposits, [step('warning', 'issue.protocolMixPool', { amount, place, kept }, run.m.liquidityPool)], rows);
+      this.ask(k, back, amount, deposits, [step('warning', 'issue.protocolMixPool', { amount, place, kept }, run.m.liquidityPool)], { all: rows });
       return;
     }
   }
@@ -368,7 +368,7 @@ export class Protocols {
     return !this.settled.has(k);
   }
 
-  private ask(k: string, back: Row[], amount: AssetAmount, deposits: OpenDeposit[], steps: ExplanationStep[], all: Row[] = back): void {
+  private ask(k: string, back: Row[], amount: AssetAmount, deposits: OpenDeposit[], steps: ExplanationStep[], { all = back, ...more }: { all?: Row[]; yieldEur?: Decimal | null } = {}): void {
     this.settled.add(k);
     const { tx } = back[0]!;
     this.run.issue('protocol-mix', 'warning', [...new Set([...back, ...all].map((r) => r.tx.id))], tx.timestamp, [
@@ -380,6 +380,7 @@ export class Protocols {
       asset: amount.asset,
       amount: amount.amount,
       deposits: deposits.map((o): ProtocolDeposit => ({ txIds: [...(this.putIn.get(o.moment) ?? [])], timestamp: o.timestamp, amount: o.left.toString() })),
+      ...more,
     });
   }
 

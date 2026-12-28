@@ -54,14 +54,12 @@ export class Income {
         category,
         regime,
         fact: step('fact', 'income.accruedPart', { amount, wallet: tx.wallet, from, to }),
+        more: [
+          step('rule', 'income.accrualCut', { total: inn, since: berlinDateOf(tx.accruedSince!), claimed: berlinDateOf(tx.timestamp), parts: parts.length }, run.m.accrual),
+          tx.accruedOn ? step('assumption', 'income.accruedWithStake', { share: part.share.toString(), from, to }) : step('assumption', 'income.accruedEvenly', {}),
+        ],
         valuation: run.value(amount, part.to, tx.id, [{ kind: 'income' }]),
       });
-      explanation.splice(
-        1,
-        0,
-        step('rule', 'income.accrualCut', { total: inn, since: berlinDateOf(tx.accruedSince!), claimed: berlinDateOf(tx.timestamp), parts: parts.length }, run.m.accrual),
-        tx.accruedOn ? step('assumption', 'income.accruedWithStake', { share: part.share.toString(), from, to }) : step('assumption', 'income.accruedEvenly', {}),
-      );
       if (lot) lots.push(lot);
       last = explanation;
     }

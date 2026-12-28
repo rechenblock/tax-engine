@@ -1,6 +1,7 @@
 import { Decimal, ZERO } from '../model/index.js';
 import { divideEuros } from '../model/euros.js';
 import { step, type ExplanationStep } from '../explain/explanation.js';
+import type { MessageKey } from '../explain/messages.js';
 import type { MechanicsRules } from '../jurisdictions/types.js';
 import type { Disposal, LotMatch } from '../types.js';
 
@@ -10,8 +11,8 @@ import type { Disposal, LotMatch } from '../types.js';
  */
 
 type Result = Pick<Disposal, 'costEur' | 'gainEur' | 'taxableGainEur' | 'taxFreeGainEur' | 'capitalGainEur'>;
-/** Steps written by {@link resultOf}: replaced when the result changes. */
-const RESULT_STEPS = new Set(['disposal.result', 'disposal.capitalPart']);
+/** Steps that sum a disposal up ({@link resultOf}): replaced when the result changes. */
+const RESULT_STEPS: readonly MessageKey[] = ['disposal.result', 'disposal.capitalPart'];
 
 export function resultOf(proceeds: Decimal, fees: Decimal, matches: LotMatch[], m: MechanicsRules): { result: Result; steps: ExplanationStep[] } {
   const sum = (list: LotMatch[], key: 'costEur' | 'gainEur') => list.reduce((acc, x) => acc.plus(x[key]), ZERO);
@@ -50,12 +51,13 @@ export function resultOf(proceeds: Decimal, fees: Decimal, matches: LotMatch[], 
   };
 }
 
-/** Sums a disposal up again after its matches or fees changed; `added` explains why. */
-export function refreshResult(disposal: Disposal, m: MechanicsRules, added: ExplanationStep[] = []): void {
+/** Sums a disposal up again after its matches or fees changed; `added` explains why, instead of the steps `outdated` by it. */
+export function refreshResult(disposal: Disposal, m: MechanicsRules, added: ExplanationStep[], outdated: readonly MessageKey[] = []): void {
   const { result, steps } = resultOf(new Decimal(disposal.proceedsEur), new Decimal(disposal.feesEur), disposal.matches, m);
   Object.assign(disposal, result);
   if (!result.capitalGainEur) delete disposal.capitalGainEur;
-  disposal.explanation = [...disposal.explanation.filter((s) => !RESULT_STEPS.has(s.message.key)), ...added, ...steps];
+  const replaced = new Set([...RESULT_STEPS, ...outdated]);
+  disposal.explanation = [...disposal.explanation.filter((s) => !replaced.has(s.message.key)), ...added, ...steps];
 }
 
 /** A cost that belongs to a disposal, shared out over its matches by amount. */

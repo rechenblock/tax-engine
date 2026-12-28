@@ -3,7 +3,7 @@ import type { Explanation, ExplanationStep } from '../explain/explanation.js';
 import type { PendingIssue } from '../impact/issue-impact.js';
 import type { Jurisdiction, MechanicsRules } from '../jurisdictions/types.js';
 import type { InternalLot, LotBook, LotSelection, LotSlice } from '../lots/lot-book.js';
-import type { ConfirmedAssumption, Disposal, DisposalKind, EngineSettings, IncomeCategory, Issue, IssueCode, IssueSeverity, LotOrigin, NeutralEvent, PayKind, PriceUse } from '../types.js';
+import type { ConfirmedAssumption, Disposal, DisposalKind, EngineSettings, IncomeCategory, IssueCode, IssueSeverity, LotOrigin, NeutralEvent, PayKind, PriceUse } from '../types.js';
 import type { Valuation } from '../valuation/valuate.js';
 
 /*
@@ -63,7 +63,7 @@ export interface EngineRun extends Law, Questions, Values, Coins, Results {}
 export type Checking = Law & Questions & Pick<Values, 'market'>;
 
 /** What an issue is about besides its transactions. */
-export type IssueDetails = Pick<Issue, 'wallet' | 'asset' | 'amount' | 'since' | 'price' | 'sides' | 'laterArrival' | 'deposits'>;
+export type IssueDetails = Pick<PendingIssue, 'wallet' | 'asset' | 'amount' | 'since' | 'price' | 'sides' | 'laterArrival' | 'deposits' | 'yieldEur'>;
 
 export interface DisposalInput {
   txId: string;

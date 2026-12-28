@@ -23,7 +23,8 @@ export function planLossHarvest(result: EngineResult, input: LossHarvestInput): 
   const year = yearOf(date);
   const yearEnd = formatLocalDate(year, 12, 31);
   const planning = jurisdictionFor(result.settings).planning;
-  const headroom = planning.headroom(year, result.years.find((y) => y.year === year));
+  const report = result.years.find((y) => y.year === year);
+  const headroom = planning.headroom(year, report);
 
   const pooled = result.settings.costBasisScope === 'universal';
   const unpriced = new Set<AssetSymbol>();
@@ -59,6 +60,7 @@ export function planLossHarvest(result: EngineResult, input: LossHarvestInput): 
     explanation: planning.explainHarvest({
       date,
       headroom,
+      report,
       candidates: candidates.length,
       availableLoss,
       target,

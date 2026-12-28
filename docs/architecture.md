@@ -85,6 +85,7 @@ interface ExplanationStep {
 A step holds raw values: decimal strings, ISO dates, coins. The sentence is made when it is shown, from the catalogue of a
 language (`explain/messages.ts` in English, `.de`, `.ru`, `.tr`). The compiler refuses a missing sentence or a wrong parameter.
 
+- Steps are for people. Nothing is calculated from them: what another part of the engine needs is a field of its own.
 - `assumption` is what the engine chose because the data did not say it. It always comes with an issue.
 - `advice` is what the person can do. A document for a tax office leaves these steps out.
 - A step that applies a rule names it. The text of the rule, and whether it is disputed, comes from the catalogue. The compiler refuses

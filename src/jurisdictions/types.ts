@@ -92,7 +92,7 @@ export type Treatment =
   | { kind: 'protocol'; direction: 'in' | 'out'; incomeRegime?: 'capital' }
   /** Interest on money, not on coins: taxed elsewhere, so it is named to the user instead of being counted. */
   | { kind: 'money-interest' }
-  | { kind: 'ignore'; reason: 'base-currency' | 'untracked-fiat' }
+  | { kind: 'ignore' }
   | { kind: 'unsupported' };
 
 /** Which side of a trade bears its fee: the sale of what was given or the purchase of what was received. `Rule`: see {@link MechanicsRules}. */
@@ -284,6 +284,8 @@ export interface PlanningRules {
 export interface HarvestFacts {
   date: LocalDate;
   headroom: ThresholdHeadroom;
+  /** The year as it stands. */
+  report: TaxYearReport | undefined;
   /** Number of FIFO queues (wallet × coin) whose sale would realise a loss that counts. */
   candidates: number;
   availableLoss: Decimal;

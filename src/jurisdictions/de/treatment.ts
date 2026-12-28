@@ -10,13 +10,13 @@ import { isAfterReformCutoff } from './reform.js';
 const NR_12: ReadonlySet<IncomeCategory> = new Set(['staking', 'interest', 'mining', 'masternode', 'defi']);
 
 /**
- * Label → German tax treatment. This table *is* the classification logic;
- * docs/rules-de.md mirrors it for humans.
+ * What a transaction of each type is, before the settings and the kind of asset have their say
+ * ({@link germanTreatment}). docs/rules-de.md mirrors both for humans.
  */
 const BY_LABEL: Record<TxLabel, Treatment> = {
   trade: { kind: 'trade' },
   // A single-row "transfer" inside one wallet changes nothing.
-  transfer: { kind: 'ignore', reason: 'base-currency' },
+  transfer: { kind: 'ignore' },
   'token-migration': { kind: 'migration' },
   'margin-trade': { kind: 'trade', margin: true },
   // Which of the two views, and whether what it brought is known: see `liquidation` below.
@@ -102,9 +102,9 @@ export function germanTreatment(tx: Transaction, settings: EngineSettings): Trea
   const asset = singleAsset(tx);
   // A reward stays a reward when it is paid in money; interest on money itself is § 20 Abs. 1 Nr. 7.
   if (base.kind === 'income' && asset && isFiat(asset)) return base.category === 'interest' ? { kind: 'money-interest' } : withReform(base, tx, settings);
-  if (asset === BASE_CURRENCY) return { kind: 'ignore', reason: 'base-currency' };
+  if (asset === BASE_CURRENCY) return { kind: 'ignore' };
   if (asset && isFiat(asset)) {
-    if (!settings.trackForeignFiat) return { kind: 'ignore', reason: 'untracked-fiat' };
+    if (!settings.trackForeignFiat) return { kind: 'ignore' };
     if (tx.incoming) return { kind: 'acquire-at-market', origin: 'non-taxable-in' };
     if (base.kind === 'disposal') return base;
     return { kind: 'neutral-outflow', neutralKind: 'non-taxable-out' };

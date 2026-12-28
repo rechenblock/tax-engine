@@ -96,11 +96,10 @@ export class MarginCosts {
     const now = { count: sum.count + 1, total: sum.total.plus(eur) };
     this.perSale.set(sale, now);
     addSellingCost(sale, eur);
-    sale.explanation = sale.explanation.filter((s) => s.message.key !== 'margin.costs' && s.message.key !== 'disposal.fees');
     refreshResult(sale, m, [
       step('fact', 'margin.costs', { count: now.count, total: now.total.toString() }, m.margin),
       step('calculation', 'disposal.fees', { fees: sale.feesEur }, m.fees),
-    ]);
+    ], ['margin.costs', 'disposal.fees']);
     event.explanation.push(step('rule', 'margin.feeOfSale', { asset: sale.asset, date: sale.date }, m.margin));
   }
 

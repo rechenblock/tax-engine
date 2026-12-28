@@ -6,6 +6,16 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+No figure changes.
+
+### Changed
+
+- For whoever writes a jurisdiction of their own: `Jurisdiction` has two more members, `feeIsSale` (are coins paid as a fee sold?) and
+  `exchangeValues` (whose market value counts for which side of a swap?). Both decisions stood in the general part before.
+- For whoever reads the code: `engine.ts` keeps the order of the calculation, and every kind of transaction has a file in `mechanics/`; the
+  values of the law that change with time are in one table, `jurisdictions/de/thresholds.ts`; a rule id the catalogue does not have
+  no longer compiles.
+
 ## 0.11.1 – 2026-12-28
 
 No figure changes.

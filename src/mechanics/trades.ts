@@ -298,11 +298,8 @@ export class Trades {
     const { out, inn, timestamp, primaryId } = p;
     const difference = new Decimal(out.amount).minus(inn.amount);
     const moved = amt(out.asset, Decimal.min(new Decimal(out.amount), new Decimal(inn.amount)));
-    const explanation: Explanation = [
-      ...(p.steps ?? []),
-      step('fact', 'issue.sameCoinTrade', { out, inn, wallet: p.outWallet, date: berlinDateOf(timestamp) }),
-      step('rule', 'sameCoin.noSale', {}, run.m.swap),
-    ];
+    const seen = (kind: 'fact' | 'warning') => [...(p.steps ?? []), step(kind, 'issue.sameCoinTrade', { out, inn, wallet: p.outWallet, date: berlinDateOf(timestamp) })];
+    const explanation: Explanation = [step('rule', 'sameCoin.noSale', {}, run.m.swap)];
     const lots = p.outWallet === p.inWallet ? undefined : run.lots.move(p.outWallet, p.inWallet, out.asset, new Decimal(moved.amount));
     if (lots?.shortfall.greaterThan(0)) explanation.push(this.outflows.movedMoreThanHeld(p.txIds, p.outWallet, amt(out.asset, lots.shortfall), timestamp));
     if (difference.greaterThan(0)) {
@@ -318,9 +315,9 @@ export class Trades {
     for (const { amount, wallet } of p.fees) run.feePaid({ txId: primaryId, timestamp, wallet, fee: amount, paidFor: 'trade' });
     const confirmed = run.confirmed(primaryId, 'same-coin-trade');
     if (confirmed) explanation.push(step('fact', 'issue.confirmed', { what: 'same-coin-trade' }));
-    run.neutralEvent({ kind: 'transfer', txIds: p.txIds, timestamp, wallet: p.outWallet, toWallet: p.inWallet, amount: moved, explanation, ...(lots ? { slices: lots.slices } : {}) });
+    run.neutralEvent({ kind: 'transfer', txIds: p.txIds, timestamp, wallet: p.outWallet, toWallet: p.inWallet, amount: moved, explanation: [...seen('fact'), ...explanation], ...(lots ? { slices: lots.slices } : {}) });
     if (confirmed) return;
-    run.issue('same-coin-trade', 'warning', p.txIds, timestamp, [...explanation.map((s) => (s.message.key === 'issue.sameCoinTrade' ? { ...s, kind: 'warning' as const } : s)), step('advice', 'advice.sameCoinTrade', {})], { wallet: p.outWallet, asset: out.asset, amount: out.amount });
+    run.issue('same-coin-trade', 'warning', p.txIds, timestamp, [...seen('warning'), ...explanation, step('advice', 'advice.sameCoinTrade', {})], { wallet: p.outWallet, asset: out.asset, amount: out.amount });
   }
 }
 

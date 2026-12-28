@@ -1,6 +1,5 @@
 import { Decimal, ZERO, berlinDateOf, yearOf, type Transaction } from '../model/index.js';
 import { step, type ExplanationStep } from '../explain/explanation.js';
-import type { MessageParams } from '../explain/messages.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
 import type { Jurisdiction } from '../jurisdictions/types.js';
 import type {
@@ -50,7 +49,14 @@ import { movesOf, yearRanges, type OpenQuestion, type PartChange, type PotMove }
  * effects per year and pot are their sums, and result-range.ts makes the range of each year's result of them.
  */
 
-export type PendingIssue = Omit<Issue, 'impact'>;
+/** An issue before it is rated. */
+export type PendingIssue = Omit<Issue, 'impact'> & {
+  /**
+   * For the rating only, never part of the result. "protocol-mix": what the coins on top are worth, if one deposit came back
+   * with its yield; null: no price. Absent: a pool kept some coins, there is no yield to speak of.
+   */
+  yieldEur?: Decimal | null;
+};
 
 export interface ImpactContext {
   jurisdiction: Jurisdiction;
@@ -77,8 +83,9 @@ export function assessIssues(issues: PendingIssue[], ctx: ImpactContext): { issu
   const years = new Map(ctx.years.map((y) => [y.year, y]));
   // Deposits that probably are the coins of a purchase paid from another wallet (cross-wallet trade suggestion).
   const purchased = new Set(issues.filter((i) => i.code === 'possible-cross-wallet-trade').map((i) => i.txIds[1]!));
-  const questions = issues.map((issue): OpenQuestion => {
-    const { impact, changes } = new IssueRating(issue, ctx, years, purchased).rate();
+  const questions = issues.map((pending): OpenQuestion => {
+    const { impact, changes } = new IssueRating(pending, ctx, years, purchased).rate();
+    const { yieldEur: _, ...issue } = pending;
     return { issue: { ...issue, impact }, changes };
   });
   return { issues: questions.map((q) => q.issue), ranges: yearRanges(questions, ctx) };
@@ -137,7 +144,7 @@ function largestChange(effects: IssueEffect[]): Decimal | undefined {
 type Basis = IssueEffect['basis'];
 
 /** The pot a sold lot counts in; undefined if it is tax-free. */
-const potOf = (m: LotMatch): TaxPot | undefined => (m.regime === 'capital' ? 'capital-income' : m.taxable ? 'private-sales' : undefined);
+const potOf = (m: Pick<LotMatch, 'regime' | 'taxable'>): TaxPot | undefined => (m.regime === 'capital' ? 'capital-income' : m.taxable ? 'private-sales' : undefined);
 
 const incomePotOf = (r: IncomeRecord): TaxPot => (r.regime === 'capital' ? 'capital-income' : 'other-income');
 
@@ -376,18 +383,11 @@ class IssueRating {
 
   /** Counted as one protocol. Had one deposit come back in full, what came on top would be income now, and so much less later. */
   private protocolMix() {
-    const { explanation, timestamp } = this.issue;
-    const asked = explanation.map((s) => s.message).find((m) => m.key === 'issue.protocolMix');
-    if (!asked) {
-      this.about.push(step('fact', 'impact.protocolMixPool', {}));
+    const { yieldEur: value, timestamp } = this.issue;
+    if (!value) {
+      this.about.push(value === null ? step('fact', 'impact.unknownValue', {}) : step('fact', 'impact.protocolMixPool', {}));
       return { level: 'unknown' as const };
     }
-    const { value: known } = asked.params as MessageParams['issue.protocolMix'];
-    if (known === null) {
-      this.about.push(step('fact', 'impact.unknownValue', {}));
-      return { level: 'unknown' as const };
-    }
-    const value = new Decimal(known);
     if (!this.abroad()) {
       const year = yearOf(berlinDateOf(timestamp));
       this.about.push(step('fact', 'impact.protocolMix', { value: value.toString(), year }));
@@ -458,7 +458,7 @@ class IssueRating {
     for (const { lot, amount } of sold) {
       const holding = this.ctx.jurisdiction.assessHolding({ acquiredDate: lot.acquiredDate, origin: lot.origin, asset: d.asset }, d.date, this.ctx.settings);
       const cost = new Decimal(lot.costEur).times(amount).dividedBy(lot.amount);
-      add(holding.regime === 'capital' ? 'capital-income' : holding.taxable ? 'private-sales' : undefined, proceeds.times(amount).dividedBy(units).minus(cost));
+      add(potOf(holding), proceeds.times(amount).dividedBy(units).minus(cost));
     }
     const pot = potOf(m);
     for (const p of new Set([...(pot ? [pot] : []), ...then.keys()])) {
@@ -529,7 +529,7 @@ class IssueRating {
       for (const m of d.matches) {
         if (m.originTxId !== txId || m.origin !== 'airdrop') continue;
         const holding = this.ctx.jurisdiction.assessHolding({ acquiredDate: m.acquiredDate, origin: 'income', asset: d.asset }, d.date, this.ctx.settings);
-        const pot = holding.regime === 'capital' ? 'capital-income' : holding.taxable ? 'private-sales' : undefined;
+        const pot = potOf(holding);
         if (!pot) continue;
         const now = potOf(m) ? new Decimal(m.gainEur) : ZERO;
         const change = value.times(m.amount).dividedBy(received).negated().plus(m.gainEur).minus(now);
@@ -645,7 +645,7 @@ class IssueRating {
     const pots = new Map<TaxPot, Decimal>();
     for (const lot of event.lots ?? []) {
       const holding = this.ctx.jurisdiction.assessHolding({ acquiredDate: lot.acquiredDate, origin: lot.origin, asset: event.asset }, event.date, this.ctx.settings);
-      const pot = holding.regime === 'capital' ? 'capital-income' : holding.taxable ? 'private-sales' : undefined;
+      const pot = potOf(holding);
       if (pot) pots.set(pot, (pots.get(pot) ?? ZERO).plus(value.times(lot.amount).dividedBy(event.amount)).minus(lot.costEur));
     }
     return pots;

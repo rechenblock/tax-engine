@@ -19,6 +19,10 @@ import { step } from './step.js';
 
 const FREIGRENZE = 'DE.23.FREIGRENZE';
 
+/** The limit is one for all private sales of the year: said where none besides the coins were entered. */
+const withoutOtherSales = (report: TaxYearReport | undefined): Explanation =>
+  new Decimal(report?.privateSales.otherNetEur ?? 0).isZero() ? [step('assumption', 'planner.otherSales', {}, FREIGRENZE)] : [];
+
 function headroom(year: number, report: TaxYearReport | undefined): ThresholdHeadroom {
   const limit = privateSalesLimit(year);
   const sales = report?.privateSales;
@@ -43,7 +47,7 @@ function headroom(year: number, report: TaxYearReport | undefined): ThresholdHea
     step('rule', 'planner.longTermIgnored', {}, 'DE.23.HOLDING_PERIOD'),
     step('rule', 'planner.carryForwardAfter', {}, 'DE.23.LOSS_CARRYOVER'),
   );
-  if (other.isZero()) explanation.push(step('assumption', 'planner.otherSales', {}, FREIGRENZE));
+  explanation.push(...withoutOtherSales(report));
 
   return {
     year,
@@ -113,7 +117,7 @@ function explainHarvest(f: HarvestFacts): Explanation {
   if (f.unpriced.length > 0) out.push(step('warning', 'harvest.unpriced', { assets: f.unpriced.join(', ') }));
   if (f.hasCapitalLots) out.push(step('fact', 'harvest.capital', {}, 'DE.REFORM_2027'));
   out.push(step('assumption', 'harvest.prices', { date: f.date }));
-  if (h.explanation.some((s) => s.message.key === 'planner.otherSales')) out.push(step('assumption', 'planner.otherSales', {}, FREIGRENZE));
+  out.push(...withoutOtherSales(f.report));
   return out;
 }
 

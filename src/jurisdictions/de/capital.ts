@@ -1,10 +1,11 @@
 import { Decimal, ZERO } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
-import { step, type Explanation } from '../../explain/explanation.js';
+import type { Explanation } from '../../explain/explanation.js';
 import { isSecurityToken } from '../../securities.js';
 import type { CapitalIncomeRecord, CapitalIncomeYear, CapitalTotals, Disposal, EngineSettings, FormLine, IncomeRecord, LotMatch, TaxInputs } from '../../types.js';
 import { anlageKapLayout, wholeEuros, type AnlageKapLayout } from './forms.js';
 import { FLAT_TAX_RATE, saverAllowance, SOLIDARITY_SURCHARGE_RATE } from './thresholds.js';
+import { step } from './step.js';
 
 /**
  * Capital income (§ 20 EStG) across years — the results of derivative positions

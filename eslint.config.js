@@ -51,4 +51,20 @@ export default defineConfig(
       ],
     },
   },
+  {
+    // a rule cited there is one of the catalogue: jurisdictions/de/step.ts checks it, the general step takes any text
+    files: ['src/jurisdictions/de/**/*.ts'],
+    ignores: ['src/**/*.test.ts', 'src/jurisdictions/de/step.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { regex: 'explain/explanation', importNames: ['step'], message: 'Use ./step.js: it knows the rules of the catalogue.' },
+            { regex: '^(?!\\.|decimal\\.js$)', message: 'decimal.js is the only dependency.' },
+          ],
+        },
+      ],
+    },
+  },
 );

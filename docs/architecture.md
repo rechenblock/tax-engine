@@ -75,7 +75,8 @@ language (`explain/messages.ts` in English, `.de`, `.ru`, `.tr`). The compiler r
 
 - `assumption` is what the engine chose because the data did not say it. It always comes with an issue.
 - `advice` is what the person can do. A document for a tax office leaves these steps out.
-- A step that applies a rule names it. The text of the rule, and whether it is disputed, comes from the catalogue.
+- A step that applies a rule names it. The text of the rule, and whether it is disputed, comes from the catalogue. The compiler refuses
+  a rule the catalogue does not have: in `jurisdictions/de/` steps are made with `step.ts`, everywhere else they cite `mechanics`.
 
 ## Numbers and days
 

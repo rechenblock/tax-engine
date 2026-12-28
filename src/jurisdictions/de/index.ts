@@ -1,5 +1,4 @@
-import { step } from '../../explain/explanation.js';
-import type { Jurisdiction } from '../types.js';
+import type { Jurisdiction, MechanicsRules } from '../types.js';
 import { accrualCuts } from './accrual.js';
 import { assessHolding, assessShortSale } from './assess.js';
 import { germanOtherViews } from './other-views.js';
@@ -12,8 +11,9 @@ import { germanPlanning } from './planning.js';
 import { isNewHolding } from './reform.js';
 import { isSecurityToken } from '../../securities.js';
 import { buildGermanYearReports } from './report.js';
-import { DE_RULES } from './rules.js';
+import { DE_RULES, type DeRuleId } from './rules.js';
 import { germanTreatment } from './treatment.js';
+import { step } from './step.js';
 
 export { DE_RULES, type DeRuleId } from './rules.js';
 export { DE_RULE_TEXTS_DE } from './rules.de.js';
@@ -73,7 +73,7 @@ export const germany: Jurisdiction = {
     incomeOf: { interest: 'DE.22.3.LENDING' },
     businessOf: { mining: 'DE.MINING', masternode: 'DE.MINING' },
     accrual: 'DE.22.3.ACCRUAL',
-  },
+  } satisfies MechanicsRules<DeRuleId>,
 
   treatment: germanTreatment,
   tradeFee: germanTradeFee,

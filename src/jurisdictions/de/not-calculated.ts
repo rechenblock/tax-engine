@@ -1,9 +1,10 @@
 import { Decimal, ZERO, knownTokenisedSecurity, min, type AssetSymbol } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
-import { step, type ExplanationStep } from '../../explain/explanation.js';
+import type { ExplanationStep } from '../../explain/explanation.js';
 import { securityAnswer } from '../../securities.js';
 import type { Disposal, EngineSettings, NotCalculated, TaxYearReport } from '../../types.js';
 import { MILLION } from './losses.js';
+import { step } from './step.js';
 
 /**
  * Rules that would change a year's taxable amount and are not part of the calculation. Whoever looks only at one year has

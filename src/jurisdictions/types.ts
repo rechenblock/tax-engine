@@ -95,74 +95,74 @@ export type Treatment =
   | { kind: 'ignore'; reason: 'base-currency' | 'untracked-fiat' }
   | { kind: 'unsupported' };
 
-/** Which side of a trade bears its fee: the sale of what was given or the purchase of what was received. */
-export interface TradeFeeSide {
+/** Which side of a trade bears its fee: the sale of what was given or the purchase of what was received. `Rule`: see {@link MechanicsRules}. */
+export interface TradeFeeSide<Rule extends string = string> {
   side: 'sale' | 'purchase';
-  rule: string;
+  rule: Rule;
 }
 
-/** Rule ids the generic mechanics cite in explanations. */
-export interface MechanicsRules {
-  disposal: string;
-  swap: string;
-  costBasisOrder: string;
-  gain: string;
-  fees: string;
-  networkFee: string;
-  valuation: string;
-  transfer: string;
-  income: string;
-  incomeAcquisition: string;
-  airdrop: string;
-  hardFork: string;
-  gift: string;
+/** Rule ids the generic mechanics cite in explanations. `Rule`: the ids of a jurisdiction's own catalogue, which checks them there. */
+export interface MechanicsRules<Rule extends string = string> {
+  disposal: Rule;
+  swap: Rule;
+  costBasisOrder: Rule;
+  gain: Rule;
+  fees: Rule;
+  networkFee: Rule;
+  valuation: Rule;
+  transfer: Rule;
+  income: Rule;
+  incomeAcquisition: Rule;
+  airdrop: Rule;
+  hardFork: Rule;
+  gift: Rule;
   /** Utility tokens given back for what they were issued for. */
-  redeemed: string;
-  lost: string;
-  liquidation: string;
-  missingHistory: string;
-  unknownDeposit: string;
+  redeemed: Rule;
+  lost: Rule;
+  liquidation: Rule;
+  missingHistory: Rule;
+  unknownDeposit: Rule;
   /** Coins received that are no income: a rebate, or what the user marked so. */
-  nonTaxableIn: string;
-  foreignCurrency: string;
-  tokenMigration: string;
+  nonTaxableIn: Rule;
+  foreignCurrency: Rule;
+  tokenMigration: Rule;
   /** Interest on money (not on coins). */
-  moneyInterest: string;
+  moneyInterest: Rule;
   /** Results of derivative positions are capital income. */
-  derivative: string;
+  derivative: Rule;
   /** Fees directly connected with a derivative position. */
-  derivativeCosts: string;
+  derivativeCosts: Rule;
   /** What happens to the coins a derivative result is settled in. */
-  derivativeSettlement: string;
+  derivativeSettlement: Rule;
   /** Lots and income under a capital-income regime (2027 reform draft). */
-  newHoldings: string;
+  newHoldings: Rule;
   /** Shares and ETFs in token form. */
-  securityToken: string;
+  securityToken: Rule;
   /** Coins received as pay for work (wages, business income declared elsewhere). */
-  pay: string;
+  pay: Rule;
   /** Spot trades with borrowed money or coins. */
-  margin: string;
+  margin: Rule;
   /** Selling units before they are bought. */
-  shortSale: string;
+  shortSale: Rule;
   /** Borrowing and paying back in kind. */
-  loan: string;
-  receiptToken: string;
-  liquidityPool: string;
+  loan: Rule;
+  receiptToken: Rule;
+  liquidityPool: Rule;
   /** Coins locked in a protocol stay the user's. */
-  protocol: string;
+  protocol: Rule;
   /** Yield of protocols and pools. */
-  protocolIncome: string;
-  nft: string;
+  protocolIncome: Rule;
+  nft: Rule;
   /** Coins bought and delivered later (token sales, launchpads, vesting). */
-  tokenSale: string;
+  tokenSale: Rule;
   /** Results of prediction-market positions. */
-  prediction: string;
+  prediction: Rule;
   /** A rule of its own for some kinds of income (where only that kind is disputed); others cite `income`. */
-  incomeOf?: Partial<Record<IncomeCategory, string>>;
+  incomeOf?: Partial<Record<IncomeCategory, Rule>>;
   /** Kinds of income that may be those of a business, which the data do not show: the rule that says so. The user is asked. */
-  businessOf?: Partial<Record<IncomeCategory, string>>;
+  businessOf?: Partial<Record<IncomeCategory, Rule>>;
   /** A reward claimed later than it was earned: when it counts as received. */
-  accrual?: string;
+  accrual?: Rule;
 }
 
 export interface HoldingAssessment {

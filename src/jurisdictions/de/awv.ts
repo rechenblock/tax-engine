@@ -1,4 +1,5 @@
 import { berlinDateOf, Decimal, type LocalDate, type Transaction } from '../../model/index.js';
+import type { DeRuleId } from './rules.js';
 
 /**
  * Reporting to the Deutsche Bundesbank (§ 67 AWV): foreign-trade statistics, not tax. A resident reports payments, and
@@ -27,7 +28,7 @@ export function onPlatformAbroad(tx: Transaction): boolean {
 }
 
 /** The threshold a trade worth `valueEur` on a platform abroad exceeds, if it does. */
-export function reportableTrade(tx: Transaction, valueEur: Decimal): { threshold: string; rule: string } | undefined {
+export function reportableTrade(tx: Transaction, valueEur: Decimal): { threshold: string; rule: DeRuleId } | undefined {
   const threshold = awvThreshold(berlinDateOf(tx.timestamp));
   return onPlatformAbroad(tx) && valueEur.greaterThan(threshold) ? { threshold: threshold.toString(), rule: 'DE.AWV' } : undefined;
 }

@@ -1,8 +1,8 @@
 import { type Decimal, ZERO, type LocalDate } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
-import { step } from '../../explain/explanation.js';
 import type { BeforeResidence, CapitalIncomeRecord, Disposal, EngineSettings, IncomeRecord } from '../../types.js';
 import { assessHolding, assessShortSale } from './assess.js';
+import { step } from './step.js';
 
 /**
  * Moving to Germany (rule DE.RESIDENCE): German income tax covers a person from the day they live here (§ 1 Abs. 1 EStG).

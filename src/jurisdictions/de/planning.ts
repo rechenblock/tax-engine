@@ -1,8 +1,9 @@
 import { Decimal, ZERO } from '../../model/index.js';
-import { step, type Explanation } from '../../explain/explanation.js';
+import type { Explanation } from '../../explain/explanation.js';
 import type { TaxYearReport, ThresholdHeadroom } from '../../types.js';
 import type { HarvestFacts, PlanningRules } from '../types.js';
 import { privateSalesLimit } from './thresholds.js';
+import { step } from './step.js';
 
 /**
  * Planner rules for Germany: where a year stands against the § 23 Freigrenze.

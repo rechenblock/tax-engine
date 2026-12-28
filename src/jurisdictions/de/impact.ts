@@ -1,9 +1,9 @@
 import { Decimal, ZERO } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
-import { step } from '../../explain/explanation.js';
 import type { TaxPot, TaxYearReport } from '../../types.js';
 import type { TaxEffect } from '../types.js';
 import { otherIncomeLimit, privateSalesLimit, saverAllowance } from './thresholds.js';
+import { step } from './step.js';
 
 /** The forms take whole euros: a smaller change of a taxable amount changes nothing. */
 const MATERIAL = new Decimal(1);

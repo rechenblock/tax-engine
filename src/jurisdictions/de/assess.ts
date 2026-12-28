@@ -1,10 +1,10 @@
 import type { AssetSymbol, LocalDate } from '../../model/index.js';
-import { step } from '../../explain/explanation.js';
 import { isSecurityToken, securityAnswer } from '../../securities.js';
 import type { EngineSettings } from '../../types.js';
 import type { HoldingAssessment, Jurisdiction } from '../types.js';
 import { daysHeld, holdingPeriodEnd, isWithinHoldingPeriod, taxFreeFrom } from './holding-period.js';
 import { isNewHolding, REFORM_2027_NEW_HOLDINGS_FROM } from './reform.js';
+import { step } from './step.js';
 
 /** What the sale of a lot on a day counts as. */
 export function assessHolding(lot: Parameters<Jurisdiction['assessHolding']>[0], disposalDate: LocalDate, settings: EngineSettings): HoldingAssessment {

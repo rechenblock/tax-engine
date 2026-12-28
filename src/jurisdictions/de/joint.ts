@@ -1,12 +1,13 @@
 import { Decimal, ZERO, isFiat, type LocalDate } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
-import { step, type Explanation } from '../../explain/explanation.js';
+import type { Explanation } from '../../explain/explanation.js';
 import type { Disposal, EngineResult, TaxInputs } from '../../types.js';
 import { anlageSoLayout } from './forms.js';
 import { jointFormLines, type JointFormLine } from './joint-form.js';
 import { lossesOverYears, MILLION, type LossPerson, type YearPosition, type YearState } from './losses.js';
 import { saleDates, salesPerCoin, taxableSales, type SalesPerCoin } from './sales.js';
 import { FLAT_TAX_RATE, jointSaverAllowance, otherIncomeLimit, privateSalesLimit, saverAllowance, SOLIDARITY_SURCHARGE_RATE } from './thresholds.js';
+import { step } from './step.js';
 
 /**
  * Spouses assessed together (Zusammenveranlagung, §§ 26, 26b EStG): each one's income is determined on their own, then

@@ -1,7 +1,8 @@
 import type { WalletId } from '../../model/index.js';
 import type { AdvisedWay, WayId } from '../../compare/types.js';
-import { step, type Explanation } from '../../explain/explanation.js';
+import type { Explanation } from '../../explain/explanation.js';
 import type { DeRuleId } from './rules.js';
+import { step } from './step.js';
 
 /**
  * What German law says about the ways other calculations differ from this one. Not each of them is wrong: average cost

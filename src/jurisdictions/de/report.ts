@@ -1,6 +1,6 @@
 import { Decimal, ZERO, berlinDateOf, isFiat, sum, yearOf } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
-import { step, type Explanation } from '../../explain/explanation.js';
+import type { Explanation } from '../../explain/explanation.js';
 import type {
   Disposal,
   IncomeCategory,
@@ -22,6 +22,8 @@ import { withNotCalculated } from './not-calculated.js';
 import { beforeResidence } from './residence.js';
 import { salesTotals, type SalesTotals } from './sales.js';
 import { otherIncomeLimit, privateSalesLimit } from './thresholds.js';
+import type { DeRuleId } from './rules.js';
+import { step } from './step.js';
 
 /**
  * Yearly aggregation for Germany: § 23 private sales, § 22 Nr. 3 income, § 20 capital income (capital.ts),
@@ -35,7 +37,7 @@ import { otherIncomeLimit, privateSalesLimit } from './thresholds.js';
  * What the law has beyond that is named in the years it matters for (not-calculated.ts).
  */
 
-function threshold(amount: Decimal, limit: Decimal, rule: string, kind: 'privateSales' | 'otherIncome'): ThresholdResult {
+function threshold(amount: Decimal, limit: Decimal, rule: DeRuleId, kind: 'privateSales' | 'otherIncome'): ThresholdResult {
   const belowLimit = amount.lessThan(limit);
   // a loss from services is offset against nothing else of the year (§ 22 Nr. 3 Satz 3 EStG)
   const taxable = amount.lessThanOrEqualTo(0) ? (kind === 'privateSales' ? amount : ZERO) : belowLimit ? ZERO : amount;

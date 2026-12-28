@@ -1,8 +1,9 @@
 import { Decimal, sum, type AssetSymbol, type LocalDate, type WalletId } from '../../model/index.js';
-import { step, type Explanation, type ExplanationStep } from '../../explain/explanation.js';
+import type { Explanation, ExplanationStep } from '../../explain/explanation.js';
 import { COIN_FIELDS, coinLabel, onlyTaxFree, OTHER_ASSETS, perCoinSteps, provisionalForm, SERVICES, sharedCosts } from './anlage-so.js';
 import { anlageSoLayout, wholeEuros, type AnlageSoLayout, type AnlageSoPerCoin, type AnlageSoSummary } from './forms.js';
 import type { JointPerson, PersonYear } from './joint.js';
+import { step } from './step.js';
 
 /* The one Anlage SO of two spouses assessed together: person A has its first column, person B the second. */
 

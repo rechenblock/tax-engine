@@ -1,8 +1,9 @@
 import { Decimal, isFiat, sum } from '../../model/index.js';
-import { step, type Explanation, type ExplanationStep } from '../../explain/explanation.js';
+import type { Explanation, ExplanationStep } from '../../explain/explanation.js';
 import type { Disposal, FormLine, LossCarryover, ThresholdResult } from '../../types.js';
 import { anlageSoLayout, wholeEuros, type AnlageSoLayout, type AnlageSoPerCoin, type AnlageSoSummary } from './forms.js';
 import { saleDates, salesPerCoin, salesTotals, taxableSales, type CoinSales } from './sales.js';
+import { step } from './step.js';
 
 /**
  * The lines of Anlage SO for one person: services (§ 22 Nr. 3 EStG) and private sales (§ 23 EStG).

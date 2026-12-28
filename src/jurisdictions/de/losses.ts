@@ -1,6 +1,7 @@
 import { Decimal, ZERO } from '../../model/index.js';
-import { step, type Explanation } from '../../explain/explanation.js';
+import type { Explanation } from '../../explain/explanation.js';
 import type { LossCarryover, TaxInputs } from '../../types.js';
+import { step } from './step.js';
 
 /**
  * Private-sale losses across years (§ 23 Abs. 3 Sätze 7–8 EStG, § 10d EStG).

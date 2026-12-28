@@ -3,7 +3,7 @@ import type { Transaction, TxLabel } from '../../src/model/index.js';
 import { correctedTransactions, correctionsByTransaction, correctionsOf, type Correction } from '../../src/corrections.js';
 import { calculate } from '../../src/engine.js';
 import { prices, ts } from '../helpers.js';
-import { manualPriceKey, type UserOverrides } from '../../src/types.js';
+import { confirmKey, manualPriceKey, priceChoiceKey, type UserOverrides } from '../../src/types.js';
 
 const DAY = '2024-03-05';
 const tx = (id: string, label: TxLabel, sides: Pick<Transaction, 'incoming' | 'outgoing' | 'fee'>, wallet = 'A'): Transaction => ({
@@ -40,6 +40,23 @@ describe('the user’s corrections as facts', () => {
     // a price counts for every transaction of the coin in its hour, also where the coin only paid the fee
     expect(listed({ manualPrices: { [manualPriceKey('BTC', ts(DAY))]: { eur: '40000', reason: 'statement' } } })).toEqual(['price-by-hand buy out in gift entry']);
     expect(listed({ spamAssets: ['JUNK'] })).toEqual(['spam junk']);
+  });
+
+  it('name what the user answered: a price, a protocol, an airdrop, an assumption that is right', () => {
+    expect(correctionsOf(all, { priceChoices: { [priceChoiceKey('buy', 'BTC')]: 'check', [priceChoiceKey('gone', 'BTC')]: 'check' } })).toEqual([{ kind: 'price-choice', tx: buy, asset: 'BTC', choice: 'check' }]);
+    expect(correctionsOf(all, { confirmed: { [confirmKey('drop', 'came-back')]: true, [confirmKey('gone', 'came-back')]: true } })).toEqual([{ kind: 'confirmed', tx: drop, what: 'came-back' }]);
+    expect(correctionsOf(all, { protocols: { out: 'Aave', gone: 'Aave' } })).toEqual([{ kind: 'protocol', tx: out, name: 'Aave' }]);
+    // an answer about an airdrop counts only for one
+    expect(correctionsOf(all, { airdropAnswers: { drop: 'raffle', junk: 'raffle' } })).toEqual([{ kind: 'airdrop-answer', tx: drop, answer: 'raffle' }]);
+    expect(correctionsOf(all, { airdropAnswers: { drop: 'raffle' }, labels: { drop: 'gift-in' } }).map((c) => c.kind)).toEqual(['label']);
+  });
+
+  it('name both ends of a link, each transaction once', () => {
+    const pair = [{ outgoingId: 'out', incomingId: 'drop' }];
+    expect(listed({ manualTradeLinks: pair })).toEqual(['trade-link out drop']);
+    expect(listed({ rejectedTransferLinks: [{ withdrawalId: 'out', depositId: 'in' }] })).toEqual(['transfer-rejected out in']);
+    const by = correctionsByTransaction(correctionsOf(all, { manualTradeLinks: pair, protocols: { out: 'Aave' }, priceSources: { BTC: 'kraken' } }));
+    expect([...by].map(([id, list]) => [id, list.map((c) => c.kind)])).toEqual([['out', ['trade-link', 'protocol']], ['drop', ['trade-link']]]);
   });
 
   it('are about transactions that are there: a link needs both', () => {

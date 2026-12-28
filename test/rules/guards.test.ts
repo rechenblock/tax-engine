@@ -117,6 +117,16 @@ describe('a fee in coins beside any kind of transaction (BMF Rz. 54, 60)', () =>
 });
 
 describe('coins that change without a sale', () => {
+  it('a migration into the same coin moves nothing, only its fee is paid', () => {
+    const r = calculate({
+      transactions: [...funded('X'), tx('2020-01-10', 'X', 'trade', { out: '100 EUR', in: '200 OLD' }), tx('2020-10-10', 'X', 'token-migration', { out: '200 OLD', in: '200 OLD', fee: '1 OLD' })],
+      prices: prices([at('OLD', '2020-10-10', '0.6')]),
+    });
+    expect(r.neutralEvents.map((e) => e.kind)).not.toContain('token-migration');
+    expect(r.disposals).toMatchObject([{ kind: 'fee', amount: '1', gainEur: '0.1' }]);
+    expect(r.openLots.filter((l) => l.asset === 'OLD')).toMatchObject([{ remainingAmount: '199', acquiredDate: '2020-01-10' }]);
+  });
+
   it('a migration 100 : 1 keeps the date and the whole cost', () => {
     const r = calculate({
       transactions: [...funded('X'), tx('2020-01-10', 'X', 'trade', { out: '100 EUR', in: '200 OLD' }), tx('2020-10-10', 'X', 'token-migration', { out: '200 OLD', in: '2 NEW' }), tx('2021-01-11', 'X', 'trade', { out: '1 NEW', in: '80 EUR' })],

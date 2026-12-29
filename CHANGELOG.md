@@ -28,6 +28,8 @@ section: **Figures** says which results change, for whom and by which rule. What
   the last one counted. A price list as CSV refuses them since 0.12.0.
 - **Figures of the year** (`taxInputs`): costs, the allowance used elsewhere and the loss of the tax office's notice below 0 € are refused, and so is a year
   that is none (`" 2025"`, `"25"`). A loss of −600 € entered with its sign raised the taxable income, and what stood under such a year was not counted.
+- **A disguised case** (`disguise`) hides the figures of the year (`taxInputs`) that a JSON file gives as numbers (`1500`), too. Only those written as text
+  (`"1500"`) were multiplied by the factor; the others stood in the case as they are, which the playground puts into the link to GitHub.
 
 ## 0.12.1 – 2026-12-29
 

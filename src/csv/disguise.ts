@@ -198,8 +198,9 @@ function coveredOverrides(overrides: UserOverrides, cover: Cover): UserOverrides
   return Object.fromEntries(covered) as UserOverrides;
 }
 
+/** Every amount, also one a JSON file gives as a number (1500) and not as text ("1500"): the calculation takes both. */
 function coveredTaxInputs({ years, lossCarryForward }: TaxInputs, cover: Cover): TaxInputs {
-  const year = (figures: TaxYearInput): TaxYearInput => Object.fromEntries(Object.entries(figures).map(([name, v]) => [name, typeof v === 'string' ? cover.scaled(v) : v]));
+  const year = (figures: TaxYearInput): TaxYearInput => Object.fromEntries(Object.entries(figures).map(([name, v]) => [name, typeof v === 'boolean' ? v : cover.scaled(v)]));
   return {
     ...(years ? { years: Object.fromEntries(Object.entries(years).map(([y, figures]) => [y, year(figures)])) } : {}),
     ...(lossCarryForward ? { lossCarryForward: { ...lossCarryForward, amountEur: cover.scaled(lossCarryForward.amountEur) } } : {}),

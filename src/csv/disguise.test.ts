@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { listCases, readCase } from '../../scripts/case-files.js';
 import { runCase, type TaxCase } from '../cases/index.js';
 import { berlinDateOf } from '../model/index.js';
+import type { TaxYearInput } from '../types.js';
 import { disguise, readTransactions, writeTransactions } from './index.js';
 
 const TABLE = `time,wallet,type,in_amount,in_asset,out_amount,out_asset,fee_amount,fee_asset,value_eur,tx_hash,protocol,note,id
@@ -79,6 +80,12 @@ describe('disguising a table', () => {
       replacements: { 'row-1': 'row-5' },
     });
     expect(taxInputs).toEqual({ years: { 2024: { servicesCostsEur: '50', waiveLossCarryBack: true } }, lossCarryForward: { year: 2023, amountEur: '500' } });
+  });
+
+  it('hides an amount written as a number, too: the calculation takes it', () => {
+    const figures = { servicesCostsEur: 1537, waiveLossCarryBack: true } as unknown as TaxYearInput;
+    const { taxInputs } = disguise({ transactions, taxInputs: { years: { 2024: figures }, lossCarryForward: { year: 2023, amountEur: 1000 as unknown as string } } }, { factor: '0.5' });
+    expect(taxInputs).toEqual({ years: { 2024: { servicesCostsEur: '768.5', waiveLossCarryBack: true } }, lossCarryForward: { year: 2023, amountEur: '500' } });
   });
 
   it('puts a row whose time was corrected in its place', () => {

@@ -146,7 +146,8 @@ describe('the price of a linked trade and coins that count as capital income', (
       ],
       prices: prices([
         { asset: 'AAPLX', date: '2025-08-01', eur: '350' },
-        { asset: 'USDC', date: '2025-08-20', eur: '0.9' },
+        { asset: 'USDC', date: '2025-08-01', eur: '0.9' },
+        { asset: 'USDC', date: '2025-08-20', eur: '0.8' },
       ]),
     });
     expect(issueOf(r.issues, 'possible-delisting-trade').impact.effects).toEqual([

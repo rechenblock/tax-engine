@@ -703,14 +703,17 @@ class IssueRating {
     return { level: difference.abs().lessThan('0.01') ? ('none' as const) : ('may-change' as const), amount: difference.abs() };
   }
 
-  /** Taken on delisting, the coin counts as sold at its market value; linked, it is sold for what was paid for it. */
+  /**
+   * Taken on delisting, the coin counts as sold at its market value; linked, it is sold for what was paid for it, valued like
+   * the linked trade: on the day the coins left, whenever the payment came.
+   */
   private delistingTrade() {
     const [outId, inId] = this.issue.txIds;
     const out = this.ctx.transactions.get(outId!);
     const inn = this.ctx.transactions.get(inId!);
     if (!out?.outgoing || !inn?.incoming) return { level: 'unknown' as const };
     const market = this.knownValue(out.id, undefined, out.outgoing, out.timestamp);
-    const paid = this.knownValue(inn.id, undefined, inn.incoming, inn.timestamp);
+    const paid = this.knownValue(out.id, undefined, inn.incoming, out.timestamp);
     if (paid === undefined || market === undefined) {
       this.about.push(step('fact', 'impact.unknownValue', {}));
       return { level: 'unknown' as const };

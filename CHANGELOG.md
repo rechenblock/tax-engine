@@ -19,6 +19,12 @@ section: **Figures** says which results change, for whom and by which rule. What
   link is not applied and not listed as a correction, like a trade linked by hand since 0.12.0: a sale linked with a purchase elsewhere was no sale
   any more, its proceeds gone. The same for the payment of `tokenSales`: a trade that brought coins of its own is no payment for others.
 
+### Fixed
+
+- **What linking the two halves of a delisting would change** (`Issue.impact` of `possible-delisting-trade`) is what it changes: the payment is valued on
+  the day the coins were taken, as the linked trade values it, not on the day it came. Where the two values happened to be equal, the question said that
+  linking changes nothing. No figure of a year changes.
+
 ## 0.12.1 – 2026-12-29
 
 No figure changes.

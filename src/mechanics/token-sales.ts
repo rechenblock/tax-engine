@@ -19,8 +19,6 @@ interface Sale {
   notes: ExplanationStep[];
   /** What was paid, valued once (a missing price is one issue, not one per delivery). */
   value?: Valuation;
-  /** The payment's own fee, known once the payment is calculated: part of the price. */
-  feeEur?: Decimal;
 }
 
 /**
@@ -91,6 +89,14 @@ export class TokenSales {
     return sale.value;
   }
 
+  /**
+   * What the payment's own fee was worth: part of the price of every delivery, also of one recorded before the payment or
+   * at the same moment. The fee itself is paid, and its price asked for, with the payment.
+   */
+  private feeOf({ payment }: Sale): Decimal {
+    return payment.fee ? this.run.market(payment.fee, payment.timestamp, payment.id).eur : ZERO;
+  }
+
   private open(sale: Sale) {
     const rest = sale.bought.minus(sale.delivered);
     return rest.greaterThan(0) ? amt(sale.token, rest) : null;
@@ -111,14 +117,14 @@ export class TokenSales {
     } else {
       run.neutralEvent({ kind: 'token-sale-paid', txIds: [tx.id], timestamp: tx.timestamp, wallet: tx.wallet, amount: out, explanation: steps, valueEur: v.eur });
     }
-    if (tx.fee) sale.feeEur = run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'trade' });
+    if (tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'trade' });
   }
 
   private delivered(sale: Sale, tx: Transaction): void {
     const { run } = this;
     const inn = tx.incoming!;
     const paid = this.valueOf(sale).eur;
-    const fee = sale.feeEur ?? ZERO;
+    const fee = this.feeOf(sale);
     const price = paid.plus(fee);
     const cost = price.times(inn.amount).dividedBy(sale.bought);
     const acquiredAt = sale.contractDate ? sale.payment.timestamp : tx.timestamp;

@@ -240,6 +240,36 @@ describe('a token sale (TokenSale.total)', () => {
   });
 });
 
+describe('the fee of a token sale', () => {
+  // 1,000 € for 100 TKN and 50 € of fee: 10.50 € each, whenever the coins were recorded
+  const paid = tx('2025-01-10T12:00:00Z', 'X', 'withdrawal', { out: '1000 EUR', fee: '50 EUR' });
+  const costs = (days: string[]) => {
+    const got = days.map((day) => tx(day, 'X', 'deposit', { in: '50 TKN' }));
+    const r = calculate({ transactions: [...funded('X'), paid, ...got], prices: prices([]), overrides: { tokenSales: [{ paymentId: paid.id, deliveryIds: got.map((t) => t.id) }] } });
+    return r.openLots.map((l) => l.remainingCostEur);
+  };
+
+  it.each([
+    ['after it', ['2025-02-10T12:00:00Z', '2025-03-10T12:00:00Z']],
+    ['at the same moment', ['2025-01-10T12:00:00Z', '2025-02-10T12:00:00Z']],
+    ['before it, by another clock', ['2025-01-10T11:00:00Z', '2025-01-10T11:30:00Z']],
+  ])('is part of the price of coins delivered %s', (_, days) => {
+    expect(costs(days)).toEqual(['525', '525']);
+  });
+
+  it('in coins: counted once, sold once, and asked about once where its price is missing', () => {
+    const swap = tx('2025-01-10T12:00:00Z', 'X', 'withdrawal', { out: '1000 EUR', fee: '0.1 BNB' });
+    const got = tx('2025-01-10T12:00:00Z', 'X', 'deposit', { in: '100 TKN' });
+    const bnb = tx('2024-12-01', 'X', 'trade', { out: '50 EUR', in: '0.1 BNB' });
+    const run = (book: Parameters<typeof prices>[0]) =>
+      calculate({ transactions: [...funded('X'), bnb, swap, got], prices: prices(book), overrides: { tokenSales: [{ paymentId: swap.id, deliveryIds: [got.id] }] } });
+    const r = run([{ asset: 'BNB', date: '2025-01-10T12:00:00Z', eur: '600' }]);
+    expect(r.openLots.map((l) => [l.asset, l.remainingCostEur])).toEqual([['TKN', '1060']]);
+    expect(r.disposals.map((d) => [d.asset, d.gainEur])).toEqual([['BNB', '10']]);
+    expect(run([]).issues.filter((i) => i.code === 'missing-price')).toHaveLength(1);
+  });
+});
+
 describe('kinds of income', () => {
   it.each(['staking', 'interest', 'mining', 'masternode', 'bounty'] as const)('%s keeps its own kind in the report', (label) => {
     const r = calculate({ transactions: [tx('2024-02-01', 'X', label, { in: '1 ETH' })], prices: prices([at('ETH', '2024-02-01', '2000')]) });

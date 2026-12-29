@@ -12,6 +12,9 @@ section: **Figures** says which results change, for whom and by which rule. What
   ways, the ids decide, now in one order on every computer. The order followed the language of the system ("ä" before "z" in German, after it in
   Swedish), so the same data could move other coins, and with them another cost, on another computer. Every list the engine sorts by a name or an id
   has this order: capital letters before small ones.
+- **The fee of a purchase paid once and delivered later** (`DE.23.TOKEN_SALE`, `tokenSales`) is part of the price of every delivery, also of one recorded
+  at the moment of the payment or before it. There it was missing: 1,000 € and a fee of 50 € for coins that came at the same moment cost 1,000 €,
+  not 1,050 €.
 
 ## 0.12.1 – 2026-12-29
 

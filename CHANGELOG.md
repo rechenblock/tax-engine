@@ -6,6 +6,18 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+No figure changes.
+
+### Changed
+
+- **Names of the types** (`TX_LABEL_NAMES_EN`, `_DE`, `_RU`, `_TR`; the ids stay) say what happened, in words that need no explanation, and
+  promise nothing about the tax that is not so. "Fiat deposit / non-taxable" is "Money from the bank / no income", "Fiat withdrawal / non-taxable"
+  is "Money to the bank / no sale"; "Deposit (from elsewhere)" and "Withdrawal (to elsewhere)" name another wallet; "Receipt / wrapped token,
+  collateral" is "Token in place of coins (WETH, aETH)"; "Into staking / DeFi (no token)" and "Back from staking / DeFi" speak of staking or a
+  contract; "Lending interest" is "Interest received"; "Business income (invoice)" is "Business income", which a miner's is, too; "Not supported" is
+  "Something else (not calculated)"; in Russian "Utility token redeemed" has a new name, too. A program that reads types by their names, not
+  their ids, has to know the new ones. The names of the kinds of income stay.
+
 ## 0.12.0 – 2026-12-29
 
 ### Figures

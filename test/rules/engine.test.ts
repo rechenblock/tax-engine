@@ -617,7 +617,7 @@ describe('type corrections by the user (UserOverrides.labels)', () => {
     expect(r.incomes[0]!.valueEur).toBe('25');
     expect(r.issues.map((i) => i.code)).not.toContain('unmatched-deposit');
     expect(r.incomes[0]!.explanation[0]!.message.key).toBe('correction.label');
-    expect(text(r.incomes[0]!.explanation)).toContain('imported as “Deposit (from elsewhere)” (file: “deposit”), calculated as “Staking reward”');
+    expect(text(r.incomes[0]!.explanation)).toContain('imported as “Deposit from another wallet” (file: “deposit”), calculated as “Staking reward”');
   });
 
   it('applies before transfer matching: a withdrawal corrected to a gift is not paired with a deposit', () => {

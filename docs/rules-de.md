@@ -149,6 +149,12 @@ same, and dollars come from a bank without having left another wallet. Where it 
 7 days, the engine asks (`possible-money-transfer`): linked, it keeps the day and the cost of its acquisition (`DE.FOREIGN_CURRENCY`); until then
 what arrived counts as acquired that day at that day's rate.
 
+**Open: the year of a trade paid later.** Two rows linked as one trade (`manualTradeLinks`: a delisting paid in euros months after the coins were taken, coins
+that arrive in another wallet) count on the day the coins given left, for the holding period and for the year. For the year that is not certain: the year of a
+private sale is the one in which its proceeds are received (§ 11 Abs. 1 S. 1 EStG; BFH 06.12.2016, IX R 18/16, [on payment by
+instalments](https://www.iww.de/esa/quellenmaterial/id/192761)). It matters only where the coins left in one year and the payment came in the next. Before this
+is changed: what counts as received when a platform credits the payment late, and which day values proceeds that are coins.
+
 Coins that leave a wallet for a place outside the data and come back are still the person's: a disposal and an acquisition need a
 transfer to and from a third party (Rz. 54), and the coins belong to whoever can dispose of them (Rz. 32).
 

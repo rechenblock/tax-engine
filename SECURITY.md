@@ -18,7 +18,7 @@ What protects you:
 - The engine has no network access and one dependency. The playground may not connect anywhere; its content security policy says so to
   the browser.
 - Versions are built and published by GitHub Actions with a signed statement of their origin (`npm audit signatures` checks it). There is
-  no npm token that could be stolen.
+  no npm token that could be stolen, and the step that may publish runs neither code of this repository nor of a dependency.
 - Actions are pinned to exact commits, workflows are scanned, dependencies are updated by pull request.
 
 **You found somebody's real data** in an issue or a case? Tell us the same way; it will be removed.

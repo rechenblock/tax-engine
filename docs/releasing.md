@@ -28,7 +28,8 @@ commands. Not public: the ids inside a result, the order of steps in an explanat
 
 The tag starts [`release.yml`](../.github/workflows/release.yml): the checks again, then npm, with a signed statement
 ([provenance](https://docs.npmjs.com/generating-provenance-statements)) of which commit and which workflow the package was built
-from, then a release on GitHub with the same package attached. No npm password or token is kept in this
+from, then a release on GitHub with the same package attached. The package is built in a job that may publish nothing; the job that
+may runs no code of the repository or of a dependency, it signs and publishes that file. No npm password or token is kept in this
 repository. A new version can take some minutes until npm hands it out.
 
 To check a package you have: `npm audit signatures`, or for the file of a release

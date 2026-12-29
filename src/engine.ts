@@ -169,7 +169,7 @@ class CalculationRun implements EngineRun {
     flagUnusualManualPrices(this, transactions, overrides);
 
     const { reordered, waited } = this.processAll(transfers);
-    flagReportableTrades(this, transactions, this.prices);
+    flagReportableTrades(this, transactions);
     this.margin.finish();
     this.loans.finish();
     this.protocols.finish();

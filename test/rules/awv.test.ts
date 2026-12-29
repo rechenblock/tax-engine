@@ -45,6 +45,16 @@ describe('a hint on reporting to the Bundesbank (AWV)', () => {
     expect(awv(r)).toHaveLength(0);
   });
 
+  it('goes by the value the user gave the trade, as the calculation does', () => {
+    const swap = tx('2024-05-02', 'Kraken', 'trade', { out: '3 ETH', in: '0.2 BTC' }); // 11,000 € at the market
+    const small = tx('2024-05-02', 'Kraken', 'trade', { out: '4 ETH', in: '0.25 BTC' }); // 13,750 €
+    const value = (id: string, eur: string) => ({ overrides: { transactionValuesEur: { [id]: eur } } });
+    expect(awv(calculate({ transactions: [swap], prices: book }))).toHaveLength(0);
+    expect(awv(calculate({ transactions: [swap], prices: book, ...value(swap.id, '13000') })).map((h) => h.explanation[0]!.message.params)).toMatchObject([{ value: '13000' }]);
+    expect(awv(calculate({ transactions: [small], prices: book }))).toHaveLength(1);
+    expect(awv(calculate({ transactions: [small], prices: book, ...value(small.id, '12000') }))).toHaveLength(0);
+  });
+
   it('raised its threshold with the reporting month January 2025', () => {
     expect(awvThreshold('2024-12-31').toString()).toBe('12500');
     expect(awvThreshold('2025-01-01').toString()).toBe('50000');

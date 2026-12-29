@@ -60,7 +60,7 @@ export interface Results {
 export interface EngineRun extends Law, Questions, Values, Coins, Results {}
 
 /** What the checks of the data use. */
-export type Checking = Law & Questions & Pick<Values, 'market'>;
+export type Checking = Law & Questions & Pick<Values, 'market' | 'manual'>;
 
 /** What an issue is about besides its transactions. */
 export type IssueDetails = Pick<PendingIssue, 'wallet' | 'asset' | 'amount' | 'since' | 'price' | 'sides' | 'laterArrival' | 'deposits' | 'yieldEur'>;

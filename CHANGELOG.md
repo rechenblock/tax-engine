@@ -33,6 +33,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **The result as text** (`describeResult`, `explained.md` of a case, the command line, the playground) names every line of Anlage KAP, also the allowance
   banks used with 0 €, which the form asks for, and says what was assumed for a line: that no bank used any of the allowance, or that the costs of
   all services stand in one line. These notes were in the result but not in the text.
+- **The hint on reporting a trade to the Bundesbank** (`reportable-trade`) goes by the value the user gave the trade (`transactionValuesEur`) and by the
+  exchange they chose for a price (`priceChoices`), as the calculation does. It took the market price of the price book.
 
 ### Added
 

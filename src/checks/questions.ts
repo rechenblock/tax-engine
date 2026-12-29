@@ -3,8 +3,7 @@ import { step, type Explanation } from '../explain/explanation.js';
 import { amt, type Checking } from '../mechanics/run.js';
 import type { PredictionResult } from '../mechanics/settled-result.js';
 import { unansweredSecurity } from '../securities.js';
-import type { Disposal, IncomeRecord, NeutralEvent, PriceBook } from '../types.js';
-import { valueAmount } from '../valuation/valuate.js';
+import type { Disposal, IncomeRecord, NeutralEvent } from '../types.js';
 
 /*
  * Results that are right as far as the data go, but rest on a view or a fact only the user knows: disputed points, a
@@ -166,13 +165,13 @@ export function flagBusiness(run: Checking, incomes: readonly IncomeRecord[], di
 }
 
 /** Trades that may have to be reported beside the tax (in Germany to the Bundesbank): a hint, never part of the tax. */
-export function flagReportableTrades(run: Checking, transactions: readonly Transaction[], prices: PriceBook): void {
+export function flagReportableTrades(run: Checking, transactions: readonly Transaction[]): void {
   if (!run.jurisdiction.reportableTrade) return;
   for (const tx of transactions) {
     if (!tx.outgoing || !tx.incoming || run.jurisdiction.treatment(tx, run.settings).kind !== 'trade') continue;
     // the money side if there is one, else what was received
     const side = [tx.outgoing, tx.incoming].find((a) => isFiat(a.asset)) ?? tx.incoming;
-    const value = valueAmount(side, tx.timestamp, prices);
+    const value = run.manual(tx.id, side) ?? run.market(side, tx.timestamp, tx.id);
     if (value.method === 'missing') continue;
     const reportable = run.jurisdiction.reportableTrade(tx, value.eur);
     if (!reportable || run.confirmed(tx.id, 'reportable-trade')) continue;

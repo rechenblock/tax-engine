@@ -36,7 +36,8 @@ const buy: Transaction = {
 };
 ```
 
-Amounts are strings and never negative. Balance change = incoming − outgoing − fee. The label deserves the most care: a deposit that
+Amounts are strings and never negative. Balance change = incoming − outgoing − fee. A label asks for certain sides
+(`compatibleLabels(tx)` lists those that fit); a transaction without them is left out and listed (`unsupported-transaction`). The label deserves the most care: a deposit that
 was a reward is another tax.
 
 ## 2. Prices

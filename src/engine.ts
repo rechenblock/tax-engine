@@ -1,4 +1,4 @@
-import { BASE_CURRENCY, berlinDateOf, dec, isFiat, yearOf, type AssetAmount, type AssetSymbol, type Transaction, type WalletId } from './model/index.js';
+import { BASE_CURRENCY, TX_LABELS, berlinDateOf, dec, isFiat, yearOf, type AssetAmount, type AssetSymbol, type Transaction, type WalletId } from './model/index.js';
 import { usableOverrides } from './corrections.js';
 import { flagBalanceMismatches, flagNegativeFiat } from './checks/balances.js';
 import { flagAmbiguousTransfers, flagCrossWalletTrades, flagDelistingTrades, proposeLinks } from './checks/links.js';
@@ -340,9 +340,12 @@ class CalculationRun implements EngineRun {
   }
 
   private unsupported(tx: Transaction): void {
-    this.issue('unsupported-transaction', 'error', [tx.id], tx.timestamp, [
-      step('warning', 'issue.unsupported', { rawLabel: tx.source.rawLabel, wallet: tx.wallet, date: berlinDateOf(tx.timestamp) }),
-    ], { wallet: tx.wallet });
+    const at = { wallet: tx.wallet, date: berlinDateOf(tx.timestamp) };
+    const type = this.prepared.unfittingType(tx.id);
+    this.issue('unsupported-transaction', 'error', [tx.id], tx.timestamp, type
+      ? [step('warning', 'issue.typeWithoutSide', { type, needs: TX_LABELS[type].direction, ...at }), step('advice', 'advice.typeWithoutSide', {})]
+      : [step('warning', 'issue.unsupported', { rawLabel: tx.source.rawLabel, ...at })],
+    { wallet: tx.wallet });
   }
 
   /* What the mechanics share (mechanics/run.ts) --------------------------------- */

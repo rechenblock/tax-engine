@@ -490,6 +490,8 @@ export const tr: Messages = {
   'issue.labelCorrectionIgnored': (p, f) =>
     `Türü “${TX_LABEL_NAMES_TR[p.to]}” olarak değiştirmeniz (${f.date(p.date)}) uygulanmadı: bu tür, işlemde bulunmayan tutarlar gerektiriyor. Tür “${TX_LABEL_NAMES_TR[p.from]}” olarak kaldı.`,
   'issue.unsupported': (p, f) => `“${p.wallet}” cüzdanındaki ${f.date(p.date)} tarihli “${p.rawLabel}” işlemi henüz desteklenmiyor ve hesaba katılmadı.`,
+  'issue.typeWithoutSide': (p, f) =>
+    `“${p.wallet}” cüzdanındaki ${f.date(p.date)} tarihli işlem hesaba katılmadı: “${TX_LABEL_NAMES_TR[p.type]}” türü için ${{ in: 'yalnızca bir giriş', out: 'yalnızca bir çıkış', both: 'hem çıkış hem giriş' }[p.needs]} gerekir.`,
   'issue.unusableAmount': (p, f) =>
     `“${p.wallet}” içindeki ${f.date(p.date)} tarihli satırda olamayacak bir tutar var (${p.value}): hesaba katılmadı.`,
   'issue.incompleteTrade': (p, f) => `“${p.wallet}” cüzdanındaki ${f.date(p.date)} tarihli alım satımın yalnızca bir tarafı var; hesaba katılmadı.`,
@@ -602,6 +604,7 @@ export const tr: Messages = {
     `${f.amount(p.amount)} fazla geri geldi: nereden geldikleri bilinmediği için piyasa değerinden (${f.eur(p.value)}) alınmış sayılırlar.`,
   'advice.sameCoinTrade': () =>
     'Bir hareket idiyse onaylayın. İki farklı coin aynı adı taşıyorsa veya bir satış ve bir alım idiyse bu satırı hariç tutun ve ne olduğunu elle girin.',
+  'advice.typeWithoutSide': () => 'Çıkış ve girişe uyan bir tür seçin ya da işlemi hariç tutup elle girin.',
   'advice.unusableAmount': () =>
     'Tutara kaynağında bakın. Sonra bu satırı hariç tutun ve işlemi elle girin.',
   'issue.protocolMix': (p, f) =>

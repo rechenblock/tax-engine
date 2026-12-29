@@ -523,6 +523,8 @@ export const de: Messages = {
     `Ihre Änderung der Art auf „${TX_LABEL_NAMES_DE[p.to]}“ (${f.date(p.date)}) wurde nicht übernommen: Diese Art braucht Beträge, die die Transaktion nicht hat. Sie bleibt „${TX_LABEL_NAMES_DE[p.from]}“.`,
   'issue.unsupported': (p, f) =>
     `Transaktion „${p.rawLabel}“ in „${p.wallet}“ am ${f.date(p.date)} wird noch nicht unterstützt und wurde nicht berücksichtigt.`,
+  'issue.typeWithoutSide': (p, f) =>
+    `Die Transaktion in „${p.wallet}“ vom ${f.date(p.date)} wurde nicht berücksichtigt: Zur Art „${TX_LABEL_NAMES_DE[p.type]}“ gehört ${{ in: 'nur ein Eingang', out: 'nur ein Ausgang', both: 'ein Ausgang und ein Eingang' }[p.needs]}.`,
   'issue.unusableAmount': (p, f) =>
     `Die Zeile in „${p.wallet}“ vom ${f.date(p.date)} enthält einen Betrag, den es nicht geben kann (${p.value}): Sie wurde nicht berücksichtigt.`,
   'issue.incompleteTrade': (p, f) => `Handel in „${p.wallet}“ am ${f.date(p.date)} hat nur eine Seite und wurde nicht berücksichtigt.`,
@@ -638,6 +640,7 @@ export const de: Messages = {
     `${f.amount(p.amount)} mehr kamen zurück: Ihre Herkunft ist unbekannt, sie gelten als zum Marktwert (${f.eur(p.value)}) angeschafft.`,
   'advice.sameCoinTrade': () =>
     'War es eine Bewegung, bestätigen Sie es. Tragen zwei verschiedene Coins denselben Namen oder war es ein Verkauf und ein Kauf, lassen Sie diese Zeile weg und tragen Sie von Hand ein, was geschah.',
+  'advice.typeWithoutSide': () => 'Wählen Sie eine Art, die zu Ausgang und Eingang passt, oder lassen Sie die Transaktion weg und tragen Sie sie von Hand ein.',
   'advice.unusableAmount': () =>
     'Sehen Sie den Betrag an der Quelle nach. Lassen Sie diese Zeile dann weg und tragen Sie die Transaktion von Hand ein.',
   'issue.protocolMix': (p, f) =>

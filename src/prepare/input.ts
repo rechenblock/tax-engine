@@ -28,6 +28,8 @@ export class PreparedInput {
   readonly unusable: UnusableRow[];
   /** Types the user chose that need sides the transaction lacks: it keeps its own. */
   readonly impossibleLabels: { tx: Transaction; to: TxLabel }[] = [];
+  /** The type of transactions that lack a side it needs, or have one it has no use for: nothing is calculated with them. */
+  private readonly unfitting = new Map<string, TxLabel>();
 
   /** The user's own entries and the imported transactions each stands in for. */
   private readonly replaced = new Map<string, Transaction[]>();
@@ -52,7 +54,7 @@ export class PreparedInput {
     this.noteReplaced(all);
     const { usable, unusable } = usableAmounts(this.withoutSpam(this.withFees(all.filter((t) => !leftOut.has(t.id)))));
     this.unusable = unusable;
-    const { transactions, kept } = withoutWithheldFees(this.withTimes(this.withLabels(usable)));
+    const { transactions, kept } = withoutWithheldFees(this.withTimes(this.withoutUnfitting(this.withLabels(usable))));
     this.transactions = transactions;
     this.withheld = kept;
     this.manual = new Map(transactions.filter(isManualEntry).map((t) => [t.id, { wallet: t.wallet, note: t.comment ?? '' }]));
@@ -63,6 +65,11 @@ export class PreparedInput {
   retyped(id: string): boolean {
     const to = this.labels.get(id)?.to;
     return to !== undefined && to !== 'withdrawal' && to !== 'deposit';
+  }
+
+  /** The type a transaction was left out for ({@link withoutUnfitting}). */
+  unfittingType(id: string): TxLabel | undefined {
+    return this.unfitting.get(id);
   }
 
   /** What the platform credited, a part of which it kept back. */
@@ -176,6 +183,19 @@ export class PreparedInput {
       }
       this.labels.set(tx.id, { from: tx.label, to, rawLabel: tx.source.rawLabel });
       return this.withAirdropAnswer({ ...tx, label: to });
+    });
+  }
+
+  /**
+   * Coins received for which a type says that they were given: what happened is not known, so it is asked about and nothing
+   * is calculated. After the user's own types, one of which may be the answer. A trade with one side says so itself
+   * (`Trades.row`), and a transfer within a wallet changes nothing, whatever it names.
+   */
+  private withoutUnfitting(transactions: Transaction[]): Transaction[] {
+    return transactions.map((tx) => {
+      if (tx.label === 'trade' || tx.label === 'transfer' || compatibleLabels(tx).includes(tx.label)) return tx;
+      this.unfitting.set(tx.id, tx.label);
+      return { ...tx, label: 'unsupported' };
     });
   }
 

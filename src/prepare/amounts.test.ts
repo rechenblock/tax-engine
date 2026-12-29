@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from '../engine.js';
+import { TX_LABELS, compatibleLabels, type TxLabel } from '../model/index.js';
 import { funded, holdings, prices, textOf, tx } from '../../test/helpers.js';
 
 /** Importers clean signs and empty cells; the engine is the last to notice an amount no transaction can have. */
@@ -75,5 +76,40 @@ describe('a fee in the money of which nothing came, or nothing was given', () =>
       // the position −9, the 10 USD that paid the fee +1
       expect([year(r), left(r)], label).toEqual([-8, { BTC: 1, USD: 90 }]);
     }
+  });
+});
+
+describe('a row without the side its type needs', () => {
+  const day = '2025-03-10T12:00:00Z';
+  const had = tx('2025-01-10', 'W', 'trade', { out: '500 EUR', in: '5 BTC' });
+  const book = prices([{ asset: 'BTC', date: day, eur: '100' }]);
+
+  it('is left out and named, whatever its type; everything else is calculated', () => {
+    const shapes = [{ in: '1 BTC' }, { out: '1 BTC' }, { in: '1 BTC', out: '2 BTC' }, { fee: '1 BTC' }];
+    let seen = 0;
+    for (const label of Object.keys(TX_LABELS) as TxLabel[]) {
+      if (label === 'transfer' || label === 'unsupported' || label === 'trade') continue;
+      for (const sides of shapes) {
+        const row = tx(day, 'W', label, sides);
+        if (compatibleLabels(row).includes(label)) continue;
+        seen++;
+        const r = calculate({ transactions: [had, row, tx('2025-04-10', 'W', 'trade', { out: '1 BTC', in: '300 EUR' })], prices: book });
+        const about = r.issues.filter((i) => i.txIds.includes(row.id));
+        expect(about.map((i) => [i.code, i.severity, i.explanation[0]!.message]), label).toEqual([
+          ['unsupported-transaction', 'error', { key: 'issue.typeWithoutSide', params: { type: label, needs: TX_LABELS[label].direction, wallet: 'W', date: '2025-03-10' } }],
+        ]);
+        expect(r.disposals.map((d) => Number(d.gainEur)), label).toEqual([200]);
+        // nothing moved in the balances either
+        expect(r.ledger.filter((e) => e.asset === 'BTC').map((e) => e.balance), label).toEqual(['5', '4']);
+      }
+    }
+    expect(seen).toBeGreaterThan(80);
+  });
+
+  it('counts as soon as the user gives it a type that fits', () => {
+    const row = tx(day, 'W', 'loan-received', { out: '1 BTC' });
+    const r = calculate({ transactions: [had, row], prices: book, overrides: { labels: { [row.id]: 'payment' } } });
+    expect(r.issues.filter((i) => i.txIds.includes(row.id))).toEqual([]);
+    expect(r.disposals.map((d) => Number(d.gainEur))).toEqual([0]);
   });
 });

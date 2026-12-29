@@ -672,6 +672,8 @@ export const en = {
     `Your type change to “${TX_LABEL_NAMES_EN[p.to]}” (${f.date(p.date)}) was not applied: that type needs amounts this transaction does not have. It stays “${TX_LABEL_NAMES_EN[p.from]}”.`,
   'issue.unsupported': (p: { rawLabel: string; wallet: string; date: LocalDate }, f: Formatter) =>
     `“${p.rawLabel}” transaction in “${p.wallet}” on ${f.date(p.date)} is not supported yet and was left out of the calculation.`,
+  'issue.typeWithoutSide': (p: { type: TxLabel; needs: 'in' | 'out' | 'both'; wallet: string; date: LocalDate }, f: Formatter) =>
+    `The transaction in “${p.wallet}” on ${f.date(p.date)} was left out: its type “${TX_LABEL_NAMES_EN[p.type]}” needs ${{ in: 'something received and nothing given', out: 'something given and nothing received', both: 'something given and something received' }[p.needs]}.`,
   'issue.unusableAmount': (p: { value: string; wallet: string; date: LocalDate }, f: Formatter) =>
     `The row in “${p.wallet}” on ${f.date(p.date)} has an amount no transaction can have (${p.value}): it was left out.`,
   'issue.incompleteTrade': (p: { wallet: string; date: LocalDate }, f: Formatter) =>
@@ -807,6 +809,7 @@ export const en = {
     `${f.amount(p.amount)} more came back: where they come from is not known, so they count as bought at their market value (${f.eur(p.value)}).`,
   'advice.sameCoinTrade': () =>
     'If it was a move, confirm it. If two different coins share the name, or it was a sale and a purchase, leave this row out and enter by hand what happened.',
+  'advice.typeWithoutSide': () => 'Choose a type that fits what was given and received, or leave the transaction out and enter it by hand.',
   'advice.unusableAmount': () =>
     'Look the amount up at the source. Then leave this row out and enter the transaction by hand.',
   'issue.protocolMix': (p: { amount: AssetAmount; place: string; yield: AssetAmount; value: string | null }, f: Formatter) =>

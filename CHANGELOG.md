@@ -43,6 +43,9 @@ section: **Figures** says which results change, for whom and by which rule. What
   has is not applied.
 - **The command line reads `--input` and prices in JSON strictly**: a name it does not know (`setings`), a value a setting cannot have and
   a price that is none are errors with their place in the file. A setting with a typing mistake was ignored before.
+- **A transaction whose type does not fit its sides** ("loan received" with only something given) is left out and named (`unsupported-transaction`)
+  instead of stopping the whole calculation. One with a side too many (a reward that also gives coins) was calculated without that side and
+  said nothing; it is asked about now, too. The table and the user's own types were checked before.
 - `--json` with `--year` or `--short` is refused: the options were ignored, and the file held every year.
 - **`describeResult` for one year** names the open points of earlier years its figures rest on, too: coins received in 2024 without a price and sold
   in 2025 were a gain of the whole sale price, and the text about 2025 said nothing of it. Pay in coins and what was before the move to

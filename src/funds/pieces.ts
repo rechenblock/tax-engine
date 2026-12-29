@@ -1,5 +1,6 @@
-import { isPossibleTradeLink } from '../corrections.js';
+import { isPossibleTradeLink, timeOf } from '../corrections.js';
 import { BASE_CURRENCY, Decimal, ZERO, dec, isFiat, type AssetSymbol, type Transaction, type WalletId, pushTo } from '../model/index.js';
+import { entryOf } from '../model/records.js';
 import type { EngineResult, LotHistory, UserOverrides } from '../types.js';
 
 /**
@@ -87,10 +88,13 @@ export interface FundsIndex {
   lastTimestamp: number;
 }
 
+/** The corrections a trace has to know beside the result. */
+export type FundsCorrections = Pick<UserOverrides, 'manualTradeLinks' | 'labels' | 'timestamps'>;
+
 const cache = new WeakMap<object, Map<object, FundsIndex>>();
 
 /** The index for one engine result (cached: the result and the transactions never change). */
-export function fundsIndex(result: FundsResultInput, transactions: Transaction[], overrides?: Pick<UserOverrides, 'manualTradeLinks' | 'labels'>): FundsIndex {
+export function fundsIndex(result: FundsResultInput, transactions: Transaction[], overrides?: FundsCorrections): FundsIndex {
   let byTx = cache.get(result);
   if (!byTx) cache.set(result, (byTx = new Map()));
   let index = byTx.get(transactions);
@@ -116,10 +120,11 @@ const seqOf = (lotId: string) => Number(lotId.replace(/\D/g, '')) || 0;
 const byQueue = (a: Segment, b: Segment) =>
   a.piece.order[0] - b.piece.order[0] || a.piece.order[1] - b.piece.order[1] || a.piece.order[2] - b.piece.order[2] || a.from.comparedTo(b.from);
 
-function buildIndex(result: FundsResultInput, transactions: Transaction[], overrides?: Pick<UserOverrides, 'manualTradeLinks' | 'labels'>): FundsIndex {
+function buildIndex(result: FundsResultInput, recorded: Transaction[], overrides: FundsCorrections = {}): FundsIndex {
+  // at the moments they were calculated at: the lots and the ledger have those
+  const transactions = recorded.map((t) => (timeOf(t, overrides) === t.timestamp ? t : { ...t, timestamp: timeOf(t, overrides) }));
   const txById = new Map(transactions.map((t) => [t.id, t]));
   const placeOf = new Map(transactions.map((t, i) => [t.id, i]));
-  const labels = overrides?.labels ?? {};
   const tracked = (asset: AssetSymbol) => asset !== BASE_CURRENCY && (!isFiat(asset) || result.settings.trackForeignFiat);
   const used: FundsIndex['used'] = new Map();
   const movedOut: FundsIndex['movedOut'] = new Map();
@@ -257,7 +262,7 @@ function buildIndex(result: FundsResultInput, transactions: Transaction[], overr
     if (n.kind !== 'liquidity-pool' || n.txIds.length < 2) continue;
     for (const id of n.txIds) group.set(id, n.txIds);
   }
-  for (const link of overrides?.manualTradeLinks ?? []) {
+  for (const link of overrides.manualTradeLinks ?? []) {
     if (group.has(link.outgoingId) || group.has(link.incomingId) || !isPossibleTradeLink(txById.get(link.outgoingId), txById.get(link.incomingId))) continue;
     const ids = [link.outgoingId, link.incomingId];
     group.set(link.outgoingId, ids);
@@ -266,7 +271,7 @@ function buildIndex(result: FundsResultInput, transactions: Transaction[], overr
 
   return {
     txById,
-    labelOf: (tx) => labels[tx.id] ?? tx.label,
+    labelOf: (tx) => entryOf(overrides.labels, tx.id) ?? tx.label,
     tracked,
     used,
     movedOut,

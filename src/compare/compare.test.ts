@@ -3,9 +3,9 @@ import type { Transaction } from '../model/index.js';
 import { calculate } from '../engine.js';
 import { LANGUAGES, createFormatter, renderExplanation } from '../explain/render.js';
 import { germany } from '../jurisdictions/de/index.js';
-import { prices, tx } from '../../test/helpers.js';
+import { prices, ts, tx } from '../../test/helpers.js';
 import { history, priceOf, random } from '../../test/properties/random-history.js';
-import type { EngineInput, EngineResult, EngineSettings, PriceBook } from '../types.js';
+import type { EngineInput, EngineResult, EngineSettings, PriceBook, UserOverrides } from '../types.js';
 import { coinsLeftAt } from './coins-left.js';
 import { figuresOfYear, salesOfYear } from './figures.js';
 import { compareOwnFigures } from './search.js';
@@ -96,6 +96,16 @@ describe('what another calculation does differently', () => {
     const t = [tx('2024-02-01', 'A', 'trade', { out: '40000 EUR', in: '1 BTC' }), tx('2024-03-01', 'A', 'trade', { out: '1 BTC', in: '20 ETH' })];
     expect(compareOwnFigures(input(t), { year: '10200' }, 2024).pricesMayExplain).toBe(true);
     expect(compareOwnFigures(input(t), { year: '15000' }, 2024).pricesMayExplain).toBe(false);
+  });
+
+  it('a reward of the next year moved into this one by a corrected time counts for its ways', () => {
+    const reward = tx('2025-01-01', 'A', 'staking', { in: '1 ETH' });
+    const ids = (overrides: UserOverrides) => {
+      const i = { ...input([reward]), overrides };
+      return waysFor(i, calculate(i), 2024).map((w) => w.id);
+    };
+    expect(ids({})).not.toContain('rewards-added');
+    expect(ids({ timestamps: { [reward.id]: ts('2024-12-31') } })).toContain('rewards-added');
   });
 
   it('follows the settings: with one queue for all wallets the other view is the queue per wallet', () => {

@@ -1,5 +1,6 @@
 import { dec, ZERO, type AssetAmount, type Decimal, type DecimalString, type Transaction, type TxLabel, type WalletId, pushTo } from '../model/index.js';
 import { byText } from '../model/order.js';
+import { entryOf } from '../model/records.js';
 import { leftOutIds, type EngineSettings, type TransferMatch, type UserOverrides } from '../types.js';
 import { amountsFit, CANDIDATE_WINDOW_MS, differentHashes, fits, isCryptoDeposit, isCryptoWithdrawal, linkKey, MINUTE_MS, ROUNDING_EXCESS, SAME_AMOUNT, sameHash, type TransferLink } from './transfers.js';
 
@@ -98,7 +99,7 @@ export function findTransferCandidates(
 ): TransferCandidate[] {
   const { overrides = {}, settings, windowMs = CANDIDATE_WINDOW_MS } = options;
   const ignored = leftOutIds(overrides);
-  const labelOf = (t: Transaction): TxLabel => overrides.labels?.[t.id] ?? t.label;
+  const labelOf = (t: Transaction): TxLabel => entryOf(overrides.labels, t.id) ?? t.label;
   const effective = transactions.filter((t) => !ignored.has(t.id)).map((t) => (labelOf(t) === t.label ? t : { ...t, label: labelOf(t) }));
   const byId = new Map(effective.map((t) => [t.id, t]));
   const self = byId.get(txId);

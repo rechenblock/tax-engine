@@ -10,6 +10,7 @@ import {
   type Transaction,
   type WalletId,
 } from '../model/index.js';
+import { entryOf } from '../model/records.js';
 import { matchTransfers } from '../prepare/transfers.js';
 import { DEFAULT_SETTINGS, type TaxInputs, type TaxYearInput, type UserOverrides } from '../types.js';
 import type { PriceTable } from '../valuation/price-table.js';
@@ -73,7 +74,7 @@ export function disguise(input: DisguiseInput, options: { factor: DecimalString 
   if (!factor.isFinite() || !factor.isPositive() || factor.isZero()) throw new Error(`the factor "${options.factor}" is not above zero`);
 
   // a corrected time is the order the calculation goes by: the table gets it, the correction is not needed any more
-  const timeOf = (t: Transaction) => overrides.timestamps?.[t.id] ?? t.timestamp;
+  const timeOf = (t: Transaction) => entryOf(overrides.timestamps, t.id) ?? t.timestamp;
   const ordered = transactions.map((t, i) => ({ t, i })).sort((a, b) => timeOf(a.t) - timeOf(b.t) || a.i - b.i);
   const ids = new Map(ordered.map(({ t }, i) => [t.id, `row-${i + 1}`]));
   const cover: Cover = {

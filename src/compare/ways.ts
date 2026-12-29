@@ -1,5 +1,7 @@
+import { timeOf } from '../corrections.js';
 import { isFiat, yearEndAt, type Transaction, type TxLabel, type WalletId } from '../model/index.js';
 import { byText } from '../model/order.js';
+import { entryOf } from '../model/records.js';
 import { DEFAULT_SETTINGS, type EngineInput, type EngineResult, type UserOverrides } from '../types.js';
 import type { Reading } from './figures.js';
 import type { WayId } from './types.js';
@@ -32,9 +34,9 @@ const REWARDS: ReadonlySet<TxLabel> = new Set(['staking', 'interest', 'mining', 
 /** The ways that could change a year of this history at all. */
 export function waysFor(input: EngineInput, base: EngineResult, year: number): Way[] {
   const settings = { ...DEFAULT_SETTINGS, ...input.settings };
-  const labelOf = (t: Transaction) => input.overrides?.labels?.[t.id] ?? t.label;
+  const labelOf = (t: Transaction) => entryOf(input.overrides?.labels, t.id) ?? t.label;
   const end = yearEndAt(year);
-  const before = input.transactions.filter((t) => t.timestamp <= end);
+  const before = input.transactions.filter((t) => timeOf(t, input.overrides ?? {}) <= end);
   const wallets = byCount(before.map((t) => t.wallet));
   const isSwap = (t: Transaction) => labelOf(t) === 'trade' && !!t.incoming && !!t.outgoing && !isFiat(t.incoming.asset) && !isFiat(t.outgoing.asset);
   const isReward = (t: Transaction) => REWARDS.has(labelOf(t)) && !!t.incoming && !isFiat(t.incoming.asset);
@@ -73,25 +75,20 @@ function byCount(names: string[]): string[] {
 }
 
 const withLabels = (input: EngineInput, transactions: readonly Transaction[], label: TxLabel): EngineInput => {
-  const labels = { ...input.overrides?.labels };
-  for (const t of transactions) labels[t.id] = label;
+  const labels = { ...input.overrides?.labels, ...Object.fromEntries(transactions.map((t) => [t.id, label])) };
   return { ...input, overrides: { ...input.overrides, labels } };
 };
 
 /** What moved between own wallets left as `out` and was bought where it arrived, at that day's value. */
 function withTransfersAs(input: EngineInput, base: EngineResult, out: 'payment' | 'non-taxable-out'): EngineInput {
-  const labels = { ...input.overrides?.labels };
-  for (const m of base.transfers) {
-    labels[m.withdrawalId] = out;
-    labels[m.depositId] = 'non-taxable-in';
-  }
+  const sides = base.transfers.flatMap((m): [string, TxLabel][] => [[m.withdrawalId, out], [m.depositId, 'non-taxable-in']]);
+  const labels = { ...input.overrides?.labels, ...Object.fromEntries(sides) };
   return { ...input, overrides: { ...input.overrides, labels, manualTransferLinks: [] } };
 }
 
 /** No fee anywhere: not of a trade, nor of a transfer, nor what a transfer lost on its way. */
 function withoutFees(input: EngineInput): EngineInput {
-  const labels = input.overrides?.labels;
-  const rest = without(input, (t) => (labels?.[t.id] ?? t.label) === 'fee');
+  const rest = without(input, (t) => (entryOf(input.overrides?.labels, t.id) ?? t.label) === 'fee');
   const transactions = rest.transactions.map((t) => {
     if (!t.fee || (!t.incoming && !t.outgoing)) return t;
     const { fee: _, ...bare } = t;

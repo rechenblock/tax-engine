@@ -19,9 +19,9 @@ function byTransaction<R extends { txId: string }, F>(records: readonly R[], fig
 export function figuresOf(result: EngineResult): CaseFigures {
   const last = new Map<string, { wallet: string; asset: string; balance: DecimalString }>();
   for (const e of result.ledger) last.set(JSON.stringify([e.wallet, e.asset]), e);
-  const balances: CaseFigures['balances'] = {};
+  const balances = new Map<string, Map<string, DecimalString>>();
   for (const { wallet, asset, balance } of [...last.values()].sort((a, b) => byText(a.wallet, b.wallet) || byText(a.asset, b.asset))) {
-    if (!new Decimal(balance).isZero()) (balances[wallet] ??= {})[asset] = balance;
+    if (!new Decimal(balance).isZero()) balances.set(wallet, (balances.get(wallet) ?? new Map<string, DecimalString>()).set(asset, balance));
   }
   return {
     years: Object.fromEntries(
@@ -53,7 +53,7 @@ export function figuresOf(result: EngineResult): CaseFigures {
       }),
     ),
     income: byTransaction(result.incomes, (i): IncomeFigures => ({ asset: i.asset, amount: i.amount, valueEur: cents(i.valueEur), category: i.category })),
-    balances,
+    balances: Object.fromEntries([...balances].map(([wallet, held]) => [wallet, Object.fromEntries(held)])),
     issues: [...new Set(result.issues.map((i) => i.code))].sort(),
   };
 }

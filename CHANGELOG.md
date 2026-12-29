@@ -35,6 +35,11 @@ section: **Figures** says which results change, for whom and by which rule. What
   all services stand in one line. These notes were in the result but not in the text.
 - **The hint on reporting a trade to the Bundesbank** (`reportable-trade`) goes by the value the user gave the trade (`transactionValuesEur`) and by the
   exchange they chose for a price (`priceChoices`), as the calculation does. It took the market price of the price book.
+- **A corrected time** (`UserOverrides.timestamps`) counts everywhere, not only in the calculation: in a trace of money (`traceFunds`: day, market value
+  and what lies before a planned payout; `FundsInput.overrides` takes `timestamps`), for the last transaction a simulated sale has to come after
+  (`simulateSale`), and for the transactions of a year in a comparison (`compareOwnFigures`, `coinsLeftAt`). There the recorded time was taken.
+- **Transactions called `constructor` or `__proto__`**: without any correction such a row was reported as having one that does not fit
+  (`label-correction-ignored`), and the euro value of a row called `__proto__` in a table was lost.
 
 ### Added
 

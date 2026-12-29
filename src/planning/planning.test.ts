@@ -127,6 +127,14 @@ describe('simulateSale', () => {
     expect(text(r.explanation)).toContain('the loss would no longer count');
   });
 
+  it('a corrected time counts for what the last transaction is', () => {
+    const buy = tx('2025-01-10', 'Ex', 'trade', { out: '1000 EUR', in: '1 ETH' });
+    const sale = { asset: 'ETH', amount: '1', priceEur: '3000' };
+    const at = (corrected: string): EngineInput => ({ transactions: [buy], prices: EMPTY_PRICE_BOOK, overrides: { timestamps: { [buy.id]: ts(corrected) } } });
+    expect(simulateSale(at('2025-03-10'), { ...sale, timestamp: ts('2025-02-10') }).status).toBe('before-last-transaction');
+    expect(ok(simulateSale(at('2024-12-10'), { ...sale, timestamp: ts('2024-12-20') })).taxableGainEur).toBe('2000');
+  });
+
   it('needs no prices for the hypothetical sale and does not change the baseline', () => {
     const baseline = calculate(input);
     const before = JSON.stringify(baseline);

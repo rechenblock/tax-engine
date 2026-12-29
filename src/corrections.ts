@@ -1,4 +1,5 @@
 import { Decimal, berlinDateOf, compatibleLabels, isLocalDate, pushTo, type AssetAmount, type AssetSymbol, type DecimalString, type LocalDate, type Transaction, type TxLabel } from './model/index.js';
+import { entryOf } from './model/records.js';
 import {
   manualPriceKey,
   parseConfirmKey,
@@ -70,6 +71,12 @@ export type TransactionCorrection = Exclude<Correction, { kind: 'price-source' }
 
 /** A moment a transaction can be corrected to: from 1970 to 2999. */
 export const isPossibleTime = (at: number): boolean => Number.isFinite(at) && at > 0 && at < Date.UTC(3000, 0, 1);
+
+/** The moment a transaction is calculated at: the user's where they corrected it, else the recorded one. */
+export function timeOf(tx: Transaction, { timestamps }: Pick<UserOverrides, 'timestamps'>): number {
+  const to = entryOf(timestamps, tx.id);
+  return to !== undefined && isPossibleTime(to) ? to : tx.timestamp;
+}
 
 /** A value or a price in euros the user may set: a number, not below zero. Anything else (a damaged file) is not applied. */
 export const isPossibleValue = (eur: string): boolean => isNumber(eur) && !new Decimal(eur).isNegative();
@@ -172,14 +179,8 @@ const perPair = <L>(links: readonly L[], { counted }: Data, ids: (link: L) => [s
 
 /** The type a transaction is calculated with: the user's where it fits what moved, else the recorded one. */
 const labelOf = (tx: Transaction, { overrides }: Data): TxLabel => {
-  const to = overrides.labels?.[tx.id];
+  const to = entryOf(overrides.labels, tx.id);
   return to && compatibleLabels(tx).includes(to) ? to : tx.label;
-};
-
-/** The moment a transaction is calculated at. */
-const timeOf = (tx: Transaction, { overrides }: Data): number => {
-  const to = overrides.timestamps?.[tx.id];
-  return to !== undefined && isPossibleTime(to) ? to : tx.timestamp;
 };
 
 const reasonOf = ({ overrides }: Data, txId: string, what: ReasonedCorrection): CorrectionReason | undefined => overrides.reasons?.[reasonKey(txId, what)];
@@ -226,12 +227,12 @@ const FACTS: { [K in keyof Required<UserOverrides>]: (value: NonNullable<UserOve
     const moved = new Map(possible.map(([key]) => [key, [] as Transaction[]]));
     if (moved.size === 0) return [];
     for (const tx of data.counted.values())
-      for (const asset of new Set([tx.outgoing, tx.incoming, tx.fee].flatMap((side) => side?.asset ?? []))) moved.get(manualPriceKey(asset, timeOf(tx, data)))?.push(tx);
+      for (const asset of new Set([tx.outgoing, tx.incoming, tx.fee].flatMap((side) => side?.asset ?? []))) moved.get(manualPriceKey(asset, timeOf(tx, data.overrides)))?.push(tx);
     return possible.map(([key, price]) => ({ kind: 'price-by-hand', ...parseManualPriceKey(key), price, txs: moved.get(key)! }));
   },
   giftOrigins: (origins, data) =>
     perTx(origins, data, (tx, parts) =>
-      labelOf(tx, data) === 'gift-in' && tx.incoming && validGiftOrigins(parts, tx.incoming.amount, berlinDateOf(timeOf(tx, data))) ? { kind: 'gift-origin', tx, parts } : undefined,
+      labelOf(tx, data) === 'gift-in' && tx.incoming && validGiftOrigins(parts, tx.incoming.amount, berlinDateOf(timeOf(tx, data.overrides))) ? { kind: 'gift-origin', tx, parts } : undefined,
     ),
   airdropAnswers: (answers, data) => perTx(answers, data, (tx, answer) => (labelOf(tx, data) === 'airdrop' ? { kind: 'airdrop-answer', tx, answer } : undefined)),
   confirmed: (confirmed, { counted }) =>

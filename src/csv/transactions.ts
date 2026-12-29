@@ -1,4 +1,5 @@
 import { BASE_CURRENCY, berlinMoments, compatibleLabels, isLocalDate, normalizeAsset, parseDecimal, TX_LABELS, type AssetAmount, type DecimalString, type Transaction, type TxLabel } from '../model/index.js';
+import { entryOf } from '../model/records.js';
 import { formatRow, parseTable, type TableProblem } from './table.js';
 
 /**
@@ -83,6 +84,7 @@ export function readTransactions(text: string, fileName = 'transactions.csv'): C
   if (missing.length + unknown.length > 0) return result;
 
   const ids = new Set<string>();
+  const values = new Map<string, DecimalString>();
   for (const { line, cells, place } of rows) {
     const get = (column: CsvColumn) => cells[names.indexOf(column)] ?? '';
     try {
@@ -101,7 +103,7 @@ export function readTransactions(text: string, fileName = 'transactions.csv'): C
       const eur = value === '' ? undefined : parseDecimal(value);
       if (value !== '' && (!eur || eur.isNegative())) throw new RowError(`value_eur: "${value}" is no amount of euros`);
       ids.add(id);
-      if (eur) result.valuesEur[id] = eur.toString();
+      if (eur) values.set(id, eur.toString());
       result.transactions.push({
         id,
         timestamp,
@@ -120,6 +122,7 @@ export function readTransactions(text: string, fileName = 'transactions.csv'): C
       result.problems.push({ line, message: e.message });
     }
   }
+  result.valuesEur = Object.fromEntries(values);
   result.problems.sort((a, b) => a.line - b.line);
   return result;
 }
@@ -136,7 +139,7 @@ export function writeTransactions(transactions: readonly Transaction[], valuesEu
     out_asset: t.outgoing?.asset ?? '',
     fee_amount: t.fee?.amount ?? '',
     fee_asset: t.fee?.asset ?? '',
-    value_eur: valuesEur[t.id] ?? '',
+    value_eur: entryOf(valuesEur, t.id) ?? '',
     tx_hash: t.externalId ?? '',
     protocol: t.protocol ?? '',
     note: t.comment ?? '',

@@ -1,8 +1,8 @@
 import { BASE_CURRENCY, Decimal, ZERO, berlinDateOf, dec, isFiat, min, type AssetSymbol, type Transaction, type WalletId, pushTo } from '../model/index.js';
 import { byText } from '../model/order.js';
 import { step, type Explanation } from '../explain/explanation.js';
-import type { PriceBook, PricePoint, PriceRequest, UserOverrides } from '../types.js';
-import { fiatKey, fundsIndex, lengthOf, missingPiece, slice, type FundsIndex, type FundsResultInput, type Piece, type Segment } from './pieces.js';
+import type { PriceBook, PricePoint, PriceRequest } from '../types.js';
+import { fiatKey, fundsIndex, lengthOf, missingPiece, slice, type FundsCorrections, type FundsIndex, type FundsResultInput, type Piece, type Segment } from './pieces.js';
 import { roundingExcess } from '../prepare/transfers.js';
 import type { FundsAmount, FundsEdge, FundsNode, FundsOriginKind, FundsOriginTotal, FundsResult, FundsTarget, FundsTrace } from './types.js';
 
@@ -33,7 +33,7 @@ export interface FundsInput {
   /** All transactions given to the engine (ignored ones are simply never reached). */
   transactions: Transaction[];
   prices: PriceBook;
-  overrides?: Pick<UserOverrides, 'manualTradeLinks' | 'labels'>;
+  overrides?: FundsCorrections;
 }
 
 /** Safety limit: a trace splitting into more parts than this stops (marked incomplete). */

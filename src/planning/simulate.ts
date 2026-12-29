@@ -1,5 +1,6 @@
 import { BASE_CURRENCY, Decimal, ZERO, berlinDateOf, yearOf, type Transaction, type WalletId } from '../model/index.js';
 import { byText } from '../model/order.js';
+import { timeOf } from '../corrections.js';
 import { calculateOnce } from '../engine.js';
 import { step, type Explanation } from '../explain/explanation.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
@@ -49,7 +50,7 @@ export function simulateSale(input: EngineInput, sale: SaleSimulationInput, base
 
   if (!amount || amount.lessThanOrEqualTo(0)) return reject('invalid-amount', [step('warning', 'simulation.invalidAmount', {})]);
   if (!price || price.lessThan(0)) return reject('invalid-price', [step('warning', 'simulation.invalidPrice', {})]);
-  const last = input.transactions.reduce((max, t) => Math.max(max, t.timestamp), Number.NEGATIVE_INFINITY);
+  const last = input.transactions.reduce((max, t) => Math.max(max, timeOf(t, input.overrides ?? {})), Number.NEGATIVE_INFINITY);
   if (sale.timestamp < last) return reject('before-last-transaction', [step('warning', 'simulation.beforeLast', { date: berlinDateOf(last) })]);
   if (amount.greaterThan(available)) {
     return reject('insufficient-balance', [

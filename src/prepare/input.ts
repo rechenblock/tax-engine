@@ -1,5 +1,6 @@
 import { berlinDateOf, berlinTimeOf, compatibleLabels, isManualEntry, pushTo, type AssetAmount, type Transaction, type TxLabel } from '../model/index.js';
-import { isPossibleFee, isPossibleTime, movesOnly } from '../corrections.js';
+import { entryOf } from '../model/records.js';
+import { isPossibleFee, movesOnly, timeOf } from '../corrections.js';
 import { step, type Explanation, type ExplanationStep } from '../explain/explanation.js';
 import { leftOutIds, reasonText, type CapitalIncomeRecord, type Disposal, type IncomeRecord, type Issue, type NeutralEvent, type UserOverrides } from '../types.js';
 import { usableAmounts, type UnusableRow } from './amounts.js';
@@ -173,9 +174,8 @@ export class PreparedInput {
   }
 
   private withLabels(transactions: Transaction[]): Transaction[] {
-    const labels = this.overrides.labels ?? {};
     return transactions.map((tx) => {
-      const to = labels[tx.id];
+      const to = entryOf(this.overrides.labels, tx.id);
       if (!to || to === tx.label) return this.withAirdropAnswer(tx);
       if (!compatibleLabels(tx).includes(to)) {
         this.impossibleLabels.push({ tx, to });
@@ -208,10 +208,9 @@ export class PreparedInput {
 
   /** Calculated at another moment than recorded: two records' clocks differ. */
   private withTimes(transactions: Transaction[]): Transaction[] {
-    const times = this.overrides.timestamps ?? {};
     return transactions.map((tx) => {
-      const to = times[tx.id];
-      if (to === undefined || !isPossibleTime(to) || to === tx.timestamp) return tx;
+      const to = timeOf(tx, this.overrides);
+      if (to === tx.timestamp) return tx;
       this.times.set(tx.id, { recorded: tx.timestamp, corrected: to });
       return { ...tx, timestamp: to };
     });

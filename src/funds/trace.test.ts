@@ -144,6 +144,15 @@ describe('traceFunds', () => {
     expectBalanced(part);
   });
 
+  it('goes by the corrected time of a transaction, as the calculation does', () => {
+    const buy = tx('2025-01-10', 'Ex', 'trade', { out: '1000 EUR', in: '1 BTC' });
+    const sent = tx('2025-02-03', 'Ex', 'withdrawal', { out: '1 BTC' });
+    const opts = { overrides: { timestamps: { [sent.id]: ts('2025-03-03') } }, prices: priceBook([{ asset: 'BTC', date: '2025-02-03', eur: '3000' }, { asset: 'BTC', date: '2025-03-03', eur: '4000' }]) };
+    expect(ok(trace([buy, sent], { kind: 'transaction', txId: sent.id }, opts))).toMatchObject({ date: '2025-03-03', valueEur: '4000', period: { from: '2025-01-10', to: '2025-03-03' } });
+    // a payout planned between the recorded and the corrected moment would come before it
+    expect(trace([buy, sent], { kind: 'planned', wallet: 'Ex', asset: 'EUR', amount: '1', timestamp: ts('2025-02-10') }, opts).status).toBe('before-last-transaction');
+  });
+
   it('follows coins through moves between own wallets, network fee left out', () => {
     const deposit = tx('2025-01-10', 'Bank Ex', 'non-taxable-in', { in: '10000 EUR' });
     const buy = tx('2025-01-15', 'Bank Ex', 'trade', { out: '9000 EUR', in: '0.1 BTC' });

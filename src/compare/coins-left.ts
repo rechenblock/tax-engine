@@ -49,8 +49,10 @@ export function coinsLeftAt(result: Pick<EngineResult, 'ledger' | 'transfers'>, 
     if (!fees.isZero() && is(fees)) hints.push({ kind: 'fees' });
     for (const [wallet, held] of wallets) if (wallets.size > 1 && !held.isZero() && is(held)) hints.push({ kind: 'wallet', wallet });
     const own = new Set(result.transfers.flatMap((t) => [t.withdrawalId, t.depositId]));
+    // the ledger has the moments the user corrected
+    const counted = new Map(result.ledger.map((e) => [e.txId, e.timestamp]));
     for (const t of transactions) {
-      if (t.timestamp > end || own.has(t.id)) continue;
+      if ((counted.get(t.id) ?? t.timestamp) > end || own.has(t.id)) continue;
       const side = [t.incoming, t.outgoing].find((s) => s?.asset === asset);
       if (side && is(side.amount)) hints.push({ kind: 'transaction', txId: t.id });
     }

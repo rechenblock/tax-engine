@@ -1,7 +1,7 @@
 import { BASE_CURRENCY, Decimal, ZERO, berlinDateOf, dec, isFiat, min, type AssetSymbol, type Transaction, type WalletId, pushTo } from '../model/index.js';
 import { byText } from '../model/order.js';
 import { step, type Explanation } from '../explain/explanation.js';
-import type { PriceBook, PricePoint, PriceRequest } from '../types.js';
+import type { PriceBook, PricePoint, PriceRequest, TransferMatch } from '../types.js';
 import { fiatKey, fundsIndex, lengthOf, missingPiece, slice, type FundsCorrections, type FundsIndex, type FundsResultInput, type Piece, type Segment } from './pieces.js';
 import { roundingExcess } from '../prepare/transfers.js';
 import type { FundsAmount, FundsEdge, FundsNode, FundsOriginKind, FundsOriginTotal, FundsResult, FundsTarget, FundsTrace } from './types.js';
@@ -57,6 +57,9 @@ const newAcc = (): Acc => ({ amount: ZERO, value: ZERO, unknown: false });
 /** Followed shares of amounts are exact fractions; no asset has more than 18 decimals. */
 const quantity = (d: Decimal) => d.toDecimalPlaces(18).toString();
 
+/** What left with a pair: what arrived beyond that came from elsewhere; what stayed outside left with the others. */
+const movedBy = (m: TransferMatch): Decimal => (m.restOutside ? dec(m.sent) : min(dec(m.sent), dec(m.received)).plus(roundingExcess(dec(m.sent), dec(m.received))));
+
 export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult {
   const idx = fundsIndex(input.result, input.transactions, input.overrides);
   const prices = input.prices;
@@ -71,32 +74,33 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
   let txIds: string[] = [];
   let sequence: Segment[];
   if (target.kind === 'transaction') {
-    let tx = idx.txById.get(target.txId);
-    if (!tx) return { status: 'unknown-transaction', explanation: [step('warning', 'funds.unknownTransaction', {})] };
-    const arrived = idx.transfersOf.get(tx.id)?.[0];
-    if (arrived && arrived.depositId === tx.id) tx = idx.txById.get(arrived.withdrawalId) ?? tx;
+    const chosen = idx.txById.get(target.txId);
+    if (!chosen) return { status: 'unknown-transaction', explanation: [step('warning', 'funds.unknownTransaction', {})] };
+    // coins that arrived are those that were sent, perhaps by several withdrawals together
+    const arrived = idx.transfersOf.get(chosen.id)?.filter((m) => m.depositId === chosen.id) ?? [];
+    const senders = arrived.flatMap((m) => idx.txById.get(m.withdrawalId) ?? []);
+    // the one that left last: then all of them had
+    const tx = senders.reduce((last, t) => (t.timestamp > last.timestamp ? t : last), senders[0] ?? chosen);
     // the pairs this withdrawal is the sending end of: one, or each part of a split
-    const sentId = tx.id;
-    const pairs = idx.transfersOf.get(sentId)?.filter((m) => m.withdrawalId === sentId) ?? [];
+    const pairs = senders.length > 1 ? arrived : (idx.transfersOf.get(tx.id)?.filter((m) => m.withdrawalId === tx.id) ?? []);
     if (!tx.outgoing) return { status: 'no-outflow', explanation: [step('warning', 'funds.noOutflow', {})] };
     wallet = tx.wallet;
     asset = tx.outgoing.asset;
     timestamp = tx.timestamp;
     txIds = idx.group.get(tx.id) ?? [tx.id];
-    const used = idx.used.get(tx.id)?.get(asset) ?? [];
+    const leftWith = (id: string) => [...(idx.movedOut.get(id) ?? []).filter((s) => s.piece.asset === asset), ...(idx.used.get(id)?.get(asset) ?? [])];
     if (pairs.length > 0) {
       if (idx.tracked(asset) && input.result.settings.costBasisScope === 'universal') {
         return { status: 'pooled-transfer', explanation: [step('warning', 'funds.pooledTransfer', {})] };
       }
       const wallets = new Set(pairs.map((m) => idx.txById.get(m.depositId)?.wallet));
       toWallet = wallets.size === 1 ? [...wallets][0] : undefined;
-      // what arrived beyond that came from elsewhere; what stayed outside left with the others
-      amount = pairs.reduce((total, m) => total.plus(m.restOutside ? m.sent : min(dec(m.sent), dec(m.received)).plus(roundingExcess(dec(m.sent), dec(m.received)))), ZERO);
-      sequence = [...(idx.movedOut.get(tx.id) ?? []).filter((s) => s.piece.asset === asset), ...used];
+      amount = pairs.reduce((total, m) => total.plus(movedBy(m)), ZERO);
+      sequence = senders.length > 1 ? arrived.flatMap((m) => slice(leftWith(m.withdrawalId), ZERO, movedBy(m))) : leftWith(tx.id);
     } else {
       // into a protocol or a receipt token the lots move on; everything else uses them up
       amount = dec(tx.outgoing.amount);
-      sequence = [...(idx.movedOut.get(tx.id) ?? []).filter((s) => s.piece.asset === asset), ...used];
+      sequence = leftWith(tx.id);
     }
   } else {
     amount = dec(target.amount);

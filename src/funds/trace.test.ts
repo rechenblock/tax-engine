@@ -144,6 +144,24 @@ describe('traceFunds', () => {
     expectBalanced(part);
   });
 
+  it('one deposit out of several withdrawals: each of them is followed', () => {
+    const buyA = tx('2025-01-10', 'A', 'trade', { out: '1000 EUR', in: '1 ETH' });
+    const buyB = tx('2025-01-10', 'B', 'trade', { out: '5000 EUR', in: '2.5 ETH' });
+    const a = tx('2025-02-02', 'A', 'withdrawal', { out: '1 ETH' });
+    const b = tx('2025-02-03', 'B', 'withdrawal', { out: '2 ETH' });
+    const c = tx('2025-02-04', 'C', 'deposit', { in: '3 ETH' });
+    const overrides = { manualTransferLinks: [b, a].map((w) => ({ withdrawalId: w.id, depositId: c.id })) };
+    const opts = { overrides, prices: priceBook([{ asset: 'ETH', date: '2025-02-02', eur: '3000' }, { asset: 'ETH', date: '2025-02-03', eur: '3000' }]) };
+    const t = ok(trace([buyA, buyB, a, b, c], { kind: 'transaction', txId: c.id }, opts));
+    // 1,000 € and 2 of 2.5 ETH for 5,000 €
+    expect(t).toMatchObject({ amount: '3', valueEur: '9000', toWallet: 'C', timestamp: b.timestamp, originsEur: '5000', changeEur: '4000' });
+    expect(node(t, buyA.id).amount).toMatchObject({ amount: '1', valueEur: '1000' });
+    expect(node(t, buyB.id).amount).toMatchObject({ amount: '2', valueEur: '4000' });
+    expectBalanced(t);
+    // one of the withdrawals is its own part only
+    expect(ok(trace([buyA, buyB, a, b, c], { kind: 'transaction', txId: a.id }, opts))).toMatchObject({ amount: '1', valueEur: '3000', originsEur: '1000' });
+  });
+
   it('goes by the corrected time of a transaction, as the calculation does', () => {
     const buy = tx('2025-01-10', 'Ex', 'trade', { out: '1000 EUR', in: '1 BTC' });
     const sent = tx('2025-02-03', 'Ex', 'withdrawal', { out: '1 BTC' });

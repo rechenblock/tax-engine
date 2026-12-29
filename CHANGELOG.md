@@ -40,6 +40,8 @@ section: **Figures** says which results change, for whom and by which rule. What
   (`simulateSale`), and for the transactions of a year in a comparison (`compareOwnFigures`, `coinsLeftAt`). There the recorded time was taken.
 - **Transactions called `constructor` or `__proto__`**: without any correction such a row was reported as having one that does not fit
   (`label-correction-ignored`), and the euro value of a row called `__proto__` in a table was lost.
+- **A trace of a deposit that several withdrawals make up** (`traceFunds`, linked by hand) follows all of them. Only the first was followed: of 3 ETH
+  out of 1 and 2, the trace showed 1. The outflow is the last of them, its wallet and its day.
 
 ### Added
 

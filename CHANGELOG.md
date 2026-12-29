@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.12.1 – 2026-12-29
+
 No figure changes.
 
 ### Changed

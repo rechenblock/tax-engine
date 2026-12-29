@@ -56,6 +56,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **Joint return** (`JointYear.notCalculated`): what the calculation of one spouse leaves out (`TaxYearReport.notCalculated`), and losses above
   1 million €, are named in the joint year, too, with whose it is, and in the explanation of the amount. The joint figures looked final where those of
   the person said that they are not. `PersonFigures` carry it (`PersonYear.notCalculated`); figures stored earlier have none.
+- **The question `replacement-missing`**: a transaction was replaced with an entry of the user's (`UserOverrides.replacements`), and that entry is not in the
+  data. Neither of the two counts, as before; nothing said so.
 
 ## 0.12.1 – 2026-12-29
 

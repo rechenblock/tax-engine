@@ -4,7 +4,7 @@ import { flagBalanceMismatches, flagNegativeFiat } from './checks/balances.js';
 import { flagAmbiguousTransfers, flagCrossWalletTrades, flagDelistingTrades, proposeLinks } from './checks/links.js';
 import { flagOtherViews, type Recalculate } from './checks/other-views.js';
 import { flagBusiness, flagLiquidations, flagLostCoins, flagPredictions, flagReportableTrades, flagSecurityTokens } from './checks/questions.js';
-import { flagImpossibleLabels, flagUnusable, flagUnusualManualPrices } from './checks/rows.js';
+import { flagImpossibleLabels, flagMissingReplacements, flagUnusable, flagUnusualManualPrices } from './checks/rows.js';
 import { step, type Explanation } from './explain/explanation.js';
 import { assessIssues, type PendingIssue } from './impact/issue-impact.js';
 import { jurisdictionFor } from './jurisdictions/registry.js';
@@ -162,6 +162,7 @@ class CalculationRun implements EngineRun {
     const transfers = this.matchedTransfers(free);
 
     flagUnusable(this, prepared.unusable);
+    flagMissingReplacements(this, prepared.replacedByNothing);
     flagImpossibleLabels(this, prepared.impossibleLabels);
     flagCrossWalletTrades(this, free, transfers, overrides);
     flagDelistingTrades(this, free, overrides);

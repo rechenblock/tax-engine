@@ -150,7 +150,8 @@ export interface UserOverrides {
   /**
    * Imported transactions the user replaced with an entry of their own, for what no other correction can say (a wrong
    * amount, coin, wallet): id of the imported one → id of the entry. The imported one is left out ({@link leftOutIds})
-   * but stays visible; the entry's results and the report name it.
+   * but stays visible; the entry's results and the report name it. Also where the entry is not in the data: then neither
+   * counts, and the issue "replacement-missing" says so.
    */
   replacements?: Record<string, string>;
   /** Why the user set a value, a time, a fee, or replaced a transaction: key {@link reasonKey} (BMF Rz. 90: marked and reasoned). */
@@ -850,6 +851,8 @@ export type IssueCode =
   /** Coins left a wallet and about as many came back to it within days: counted as the same coins, asked. */
   | 'came-back'
   | 'label-correction-ignored'
+  /** The user replaced a transaction with an entry of their own, and that entry is not in the data: neither counts. */
+  | 'replacement-missing'
   | 'balance-mismatch'
   | 'uncertain-price'
   /** Borrowed coins were sold and not replaced yet: the result of that sale is still open. */

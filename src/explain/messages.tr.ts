@@ -494,6 +494,9 @@ export const tr: Messages = {
     `“${p.wallet}” cüzdanındaki ${f.date(p.date)} tarihli işlem hesaba katılmadı: “${TX_LABEL_NAMES_TR[p.type]}” türü için ${{ in: 'yalnızca bir giriş', out: 'yalnızca bir çıkış', both: 'hem çıkış hem giriş' }[p.needs]} gerekir.`,
   'issue.unusableAmount': (p, f) =>
     `“${p.wallet}” içindeki ${f.date(p.date)} tarihli satırda olamayacak bir tutar var (${p.value}): hesaba katılmadı.`,
+  'issue.replacementMissing': (p, f) =>
+    `“${p.wallet}” cüzdanındaki ${f.date(p.date)} tarihli işlemi kendi kaydınızla değiştirdiniz, ama bu kayıt verilerde yok: ikisi de hesaba katılmıyor.`,
+  'advice.replacementMissing': () => 'Değiştirmeyi geri alın, asıl işlem yeniden hesaba katılır; ya da kendi kaydınızı yeniden girin.',
   'issue.incompleteTrade': (p, f) => `“${p.wallet}” cüzdanındaki ${f.date(p.date)} tarihli alım satımın yalnızca bir tarafı var; hesaba katılmadı.`,
   'issue.negativeFiat': (p, f) =>
     `“${p.wallet}” cüzdanındaki ${p.asset} bakiyesi ${f.date(p.date)} tarihinde eksiye düşüyor (${f.num(p.balance)} ${p.asset}). Muhtemelen bazı para yatırma kayıtları eksik; bu, kripto vergisini değiştirmez.`,

@@ -95,6 +95,20 @@ describe('an imported transaction replaced with an own entry', () => {
     expect(r.ledger.some((e) => e.txId === wrong.id)).toBe(false);
   });
 
+  it('an entry that is not in the data: neither counts, and that is said', () => {
+    const history = [buy, wrong];
+    const asked = (o: UserOverrides, rows = history) => calculate({ transactions: rows, prices: EMPTY_PRICE_BOOK, overrides: o }).issues.filter((i) => i.code === 'replacement-missing');
+    const [issue] = asked(overrides);
+    expect(issue).toMatchObject({ severity: 'error', txIds: [wrong.id], wallet: 'Ex', impact: { level: 'unknown', amountEur: '1500' } });
+    for (const lang of LANGUAGES) expect(text(issue!.explanation, lang)).toMatch(/“Ex”|„Ex“|«Ex»/);
+    // replaced because of an amount none can have
+    expect(asked(overrides, [buy, { ...wrong, incoming: { asset: 'EUR', amount: 'x' } }])[0]!.impact).toMatchObject({ level: 'unknown' });
+    // nothing to say where the entry is, where the user left the transaction out as well, and where it is not there itself
+    expect(asked(overrides, [...history, entry])).toEqual([]);
+    expect(asked({ ...overrides, ignoredTransactionIds: [wrong.id] })).toEqual([]);
+    expect(asked(overrides, [buy])).toEqual([]);
+  });
+
   it('corrections of the replaced one do not count, nor is it offered as a transfer', () => {
     const labelled = calculate({ transactions: [buy, wrong, entry], prices: EMPTY_PRICE_BOOK, overrides: { ...overrides, transactionValuesEur: { [wrong.id]: '1' }, fees: { [wrong.id]: { asset: 'EUR', amount: '9' } } } });
     expect(labelled.disposals[0]!.gainEur).toBe('5000');

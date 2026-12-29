@@ -676,6 +676,9 @@ export const en = {
     `The transaction in “${p.wallet}” on ${f.date(p.date)} was left out: its type “${TX_LABEL_NAMES_EN[p.type]}” needs ${{ in: 'something received and nothing given', out: 'something given and nothing received', both: 'something given and something received' }[p.needs]}.`,
   'issue.unusableAmount': (p: { value: string; wallet: string; date: LocalDate }, f: Formatter) =>
     `The row in “${p.wallet}” on ${f.date(p.date)} has an amount no transaction can have (${p.value}): it was left out.`,
+  'issue.replacementMissing': (p: { wallet: string; date: LocalDate }, f: Formatter) =>
+    `You replaced the transaction in “${p.wallet}” on ${f.date(p.date)} with an entry of your own, and that entry is not in the data: neither of the two counts.`,
+  'advice.replacementMissing': () => 'Undo the replacement, then the original transaction counts again; or enter yours anew.',
   'issue.incompleteTrade': (p: { wallet: string; date: LocalDate }, f: Formatter) =>
     `Trade in “${p.wallet}” on ${f.date(p.date)} has only one side and was left out.`,
   'issue.negativeFiat': (p: { asset: string; wallet: string; date: LocalDate; balance: string }, f: Formatter) =>

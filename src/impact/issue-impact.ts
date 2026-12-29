@@ -270,6 +270,12 @@ class IssueRating {
         this.about.push(step('fact', 'impact.notCalculated', { value: value?.toString() ?? null }));
         return { level: 'unknown', amount: value };
       }
+      case 'replacement-missing': {
+        // not among the transactions that count: its value comes from what the question names
+        const value = i.asset !== undefined && i.amount !== undefined ? this.knownValue(i.txIds[0]!, undefined, { asset: i.asset, amount: i.amount }, i.timestamp) : undefined;
+        this.about.push(step('fact', 'impact.notCalculated', { value: value?.toString() ?? null }));
+        return { level: 'unknown', amount: value };
+      }
       case 'label-correction-ignored':
         this.about.push(step('fact', 'impact.labelIgnored', {}));
         return { level: 'unknown' };

@@ -2,7 +2,7 @@ import { berlinDateOf, isFiat, isManualEntry, isNft, type Transaction } from '..
 import { step } from '../explain/explanation.js';
 import type { Checking } from '../mechanics/run.js';
 import { unusualGap } from '../mechanics/swap-prices.js';
-import type { UnusableRow } from '../prepare/amounts.js';
+import { usableAmounts, type UnusableRow } from '../prepare/amounts.js';
 import type { PreparedInput } from '../prepare/input.js';
 import type { UserOverrides } from '../types.js';
 import { isPriced } from '../valuation/valuate.js';
@@ -16,6 +16,18 @@ export function flagUnusable(run: Checking, rows: readonly UnusableRow[]): void 
       step('warning', 'issue.unusableAmount', { value: `${amount.amount} ${amount.asset}`, wallet: tx.wallet, date: berlinDateOf(tx.timestamp) }),
       step('advice', 'advice.unusableAmount', {}),
     ], { wallet: tx.wallet });
+  }
+}
+
+/** Replaced with an entry that is not in the data: neither the transaction nor the entry counts. */
+export function flagMissingReplacements(run: Checking, rows: PreparedInput['replacedByNothing']): void {
+  for (const tx of rows) {
+    // an amount none can have may be why it was replaced
+    const [side] = usableAmounts([tx]).usable.flatMap((t) => t.incoming ?? t.outgoing ?? t.fee ?? []);
+    run.issue('replacement-missing', 'error', [tx.id], tx.timestamp, [
+      step('warning', 'issue.replacementMissing', { wallet: tx.wallet, date: berlinDateOf(tx.timestamp) }),
+      step('advice', 'advice.replacementMissing', {}),
+    ], { wallet: tx.wallet, ...side });
   }
 }
 

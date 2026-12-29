@@ -34,6 +34,8 @@ export class PreparedInput {
 
   /** The user's own entries and the imported transactions each stands in for. */
   private readonly replaced = new Map<string, Transaction[]>();
+  /** Transactions left out for an entry of the user's that is not there. A reader of damaged data has to learn that both are missing. */
+  readonly replacedByNothing: readonly Transaction[];
   /** What a transaction moved of coins the user called spam, where only its fee is left. */
   private readonly spamMoved = new Map<string, AssetAmount[]>();
   private readonly fees = new Map<string, { recorded: AssetAmount | null; corrected: AssetAmount | null }>();
@@ -53,6 +55,8 @@ export class PreparedInput {
   ) {
     const leftOut = leftOutIds(overrides);
     this.noteReplaced(all);
+    const ids = new Set(all.map((t) => t.id));
+    this.replacedByNothing = [...this.replaced].flatMap(([entry, txs]) => (ids.has(entry) ? [] : txs.filter((t) => !overrides.ignoredTransactionIds?.includes(t.id))));
     const { usable, unusable } = usableAmounts(this.withoutSpam(this.withFees(all.filter((t) => !leftOut.has(t.id)))));
     this.unusable = unusable;
     const { transactions, kept } = withoutWithheldFees(this.withTimes(this.withoutUnfitting(this.withLabels(usable))));

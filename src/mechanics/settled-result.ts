@@ -3,7 +3,7 @@ import { step, type Explanation, type ExplanationStep } from '../explain/explana
 import type { Treatment } from '../jurisdictions/types.js';
 import type { CapitalIncomeRecord, PriceUse } from '../types.js';
 import { valuationStep, type Valuation } from '../valuation/valuate.js';
-import { amt, eventOf, feeOnArrival, rowOf, type EngineRun } from './run.js';
+import { amt, eventOf, feeAtPriceOf, feeOnArrival, rowOf, type EngineRun } from './run.js';
 
 type Derivative = Extract<Treatment, { kind: 'derivative' }>;
 type Prediction = Extract<Treatment, { kind: 'prediction' }>;
@@ -38,9 +38,9 @@ export class SettledResults {
     // A fee-only record's fee is `main`; any other fee is charged on top of the result.
     const extraFee = t.result === 'fee' && !tx.outgoing ? undefined : tx.fee;
     const v = this.valueOf(tx, main, [{ kind: 'derivative', sign: t.result === 'profit' ? 1 : -1 }, settledIn(main, t.result === 'profit')]);
-    const unitEur = v.eur.dividedBy(main.amount);
     const sameAsset = extraFee !== undefined && extraFee.asset === main.asset;
-    const extraFeeEur = !extraFee ? ZERO : sameAsset ? unitEur.times(extraFee.amount) : this.run.value(extraFee, tx.timestamp, tx.id).eur;
+    const feeAtMarket = () => this.run.value(extraFee!, tx.timestamp, tx.id);
+    const extraFeeEur = !extraFee ? ZERO : sameAsset ? feeAtPriceOf({ eur: v.eur, amount: main.amount }, extraFee, feeAtMarket) : feeAtMarket().eur;
 
     const resultEur = t.result === 'profit' ? v.eur : t.result === 'loss' ? v.eur.negated() : ZERO;
     const feesEur = (t.result === 'fee' ? v.eur : ZERO).plus(extraFeeEur);
@@ -63,7 +63,7 @@ export class SettledResults {
       explanation.push(...this.paidOut(tx, amt(main.asset, left), sameAsset ? v.eur.minus(extraFeeEur) : v.eur, 'derivative'));
       if (rest.greaterThan(0)) {
         const beyond = amt(main.asset, rest);
-        explanation.push(step('fact', 'fee.beyondArrival', { fee: extraFee!, arrived: main, rest: beyond }, m.fees), ...this.giveUp(tx, beyond, unitEur.times(rest), t.lossSettlement));
+        explanation.push(step('fact', 'fee.beyondArrival', { fee: extraFee!, arrived: main, rest: beyond }, m.fees), ...this.giveUp(tx, beyond, extraFeeEur.times(rest).dividedBy(extraFee!.amount), t.lossSettlement));
       }
     } else {
       const out = sameAsset ? amt(main.asset, new Decimal(main.amount).plus(extraFee.amount)) : main;
@@ -111,7 +111,7 @@ export class SettledResults {
     // A fee in the coin of the result is taken from it; one in another coin is paid like any trade's fee.
     const fee = tx.fee;
     const sameAsset = fee !== undefined && fee.asset === main.asset;
-    const feeEur = !fee ? ZERO : sameAsset ? v.eur.times(fee.amount).dividedBy(main.amount) : this.run.feePaid({ ...rowOf(tx), fee, paidFor: 'trade' });
+    const feeEur = !fee ? ZERO : sameAsset ? feeAtPriceOf({ eur: v.eur, amount: main.amount }, fee, () => this.run.value(fee, tx.timestamp, tx.id)) : this.run.feePaid({ ...rowOf(tx), fee, paidFor: 'trade' });
     const steps: Explanation = [
       step('fact', profit ? 'prediction.profit' : 'prediction.loss', { amount: main, wallet: tx.wallet, date, rawLabel: tx.source.rawLabel }),
       valuationStep(v, m.valuation),

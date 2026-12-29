@@ -157,6 +157,15 @@ export const eventOf = (tx: Transaction): Pick<NeutralInput, 'txIds' | 'timestam
 /** What a lot, a sale or a fee takes from its transaction. */
 export const rowOf = (tx: Transaction): { txId: string; timestamp: number; wallet: WalletId } => ({ txId: tx.id, timestamp: tx.timestamp, wallet: tx.wallet });
 
+/**
+ * What a fee is worth that is paid in the same coin as a side of its row: at the price of that side (`eur` for `amount`).
+ * Money can be 0, coins sold for nothing for example; such a side has no price, so the fee counts at the market's.
+ */
+export function feeAtPriceOf(side: { eur: Decimal; amount: string }, fee: AssetAmount, atMarket: () => Valuation): Decimal {
+  const amount = new Decimal(side.amount);
+  return amount.isZero() ? atMarket().eur : side.eur.times(fee.amount).dividedBy(amount);
+}
+
 /** A fee in the coin that arrives: what it takes from the arrival, what is left of that, and what coins held before pay. */
 export function feeOnArrival(arriving: Decimal, fee: Decimal): { taken: Decimal; left: Decimal; rest: Decimal } {
   const taken = Decimal.min(arriving, fee);

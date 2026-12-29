@@ -7,7 +7,7 @@ import type { Departures } from './departures.js';
 import type { Loans } from './loans.js';
 import { isQuote, type MarginCosts } from './margin.js';
 import type { Outflows } from './outflows.js';
-import { amt, feeOnArrival, type EngineRun } from './run.js';
+import { amt, feeAtPriceOf, feeOnArrival, type EngineRun } from './run.js';
 import { unusualSwapPrices } from './swap-prices.js';
 import type { EuroValues } from './values.js';
 
@@ -214,13 +214,13 @@ export class Trades {
       let eur: Decimal;
       if (fee.asset === out.asset && sides.sold && wallet === p.outWallet) {
         all.given = all.given.plus(units);
-        eur = worth.proceeds.eur.times(units).dividedBy(new Decimal(out.amount));
+        eur = feeAtPriceOf({ eur: worth.proceeds.eur, amount: out.amount }, fee, () => run.value(fee, p.timestamp, p.primaryId));
         all.givenEur = all.givenEur.plus(eur);
         all.steps.push(step('fact', 'trade.feeInGivenAsset', { fee, feeEur: eur.toString() }, run.m.fees));
       } else if (fee.asset === inn.asset && sides.bought && wallet === p.inWallet) {
         const { taken, left, rest } = feeOnArrival(all.received, units);
         all.received = left;
-        eur = worth.cost.eur.times(taken).dividedBy(new Decimal(inn.amount));
+        eur = taken.isZero() ? ZERO : worth.cost.eur.times(taken).dividedBy(new Decimal(inn.amount));
         all.receivedEur = all.receivedEur.plus(eur);
         if (taken.greaterThan(0)) all.steps.push(step('fact', 'trade.feeInReceivedAsset', { fee: amt(fee.asset, taken), feeEur: eur.toString() }, run.m.fees));
         if (rest.greaterThan(0)) {

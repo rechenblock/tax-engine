@@ -27,6 +27,8 @@ section: **Figures** says which results change, for whom and by which rule. What
   `accruedSince`) no longer moves all of it into the year of the claim: what was earned by 31 December counts as received then, and the parts
   share the value entered. 1 ETH earned from the end of 30 December to the end of 1 January, entered with 1,100 €: 500 € for the old year and
   600 € for the new one (prices 1,000 € and 1,200 €), not 1,100 € for the new one.
+- **A side of 0 in foreign money with a fee in that money** (coins sold for 0 USD, fee 0.01 USD; a position closed at 0): the result was "NaN", and with
+  it that of the whole year. The fee counts at the market's rate and is paid from the money held before.
 - **Draft of the 2027 reform** (only with `cryptoReform2027: 'draft'`): a reward earned over the turn of the year 2026/27 is split at 31 December, and
   the part that counts as received in 2026 stays income from services (§ 22 Nr. 3 EStG). All of it was capital income before.
 

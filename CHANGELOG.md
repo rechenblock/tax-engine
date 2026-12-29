@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.12.0 – 2026-12-29
+
 ### Figures
 
 - **Joint return, what banks used of the saver's allowance** (`DE.JOINT.CAPITAL`, § 20 Abs. 9 Satz 2, 3 EStG): `personFigures` passed on at most one

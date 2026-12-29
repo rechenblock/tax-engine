@@ -355,6 +355,8 @@ export const de: Messages = {
   'income.accruedEvenly': () => 'Annahme: Die Belohnung ist gleichmäßig über die Zeit angewachsen; jeder Teil wird zu seinem Ende bewertet (31. Dezember bzw. Claim).',
   'income.accruedWithStake': (p, f) =>
     `Annahme: Die Belohnung ist mit der Zeit und mit der jeweils gestakten Menge angewachsen; davon entfallen ${shareOf(p.share, f)} auf die Zeit vom ${f.date(p.from)} bis ${f.date(p.to)}. Jeder Teil wird zu seinem Ende bewertet (31. Dezember bzw. Claim).`,
+  'income.enteredPart': (p, f) =>
+    `Der erfasste Wert von ${f.eur(p.entered)} gilt für die ganze Belohnung; auf diesen Teil von ${f.amount(p.amount)} entfallen davon ${f.eur(p.value)}, aufgeteilt nach ${p.by === 'market' ? 'dem Marktwert der Teile' : 'der Menge, weil nicht jeder Teil einen Marktwert hat'}.`,
   'income.rule': (p, f) => `Sonstige Einkünfte (§ 22 Nr. 3 EStG) mit dem Wert im Zuflusszeitpunkt: ${f.eur(p.value)}.`,
   'income.ruleCapital': (p, f) =>
     `Zufluss ab 2027: Nach der geplanten Reform (Entwurf) sind Staking- und Lending-Erträge Kapitalerträge (§ 20 Abs. 1 Nr. 12 EStG-E) mit dem Wert im Zuflusszeitpunkt: ${f.eur(p.value)}.`,

@@ -23,6 +23,10 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **Coins that came at one moment** (`DE.23.FIFO_PER_WALLET`; a file that gives only the day) are used up in the order of the rows. A reward went before
   a purchase of the same moment, wherever it stood. 1 BTC bought for 100 €, then 1 BTC of staking worth 1,100 €, 1 BTC sold for 2,100 € the next
   day: a gain of 2,000 €, not 1,000 €. The other bitcoin keeps the cost of the other row, so over all sales the sum is the same.
+- **A value entered for a reward that grew over the turn of a year** (`DE.22.3.ACCRUAL`, Rz. 48a; `transactionValuesEur` of a transaction with
+  `accruedSince`) no longer moves all of it into the year of the claim: what was earned by 31 December counts as received then, and the parts
+  share the value entered. 1 ETH earned from the end of 30 December to the end of 1 January, entered with 1,100 €: 500 € for the old year and
+  600 € for the new one (prices 1,000 € and 1,200 €), not 1,100 € for the new one.
 - **Draft of the 2027 reform** (only with `cryptoReform2027: 'draft'`): a reward earned over the turn of the year 2026/27 is split at 31 December, and
   the part that counts as received in 2026 stays income from services (§ 22 Nr. 3 EStG). All of it was capital income before.
 

@@ -487,6 +487,8 @@ export const en = {
   'income.accruedEvenly': () => 'Assumed: the reward grew evenly over the time; each part is valued at its end (31 December, or the claim).',
   'income.accruedWithStake': (p: { share: string; from: LocalDate; to: LocalDate }, f: Formatter) =>
     `Assumed: the reward grew with the time and with what was staked at each time; ${shareOf(p.share, f)} of that falls between ${f.date(p.from)} and ${f.date(p.to)}. Each part is valued at its end (31 December, or the claim).`,
+  'income.enteredPart': (p: { entered: string; amount: AssetAmount; value: string; by: 'market' | 'coins' }, f: Formatter) =>
+    `The ${f.eur(p.entered)} entered are for the whole reward; this part of ${f.amount(p.amount)} takes ${f.eur(p.value)} of them, divided by ${p.by === 'market' ? 'the market value of the parts' : 'the number of coins, because not every part has a market value'}.`,
   'income.rule': (p: { value: string }, f: Formatter) =>
     `Counts as other income (§ 22 Nr. 3 EStG) with its value at receipt: ${f.eur(p.value)}.`,
   'income.ruleCapital': (p: { value: string }, f: Formatter) =>

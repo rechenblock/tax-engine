@@ -32,9 +32,43 @@ describe('rewards claimed later than earned', () => {
     expect(r.incomes[0]!.explanation.find((s) => s.message.key === 'income.accrualCut')!.rule).toBe('DE.22.3.ACCRUAL');
   });
 
-  it('stay one income when claimed in the year they began to grow, or when the user entered a value', () => {
-    expect(calculate({ transactions: [{ ...claim, accruedSince: ts('2025-01-10T00:00:00Z') }], prices: book }).incomes).toHaveLength(1);
-    expect(calculate({ transactions: [claim], prices: book, overrides: { transactionValuesEur: { [claim.id]: '25' } } }).incomes).toHaveLength(1);
+  it('stay one income when claimed in the year they began to grow', () => {
+    const since = { ...claim, accruedSince: ts('2025-01-10T00:00:00Z') };
+    expect(calculate({ transactions: [since], prices: book }).incomes).toHaveLength(1);
+    const [entered, ...more] = calculate({ transactions: [since], prices: book, overrides: { transactionValuesEur: { [claim.id]: '25' } } }).incomes;
+    expect([entered!.date, entered!.valueEur, more]).toEqual(['2025-03-01', '25', []]);
+  });
+
+  it('a value entered for the whole says what it was worth, not when it was received: the parts share it', () => {
+    // from the end of 30 December to the end of 1 January: a day in each year
+    const [start, turn, end] = ['2025-12-30T22:59:59.999Z', '2025-12-31T22:59:59.999Z', '2026-01-01T22:59:59.999Z'];
+    const reward = { ...tx(end, 'W', 'staking', { in: '1 ETH' }), accruedSince: ts(start) };
+    const eth = (...days: [string, string][]) => prices(days.map(([date, eur]) => ({ asset: 'ETH', date, eur })));
+    const both = eth([turn, '1000'], [end, '1200']);
+    const run = (value: string | undefined, p = both) => calculate({ transactions: [reward], prices: p, ...(value ? { overrides: { transactionValuesEur: { [reward.id]: value } } } : {}) });
+    const years = (r: ReturnType<typeof run>) => r.incomes.map((i) => [i.date, i.amount, i.valueEur]);
+    // ½ × 1,000; ½ × 1,200: together 1,100, and that much entered changes nothing
+    expect(years(run(undefined))).toEqual([['2025-12-31', '0.5', '500'], ['2026-01-01', '0.5', '600']]);
+    expect(years(run('1100'))).toEqual(years(run(undefined)));
+    // twice as much: as the market divides it, 5 : 6
+    expect(years(run('2200'))).toEqual([['2025-12-31', '0.5', '1000'], ['2026-01-01', '0.5', '1200']]);
+    // without a price for every part: as the coins divide it, and nothing is missing
+    for (const p of [eth([end, '1200']), eth([turn, '0'], [end, '0'])]) {
+      const r = run('1100', p);
+      expect(years(r)).toEqual([['2025-12-31', '0.5', '550'], ['2026-01-01', '0.5', '550']]);
+      expect(r.issues.map((i) => i.code)).toEqual([]);
+    }
+    // what was entered stays whole to the last cent, and is what the coins cost
+    const third = calculate({ transactions: [claim], prices: book, overrides: { transactionValuesEur: { [claim.id]: '25' } } });
+    expect(third.incomes.map((i) => i.taxYear)).toEqual([2023, 2024, 2025]);
+    expect(third.incomes.reduce((s, i) => s.plus(i.valueEur), new Decimal(0)).toString()).toBe('25');
+    expect(third.openLots.map((l) => [l.acquiredDate, l.remainingCostEur])).toEqual(third.incomes.map((i) => [i.date, i.valueEur]));
+    // the explanation says both: what was entered, and why this much of it
+    const { amount, valueEur, explanation } = third.incomes[1]!;
+    expect(explanation.filter((s) => /^valuation|entered/.test(s.message.key)).map((s) => s.message)).toEqual([
+      { key: 'valuation.manual', params: { amount: { asset: 'SUI', amount: '10' }, eur: '25', reason: '' } },
+      { key: 'income.enteredPart', params: { entered: '25', amount: { asset: 'SUI', amount }, value: valueEur, by: 'market' } },
+    ]);
   });
 
   it('are shared out by the stake at each time, where the source shows it', () => {

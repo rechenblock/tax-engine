@@ -337,6 +337,8 @@ export const tr: Messages = {
   'income.accruedEvenly': () => 'Varsayım: ödül zaman içinde eşit biçimde birikti; her pay kendi sonundaki değerle hesaplandı (31 Aralık veya talep anı).',
   'income.accruedWithStake': (p, f) =>
     `Varsayım: ödül, geçen süreye ve her an stake edilen miktara göre birikti; bunun ${shareOf(p.share, f)} kadarı ${f.date(p.from)} ile ${f.date(p.to)} arasına düşer. Her pay kendi sonundaki değerle hesaplandı (31 Aralık veya talep anı).`,
+  'income.enteredPart': (p, f) =>
+    `Girilen ${f.eur(p.entered)} değeri ödülün tamamı içindir; bunun ${f.eur(p.value)} kadarı ${f.amount(p.amount)} olan bu paya düşer: ${p.by === 'market' ? 'payların piyasa değerine' : 'her payın piyasa değeri bilinmediği için miktara'} göre bölündü.`,
   'income.rule': (p, f) => `Alındığı andaki değeriyle diğer gelir sayılır (§ 22 Nr. 3 EStG): ${f.eur(p.value)}.`,
   'income.ruleCapital': (p, f) =>
     `2027 yılından itibaren alındı: planlanan reforma göre (tasarı) staking ve borç verme ödülleri, alındıkları andaki değerleriyle sermaye geliridir (§ 20 Abs. 1 Nr. 12 EStG-E): ${f.eur(p.value)}.`,

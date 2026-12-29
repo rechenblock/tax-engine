@@ -131,6 +131,8 @@ export interface IncomeInput {
   /** Rule that makes it income (default: the jurisdiction's income rule). */
   rule?: string;
   valuation: Valuation;
+  /** How that value came about, where it takes more than the usual step. */
+  valued?: ExplanationStep[];
 }
 
 export interface NeutralInput {

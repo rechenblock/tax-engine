@@ -1402,7 +1402,7 @@ export interface SaleSimulationOk {
   taxableAmount: DecimalString;
   taxFreeAmount: DecimalString;
   lots: SimulatedLot[];
-  /** First day on which the same sale would be completely outside the holding period; null if it already is. */
+  /** First day on which the same sale would be outside the holding period, units in `capitalAmount` aside; null if it already is. */
   fullyTaxFreeFrom: LocalDate | null;
   /** The sale's tax year without and with the sale. */
   year: { before: SimulatedYear; after: SimulatedYear };
@@ -1446,7 +1446,7 @@ export interface AssetTaxFreeSchedule {
   capitalAmount: DecimalString;
   /** Upcoming unlocks after the reference day (until the optional end day), oldest first. */
   unlocks: TaxFreeUnlock[];
-  /** Day from which every unit held is tax-free; null if that is already the case. */
+  /** Day from which every unit held is tax-free, those in `capitalAmount` aside, which never are; null if that is already the case. */
   fullyTaxFreeFrom: LocalDate | null;
 }
 

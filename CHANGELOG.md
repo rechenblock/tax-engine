@@ -43,6 +43,11 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **A trace of a deposit that several withdrawals make up** (`traceFunds`, linked by hand) follows all of them. Only the first was followed: of 3 ETH
   out of 1 and 2, the trace showed 1. The outflow is the last of them, its wallet and its day.
 
+### Changed
+
+- `AssetTaxFreeSchedule.fullyTaxFreeFrom` and `SaleSimulation.fullyTaxFreeFrom` are described as what they are: the day for the units that become
+  tax-free at all, those in `capitalAmount` aside (the draft of the 2027 reform). The dates are the same as before.
+
 ### Added
 
 - `formLinesToEnter` and `formNotes`: the lines of a year somebody has to fill in, and what to know about them.

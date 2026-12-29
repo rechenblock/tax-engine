@@ -13,6 +13,10 @@ describe('the legal basis of a pull request', () => {
     for (const f of ['README.md', 'src/explain/messages.ts', 'src/lots/positions.test.ts', 'src/cli/run.ts', 'cases/cashback/case.json', 'playground/src/App.tsx']) expect(request(null, file(f)).ok).toBe(true);
   });
 
+  it('is asked for what decides which corrections of the user count', () => {
+    expect(request(null, file('src/corrections.ts')).ok).toBe(false);
+  });
+
   it('needs a source and a case when the calculation changes', () => {
     const core = file('src/jurisdictions/de/thresholds.ts');
     expect(request(null, core)).toMatchObject({ ok: false, message: expect.stringMatching(/thresholds\.ts.*Missing: a link to the statute.*; and a case/) as string });

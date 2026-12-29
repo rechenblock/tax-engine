@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 
 /** Files that decide figures. Not: explanations, questions, documents, tests, everything around the engine. */
-const CORE = /^src\/(?:engine|types|securities|price-requests)\.ts$|^src\/(?:jurisdictions|lots|mechanics|model|prepare|valuation)\//;
+const CORE = /^src\/(?:corrections|engine|types|securities|price-requests)\.ts$|^src\/(?:jurisdictions|lots|mechanics|model|prepare|valuation)\//;
 const TEST = /\.test\.ts$/;
 const CASE = /^cases\/[^/]+\/case\.json$/;
 /** The transactions of a case decide its figures as much as what it expects. */

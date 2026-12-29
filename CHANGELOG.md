@@ -42,6 +42,8 @@ section: **Figures** says which results change, for whom and by which rule. What
   (`label-correction-ignored`), and the euro value of a row called `__proto__` in a table was lost.
 - **A trace of a deposit that several withdrawals make up** (`traceFunds`, linked by hand) follows all of them. Only the first was followed: of 3 ETH
   out of 1 and 2, the trace showed 1. The outflow is the last of them, its wallet and its day.
+- **Totals of a year** (`totalNetEur`, `otherIncome.netEur`) end at the fifteenth decimal place, as those of a joint return do: 999.9999999999999999 €
+  entered by hand was below the limit of 1,000 € alone and at it for two.
 
 ### Changed
 

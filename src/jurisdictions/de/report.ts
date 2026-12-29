@@ -153,7 +153,7 @@ function draftYear(year: number, disposals: Disposal[], incomes: IncomeRecord[],
   const totals = salesTotals(disposals);
   const net = totals.gains.minus(totals.losses);
   const other = new Decimal(taxInputs.years?.[year]?.otherPrivateSalesEur ?? 0);
-  const total = net.plus(other);
+  const total = euroTotal(net.plus(other));
   const salesThreshold = threshold(total, privateSalesLimit(year), 'DE.23.FREIGRENZE', 'privateSales');
   return { year, disposals, incomes, issueIds, totals, net, other, total, salesThreshold, position: yearPosition(year, total) };
 }
@@ -202,7 +202,7 @@ function finishYear(draft: YearDraft, losses: LossCarryover, taxInputs: TaxInput
   const otherServices = new Decimal(taxInputs.years?.[year]?.otherServicesIncomeEur ?? 0);
   const servicesCosts = new Decimal(taxInputs.years?.[year]?.servicesCostsEur ?? 0);
   const servicesEntered = !otherServices.isZero() || !servicesCosts.isZero();
-  const servicesNet = totalIncome.plus(otherServices).minus(servicesCosts);
+  const servicesNet = euroTotal(totalIncome.plus(otherServices).minus(servicesCosts));
   const incomeThreshold = threshold(servicesNet, otherIncomeLimit(year), 'DE.22.3.FREIGRENZE', 'otherIncome');
   const incomeExplanation: Explanation = [
     step('fact', 'report.income.count', { year, count: incomes.length, total: totalIncome.toString() }, 'DE.22.3.INCOME'),

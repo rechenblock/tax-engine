@@ -143,10 +143,10 @@ function draftYear(year: number, sources: CapitalSources, inputs: TaxInputs, set
   const securitySales = capitalSaleTotals(securities);
   const cryptoSales = capitalSaleTotals(newHoldings);
   const cryptoIncome = euroTotal(sources.incomes.reduce((a, i) => a.plus(i.valueEur), ZERO));
-  const net = new Decimal(derivatives.netEur).plus(securitySales.netEur).plus(cryptoSales.netEur).plus(cryptoIncome);
+  const net = euroTotal(new Decimal(derivatives.netEur).plus(securitySales.netEur).plus(cryptoSales.netEur).plus(cryptoIncome));
   const other = new Decimal(inputs.years?.[year]?.otherCapitalIncomeEur ?? 0);
   const elsewhere = min(saverAllowance(year), new Decimal(inputs.years?.[year]?.allowanceUsedElsewhereEur ?? 0));
-  return { year, sources, securities, newHoldings, derivatives, securitySales, cryptoSales, cryptoIncome, net, other, total: net.plus(other), elsewhere };
+  return { year, sources, securities, newHoldings, derivatives, securitySales, cryptoSales, cryptoIncome, net, other, total: euroTotal(net.plus(other)), elsewhere };
 }
 
 function finishYear(draft: YearDraft, state: CapitalState, inputs: TaxInputs): CapitalIncomeYear {

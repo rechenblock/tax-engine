@@ -62,6 +62,19 @@ describe('Anlage SO', () => {
   });
 });
 
+describe('figures entered with more places than a cent has', () => {
+  it('a year ends at the same place for one person and for two: a rest in the sixteenth decides no limit', () => {
+    const taxInputs = { years: { 2025: { otherPrivateSalesEur: '999.9999999999999999', otherServicesIncomeEur: '255.9999999999999999', otherCapitalIncomeEur: '1000.0000000000000001' } } };
+    const r = calculate({ transactions: [], prices: prices([]), taxInputs });
+    const { privateSales, otherIncome, capitalIncome } = r.years[0]!;
+    expect(privateSales).toMatchObject({ totalNetEur: '1000', freigrenze: { taxableEur: '1000' } });
+    expect(otherIncome).toMatchObject({ netEur: '256', freigrenze: { taxableEur: '256' } });
+    expect(capitalIncome).toMatchObject({ totalNetEur: '1000', taxableEur: '0' });
+    const [both] = assessJointly({ name: 'A', figures: personFigures(r) }, { name: 'B', figures: { years: [] } });
+    expect(both).toMatchObject({ sales: { taxableEur: '1000' }, income: { taxableEur: '256' }, capital: { taxableEur: '0' } });
+  });
+});
+
 describe('what follows from the net amount', () => {
   it('the effect of a data question on the tax', () => {
     const report = year2024('400', { servicesCostsEur: '180' });

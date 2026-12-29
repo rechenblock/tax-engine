@@ -25,6 +25,16 @@ export const CASES: SampleCase[] = Object.keys(files)
 
 export const FIRST_CASE = 'one-queue-per-wallet';
 
+/**
+ * The settings a person chose, without those that came with the case they started from: the move to Germany of an invented
+ * person says nothing about somebody else's table.
+ */
+export function ownSettings(settings: PlaygroundInput['settings'], sample: SampleCase | undefined): PlaygroundInput['settings'] {
+  const ofCase = sample?.taxCase.settings ?? {};
+  const same = (name: string, value: unknown) => JSON.stringify(ofCase[name as keyof typeof ofCase]) === JSON.stringify(value);
+  return Object.fromEntries(Object.entries(settings).filter(([name, value]) => !same(name, value)));
+}
+
 export const inputOf = ({ taxCase, csv }: SampleCase): PlaygroundInput => ({
   csv,
   prices: taxCase.prices ?? {},

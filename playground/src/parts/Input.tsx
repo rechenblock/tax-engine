@@ -4,7 +4,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { usePage } from '../context';
 import { download } from '../lib/browser';
 import { withPrice, type Outcome, type PlaygroundInput } from '../lib/calculate';
-import { CASES, inputOf, type SampleCase } from '../lib/cases';
+import { CASES, inputOf, ownSettings, type SampleCase } from '../lib/cases';
 import { chosen, LAW_SETTING_NAMES, LAW_SETTINGS, withSetting } from '../lib/settings';
 import { RuleButton } from './Steps';
 
@@ -37,7 +37,7 @@ export function TransactionsCard({ input, outcome, onChange, sample, onSample }:
       </select>
       {sample && <p className="about">{sample.taxCase.about}</p>}
       <div className="row">
-        <FileButton onText={(csv) => onChange({ ...inputOf({ slug: '', csv, taxCase: { title: '', about: '', rules: [], expect: {} } }), settings: input.settings })}>{words.load}</FileButton>
+        <FileButton onText={(csv) => onChange({ ...inputOf({ slug: '', csv, taxCase: { title: '', about: '', rules: [], expect: {} } }), settings: ownSettings(input.settings, sample) })}>{words.load}</FileButton>
         <a href={FORMAT}>{words.format}</a>
       </div>
       <label htmlFor={table}>{words.table}</label>

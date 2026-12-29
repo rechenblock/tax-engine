@@ -47,6 +47,9 @@ export interface Outcome {
   result: EngineResult;
 }
 
+/** Of several moments of one day the one that asks most: a price that is missing before one for the day, that before one for a moment. */
+const open = (p: NeededPrice): number => (p.eur === undefined ? 2 : p.exact ? 0 : 1);
+
 export function calculateAll(input: PlaygroundInput): Outcome {
   // 1. transactions
   const { transactions, valuesEur, problems } = readTransactions(input.csv);
@@ -63,7 +66,10 @@ export function calculateAll(input: PlaygroundInput): Outcome {
   for (const { asset, timestamp } of collectPriceRequests(question)) {
     const day = berlinDateOf(timestamp);
     const price = prices.get(asset, timestamp);
-    needed.set(`${asset} ${day}`, { asset, day, ...(price ? { eur: price.eur } : {}), ...(price && price.source.at !== day ? { exact: true } : {}) });
+    const key = `${asset} ${day}`;
+    const next: NeededPrice = { asset, day, ...(price ? { eur: price.eur } : {}), ...(price && price.source.at !== day ? { exact: true } : {}) };
+    const known = needed.get(key);
+    if (!known || open(next) > open(known)) needed.set(key, next);
   }
 
   // 3. the result, with every explanation in it

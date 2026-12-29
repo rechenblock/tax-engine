@@ -1,9 +1,10 @@
-import { describeResult, LANGUAGES, type Language } from '@rechenblock/tax-engine';
+import { LANGUAGES, type Language } from '@rechenblock/tax-engine';
 import { differences, figuresOf } from '@rechenblock/tax-engine/cases';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { PageContext, pageFor, usePage } from './context';
 import { download, readAddress, writeAddress } from './lib/browser';
 import { calculateAll, type Outcome, type PlaygroundInput } from './lib/calculate';
+import { asJson, asMarkdown } from './lib/take';
 import { CASES, FIRST_CASE, inputOf, type SampleCase } from './lib/cases';
 import { LawCard, MoreCard, PricesCard, TransactionsCard } from './parts/Input';
 import { MakeCase } from './parts/MakeCase';
@@ -111,13 +112,13 @@ function ResultColumn({ input, outcome, onChange, sample, year, onYear }: Result
           <button
             type="button"
             onClick={async () => {
-              await navigator.clipboard.writeText(describeResult(result, { language, formatter: format }));
+              await navigator.clipboard.writeText(asMarkdown(outcome, words, { language, formatter: format }));
               setCopied(true);
             }}
           >
             {copied ? words.copied : words.markdown}
           </button>
-          <button type="button" onClick={() => download('result.json', JSON.stringify(result, null, 2))}>
+          <button type="button" onClick={() => download('result.json', asJson(outcome))}>
             {words.json}
           </button>
           <button type="button" className="button-main" onClick={() => setMaking(true)}>

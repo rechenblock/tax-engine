@@ -57,6 +57,49 @@ test('a table of one’s own: the missing price is asked for, and the question a
   await expect(figure(page, 'Other income, § 22 Nr. 3')).toHaveText('€6,000.00');
 });
 
+/** A table of one's own from a file, in the place of the case on the screen. */
+const load = async (page: Page, button: string, text: string) => {
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByText(button, { exact: true }).click();
+  await (await chooser).setFiles({ name: 'mine.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
+};
+
+test('a table of one’s own does not take over the move to Germany of the case before it, but the view of the law one chose', async ({ page }) => {
+  await page.goto('./?case=moved-to-germany');
+  await expect(page.getByLabel('Resident in Germany since')).not.toHaveValue('');
+  await page.getByLabel('Queues of purchases').selectOption('universal');
+  await load(page, 'Load a table (CSV)', 'time,wallet,type,in_amount,in_asset,out_amount,out_asset\n2023-01-10,A,buy,1,ETH,1000,EUR\n2023-02-10,A,sell,3000,EUR,1,ETH\n');
+  await expect(page.getByLabel('Resident in Germany since')).toHaveValue('');
+  await expect(page.getByLabel('Queues of purchases')).toHaveValue('universal');
+  await expect(figure(page, 'Private sales, § 23')).toHaveText('€2,000.00');
+});
+
+test('a price that is missing is asked for, also where another moment of the day has one', async ({ page }) => {
+  await page.goto('./');
+  await table(page).fill('time,wallet,type,in_amount,in_asset,out_amount,out_asset\n2024-03-01T08:00:00Z,A,staking,1,ETH,,\n2024-03-01T10:00:00Z,A,staking,1,ETH,,\n');
+  await load(page, 'Load prices (CSV)', 'asset,at,eur\nETH,2024-03-01T10:00:00Z,3000\n');
+  await expect(page.getByText('1 of 1 missing')).toBeVisible();
+  await page.getByLabel('Euros for 1 ETH on 2024-03-01').fill('2900');
+  await expect(page.getByText('All 1 known')).toBeVisible();
+  await expect(figure(page, 'Other income, § 22 Nr. 3')).toHaveText('€5,900.00');
+});
+
+test('a result taken along names the rows that are missing in it', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./');
+  await table(page).fill('time,wallet,type,in_amount,in_asset,out_amount,out_asset\n2024-01-01,A,buy,1,BTC,40000,EUR\n2024-02-01,A,sell,45000,EUR,1,BTC\nyesterday,A,buy,1,BTC,1,EUR\n');
+  await page.getByRole('button', { name: 'Copy as text' }).click();
+  await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toMatch(/^\*\*⚠ One row cannot be read and is missing in the calculation\*\*\n\n- Line 4: "yesterday" is no time/);
+  const saved = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save the result (JSON)' }).click();
+  const chunks: Buffer[] = [];
+  for await (const chunk of await (await saved).createReadStream()) chunks.push(chunk as Buffer);
+  const { problems, years } = JSON.parse(Buffer.concat(chunks).toString()) as { problems: { line: number }[]; years: unknown[] };
+  expect([problems.map((x) => x.line), years.length > 0]).toEqual([[4], true]);
+});
+
 test('a file of another program is refused with a hint, a wrong row with its line', async ({ page }) => {
   await page.goto('./');
   await table(page).fill('Date(UTC),Pair,Side,Price\n2024-01-01,BTCEUR,BUY,40000\n');
@@ -98,6 +141,9 @@ test('the lines of the return: those of gains and losses that cancel out, and a 
   await table(page).fill(`${head}2025-03-10,W,derivative-profit,3000,EUR,,\n2025-03-11,W,derivative-loss,,,3000,EUR\n`);
   await expect(figure(page, 'Capital income, § 20')).toHaveText('€0.00');
   await expect(forms).toContainText('Anlage KAP, Zeile 22');
+  // the form asks for the allowance banks used, a 0, too
+  await expect(forms).toContainText('Anlage KAP, Zeile 17');
+  await expect(forms).toContainText('Nothing is entered here, so 0 is assumed.');
   await expect(forms).not.toContainText('not verified yet');
   await table(page).fill(`${head}2027-01-10,W,buy,1,ETH,1000,EUR\n2027-02-10,W,sell,3000,EUR,1,ETH\n`);
   await expect(forms.getByText('The 2027 form is not verified yet')).toHaveCount(1);

@@ -1,0 +1,32 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Dollars leave one exchange and arrive at another two days later",
+  "about": "50,000 USD, acquired in January 2023 for 46,500 €, leave the first exchange in March 2024; two days later 50,000 USD arrive at the second. In between they were at a bank, so nothing in the data says that they are the same, and the calculation asks. Until it is answered they count as acquired on arrival for 46,000 €: exchanged in September for 47,500 €, they bring 1,500 €, taxable. Linked, they keep January 2023 and the 46,500 €: 1,000 € after more than a year, tax-free.",
+  "rules": ["DE.FOREIGN_CURRENCY"],
+  "prices": { "USD": { "2023-01-10": "0.93", "2024-03-06": "0.92" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "1500", "privateSalesTaxableEur": "1500", "taxFreeGainEur": "0" } },
+    "sales": { "back": { "gainEur": "1500", "taxableGainEur": "1500", "lots": [{ "amount": "50000", "acquired": "2024-03-06" }] } },
+    "balances": { "Second exchange": { "EUR": "47500" } },
+    "issues": ["possible-money-transfer"]
+  },
+  "views": [
+    {
+      "title": "Linked as a transfer",
+      "overrides": { "manualTransferLinks": [{ "withdrawalId": "left", "depositId": "arrived" }] },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "0", "privateSalesTaxableEur": "0", "taxFreeGainEur": "1000" } },
+        "sales": { "back": { "gainEur": "1000", "taxableGainEur": "0", "lots": [{ "amount": "50000", "acquired": "2023-01-10" }] } },
+        "issues": []
+      }
+    },
+    {
+      "title": "Other money: the link rejected",
+      "overrides": { "rejectedTransferLinks": [{ "withdrawalId": "left", "depositId": "arrived" }] },
+      "expect": {
+        "years": { "2024": { "privateSalesEur": "1500", "privateSalesTaxableEur": "1500" } },
+        "issues": []
+      }
+    }
+  ]
+}

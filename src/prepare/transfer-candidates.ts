@@ -1,8 +1,8 @@
-import { dec, ZERO, type AssetAmount, type Decimal, type DecimalString, type Transaction, type TxLabel, type WalletId, pushTo } from '../model/index.js';
+import { BASE_CURRENCY, dec, isFiat, ZERO, type AssetAmount, type Decimal, type DecimalString, type Transaction, type TxLabel, type WalletId, pushTo } from '../model/index.js';
 import { byText } from '../model/order.js';
 import { entryOf } from '../model/records.js';
 import { leftOutIds, type EngineSettings, type TransferMatch, type UserOverrides } from '../types.js';
-import { amountsFit, CANDIDATE_WINDOW_MS, differentHashes, fits, isCryptoDeposit, isCryptoWithdrawal, linkKey, MINUTE_MS, ROUNDING_EXCESS, SAME_AMOUNT, sameHash, type TransferLink } from './transfers.js';
+import { amountsFit, CANDIDATE_WINDOW_MS, DepositsByTime, differentHashes, fits, isCryptoDeposit, isCryptoWithdrawal, linkKey, MINUTE_MS, ROUNDING_EXCESS, SAME_AMOUNT, sameHash, type TransferLink } from './transfers.js';
 
 /*
  * What may belong together although nothing links it by itself: offered to the user, never applied. A withdrawal without a
@@ -238,6 +238,32 @@ export function suggestTransferLinks(
     takeFree(later.filter(({ w, d, fit }) => (fit === 'late' && amountsFit(dec(w.outgoing!.amount), dec(d.incoming!.amount), SAME_AMOUNT)) || (choices.get(w.id) === 1 && choices.get(d.id) === 1)));
   }
   return sets;
+}
+
+/**
+ * Foreign money that left one wallet and arrived in another within {@link CANDIDATE_WINDOW_MS}: about the same amount, each
+ * movement in one pair, the nearest in time first. Only offered: between two platforms money goes through a bank, so nothing in
+ * the data says that it is the same, and dollars come from a bank without having left another wallet.
+ */
+export function suggestMoneyTransfers(
+  transactions: readonly Transaction[],
+  settings: Pick<EngineSettings, 'transferMinReceivedRatio'>,
+  rejectedLinks: readonly TransferLink[] = [],
+): TransferLink[] {
+  const rejected = new Set(rejectedLinks.map((l) => linkKey(l.withdrawalId, l.depositId)));
+  const money = (side: AssetAmount | undefined) => side !== undefined && isFiat(side.asset) && side.asset !== BASE_CURRENCY;
+  const arrived = new DepositsByTime(transactions.filter((t) => t.label === 'deposit' && money(t.incoming)));
+  const pairs = transactions
+    .filter((t) => t.label === 'withdrawal' && money(t.outgoing))
+    .flatMap((w) => [...arrived.after(w, CANDIDATE_WINDOW_MS)].map(({ d, gap }) => ({ w, d, gap, diff: dec(w.outgoing!.amount).minus(d.incoming!.amount).abs() })))
+    .filter(({ w, d }) => fits(w, d, settings.transferMinReceivedRatio) && !rejected.has(linkKey(w.id, d.id)))
+    .sort((a, b) => a.gap - b.gap || a.diff.comparedTo(b.diff) || byText(a.w.id, b.w.id) || byText(a.d.id, b.d.id));
+  const used = new Set<string>();
+  return pairs.flatMap(({ w, d }) => {
+    if (used.has(w.id) || used.has(d.id)) return [];
+    used.add(w.id).add(d.id);
+    return [{ withdrawalId: w.id, depositId: d.id }];
+  });
 }
 
 /** The movements of a list in order of time from a moment on, no more than {@link NEAREST}. */

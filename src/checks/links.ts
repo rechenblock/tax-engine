@@ -4,7 +4,7 @@ import { step } from '../explain/explanation.js';
 import type { PendingIssue } from '../impact/issue-impact.js';
 import type { Checking } from '../mechanics/run.js';
 import { suggestDelistingLinks, suggestTradeLinks } from '../prepare/events.js';
-import { suggestTransferLinks } from '../prepare/transfer-candidates.js';
+import { suggestMoneyTransfers, suggestTransferLinks } from '../prepare/transfer-candidates.js';
 import { findAmbiguousTransfers } from '../prepare/transfers.js';
 import type { TransferMatch, UserOverrides } from '../types.js';
 
@@ -66,6 +66,22 @@ export function flagAmbiguousTransfers(run: Checking, transactions: Transaction[
       }, run.m.transfer),
       step('advice', 'advice.ambiguousTransfer', {}),
     ], { wallet: w.wallet, asset: match.asset });
+  }
+}
+
+/** Foreign money that left one wallet and arrived in another: linked it keeps the day and the price it was acquired for, so it is asked. */
+export function flagMoneyTransfers(run: Checking, transactions: Transaction[], transfers: TransferMatch[], overrides: UserOverrides): void {
+  if (!run.settings.trackForeignFiat) return;
+  const byId = new Map(transactions.map((t) => [t.id, t]));
+  const linked = new Set([...linkedByHand(byId, overrides), ...transfers.flatMap((m) => [m.withdrawalId, m.depositId])]);
+  const open = transactions.filter((t) => !linked.has(t.id));
+  for (const link of suggestMoneyTransfers(open, run.settings, overrides.rejectedTransferLinks)) {
+    const w = byId.get(link.withdrawalId)!;
+    const d = byId.get(link.depositId)!;
+    run.issue('possible-money-transfer', 'warning', [w.id, d.id], d.timestamp, [
+      step('warning', 'issue.moneyTransfer', { out: w.outgoing!, from: w.wallet, left: berlinDateOf(w.timestamp), inn: d.incoming!, to: d.wallet, arrived: berlinDateOf(d.timestamp) }, run.m.foreignCurrency),
+      step('advice', 'advice.moneyTransfer', {}),
+    ], { wallet: d.wallet, asset: d.incoming!.asset, links: [link] });
   }
 }
 

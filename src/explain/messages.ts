@@ -703,6 +703,9 @@ export const en = {
   'issue.delistingTrade': (p: { out: AssetAmount; inn: AssetAmount; wallet: string; taken: LocalDate; paid: LocalDate }, f: Formatter) =>
     `On ${f.date(p.taken)} the platform took ${f.amount(p.out)} out of “${p.wallet}” (delisted), on ${f.date(p.paid)} it credited ${f.amount(p.inn)}. ` +
     `Each counts on its own: the coins taken as sold at their market value, the coins credited as bought at theirs.`,
+  'issue.moneyTransfer': (p: { out: AssetAmount; from: string; left: LocalDate; inn: AssetAmount; to: string; arrived: LocalDate }, f: Formatter) =>
+    `${f.amount(p.out)} left “${p.from}” on ${f.date(p.left)}, and ${f.amount(p.inn)} arrived in “${p.to}” on ${f.date(p.arrived)}. ` +
+    `They are not linked: what arrived counts as acquired that day at that day’s rate, and its holding period begins anew.`,
   'issue.ambiguousTransfer': (
     p: { amount: AssetAmount; from: string; date: LocalDate; linked: AssetAmount; linkedWallet: string; other: AssetAmount; otherWallet: string },
     f: Formatter,
@@ -748,6 +751,8 @@ export const en = {
     'Check in the Bundesbank’s explanations on foreign-trade reporting whether it applies to you; reports go through its reporting portal (AMS), from 2025 by the 7th working day of the following month.',
   'advice.delistingTrade': (p: { out: string; inn: string }) =>
     `If the ${p.inn} is what was paid for the ${p.out}, link the two as one trade: the ${p.out} then count as sold for it.`,
+  'advice.moneyTransfer': () =>
+    'If it is the same money, link the two as a transfer: it keeps the day and the cost it was acquired with. If it is not, reject the link.',
   'advice.missingPrice': () => 'Enter the value manually.',
   'advice.uncertainPrice': () => 'Check which price is right and choose it.',
   'advice.unmatchedDeposit': () => 'If it came from your own wallet, import that wallet; if you bought it elsewhere, link the payment.',
@@ -872,6 +877,9 @@ export const en = {
     `The coins count as bought at market value (${f.eur(p.market)}) instead of the ${f.eur(p.paid)} paid. The difference changes the gain when they are sold within a year.`,
   'impact.delistingPrice': (p: { paid: string; market: string }, f: Formatter) =>
     `The coins taken count as sold at their market value (${f.eur(p.market)}) instead of the ${f.eur(p.paid)} paid for them. The difference changes the gain if they were held for a year or less.`,
+  'impact.moneyLinked': (p: { year: number; now: string; then: string }, f: Formatter) =>
+    `Linked, the money that arrived keeps the day and the cost it was acquired with: what was spent or exchanged of it in ${p.year} adds ${f.eur(p.then)} to the taxable result instead of ${f.eur(p.now)}.`,
+  'impact.moneyLinkedNotSold': () => 'Nothing of what arrived has changed a taxable result so far. Linked, the money keeps the day and the cost it was acquired with.',
   'impact.ambiguousDeposit': (p: { value: string | null }, f: Formatter) =>
     p.value === null
       ? 'The other deposit counts as a purchase at market value; its value is not known.'

@@ -31,7 +31,8 @@ amounts none can have (`amounts.ts`). It remembers what it changed and puts it b
 
 **`transfer-candidates.ts`** says what may belong together although nothing links it: `suggestTransferLinks` puts the movements without
 a counterpart into sets that fit (`Issue.links`), each movement in one, the closest kind of fit first (`TransferFit`); `findTransferCandidates`
-lists the counterparts of one movement for linking by hand. Neither changes the calculation.
+lists the counterparts of one movement for linking by hand; `suggestMoneyTransfers` pairs foreign money that left one wallet and arrived in
+another. None of them changes the calculation.
 
 **`events.ts`** builds the ordered events (a transaction, a transfer, a trade linked from two rows) and suggests what may belong
 together: money leaving one wallet while coins arrive in another, and the two halves of a delisting (`Transaction.delisting`).

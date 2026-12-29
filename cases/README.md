@@ -2,7 +2,7 @@
 
 # Cases
 
-90 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
+91 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
 
 | Case | Shows |
 | --- | --- |
@@ -19,6 +19,7 @@
 | [coins-locked-in-a-protocol](coins-locked-in-a-protocol/explained.md) | Coins locked without a token and taken out again |
 | [costs-keep-rewards-below-the-limit](costs-keep-rewards-below-the-limit/explained.md) | Costs count before the exemption limit |
 | [deposit-of-unknown-origin](deposit-of-unknown-origin/explained.md) | A deposit nobody sent, a withdrawal nobody received |
+| [dollars-moved-between-two-accounts](dollars-moved-between-two-accounts/explained.md) | Dollars leave one exchange and arrive at another two days later |
 | [exactly-at-both-limits](exactly-at-both-limits/explained.md) | 1,000 € and 256 €: everything is taxable |
 | [fifo-across-two-years](fifo-across-two-years/explained.md) | First in, first out: one sale over an old and a new purchase |
 | [forced-liquidation](forced-liquidation/explained.md) | The platform sells the collateral |
@@ -122,7 +123,7 @@
 | `DE.22.3.ACQUISITION` | Rewards count as a purchase | [airdrop-for-a-service](airdrop-for-a-service/explained.md), [interest-in-tokens-returned-first](interest-in-tokens-returned-first/explained.md), [rewards-of-every-kind](rewards-of-every-kind/explained.md), [stake-returned-with-its-yield](stake-returned-with-its-yield/explained.md) |
 | `DE.TRANSFER` | Transfers between your own wallets | [arrives-thirty-hours-later](arrives-thirty-hours-later/explained.md), [back-in-the-wallet-after-two-days](back-in-the-wallet-after-two-days/explained.md), [bought-and-moved-in-the-same-minute](bought-and-moved-in-the-same-minute/explained.md), [deposit-of-unknown-origin](deposit-of-unknown-origin/explained.md), [less-and-more-come-back-after-months](less-and-more-come-back-after-months/explained.md), [one-withdrawal-arrives-in-two-parts](one-withdrawal-arrives-in-two-parts/explained.md), [pool-tokens-moved-in-part](pool-tokens-moved-in-part/explained.md), [transfer-keeps-purchase-dates](transfer-keeps-purchase-dates/explained.md), [transfer-that-lost-five-percent](transfer-that-lost-five-percent/explained.md) |
 | `DE.VALUATION` | Euro values and price sources | [a-price-nobody-has](a-price-nobody-has/explained.md), [nft-for-an-nft](nft-for-an-nft/explained.md), [swap-with-the-price-of-another-coin](swap-with-the-price-of-another-coin/explained.md), [trading-in-dollars](trading-in-dollars/explained.md) |
-| `DE.FOREIGN_CURRENCY` | Foreign currency (USD, …) | [ruling-dollars-spent-and-earned-again](ruling-dollars-spent-and-earned-again/explained.md), [trading-in-dollars](trading-in-dollars/explained.md) |
+| `DE.FOREIGN_CURRENCY` | Foreign currency (USD, …) | [dollars-moved-between-two-accounts](dollars-moved-between-two-accounts/explained.md), [ruling-dollars-spent-and-earned-again](ruling-dollars-spent-and-earned-again/explained.md), [trading-in-dollars](trading-in-dollars/explained.md) |
 | `DE.AIRDROP` | Airdrops | [airdrop-for-a-service](airdrop-for-a-service/explained.md), [airdrop-without-a-service](airdrop-without-a-service/explained.md), [network-fee-of-a-reward](network-fee-of-a-reward/explained.md) |
 | `DE.HARD_FORK` | Hard forks | [hard-fork-divides-the-cost](hard-fork-divides-the-cost/explained.md) |
 | `DE.GIFT` | Gifts | [gift-sent-and-coins-lost](gift-sent-and-coins-lost/explained.md), [gift-with-the-givers-purchase](gift-with-the-givers-purchase/explained.md), [gift-without-its-history](gift-without-its-history/explained.md) |

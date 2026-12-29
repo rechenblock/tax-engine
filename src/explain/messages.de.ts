@@ -546,6 +546,9 @@ export const de: Messages = {
   'issue.delistingTrade': (p, f) =>
     `Am ${f.date(p.taken)} hat die Plattform ${f.amount(p.out)} aus „${p.wallet}“ ausgebucht (Delisting), am ${f.date(p.paid)} ${f.amount(p.inn)} gutgeschrieben. ` +
     `Beides zählt für sich: die ausgebuchten Coins als zum Marktwert verkauft, die gutgeschriebenen als zu ihrem Marktwert gekauft.`,
+  'issue.moneyTransfer': (p, f) =>
+    `${f.amount(p.out)} haben am ${f.date(p.left)} „${p.from}“ verlassen, und ${f.amount(p.inn)} sind am ${f.date(p.arrived)} in „${p.to}“ eingegangen. ` +
+    `Sie sind nicht verknüpft: Was einging, gilt als an diesem Tag zum Tageskurs angeschafft, und die Haltefrist beginnt neu.`,
   'issue.ambiguousTransfer': (p, f) =>
     `Am ${f.date(p.date)} haben ${f.amount(p.amount)} „${p.from}“ verlassen und wurden mit der Einzahlung von ${f.amount(p.linked)} in „${p.linkedWallet}“ verknüpft. ` +
     `Die Einzahlung von ${f.amount(p.other)} in „${p.otherWallet}“ passt genauso gut und bleibt unverknüpft (gilt als Kauf zum Marktwert).`,
@@ -579,6 +582,8 @@ export const de: Messages = {
     'Prüfen Sie anhand der Erläuterungen der Bundesbank zum Außenwirtschaftsverkehr, ob die Meldepflicht Sie trifft; Meldungen gehen über ihr Meldeportal (AMS), ab 2025 bis zum 7. Arbeitstag des Folgemonats.',
   'advice.delistingTrade': (p) =>
     `Sind die ${p.inn} die Gegenleistung für die ${p.out}, verknüpfen Sie beides als einen Tausch: Die ${p.out} gelten dann als dafür verkauft.`,
+  'advice.moneyTransfer': () =>
+    'Ist es dasselbe Geld, verknüpfen Sie beides als Übertragung: Es behält Tag und Kosten seiner Anschaffung. Ist es das nicht, lehnen Sie die Verknüpfung ab.',
   'advice.missingPrice': () => 'Erfassen Sie den Wert von Hand.',
   'advice.uncertainPrice': () => 'Prüfen Sie, welcher Kurs stimmt, und wählen Sie ihn.',
   'advice.unmatchedDeposit': () => 'Kam es aus Ihrer eigenen Wallet, importieren Sie diese; haben Sie es anderswo gekauft, verknüpfen Sie die Zahlung.',
@@ -703,6 +708,9 @@ export const de: Messages = {
     `Die Coins gelten als zum Marktwert (${f.eur(p.market)}) gekauft statt zu den gezahlten ${f.eur(p.paid)}. Der Unterschied ändert den Gewinn, wenn sie innerhalb eines Jahres verkauft werden.`,
   'impact.delistingPrice': (p, f) =>
     `Die ausgebuchten Coins gelten als zum Marktwert (${f.eur(p.market)}) verkauft statt für die dafür gezahlten ${f.eur(p.paid)}. Der Unterschied ändert den Gewinn, wenn sie höchstens ein Jahr gehalten wurden.`,
+  'impact.moneyLinked': (p, f) =>
+    `Verknüpft behält das eingegangene Geld Tag und Kosten seiner Anschaffung: Was davon ${p.year} ausgegeben oder getauscht wurde, trägt dann ${f.eur(p.then)} statt ${f.eur(p.now)} zum steuerpflichtigen Ergebnis bei.`,
+  'impact.moneyLinkedNotSold': () => 'Von dem, was einging, hat bisher nichts ein steuerpflichtiges Ergebnis verändert. Verknüpft behält das Geld Tag und Kosten seiner Anschaffung.',
   'impact.ambiguousDeposit': (p, f) =>
     p.value === null
       ? 'Die andere Einzahlung gilt als Kauf zum Marktwert; ihr Wert ist unbekannt.'

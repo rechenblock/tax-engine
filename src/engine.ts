@@ -1,7 +1,7 @@
 import { BASE_CURRENCY, TX_LABELS, berlinDateOf, dec, isFiat, yearOf, type AssetAmount, type AssetSymbol, type Transaction, type WalletId } from './model/index.js';
 import { usableOverrides } from './corrections.js';
 import { flagBalanceMismatches, flagNegativeFiat } from './checks/balances.js';
-import { flagAmbiguousTransfers, flagCrossWalletTrades, flagDelistingTrades, proposeLinks } from './checks/links.js';
+import { flagAmbiguousTransfers, flagCrossWalletTrades, flagDelistingTrades, flagMoneyTransfers, proposeLinks } from './checks/links.js';
 import { flagOtherViews, type Recalculate } from './checks/other-views.js';
 import { flagBusiness, flagLiquidations, flagLostCoins, flagPredictions, flagReportableTrades, flagSecurityTokens } from './checks/questions.js';
 import { flagImpossibleLabels, flagMissingReplacements, flagUnusable, flagUnusualManualPrices } from './checks/rows.js';
@@ -167,6 +167,7 @@ class CalculationRun implements EngineRun {
     flagCrossWalletTrades(this, free, transfers, overrides);
     flagDelistingTrades(this, free, overrides);
     flagAmbiguousTransfers(this, free, transfers, overrides);
+    flagMoneyTransfers(this, free, transfers, overrides);
     flagUnusualManualPrices(this, transactions, overrides);
 
     const { reordered, waited } = this.processAll(transfers);

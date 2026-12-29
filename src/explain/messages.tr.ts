@@ -512,6 +512,9 @@ export const tr: Messages = {
   'issue.delistingTrade': (p, f) =>
     `Platform ${f.date(p.taken)} tarihinde “${p.wallet}” cüzdanından ${f.amount(p.out)} aldı (listeden çıkarıldı), ${f.date(p.paid)} tarihinde ${f.amount(p.inn)} yatırdı. ` +
     `Her biri ayrı sayılır: alınan coinler piyasa değerinden satılmış, yatırılanlar piyasa değerinden alınmış sayılır.`,
+  'issue.moneyTransfer': (p, f) =>
+    `${f.date(p.left)} tarihinde “${p.from}” cüzdanından ${f.amount(p.out)} çıktı, ${f.date(p.arrived)} tarihinde “${p.to}” cüzdanına ${f.amount(p.inn)} geldi. ` +
+    `Bağlı değiller: gelen para o gün, o günün kuruyla edinilmiş sayılır ve elde tutma süresi yeniden başlar.`,
   'issue.ambiguousTransfer': (p, f) =>
     `${f.date(p.date)} tarihinde “${p.from}” cüzdanından ${f.amount(p.amount)} çıktı ve “${p.linkedWallet}” cüzdanındaki girişle (${f.amount(p.linked)}) bağlandı. ` +
     `Ama “${p.otherWallet}” cüzdanına gelen ${f.amount(p.other)} da aynı ölçüde uyuyor ve eşleşmeden kalıyor (piyasa değerinden alım sayılır).`,
@@ -543,6 +546,8 @@ export const tr: Messages = {
   'advice.reportableTrade': () =>
     "Sizin için geçerli olup olmadığına Bundesbank’ın dış ticaret bildirimi açıklamalarından bakın; bildirimler onun bildirim portalından (AMS) yapılır, 2025 yılından itibaren izleyen ayın 7. iş gününe kadar.",
   'advice.delistingTrade': (p) => `${p.inn}, ${p.out} için ödenen karşılıksa ikisini tek bir alım satım olarak bağlayın: ${p.out} o zaman bunun karşılığında satılmış sayılır.`,
+  'advice.moneyTransfer': () =>
+    'Aynı paraysa ikisini transfer olarak bağlayın: edinildiği gün ve maliyeti korunur. Değilse bağlantıyı reddedin.',
   'advice.missingPrice': () => 'Değeri elle girin.',
   'advice.uncertainPrice': () => 'Hangi fiyatın doğru olduğuna bakın ve onu seçin.',
   'advice.unmatchedDeposit': () => 'Kendi cüzdanınızdan geldiyse o cüzdanı içe aktarın; başka bir yerde satın aldıysanız ödemeyi bağlayın.',
@@ -667,6 +672,9 @@ export const tr: Messages = {
     `Coinler, ödenen ${f.eur(p.paid)} yerine piyasa değerinden (${f.eur(p.market)}) alınmış sayılır. Aradaki fark, bir yıl içinde satılırlarsa kazancı değiştirir.`,
   'impact.delistingPrice': (p, f) =>
     `Alınan coinler, karşılığında ödenen ${f.eur(p.paid)} yerine piyasa değerinden (${f.eur(p.market)}) satılmış sayılır. Aradaki fark, bir yıl veya daha kısa süre elde tutuldularsa kazancı değiştirir.`,
+  'impact.moneyLinked': (p, f) =>
+    `Bağlandığında gelen para edinildiği günü ve maliyetini korur: ${p.year} yılında bundan harcanan veya bozdurulan kısım vergiye tabi sonuca ${f.eur(p.now)} yerine ${f.eur(p.then)} ekler.`,
+  'impact.moneyLinkedNotSold': () => 'Gelen paradan şimdiye kadar hiçbir şey vergiye tabi bir sonucu değiştirmedi. Bağlandığında para edinildiği günü ve maliyetini korur.',
   'impact.ambiguousDeposit': (p, f) =>
     p.value === null
       ? 'Diğer giriş piyasa değerinden alım sayılır; değeri bilinmiyor.'

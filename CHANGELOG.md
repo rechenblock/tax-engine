@@ -58,6 +58,9 @@ section: **Figures** says which results change, for whom and by which rule. What
   the person said that they are not. `PersonFigures` carry it (`PersonYear.notCalculated`); figures stored earlier have none.
 - **The question `replacement-missing`**: a transaction was replaced with an entry of the user's (`UserOverrides.replacements`), and that entry is not in the
   data. Neither of the two counts, as before; nothing said so.
+- **The question `possible-money-transfer`** (`DE.FOREIGN_CURRENCY`): foreign money left one wallet, and 90–100 % of it arrived in another within 7 days.
+  What arrived counts as acquired that day at that day's rate, as before, and nothing said that a link (`manualTransferLinks`) keeps its day and its cost.
+  `Issue.links` holds the pair, `Issue.impact` what the link would change; a rejected link (`rejectedTransferLinks`) answers it, too.
 
 ## 0.12.1 – 2026-12-29
 

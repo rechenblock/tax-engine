@@ -144,6 +144,11 @@ like a single deposit would: each deposit receives its part of the lots with the
 rejected pairs are corrections in the sense of BMF Rz. 90 and listed by `correctionsOf`. An automatic link with a second, equally fitting unmatched deposit is flagged for review
 (`ambiguous-transfer`), because the unmatched one counts as a purchase at market value.
 
+Foreign money is linked by the user only. Between two platforms it goes through a bank, so neither a hash nor the minute says that it is the
+same, and dollars come from a bank without having left another wallet. Where it left one wallet and 90–100 % of it arrived in another within
+7 days, the engine asks (`possible-money-transfer`): linked, it keeps the day and the cost of its acquisition (`DE.FOREIGN_CURRENCY`); until then
+what arrived counts as acquired that day at that day's rate.
+
 Coins that leave a wallet for a place outside the data and come back are still the person's: a disposal and an acquisition need a
 transfer to and from a third party (Rz. 54), and the coins belong to whoever can dispose of them (Rz. 32).
 

@@ -845,6 +845,8 @@ export type IssueCode =
   | 'possible-cross-wallet-trade'
   /** A coin the platform took on delisting and what it paid for it later, booked apart: probably one trade. */
   | 'possible-delisting-trade'
+  /** Foreign money left one wallet and about as much arrived in another within days: perhaps the same money. */
+  | 'possible-money-transfer'
   /** A large trade on a platform abroad that may have to be reported beside the tax (Bundesbank); no effect on the tax. */
   | 'reportable-trade'
   | 'ambiguous-transfer'
@@ -918,7 +920,7 @@ export interface Issue {
    */
   laterArrival?: LaterArrival;
   /**
-   * An "unmatched-withdrawal" or "unmatched-deposit" issue: the links ({@link UserOverrides.manualTransferLinks}) that would
+   * An "unmatched-withdrawal", "unmatched-deposit" or "possible-money-transfer" issue: the links ({@link UserOverrides.manualTransferLinks}) that would
    * make a transfer of it, because the amounts and times fit: coins that came back later, in parts, or in another wallet.
    */
   links?: { withdrawalId: string; depositId: string }[];

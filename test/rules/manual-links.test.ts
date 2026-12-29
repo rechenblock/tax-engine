@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from '../../src/engine.js';
-import { correctionsOf } from '../../src/index.js';
-import { funded, prices, tx } from '../helpers.js';
+import { correctionsOf, createFormatter, LANGUAGES, renderExplanation } from '../../src/index.js';
+import type { Transaction } from '../../src/model/index.js';
+import type { EngineInput } from '../../src/types.js';
+import { funded, prices, ts, tx } from '../helpers.js';
 
 const buy = [...funded('A'), tx('2024-01-02', 'A', 'trade', { out: '40000 EUR', in: '1 BTC' })];
 const out = tx('2024-06-01', 'A', 'withdrawal', { out: '1 BTC' });
@@ -75,5 +77,34 @@ describe('links made by hand', () => {
     const arrived = tx('2024-06-02', 'B', 'deposit', { in: '100 USD' });
     const overrides = { manualTransferLinks: [{ withdrawalId: left.id, depositId: arrived.id }] };
     expect(calculate({ transactions: [left, arrived], prices: book, overrides }).transfers).toHaveLength(1);
+  });
+
+  it('dollars that left one wallet and arrived in another are asked about, and what a link would change is what it changes', () => {
+    const bank = tx('2023-01-10', 'A', 'non-taxable-in', { in: '50000 USD' });
+    const left = tx('2024-03-04', 'A', 'withdrawal', { out: '50000 USD' });
+    const arrived = tx('2024-03-06', 'B', 'deposit', { in: '49990 USD' }); // the bank took 10
+    const back = tx('2024-09-02', 'B', 'trade', { out: '49990 USD', in: '47500 EUR' });
+    const usd = prices([{ asset: 'USD', date: '2023-01-10', eur: '0.93' }, { asset: 'USD', date: '2024-03-06', eur: '0.92' }]);
+    const run = (rows: Transaction[], more: Partial<EngineInput> = {}) => calculate({ transactions: rows, prices: usd, ...more });
+    const asked = (rows: Transaction[], more: Partial<EngineInput> = {}) => run(rows, more).issues.filter((i) => i.code === 'possible-money-transfer');
+    const rows = [bank, left, arrived, back];
+    const [issue, ...others] = asked(rows);
+    expect(others).toEqual([]);
+    const links = [{ withdrawalId: left.id, depositId: arrived.id }];
+    expect(issue).toMatchObject({ txIds: [left.id, arrived.id], links, impact: { level: 'may-change' } });
+    const taxable = (r: ReturnType<typeof run>) => r.years.find((y) => y.year === 2024)!.privateSales.losses.taxableEur;
+    const effect = issue!.impact.effects.find((e) => e.pot === 'private-sales')!;
+    expect(effect.taxableBeforeEur).toBe(taxable(run(rows)));
+    expect(effect.taxableAfterEur).toBe(taxable(run(rows, { overrides: { manualTransferLinks: links } })));
+    for (const lang of LANGUAGES) expect(renderExplanation([...issue!.explanation, ...issue!.impact.explanation], createFormatter(), lang).join(' ')).not.toContain('undefined');
+
+    expect(asked(rows, { overrides: { manualTransferLinks: links } })).toEqual([]);
+    expect(asked(rows, { overrides: { rejectedTransferLinks: links } })).toEqual([]);
+    expect(asked(rows, { settings: { trackForeignFiat: false } })).toEqual([]);
+    // more than a week later, far less, back in the same wallet, or euros: nothing to ask
+    expect(asked([bank, left, { ...arrived, timestamp: ts('2024-03-12') }])).toEqual([]);
+    expect(asked([bank, left, { ...arrived, incoming: { asset: 'USD', amount: '40000' } }])).toEqual([]);
+    expect(asked([bank, left, { ...arrived, wallet: 'A' }])).toEqual([]);
+    expect(asked([bank, left, arrived].map((t) => ({ ...t, ...(t.incoming ? { incoming: { ...t.incoming, asset: 'EUR' } } : { outgoing: { ...t.outgoing!, asset: 'EUR' } }) })))).toEqual([]);
   });
 });

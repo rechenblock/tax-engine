@@ -192,6 +192,10 @@ function takeUnits(queue: Units[], amount: Decimal): Units[] {
   return taken;
 }
 
+/** How a movement without a counterpart stands in the result, and what a link would change: of coins, and of foreign money. */
+const COINS = { left: 'unmatched-withdrawal', arrived: 'deposit-unknown', linked: 'impact.linked', notSold: 'impact.linkedNotSold' } as const;
+const MONEY = { left: 'non-taxable-out', arrived: 'non-taxable-in', linked: 'impact.moneyLinked', notSold: 'impact.moneyLinkedNotSold' } as const;
+
 class IssueRating {
   private readonly about: ExplanationStep[] = [];
   /** What the other answer would change in the result. */
@@ -251,6 +255,8 @@ class IssueRating {
         return this.crossWalletTrade();
       case 'possible-delisting-trade':
         return this.delistingTrade();
+      case 'possible-money-transfer':
+        return this.moneyTransfer();
       case 'ambiguous-transfer':
         return this.ambiguousTransfer();
       case 'came-back':
@@ -411,7 +417,7 @@ class IssueRating {
       this.about.push(step('fact', 'impact.unknownValue', {}));
       return { level: 'unknown' as const };
     }
-    const resold = this.issue.links !== undefined && this.linked(this.issue.links);
+    const resold = this.issue.links !== undefined && this.linked(this.issue.links, txId, COINS);
     if (!resold && this.purchased.has(txId)) {
       // The cross-wallet trade entry covers it: linking uses the price paid instead of the market value.
       this.about.push(step('fact', 'impact.purchasedElsewhere', { value: value.toString() }));
@@ -432,23 +438,31 @@ class IssueRating {
   /**
    * The coins that arrived, linked with those that left: each unit sold as one bought at the market on arrival gets the date
    * and the price of the unit that had left instead, the oldest first. Later sales of the wallet's other coins may take
-   * other units then; only a calculation with the link says that to the cent. False if nothing changes.
+   * other units then; only a calculation with the link says that to the cent. False if nothing changes. `depositId`: the arrival
+   * asked about.
    */
-  private linked(links: NonNullable<Issue['links']>): boolean {
-    const movedOf = (txId: string) => this.ctx.neutral.find((n) => n.kind === 'unmatched-withdrawal' && n.txIds.includes(txId))?.lots ?? [];
+  private linked(links: NonNullable<Issue['links']>, depositId: string, kind: typeof COINS | typeof MONEY): boolean {
+    const movedOf = (txId: string) => this.ctx.neutral.find((n) => n.kind === kind.left && n.txIds.includes(txId))?.lots ?? [];
     const left = [...new Set(links.map((l) => l.withdrawalId))].flatMap(movedOf).map((lot) => ({ lot, amount: new Decimal(lot.amount) }));
     const years: Moved = new Map();
     for (const id of new Set(links.map((l) => l.depositId))) {
       const own = takeUnits(left, new Decimal(this.ctx.transactions.get(id)?.incoming?.amount ?? 0));
-      if (id !== this.issue.txIds[0]) continue;
+      if (id !== depositId) continue;
       for (const d of this.ctx.disposals) {
-        for (const m of d.matches) if (m.originTxId === id && m.origin === 'deposit-unknown') this.resold(d, m, takeUnits(own, new Decimal(m.amount)), years);
+        for (const m of d.matches) if (m.originTxId === id && m.origin === kind.arrived) this.resold(d, m, takeUnits(own, new Decimal(m.amount)), years);
       }
     }
-    for (const [year, { now, then }] of years) if (!now.equals(then)) this.about.push(step('fact', 'impact.linked', { year, now: now.toString(), then: then.toString() }));
+    for (const [year, { now, then }] of years) if (!now.equals(then)) this.about.push(step('fact', kind.linked, { year, now: now.toString(), then: then.toString() }));
     if (this.changes.length > 0) return true;
-    this.about.push(step('fact', 'impact.linkedNotSold', {}));
+    this.about.push(step('fact', kind.notSold, {}));
     return false;
+  }
+
+  /** Foreign money that arrived counts as acquired that day; linked with what left another wallet, it keeps its day and its cost. */
+  private moneyTransfer() {
+    const depositId = this.issue.txIds[1]!;
+    this.linked(this.issue.links!, depositId, MONEY);
+    return { level: 'none' as const, amount: this.sideValue(depositId) };
   }
 
   /** Units of a sale counted with other purchases: what they add to each part of the result then, instead of now. */

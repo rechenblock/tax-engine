@@ -1,6 +1,7 @@
 import { Decimal, ZERO, berlinDateOf, yearOf } from '../model/index.js';
 import { step } from '../explain/explanation.js';
 import type { Jurisdiction } from '../jurisdictions/types.js';
+import { issueYears } from './issue-year.js';
 import type {
   CapitalIncomeRecord,
   Disposal,
@@ -185,9 +186,10 @@ function unratedByYear(issues: Issue[], { jurisdiction, settings, disposals, yea
       years.set(m.originTxId, (years.get(m.originTxId) ?? new Set()).add(d.taxYear));
     }
   }
+  const yearOfIssue = issueYears(disposals);
   for (const issue of open) {
     const date = berlinDateOf(issue.timestamp);
-    const own = jurisdiction.outsideLiability?.(date, settings) ? [] : [yearOf(date)];
+    const own = jurisdiction.outsideLiability?.(date, settings) ? [] : [yearOfIssue(issue)];
     const touched =
       issue.code === 'balance-mismatch'
         ? years.map((y) => y.year).filter((y) => y <= yearOf(date) && (issue.since === undefined || y >= yearOf(berlinDateOf(issue.since))))

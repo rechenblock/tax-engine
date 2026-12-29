@@ -27,6 +27,7 @@ case and this page together, and needs a legal basis: [CONTRIBUTING.md](../CONTR
 | `DE.23.FIFO_PER_WALLET` ⚠ | First in, first out, separately per wallet/exchange account and asset — for the holding period and (as the BMF's simplification) for the cost; the average method is not offered (see "Average cost" below). Per wallet is the BMF's view; FG Niedersachsen 25.09.2026 (10 K 165/23) agreed for bitcoin sold on a platform while older ones lay on a hardware wallet; **revision pending, BFH IX R 17/26** (one queue over all wallets?). Coins that came at one moment (a file that gives only the day, two records of one second) leave in the order of the rows in the data: neither the law nor the letter says more, and the source lists them as they happened. The other view is the setting `universal`; whoever files per wallet can object naming the case (rest of the procedure under § 363 Abs. 2 S. 2 AO) | § 23 Abs. 1 S. 1 Nr. 2 S. 3 EStG; Rz. 61–62; FG Niedersachsen 10 K 165/23 | `LotBook` keyed by (wallet, asset); setting `costBasisScope` |
 | `DE.23.HOLDING_PERIOD` | Taxable if held ≤ 1 year; acquisition day not counted; period ends on the same calendar date one year later (end of month if that date does not exist). No 10-year extension for staking/lending: Rz. 63 says so for currency and payment tokens; for utility tokens the letter is silent, one year is an assumption there. | § 23 Abs. 1 S. 1 Nr. 2 EStG; § 108 AO, §§ 187 Abs. 1, 188 Abs. 2/3 BGB; Rz. 55, 63 | `holding-period.ts`: bought 2024-03-15 → taxable through 2025-03-15, tax-free from 2025-03-16; bought 2024-02-29 → tax-free from 2025-03-01. Dates are **calendar days in Europe/Berlin**. |
 | `DE.23.GAIN` | Gain = sale price − acquisition cost − selling costs | § 23 Abs. 3 S. 1 EStG; Rz. 57–60 | per matched lot |
+| `DE.23.YEAR` | A sale counts in the year its proceeds are received, the gain or loss as a whole: cost and fees go with the proceeds, and that year's limit applies. The holding period ends on the day of the sale. It matters where coins and payment are two rows linked as one trade, with New Year between them; see "A sale paid for in a later year" | § 11 Abs. 1 S. 1, § 23 Abs. 3 S. 1 EStG; BFH 17.07.1991, X R 6/91; BFH 11.11.2009, IX R 57/08; BFH 06.12.2016, IX R 18/16 | `year-of-receipt.ts`; `Disposal.receivedOn`, `taxYear` |
 | `DE.23.FEES` | Purchase fees, also the network fee for receiving a reward or an airdrop → acquisition cost; selling fees → Werbungskosten, split pro rata between taxable and tax-free lots | Rz. 57, 59, 103 | see "Fees" below |
 | `DE.23.SWAP_FEES` ⚠ | Fee of a coin-to-coin swap = selling cost of the coin given (default) or acquisition cost of the coin received (setting) | Rz. 59 sentence 2 (default), sentence 1 (setting), 57, 103 | `fees.ts`; setting `swapFees`; see "Fees" below |
 | `DE.NETWORK_FEE` ⚠ | Paying a fee with coins = disposal of those coins at market value (default) or neutral outflow (setting) | Rz. 54, 60 analogous; not addressed explicitly | setting `cryptoFeeTreatment` |
@@ -149,11 +150,26 @@ same, and dollars come from a bank without having left another wallet. Where it 
 7 days, the engine asks (`possible-money-transfer`): linked, it keeps the day and the cost of its acquisition (`DE.FOREIGN_CURRENCY`); until then
 what arrived counts as acquired that day at that day's rate.
 
-**Open: the year of a trade paid later.** Two rows linked as one trade (`manualTradeLinks`: a delisting paid in euros months after the coins were taken, coins
-that arrive in another wallet) count on the day the coins given left, for the holding period and for the year. For the year that is not certain: the year of a
-private sale is the one in which its proceeds are received (§ 11 Abs. 1 S. 1 EStG; BFH 06.12.2016, IX R 18/16, [on payment by
-instalments](https://www.iww.de/esa/quellenmaterial/id/192761)). It matters only where the coins left in one year and the payment came in the next. Before this
-is changed: what counts as received when a platform credits the payment late, and which day values proceeds that are coins.
+**A sale paid for in a later year** (`DE.23.YEAR`). Two rows linked as one trade (`manualTradeLinks`: a delisting paid for months after the coins were
+taken) are a sale on the day the coins left: that day ends the holding period (Rz. 55) and values what was received (Rz. 58). The year is another
+question. "Ein Spekulationsgewinn ist nach § 11 Abs. 1 EStG im Jahr des Zuflusses des Veräußerungserlöses zu versteuern", and the costs go with it
+([BFH X R 6/91](https://lexetius.com/1991,428), Rn. 22; [IX R 57/08](https://lexetius.com/2009,4250), Rn. 14); a loss likewise
+([IX R 18/16](https://www.iww.de/esa/quellenmaterial/id/192761), Rn. 18, 19). So the sale counts in the year of the row that brought the payment.
+
+- **Received** is what one can dispose of: the credit in the account or the arrival in the wallet, which is the time of that row. What a platform owes
+  is not received yet. The ten days around New Year (§ 11 Abs. 1 S. 2) are for payments that recur, not for a sale.
+- **Paid before the coins left:** the sale counts in the year they left. We found no ruling that taxes a gain before there is a sale.
+- **Capital income** (a share in token form) follows the same § 11.
+- **Sold before the move to Germany, paid after it:** left outside, in the year of the sale (`DE.RESIDENCE`). Not decided anywhere we know of.
+
+**Open: the day that values what came later.** The calculation takes the day of the sale for everything that is not euros. For coins the letter says
+"im Tauschzeitpunkt" (Rz. 58) and does not think of two days. For foreign money the BFH converts when it is received
+([IX R 73/98](https://lexetius.com/2000,1722), Rn. 16), for capital income the law names the day of the sale (§ 20 Abs. 4 S. 1). It moves the
+gain by what the rate moved between the two days.
+
+**Open: the year of a token sale paid in coins** (`tokenSales`). The coins paid count as sold in the year of the payment, at their own market value,
+also where the tokens come in a later year. Whether the claim to the tokens is received with the payment, or only the tokens are, is not decided;
+delivered in parts, the gain would be spread over the years (BFH IX R 18/16).
 
 Coins that leave a wallet for a place outside the data and come back are still the person's: a disposal and an acquisition need a
 transfer to and from a third party (Rz. 54), and the coins belong to whoever can dispose of them (Rz. 32).

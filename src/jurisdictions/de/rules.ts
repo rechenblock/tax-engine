@@ -75,6 +75,18 @@ export const DE_RULES = {
       'The gain is the sale price minus the acquisition cost of the units sold minus costs directly connected with the sale (Werbungskosten such as trading fees).',
     refs: [{ label: '§ 23 Abs. 3 Satz 1 EStG', url: ESTG_23.url }, bmf('57–60')],
   },
+  'DE.23.YEAR': {
+    id: 'DE.23.YEAR',
+    title: 'The year a sale counts in',
+    summary:
+      'A sale counts in the year in which its proceeds are received, and with them its cost and fees. Usually they come on the day of the sale. Where a platform takes a coin and pays for it only in the next year, the gain or loss belongs to the next year, and the exemption limit of that year applies. Received means that you can dispose of it: credited to your account, or arrived in your wallet. Whether the coins were held for more than a year still depends on the day they were sold. The Bundesfinanzhof decided this for private sales of land and of company shares; the BMF letter does not mention the case. Where the payment came before the coins left, the sale counts in the year they left.',
+    refs: [
+      { label: '§ 11 Abs. 1 Satz 1 EStG', url: 'https://www.gesetze-im-internet.de/estg/__11.html' },
+      { label: 'BFH 17.07.1991, X R 6/91', url: 'https://lexetius.com/1991,428' },
+      { label: 'BFH 11.11.2009, IX R 57/08', url: 'https://lexetius.com/2009,4250' },
+      { label: 'BFH 06.12.2016, IX R 18/16', url: 'https://www.iww.de/esa/quellenmaterial/id/192761' },
+    ],
+  },
   'DE.23.FEES': {
     id: 'DE.23.FEES',
     title: 'Trading fees',

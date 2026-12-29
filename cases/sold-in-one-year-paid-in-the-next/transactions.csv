@@ -1,0 +1,7 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,id
+2024-01-29 09:00,Platform,non-taxable-in,12000,EUR,,,bank
+2024-01-30 12:00,Platform,buy,1000,XYZ,2000,EUR,xyz-buy
+2024-03-05 12:00,Platform,buy,0.1,BTC,5000,EUR,btc-buy
+2024-09-10 12:00,Platform,sell,5900,EUR,0.1,BTC,btc-sell
+2024-12-16 12:00,Platform,withdrawal,,,1000,XYZ,xyz-taken
+2025-02-10 12:00,Platform,deposit,3500,EUR,,,xyz-paid

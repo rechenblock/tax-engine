@@ -1,0 +1,45 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Sold in one year, paid for in the next",
+  "about": "A platform delists XYZ: it takes 1,000 XYZ out of the account on 16 December 2024 and pays 3,500 € for them on 10 February 2025. The user links the two as one trade. The gain is 3,500 − 2,000 = 1,500 €. It counts in 2025, when the money came, and is above that year's limit of 1,000 €. Of 2024 only the bitcoin remain, 5,900 − 5,000 = 900 €, below the limit and tax-free; with the 1,500 € they would have been taxed, too. The holding period ends with the sale: from 30 January to 16 December 2024 it is less than a year, although more than a year had passed when the money came.",
+  "rules": [
+    "DE.23.YEAR",
+    "DE.23.HOLDING_PERIOD",
+    "DE.23.FREIGRENZE"
+  ],
+  "overrides": {
+    "manualTradeLinks": [
+      {
+        "outgoingId": "xyz-taken",
+        "incomingId": "xyz-paid"
+      }
+    ]
+  },
+  "expect": {
+    "years": {
+      "2024": {
+        "privateSalesEur": "900",
+        "privateSalesTaxableEur": "0"
+      },
+      "2025": {
+        "privateSalesEur": "1500",
+        "privateSalesTaxableEur": "1500",
+        "taxFreeGainEur": "0"
+      }
+    },
+    "sales": {
+      "xyz-taken": {
+        "proceedsEur": "3500",
+        "costEur": "2000",
+        "gainEur": "1500",
+        "taxableGainEur": "1500"
+      }
+    },
+    "balances": {
+      "Platform": {
+        "EUR": "14400"
+      }
+    },
+    "issues": []
+  }
+}

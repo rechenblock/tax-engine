@@ -169,6 +169,8 @@ export const tr: Messages = {
   'disposal.saleRule': () => 'Kripto satmak veya kriptoyla ödeme yapmak özel satış işlemidir (§ 23 EStG).',
   'disposal.swapRule': (p, f) =>
     `Takas, verilen coinlerin satışı${p.received ? ` ve ${f.amount(p.received)} alımı` : ''} sayılır. Satış bedeli, karşılığında alınanın piyasa değeridir.`,
+  'disposal.yearOfReceipt': (p, f) =>
+    `${f.amount(p.proceeds)} ancak ${f.date(p.received)} tarihinde geldi. Bir satış, bedelinin alındığı yılda sayılır: kazanç veya zarar, alış maliyeti ve ücretlerle birlikte ${p.soldYear} yılına değil ${p.taxYear} yılına aittir. Elde tutma süresi yine satış günü biter.`,
   'disposal.feeRule': () => 'Ücreti coinlerle ödemek, bu coinlerin piyasa değerinden elden çıkarılması sayılır.',
   'disposal.maybeBusiness': (p, f) =>
     `Bunların ${f.amount(p.amount)} kadarı madencilikten veya kendi düğümünüzden geldi. Bu bir işletmeyse bunlardan doğan sonucun tamamı (${f.eur(p.gain)}) elde tutma süresi ve muafiyet sınırı olmadan orada vergiye tabidir.`,
@@ -672,6 +674,7 @@ export const tr: Messages = {
     `Coinler, ödenen ${f.eur(p.paid)} yerine piyasa değerinden (${f.eur(p.market)}) alınmış sayılır. Aradaki fark, bir yıl içinde satılırlarsa kazancı değiştirir.`,
   'impact.delistingPrice': (p, f) =>
     `Alınan coinler, karşılığında ödenen ${f.eur(p.paid)} yerine piyasa değerinden (${f.eur(p.market)}) satılmış sayılır. Aradaki fark, bir yıl veya daha kısa süre elde tutuldularsa kazancı değiştirir.`,
+  'impact.delistingYear': (p) => `Tek bir alım satım olarak kazanç veya zarar ${p.soldYear} yılında değil, ödemenin geldiği ${p.year} yılında sayılır.`,
   'impact.moneyLinked': (p, f) =>
     `Bağlandığında gelen para edinildiği günü ve maliyetini korur: ${p.year} yılında bundan harcanan veya bozdurulan kısım vergiye tabi sonuca ${f.eur(p.now)} yerine ${f.eur(p.then)} ekler.`,
   'impact.moneyLinkedNotSold': () => 'Gelen paradan şimdiye kadar hiçbir şey vergiye tabi bir sonucu değiştirmedi. Bağlandığında para edinildiği günü ve maliyetini korur.',

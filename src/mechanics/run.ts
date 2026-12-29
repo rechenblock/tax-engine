@@ -74,6 +74,8 @@ export interface DisposalInput {
   proceeds: Decimal;
   fees: Decimal;
   counter?: AssetAmount | undefined;
+  /** When `counter` came, if later than the coins left. */
+  receivedAt?: number | undefined;
   steps: ExplanationStep[];
   /** Take these lots instead of the oldest ones. */
   select?: LotSelection;

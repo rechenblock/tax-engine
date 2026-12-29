@@ -1,4 +1,4 @@
-import type { AssetSymbol, Decimal, LocalDate, Transaction, WalletId } from '../model/index.js';
+import type { AssetAmount, AssetSymbol, Decimal, LocalDate, Transaction, WalletId } from '../model/index.js';
 import type { WayId } from '../compare/types.js';
 import type { Explanation, ExplanationStep } from '../explain/explanation.js';
 import type {
@@ -182,7 +182,7 @@ export interface YearReportInput {
   disposals: Disposal[];
   incomes: IncomeRecord[];
   capitalIncome: CapitalIncomeRecord[];
-  issues: Pick<Issue, 'id' | 'timestamp'>[];
+  issues: Pick<Issue, 'id' | 'timestamp' | 'txIds'>[];
   /** Coins received as pay for work ('pay-received' events): listed per year, in no total. */
   pay: NeutralEvent[];
   settings: EngineSettings;
@@ -239,6 +239,11 @@ export interface Jurisdiction {
   ): HoldingAssessment;
   /** Units sold before they were bought: is the result taxable? `acquiredDate` is after the sale. */
   assessShortSale(lot: { acquiredDate: LocalDate; asset: AssetSymbol }, disposalDate: LocalDate, settings: EngineSettings): HoldingAssessment;
+  /**
+   * A sale paid for on a later day than it was made: the year it counts in, with the step that says so, where that is not the
+   * year of the sale.
+   */
+  yearOfReceipt?(sale: SalePaidLater, settings: EngineSettings): { taxYear: number; explanation: ExplanationStep } | undefined;
   buildYearReports(input: YearReportInput): TaxYearReport[];
   /**
    * Whether changing the net result of a pot of `year` by `deltaEur` changes what is taxable
@@ -266,6 +271,12 @@ export interface Jurisdiction {
   otherViews?(settings: EngineSettings): OtherView[];
   /** Income received on this day is outside the country's tax (the user lived elsewhere): the step that says so. */
   outsideLiability?(date: LocalDate, settings: EngineSettings): ExplanationStep | undefined;
+}
+
+export interface SalePaidLater {
+  sold: LocalDate;
+  received: LocalDate;
+  proceeds: AssetAmount;
 }
 
 /** The law behind the planner: how much gain a year can still take, and what a change means. */

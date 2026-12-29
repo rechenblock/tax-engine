@@ -31,6 +31,11 @@ export const DE_RULE_TEXTS_TR: Record<DeRuleId, { title: string; summary: string
     summary:
       'Kazanç, satış bedelinden satılan birimlerin alış maliyeti ve satışla doğrudan ilgili giderler (Werbungskosten, örneğin işlem ücretleri) düşülerek bulunur.',
   },
+  'DE.23.YEAR': {
+    title: 'Bir satış hangi yılda sayılır',
+    summary:
+      'Bir satış, bedelinin alındığı yılda sayılır; alış maliyeti ve ücretler de aynı yılda düşülür. Çoğu zaman bedel satış günü gelir. Bir platform coini alıp karşılığını ancak ertesi yıl öderse kazanç veya zarar ertesi yıla aittir ve o yılın muafiyet sınırı (Freigrenze) geçerlidir. Alınmış olması, üzerinde tasarruf edebilmeniz demektir: hesabınıza geçmiş veya cüzdanınıza gelmiş olması. Coinlerin bir yıldan uzun süre elde tutulup tutulmadığını yine satış günü belirler. Bundesfinanzhof bunu arsa ve şirket payı satışları için kararlaştırdı; BMF yazısı bu durumdan söz etmez. Ödeme, coinler çıkmadan önce geldiyse satış, coinlerin çıktığı yılda sayılır.',
+  },
   'DE.23.FEES': {
     title: 'İşlem ücretleri',
     summary:

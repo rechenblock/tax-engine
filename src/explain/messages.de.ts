@@ -177,6 +177,8 @@ export const de: Messages = {
   'disposal.saleRule': () => 'Verkauf oder Bezahlung mit Kryptowerten ist ein privates Veräußerungsgeschäft (§ 23 EStG).',
   'disposal.swapRule': (p, f) =>
     `Ein Tausch gilt als Veräußerung der hingegebenen Einheiten${p.received ? ` und Anschaffung von ${f.amount(p.received)}` : ''}. Veräußerungspreis ist der Marktwert der erhaltenen Einheiten.`,
+  'disposal.yearOfReceipt': (p, f) =>
+    `${f.amount(p.proceeds)} sind erst am ${f.date(p.received)} zugeflossen. Eine Veräußerung zählt in dem Jahr, in dem der Erlös zufließt: Gewinn oder Verlust gehören samt Anschaffungskosten und Gebühren zu ${p.taxYear}, nicht zu ${p.soldYear}. Die Haltefrist endet weiterhin am Tag der Veräußerung.`,
   'disposal.feeRule': () => 'Die Hingabe von Einheiten als Gebühr wird als Veräußerung dieser Einheiten zum Marktwert behandelt.',
   'disposal.maybeBusiness': (p, f) =>
     `${f.amount(p.amount)} davon stammen aus Mining oder einer eigenen Node. Ist das ein Gewerbebetrieb, ist das ganze Ergebnis daraus (${f.eur(p.gain)}) dort steuerpflichtig, ohne Haltefrist und Freigrenze.`,
@@ -708,6 +710,7 @@ export const de: Messages = {
     `Die Coins gelten als zum Marktwert (${f.eur(p.market)}) gekauft statt zu den gezahlten ${f.eur(p.paid)}. Der Unterschied ändert den Gewinn, wenn sie innerhalb eines Jahres verkauft werden.`,
   'impact.delistingPrice': (p, f) =>
     `Die ausgebuchten Coins gelten als zum Marktwert (${f.eur(p.market)}) verkauft statt für die dafür gezahlten ${f.eur(p.paid)}. Der Unterschied ändert den Gewinn, wenn sie höchstens ein Jahr gehalten wurden.`,
+  'impact.delistingYear': (p) => `Als ein Tausch zählt der Gewinn oder Verlust ${p.year}, im Jahr der Zahlung, und nicht mehr ${p.soldYear}.`,
   'impact.moneyLinked': (p, f) =>
     `Verknüpft behält das eingegangene Geld Tag und Kosten seiner Anschaffung: Was davon ${p.year} ausgegeben oder getauscht wurde, trägt dann ${f.eur(p.then)} statt ${f.eur(p.now)} zum steuerpflichtigen Ergebnis bei.`,
   'impact.moneyLinkedNotSold': () => 'Von dem, was einging, hat bisher nichts ein steuerpflichtiges Ergebnis verändert. Verknüpft behält das Geld Tag und Kosten seiner Anschaffung.',

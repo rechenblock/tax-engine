@@ -14,6 +14,7 @@ import { buildGermanYearReports } from './report.js';
 import { DE_RULES, type DeRuleId } from './rules.js';
 import { germanTreatment } from './treatment.js';
 import { step } from './step.js';
+import { yearOfReceipt } from './year-of-receipt.js';
 
 export { DE_RULES, type DeRuleId } from './rules.js';
 export { DE_RULE_TEXTS_DE } from './rules.de.js';
@@ -95,6 +96,7 @@ export const germany: Jurisdiction = {
   assessHolding,
   assessShortSale,
 
+  yearOfReceipt,
   buildYearReports: buildGermanYearReports,
   taxEffect: germanTaxEffect,
   planning: germanPlanning,

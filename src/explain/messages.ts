@@ -288,6 +288,8 @@ export const en = {
   'disposal.saleRule': () => 'Selling or paying with crypto is a private sale (§ 23 EStG).',
   'disposal.swapRule': (p: { received: AssetAmount | null }, f: Formatter) =>
     `A swap counts as selling the coins given up${p.received ? ` and buying ${f.amount(p.received)}` : ''}. The sale price is the market value of what was received.`,
+  'disposal.yearOfReceipt': (p: { proceeds: AssetAmount; received: LocalDate; taxYear: number; soldYear: number }, f: Formatter) =>
+    `${f.amount(p.proceeds)} came only on ${f.date(p.received)}. A sale counts in the year its proceeds are received: the gain or loss, with its cost and fees, belongs to ${p.taxYear}, not to ${p.soldYear}. The holding period still ends on the day of the sale.`,
   'disposal.feeRule': () => 'Paying a fee with coins is treated as disposing of those coins at their market value.',
   'disposal.maybeBusiness': (p: { amount: AssetAmount; gain: string }, f: Formatter) =>
     `${f.amount(p.amount)} of them were earned by mining or a node of your own. If that is a business, the whole result on them (${f.eur(p.gain)}) is taxable there, with neither a holding period nor an exemption limit.`,
@@ -877,6 +879,8 @@ export const en = {
     `The coins count as bought at market value (${f.eur(p.market)}) instead of the ${f.eur(p.paid)} paid. The difference changes the gain when they are sold within a year.`,
   'impact.delistingPrice': (p: { paid: string; market: string }, f: Formatter) =>
     `The coins taken count as sold at their market value (${f.eur(p.market)}) instead of the ${f.eur(p.paid)} paid for them. The difference changes the gain if they were held for a year or less.`,
+  'impact.delistingYear': (p: { year: number; soldYear: number }) =>
+    `As one trade, the gain or loss counts in ${p.year}, the year the payment came, and no longer in ${p.soldYear}.`,
   'impact.moneyLinked': (p: { year: number; now: string; then: string }, f: Formatter) =>
     `Linked, the money that arrived keeps the day and the cost it was acquired with: what was spent or exchanged of it in ${p.year} adds ${f.eur(p.then)} to the taxable result instead of ${f.eur(p.now)}.`,
   'impact.moneyLinkedNotSold': () => 'Nothing of what arrived has changed a taxable result so far. Linked, the money keeps the day and the cost it was acquired with.',

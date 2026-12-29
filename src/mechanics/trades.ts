@@ -20,6 +20,8 @@ interface TradeInput {
   outWallet: WalletId;
   inn: AssetAmount;
   inWallet: WalletId;
+  /** When it came, if later than the asset given left (`timestamp`). */
+  receivedAt?: number;
   /** One, or two when the trade was linked by hand from two rows; each leaves the wallet of its row. */
   fees: { amount: AssetAmount; wallet: WalletId }[];
   margin: boolean;
@@ -109,6 +111,7 @@ export class Trades {
       txIds: [gave.id, got.id],
       primaryId: gave.id,
       timestamp,
+      ...(got.timestamp > timestamp ? { receivedAt: got.timestamp } : {}),
       fees: [...feesOn(gave), ...feesOn(got)],
       margin: false,
     });
@@ -260,6 +263,7 @@ export class Trades {
       proceeds: worth.proceeds.eur.plus(fees.givenEur),
       fees: fees.ofSale ? fees.eur : ZERO,
       counter: inn,
+      receivedAt: p.receivedAt,
       steps: [...worth.steps, ...fees.steps],
       margin: p.margin,
     });

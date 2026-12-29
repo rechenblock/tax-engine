@@ -6,6 +6,7 @@ export { calculate } from './engine.js';
 export { ENGINE_VERSION } from './version.js';
 export { UNUSUAL_PRICE_MIN_EUR, UNUSUAL_PRICE_RATIO } from './mechanics/swap-prices.js';
 export { combineImpacts, IMPACT_ORDER } from './impact/issue-impact.js';
+export { issueYears } from './impact/issue-year.js';
 export { collectPriceRequests } from './price-requests.js';
 export { compareOwnFigures, PRICE_TOLERANCE, type CompareOptions, type WayCache } from './compare/search.js';
 export { monthOf, salesOfYear, sameWithin } from './compare/figures.js';

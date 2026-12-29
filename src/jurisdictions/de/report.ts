@@ -1,6 +1,7 @@
-import { Decimal, ZERO, berlinDateOf, isFiat, sum, yearOf } from '../../model/index.js';
+import { Decimal, ZERO, isFiat, sum } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
 import type { Explanation } from '../../explain/explanation.js';
+import { issueYears } from '../../impact/issue-year.js';
 import type {
   Disposal,
   IncomeCategory,
@@ -82,6 +83,7 @@ function yearReports({ disposals, incomes, capitalIncome, issues, pay, taxInputs
   const enteredYears = Object.entries(taxInputs.years ?? {})
     .filter(([, input]) => [input.otherPrivateSalesEur, input.otherServicesIncomeEur, input.servicesCostsEur].some((v) => !new Decimal(v ?? 0).isZero()))
     .map(([year]) => Number(year));
+  const yearOfIssue = issueYears(disposals);
   const years = new Set<number>([
     ...disposals.map((d) => d.taxYear),
     ...incomes.map((i) => i.taxYear),
@@ -97,7 +99,7 @@ function yearReports({ disposals, incomes, capitalIncome, issues, pay, taxInputs
         year,
         disposals.filter((d) => d.taxYear === year),
         incomes.filter((i) => i.taxYear === year && i.regime !== 'capital'),
-        issues.filter((i) => yearOf(berlinDateOf(i.timestamp)) === year).map((i) => i.id),
+        issues.filter((i) => yearOfIssue(i) === year).map((i) => i.id),
         taxInputs,
       ),
     );

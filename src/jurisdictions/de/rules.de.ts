@@ -31,6 +31,11 @@ export const DE_RULE_TEXTS_DE: Record<DeRuleId, { title: string; summary: string
     summary:
       'Gewinn ist der Unterschied zwischen Veräußerungspreis einerseits und den Anschaffungskosten sowie den Werbungskosten (z. B. Handelsgebühren der Veräußerung) andererseits.',
   },
+  'DE.23.YEAR': {
+    title: 'Jahr, in dem eine Veräußerung zählt',
+    summary:
+      'Eine Veräußerung zählt in dem Kalenderjahr, in dem der Veräußerungserlös zufließt; Anschaffungs- und Werbungskosten werden im selben Jahr abgezogen. Meist fließt er am Tag der Veräußerung zu. Bucht eine Plattform Coins aus und zahlt erst im Folgejahr dafür, gehören Gewinn oder Verlust zum Folgejahr, und es gilt dessen Freigrenze. Zugeflossen ist der Erlös, sobald über ihn verfügt werden kann: mit der Gutschrift auf dem Konto oder dem Eingang in der Wallet. Ob die Haltefrist von einem Jahr abgelaufen war, richtet sich weiterhin nach dem Tag der Veräußerung. Der Bundesfinanzhof hat das für private Veräußerungsgeschäfte mit Grundstücken und mit Gesellschaftsanteilen entschieden; das BMF-Schreiben nennt den Fall nicht. Ging die Zahlung ein, bevor die Coins abgingen, zählt das Jahr des Abgangs.',
+  },
   'DE.23.FEES': {
     title: 'Transaktionsgebühren',
     summary:

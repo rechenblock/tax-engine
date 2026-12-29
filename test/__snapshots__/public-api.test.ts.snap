@@ -61,6 +61,7 @@ exports[`the public names > @rechenblock/tax-engine 1`] = `
   "isManualPrice",
   "isNewHolding",
   "isSecurityToken",
+  "issueYears",
   "leftOutIds",
   "lotChanges",
   "lotPositionsAt",

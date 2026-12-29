@@ -740,12 +740,19 @@ class IssueRating {
     }
     const difference = paid.minus(market);
     this.about.push(step('fact', 'impact.delistingPrice', { paid: paid.toString(), market: market.toString() }));
-    // The proceeds of the units whose gain counts change by the difference.
+    // The proceeds of the units whose gain counts change by the difference; paid in a later year, the sale counts there.
+    const sale = { sold: berlinDateOf(out.timestamp), received: berlinDateOf(inn.timestamp), proceeds: inn.incoming };
+    const later = this.ctx.jurisdiction.yearOfReceipt?.(sale, this.ctx.settings)?.taxYear;
+    if (later !== undefined) this.about.push(step('fact', 'impact.delistingYear', { year: later, soldYear: yearOf(sale.sold) }));
     for (const d of this.ctx.disposals) {
       if (d.txId !== out.id) continue;
       const units = new Decimal(d.amount);
       if (units.isZero()) continue;
-      for (const m of d.matches) this.changed(d, m, difference.times(m.amount).dividedBy(units));
+      for (const m of d.matches) {
+        const change = difference.times(m.amount).dividedBy(units);
+        if (later === undefined) this.changed(d, m, change);
+        else for (const c of gone(d, [m])) this.changes.push(c, { year: later, pot: c.pot, part: `${this.issue.id}|${d.id}|${m.lotId}`, now: ZERO, change: c.now.plus(change) });
+      }
     }
     return { level: difference.abs().lessThan('0.01') ? ('none' as const) : ('may-change' as const), amount: difference.abs() };
   }

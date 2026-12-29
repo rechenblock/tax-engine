@@ -646,7 +646,10 @@ export interface Disposal {
   txId: string;
   timestamp: number;
   date: LocalDate;
+  /** The year it counts in: that of `date`, or a later one (`receivedOn`). */
   taxYear: number;
+  /** The day its proceeds were received, only where that puts it into a later year than the day of the sale. */
+  receivedOn?: LocalDate;
   /** Before the user became resident (`EngineSettings.residentSince`): outside the country's tax, in no total. */
   outsideLiability?: true;
   wallet: WalletId;

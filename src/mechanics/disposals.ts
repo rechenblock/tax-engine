@@ -49,6 +49,9 @@ export class Disposals {
                   ? step('rule', 'prediction.asSale', {}, run.m.prediction)
                   : step('rule', 'disposal.saleRule', {}, run.m.disposal),
     );
+    const paidLater =
+      p.receivedAt !== undefined && p.counter ? run.jurisdiction.yearOfReceipt?.({ sold: date, received: berlinDateOf(p.receivedAt), proceeds: p.counter }, run.settings) : undefined;
+    if (paidLater) explanation.push(paidLater.explanation);
     if (p.margin && p.kind !== 'fee') explanation.push(step('rule', 'margin.rule', {}, run.m.margin));
     if (p.fees.greaterThan(0)) explanation.push(step('calculation', 'disposal.fees', { fees: p.fees.toString() }, run.m.fees));
     explanation.push(...source);
@@ -112,7 +115,8 @@ export class Disposals {
       txId: p.txId,
       timestamp: p.timestamp,
       date,
-      taxYear: yearOf(date),
+      taxYear: paidLater?.taxYear ?? yearOf(date),
+      ...(paidLater ? { receivedOn: berlinDateOf(p.receivedAt!) } : {}),
       wallet: p.wallet,
       asset,
       amount: p.amount.amount,

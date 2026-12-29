@@ -6,6 +6,24 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+- **A sale paid for in a later year** (`DE.23.YEAR`) counts in the year of the payment, no longer in the year the coins left: the gain or loss with
+  its cost and fees, against the exemption limit of that year (§ 11 Abs. 1 S. 1 EStG; BFH X R 6/91, IX R 57/08, IX R 18/16). It concerns two rows linked
+  as one trade (`manualTradeLinks`) with New Year between them, for example a coin taken on delisting in December and paid for in February. The
+  gain itself is the same, and the holding period still ends on the day the coins left. Paid before the coins left, nothing changes.
+
+### Changed
+
+- **What linking the two halves of a delisting would change** (`Issue.impact` of `possible-delisting-trade`) names both years where the payment came in a
+  later one: the gain leaves the year of the sale and comes in the year of the payment.
+- **A question about such a sale** belongs to the year the sale counts in (`TaxYearReport.issueIds`, `YearRange.unrated`).
+
+### Added
+
+- `Disposal.receivedOn`: the day the proceeds were received, where that puts the sale into a later year than its `date`; `taxYear` is the year of that day.
+- `issueYears`: the year a question belongs to, for programs that list questions by year.
+
 ## 0.13.0 – 2026-12-29
 
 ### Figures

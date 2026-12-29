@@ -53,6 +53,22 @@ describe('a day or an amount that is none', () => {
     expect(given({ taxInputs: { years: { 2025: { otherPrivateSalesEur: '-100', servicesCostsEur: '0' } }, lossCarryForward: { year: 2023, amountEur: '50.5' } } })).not.toThrow();
   });
 
+  it('costs, a loss and an allowance have no sign: below zero they would add to the income what is meant to lower it', () => {
+    const figure = (name: string, eur: string) => given({ taxInputs: { years: { 2025: { [name]: eur } } } });
+    for (const name of ['servicesCostsEur', 'allowanceUsedElsewhereEur']) {
+      expect(figure(name, '-100'), name).toThrow(`taxInputs.years.2025.${name}: "-100" is below 0 €: it is entered without a sign`);
+      expect(figure(name, '0'), name).not.toThrow();
+    }
+    expect(given({ taxInputs: { lossCarryForward: { year: 2024, amountEur: '-600' } } })).toThrow('taxInputs.lossCarryForward.amountEur: "-600" is below 0 €');
+    // a net result may be a loss
+    for (const name of ['otherPrivateSalesEur', 'otherCapitalIncomeEur']) expect(figure(name, '-100'), name).not.toThrow();
+  });
+
+  it('a year written otherwise is none: what stands there would be lost', () => {
+    for (const year of [' 2025', '2025.0', '25', 'all']) expect(given({ taxInputs: { years: { [year]: { otherPrivateSalesEur: '-100' } } } }), year).toThrow(`taxInputs.years.${year} is no year`);
+    expect(given({ taxInputs: { lossCarryForward: { year: '2024' as never, amountEur: '600' } } })).toThrow('taxInputs.lossCarryForward.year: "2024" is no year');
+  });
+
   it('a purchase of the giver on a day no calendar has is not applied, like any other that does not fit', () => {
     const gift = tx('2025-03-05', 'A', 'gift-in', { in: '1 ETH' });
     const sale = tx('2025-06-05', 'A', 'trade', { out: '1 ETH', in: '3000 EUR' });

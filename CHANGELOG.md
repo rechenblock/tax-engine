@@ -26,6 +26,8 @@ section: **Figures** says which results change, for whom and by which rule. What
   linking changes nothing. No figure of a year changes.
 - **Two prices for one moment** in a price table (`createPriceTable`, a price list as JSON), written in two ways (`…T12:00Z`, `…T12:00:00.000Z`), are refused;
   the last one counted. A price list as CSV refuses them since 0.12.0.
+- **Figures of the year** (`taxInputs`): costs, the allowance used elsewhere and the loss of the tax office's notice below 0 € are refused, and so is a year
+  that is none (`" 2025"`, `"25"`). A loss of −600 € entered with its sign raised the taxable income, and what stood under such a year was not counted.
 
 ## 0.12.1 – 2026-12-29
 

@@ -1,4 +1,4 @@
-import { impossibleFigures } from '../prepare/figures-given.js';
+import { impossibleFigures, isYear, isYearName } from '../prepare/figures-given.js';
 import type { EngineSettings, TaxInputs, TaxYearInput, UserOverrides } from '../types.js';
 
 /** What `--input` may hold. */
@@ -69,7 +69,6 @@ const YEAR_FIGURES: Record<keyof Required<TaxYearInput>, true> = {
 };
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
-const isYear = (value: unknown) => Number.isInteger(value) && Number(value) >= 1900 && Number(value) < 3000;
 
 /** What stands in the file and is not known or no value: a name with a typing mistake would change nothing, and nobody would be told. */
 export function inputProblems(file: unknown): string[] {
@@ -82,7 +81,7 @@ export function inputProblems(file: unknown): string[] {
     ...Object.keys(overrides).filter((name) => !Object.hasOwn(OVERRIDES, name)).map((name) => `overrides.${name} is not known (UserOverrides in src/types.ts)`),
     ...figureProblems(taxInputs),
   ];
-  return [...problems, ...impossibleFigures(file as InputFile)];
+  return [...new Set([...problems, ...impossibleFigures(file as InputFile)])];
 }
 
 function settingProblems(name: string, value: unknown): string[] {
@@ -98,7 +97,7 @@ function figureProblems({ years = {}, lossCarryForward, ...unknown }: Record<str
   const problems = Object.keys(unknown).map(named);
   for (const [year, figures] of Object.entries(isObject(years) ? years : { years })) {
     const place = `years.${year}`;
-    if (!isYear(Number(year)) || !isObject(figures)) problems.push(`taxInputs.${place} is no year`);
+    if (!isYearName(year) || !isObject(figures)) problems.push(`taxInputs.${place} is no year`);
     else {
       problems.push(...Object.keys(figures).filter((name) => !Object.hasOwn(YEAR_FIGURES, name)).map((name) => named(`${place}.${name}`)));
       if (figures['waiveLossCarryBack'] !== undefined) problems.push(...trueOrFalse(figures['waiveLossCarryBack'], `taxInputs.${place}.waiveLossCarryBack`));

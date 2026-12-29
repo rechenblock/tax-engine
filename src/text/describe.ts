@@ -4,6 +4,7 @@ import type { Formatter } from '../explain/messages.js';
 import type { Language } from '../explain/languages.js';
 import { formatterOf, renderMessage } from '../explain/render.js';
 import type { EngineResult, TaxYearReport } from '../types.js';
+import { formLinesToEnter, formNotes } from './form-lines.js';
 import { WORDS } from './words.js';
 
 export interface DescribeOptions {
@@ -54,12 +55,11 @@ export function describeResult(result: EngineResult, options: DescribeOptions = 
     if (y.payReceived) section(words.pay, y.payReceived.explanation);
     if (y.beforeResidence) section(words.beforeResidence, y.beforeResidence.explanation);
 
-    const forms = [...y.formLines, ...capitalIncome.formLines].filter((l) => l.about !== undefined || !isZero(l.valueEur));
+    const forms = formLinesToEnter(y);
     if (forms.length > 0) {
       add('', `### ${words.formLines}`, '');
       add(...forms.map((l) => `- ${l.form}, ${l.line}: ${l.label} – ${f.eur(l.entryEur)}`));
-      // a form that is not out yet, amounts it has no line for
-      steps(forms.flatMap((l) => l.explanation.filter((s) => s.kind === 'warning')));
+      steps(formNotes(forms));
     }
     if (!details) return;
 

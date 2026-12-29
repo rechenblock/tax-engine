@@ -30,6 +30,13 @@ section: **Figures** says which results change, for whom and by which rule. What
   that is none (`" 2025"`, `"25"`). A loss of −600 € entered with its sign raised the taxable income, and what stood under such a year was not counted.
 - **A disguised case** (`disguise`) hides the figures of the year (`taxInputs`) that a JSON file gives as numbers (`1500`), too. Only those written as text
   (`"1500"`) were multiplied by the factor; the others stood in the case as they are, which the playground puts into the link to GitHub.
+- **The result as text** (`describeResult`, `explained.md` of a case, the command line, the playground) names every line of Anlage KAP, also the allowance
+  banks used with 0 €, which the form asks for, and says what was assumed for a line: that no bank used any of the allowance, or that the costs of
+  all services stand in one line. These notes were in the result but not in the text.
+
+### Added
+
+- `formLinesToEnter` and `formNotes`: the lines of a year somebody has to fill in, and what to know about them.
 
 ## 0.12.1 – 2026-12-29
 

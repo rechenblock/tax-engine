@@ -29,9 +29,11 @@ Further basis:
 
 ### Lines of the tax return
 
+- Anlage KAP, Zeile 17: In Anspruch genommener Sparer-Pauschbetrag für nicht erklärte Kapitalerträge (Kz 218) – €0.00
 - Anlage KAP, Zeile 19: Ausländische Kapitalerträge (Kz 234) – €10,000.00
 - Anlage KAP, Zeile 21: Darin enthaltene Gewinne aus Termingeschäften (Kz 631) – €10,000.00
 - Anlage KAP, Zeile 24: Verluste aus Termingeschäften (Kz 635) – €2,000.00
+- Nothing is entered here, so 0 is assumed. If a bank has an exemption order from you, its yearly tax statement (Jahressteuerbescheinigung) names the amount it used: enter it, else too little tax is estimated. `DE.20.ALLOWANCE`
 
 ### Results of derivatives
 

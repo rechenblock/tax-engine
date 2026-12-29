@@ -52,6 +52,19 @@ describe('a result as Markdown', () => {
     expect(described('2026-01-10,W,buy,1,ETH,1000,EUR,b\n2026-02-10,W,sell,3000,EUR,1,ETH,s')).not.toContain('not verified yet');
   });
 
+  it('the allowance banks used is a line also with 0, and says that this is assumed', () => {
+    const profit = '2025-03-10,W,derivative-profit,3000,EUR,,,p';
+    const text = described(profit, { details: false });
+    expect(text).toMatch(/Anlage KAP, Zeile 17: .* – €0\.00/);
+    expect(text).toContain('Nothing is entered here, so 0 is assumed.');
+    expect(described(profit, { details: false }, { taxInputs: { years: { 2025: { allowanceUsedElsewhereEur: '0' } } } })).not.toContain('0 is assumed');
+  });
+
+  it('costs of all services put in one line are named as such', () => {
+    const text = described('2026-03-10,W,staking,500,EUR,,,s', { details: false }, { taxInputs: { years: { 2026: { otherServicesIncomeEur: '700', servicesCostsEur: '100' } } } });
+    expect(text).toContain('You entered one amount for the costs of all services.');
+  });
+
   it('no year is only a heading: wages in coins, and what was before the move to Germany', () => {
     const wages = described('2025-01-10,W,salary,1,ETH,,,pay', { details: false }, { prices: { ETH: { '2025-01-10': '7000' } } });
     expect(wages).toContain('### Pay in coins (declared elsewhere)');

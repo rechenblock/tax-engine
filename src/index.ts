@@ -30,6 +30,7 @@ export type { Explanation, ExplanationStep, Message, StepKind } from './explain/
 export { en as messagesEn, TX_LABEL_NAMES_EN, type Formatter, type MessageKey, type MessageParams } from './explain/messages.js';
 export { createFormatter, renderExplanation, renderMessage } from './explain/render.js';
 export { describeResult, type DescribeOptions } from './text/describe.js';
+export { formLinesToEnter, formNotes } from './text/form-lines.js';
 export { LANGUAGES, type Language } from './explain/languages.js';
 export { de as messagesDe, PRICE_METHODS_DE, TX_LABEL_NAMES_DE } from './explain/messages.de.js';
 export { ru as messagesRu, TX_LABEL_NAMES_RU } from './explain/messages.ru.js';

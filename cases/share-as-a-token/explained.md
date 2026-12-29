@@ -32,7 +32,9 @@ Rules shown:
 
 - Anlage SO, Zeile 48: Veräußerungspreis – €860.00
 - Anlage SO, Zeile 49: Anschaffungskosten – €860.00
+- Anlage KAP, Zeile 17: In Anspruch genommener Sparer-Pauschbetrag für nicht erklärte Kapitalerträge (Kz 218) – €0.00
 - Anlage KAP, Zeile 19: Ausländische Kapitalerträge (Kz 234) – €240.00
+- Nothing is entered here, so 0 is assumed. If a bank has an exemption order from you, its yearly tax statement (Jahressteuerbescheinigung) names the amount it used: enter it, else too little tax is estimated. `DE.20.ALLOWANCE`
 
 ### Sales, swaps and coins spent
 

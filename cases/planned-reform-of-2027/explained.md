@@ -84,9 +84,11 @@ _A calculation, not tax advice._
 
 #### Lines of the tax return
 
+- Anlage KAP, Zeile 14: In Anspruch genommener Sparer-Pauschbetrag für nicht erklärte Kapitalerträge (Kz 218) – €0.00
 - Anlage KAP, Zeile 16: Ausländische Kapitalerträge (Kz 234) – €300.00
-- ⚠ Includes crypto gains and rewards that are capital income only under the planned reform (draft, not law): no form lines exist for them yet. If the platform is in Germany, the domestic line (“Inländische Kapitalerträge”) applies instead. `DE.REFORM_2027`
+- Nothing is entered here, so 0 is assumed. If a bank has an exemption order from you, its yearly tax statement (Jahressteuerbescheinigung) names the amount it used: enter it, else too little tax is estimated. `DE.20.ALLOWANCE`
 - ⚠ The 2027 Anlage KAP is not verified yet; line numbers are taken from the 2026 form. Check them before filing.
+- ⚠ Includes crypto gains and rewards that are capital income only under the planned reform (draft, not law): no form lines exist for them yet. If the platform is in Germany, the domestic line (“Inländische Kapitalerträge”) applies instead. `DE.REFORM_2027`
 
 ### Tax year 2028
 
@@ -108,8 +110,10 @@ _A calculation, not tax advice._
 
 #### Lines of the tax return
 
+- Anlage KAP, Zeile 14: In Anspruch genommener Sparer-Pauschbetrag für nicht erklärte Kapitalerträge (Kz 218) – €0.00
 - Anlage KAP, Zeile 16: Ausländische Kapitalerträge (Kz 234) – €19,000.00
-- ⚠ Includes crypto gains and rewards that are capital income only under the planned reform (draft, not law): no form lines exist for them yet. If the platform is in Germany, the domestic line (“Inländische Kapitalerträge”) applies instead. `DE.REFORM_2027`
+- Nothing is entered here, so 0 is assumed. If a bank has an exemption order from you, its yearly tax statement (Jahressteuerbescheinigung) names the amount it used: enter it, else too little tax is estimated. `DE.20.ALLOWANCE`
 - ⚠ The 2028 Anlage KAP is not verified yet; line numbers are taken from the 2026 form. Check them before filing.
+- ⚠ Includes crypto gains and rewards that are capital income only under the planned reform (draft, not law): no form lines exist for them yet. If the platform is in Germany, the domestic line (“Inländische Kapitalerträge”) applies instead. `DE.REFORM_2027`
 
 _A calculation, not tax advice._

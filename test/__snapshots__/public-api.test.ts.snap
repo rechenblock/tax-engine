@@ -52,6 +52,8 @@ exports[`the public names > @rechenblock/tax-engine 1`] = `
   "figureKey",
   "findAmbiguousTransfers",
   "findTransferCandidates",
+  "formLinesToEnter",
+  "formNotes",
   "fundsPriceRequests",
   "germany",
   "isAfterReformCutoff",

@@ -1,4 +1,4 @@
-import { TX_LABEL_NAMES_DE, TX_LABEL_NAMES_EN, type Disposal, type EngineResult, type Explanation, type Issue, type TaxYearReport } from '@rechenblock/tax-engine';
+import { formLinesToEnter, formNotes, TX_LABEL_NAMES_DE, TX_LABEL_NAMES_EN, type Disposal, type EngineResult, type Explanation, type Issue, type TaxYearReport } from '@rechenblock/tax-engine';
 import { compatibleLabels, Decimal, isFiat, type AssetAmount, type Transaction, type TxLabel } from '@rechenblock/tax-engine/model';
 import { useState, type ReactNode } from 'react';
 import { usePage } from '../context';
@@ -192,11 +192,9 @@ function Lots({ sale }: { sale: Disposal }) {
 
 export function FormLines({ year }: { year: TaxYearReport }) {
   const { words, format } = usePage();
-  // gains and losses of the same size: a result of 0 €, but both have a line
-  const lines = [...year.formLines, ...year.capitalIncome.formLines].filter((l) => l.about !== undefined || !isZero(l.valueEur));
+  const lines = formLinesToEnter(year);
   if (lines.length === 0) return null;
-  // a form that is not out yet, amounts it has no line for: said once, not at each line
-  const warnings = new Map(lines.flatMap((l) => l.explanation.filter((s) => s.kind === 'warning')).map((s) => [JSON.stringify(s), s]));
+  const notes = formNotes(lines);
   return (
     <section className="card">
       <h2>{words.forms}</h2>
@@ -215,7 +213,7 @@ export function FormLines({ year }: { year: TaxYearReport }) {
           </tbody>
         </table>
       </div>
-      {warnings.size > 0 && <Steps steps={[...warnings.values()]} />}
+      {notes.length > 0 && <Steps steps={notes} />}
       <p className="muted">
         {words.formsApp} <a href="https://rechenblock.de">rechenblock.de</a>
       </p>

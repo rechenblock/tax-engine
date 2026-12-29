@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.13.0 – 2026-12-29
+
 ### Figures
 
 - **Transfers that fit equally well** (`matchTransfers`): where two withdrawals and two deposits of one moment and one amount can be paired in two

@@ -57,7 +57,11 @@ export class Receipts {
     const { run } = this;
     const out = tx.outgoing!;
     const inn = tx.incoming!;
-    if (out.asset === inn.asset) return;
+    if (out.asset === inn.asset) {
+      // nothing happens but the fee
+      if (tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'receipt' });
+      return;
+    }
     const returning = run.lots.lotsOf(tx.wallet, out.asset).some((l) => l.wraps && l.wraps.pool === pool && (pool || l.wraps.asset === inn.asset));
     const rows = pool ? (this.exits.get(Receipts.exitKey(tx)) ?? [tx]) : [tx];
     if (returning && !(pool && rows.every((row) => this.goesOn(row)))) {

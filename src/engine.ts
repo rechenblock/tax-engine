@@ -305,7 +305,7 @@ class CalculationRun implements EngineRun {
       case 'hard-fork':
         return this.acquisitions.hardFork(tx);
       case 'migration':
-        return tx.outgoing && tx.incoming ? this.migrations.process(tx, tx.outgoing, tx.incoming) : this.unsupported(tx);
+        return this.isExchange(tx) ? this.trades.row(tx) : this.migrations.process(tx, tx.outgoing!, tx.incoming!);
       case 'disposal':
         return this.departures.disposal(tx, t.disposalKind);
       case 'neutral-outflow':
@@ -323,9 +323,7 @@ class CalculationRun implements EngineRun {
       case 'loan':
         return t.direction === 'received' ? this.loans.received(tx) : this.loans.repaid(tx);
       case 'receipt':
-        // Euros on one side: the token (or the coins) is bought or sold.
-        if (!this.tracked(tx.outgoing!.asset) || !this.tracked(tx.incoming!.asset)) return this.trades.row(tx);
-        return this.receipts.process(tx, t.pool, t.incomeRegime);
+        return this.isExchange(tx) ? this.trades.row(tx) : this.receipts.process(tx, t.pool, t.incomeRegime);
       case 'protocol':
         return t.direction === 'in' ? this.protocols.deposit(tx) : this.protocols.withdrawal(tx, t.incomeRegime, (row) => this.acquisitions.atMarket(row, 'deposit-unknown'));
       case 'money-interest':
@@ -337,6 +335,16 @@ class CalculationRun implements EngineRun {
       case 'unsupported':
         return this.unsupported(tx);
     }
+  }
+
+  /**
+   * A token given or got for coins, or replaced by its successor, that is none: with euros on one side it is bought or sold,
+   * for 0 of a currency as well, and one coin in two amounts is asked about like any such trade.
+   */
+  private isExchange({ outgoing, incoming }: Transaction): boolean {
+    const [out, inn] = [outgoing!, incoming!];
+    if (out.asset === inn.asset) return !dec(out.amount).equals(inn.amount);
+    return [out, inn].some((side) => !this.tracked(side.asset) || dec(side.amount).isZero());
   }
 
   private unsupported(tx: Transaction): void {

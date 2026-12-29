@@ -26,6 +26,8 @@ export class Departures {
     if (!out) return;
     if (kind === 'fee' || !tx.outgoing) {
       run.feePaid({ ...rowOf(tx), fee: out, paidFor: 'network' });
+      // a fee beside what is a fee itself: both were paid
+      if (tx.outgoing && tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'network' });
       return;
     }
     if (kind === 'lost') {

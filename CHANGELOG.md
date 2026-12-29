@@ -29,6 +29,9 @@ section: **Figures** says which results change, for whom and by which rule. What
   600 € for the new one (prices 1,000 € and 1,200 €), not 1,100 € for the new one.
 - **A side of 0 in foreign money with a fee in that money** (coins sold for 0 USD, fee 0.01 USD; a position closed at 0): the result was "NaN", and with
   it that of the whole year. The fee counts at the market's rate and is paid from the money held before.
+- **Fees and sides that were lost without a word:** the second fee of a row of the type "fee" that has one beside it; the fee of a receipt token or
+  a share of a pool given for the same coin; coins of a "token migration" with euros on the other side (now a purchase or a sale, like a receipt
+  token bought with euros). They left or entered the balance, not the purchases.
 - **Draft of the 2027 reform** (only with `cryptoReform2027: 'draft'`): a reward earned over the turn of the year 2026/27 is split at 31 December, and
   the part that counts as received in 2026 stays income from services (§ 22 Nr. 3 EStG). All of it was capital income before.
 

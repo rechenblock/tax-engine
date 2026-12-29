@@ -15,6 +15,9 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **The fee of a purchase paid once and delivered later** (`DE.23.TOKEN_SALE`, `tokenSales`) is part of the price of every delivery, also of one recorded
   at the moment of the payment or before it. There it was missing: 1,000 € and a fee of 50 € for coins that came at the same moment cost 1,000 €,
   not 1,050 €.
+- **A transfer linked by hand** (`manualTransferLinks`) joins a row that only gives and one that only receives. With a row that is a whole trade the
+  link is not applied and not listed as a correction, like a trade linked by hand since 0.12.0: a sale linked with a purchase elsewhere was no sale
+  any more, its proceeds gone. The same for the payment of `tokenSales`: a trade that brought coins of its own is no payment for others.
 
 ## 0.12.1 – 2026-12-29
 

@@ -51,4 +51,29 @@ describe('links made by hand', () => {
       expect(correctionsOf(rows, overrides)).toEqual([]);
     }
   });
+
+  it('as a transfer: a row that is a whole trade is no end of one, and no payment for coins delivered later', () => {
+    // A sells 1 BTC for 60,000 € and buys 1 BTC elsewhere; linked as "the same coins", the sale would be gone
+    const sale = tx('2024-06-01', 'A', 'trade', { out: '1 BTC', in: '60000 EUR' });
+    const rebuy = tx('2024-06-01', 'B', 'trade', { out: '60000 EUR', in: '1 BTC' });
+    const tokens = tx('2024-06-01', 'B', 'deposit', { in: '100 TKN' });
+    const rows = [...buy, tx('2024-01-02', 'A', 'trade', { out: '40000 EUR', in: '1 BTC' }), ...funded('B'), sale, rebuy, out, inn, tokens];
+    const alone = calculate({ transactions: rows, prices: book });
+    expect(alone.disposals.map((x) => [x.txId, x.gainEur])).toContainEqual([sale.id, '20000']);
+    for (const [withdrawalId, depositId] of [[sale.id, rebuy.id], [sale.id, inn.id], [out.id, rebuy.id]] as [string, string][]) {
+      const overrides = { manualTransferLinks: [{ withdrawalId, depositId }] };
+      expect(calculate({ transactions: rows, prices: book, overrides }), `${withdrawalId} ${depositId}`).toEqual({ ...alone, years: expect.anything() });
+      expect(correctionsOf(rows, overrides)).toEqual([]);
+    }
+    const overrides = { tokenSales: [{ paymentId: sale.id, deliveryIds: [tokens.id] }] };
+    expect(calculate({ transactions: rows, prices: book, overrides }).disposals).toEqual(alone.disposals);
+    expect(correctionsOf(rows, overrides)).toEqual([]);
+  });
+
+  it('dollars moved between two accounts are linked by hand like coins', () => {
+    const left = tx('2024-06-01', 'A', 'withdrawal', { out: '100 USD' });
+    const arrived = tx('2024-06-02', 'B', 'deposit', { in: '100 USD' });
+    const overrides = { manualTransferLinks: [{ withdrawalId: left.id, depositId: arrived.id }] };
+    expect(calculate({ transactions: [left, arrived], prices: book, overrides }).transfers).toHaveLength(1);
+  });
 });

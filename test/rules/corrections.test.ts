@@ -35,7 +35,7 @@ describe('the user’s corrections as facts', () => {
     const reason = { reason: 'invoice' };
     expect(correctionsOf(all, { fees: { out: null }, reasons: { 'out|fee': reason } })).toEqual([{ kind: 'fee', tx: out, to: null, reason }]);
     expect(correctionsOf(all, { labels: { in: 'staking' } })).toEqual([{ kind: 'label', tx: into, to: 'staking' }] satisfies Correction[]);
-    expect(listed({ tokenSales: [{ paymentId: 'buy', deliveryIds: ['drop', 'gone'] }] })).toEqual(['token-sale buy drop']);
+    expect(listed({ tokenSales: [{ paymentId: 'out', deliveryIds: ['drop', 'gone'] }] })).toEqual(['token-sale out drop']);
     expect(listed({ priceSources: { BTC: 'kraken' } })).toEqual(['price-source BTC']);
     // a price counts for every transaction of the coin in its hour, also where the coin only paid the fee
     expect(listed({ manualPrices: { [manualPriceKey('BTC', ts(DAY))]: { eur: '40000', reason: 'statement' } } })).toEqual(['price-by-hand buy out in gift entry']);

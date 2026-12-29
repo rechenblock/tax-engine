@@ -114,6 +114,19 @@ export function isPossibleTradeLink(outgoing: Transaction | undefined, incoming:
   return outgoing?.outgoing !== undefined && !outgoing.incoming && incoming?.incoming !== undefined && !incoming.outgoing;
 }
 
+/** One movement made of two rows, by the same rule, of one coin (or one money). */
+export function isPossibleTransferLink(withdrawal: Transaction | undefined, deposit: Transaction | undefined): boolean {
+  return isPossibleTradeLink(withdrawal, deposit) && withdrawal!.outgoing!.asset === deposit!.incoming!.asset;
+}
+
+/** What was paid for coins delivered later: a row that only gives. One that receives something, too, is a whole trade. */
+export function isPossiblePayment(tx: Transaction | undefined): tx is Transaction & { outgoing: AssetAmount } {
+  return tx?.outgoing !== undefined && !tx.incoming;
+}
+
+/** Coins delivered for such a payment: a row that only receives. */
+export const isPossibleDelivery = (tx: Transaction): tx is Transaction & { incoming: AssetAmount } => tx.incoming !== undefined && !tx.outgoing;
+
 /** The giver's purchases fit the gift: each a positive amount at a cost of at least 0 €, none after it arrived, together all of it. */
 export function validGiftOrigins(parts: readonly GiftOrigin[], amount: string, arrived: LocalDate): boolean {
   if (parts.length === 0) return false;
@@ -177,7 +190,7 @@ const FACTS: { [K in keyof Required<UserOverrides>]: (value: NonNullable<UserOve
     perTx(values, data, (tx, valueEur) => (isPossibleValue(valueEur) ? { kind: 'value', tx, valueEur, reason: reasonOf(data, tx.id, 'value') } : undefined)),
   manualTradeLinks: (links, data) =>
     perPair(links, data, (l) => [l.outgoingId, l.incomingId], (outgoing, incoming) => (isPossibleTradeLink(outgoing, incoming) ? { kind: 'trade-link', outgoing, incoming } : undefined)),
-  manualTransferLinks: (links, data) => perPair(links, data, (l) => [l.withdrawalId, l.depositId], (withdrawal, deposit) => ({ kind: 'transfer-link', withdrawal, deposit })),
+  manualTransferLinks: (links, data) => perPair(links, data, (l) => [l.withdrawalId, l.depositId], (withdrawal, deposit) => (isPossibleTransferLink(withdrawal, deposit) ? { kind: 'transfer-link', withdrawal, deposit } : undefined)),
   rejectedTransferLinks: (links, data) => perPair(links, data, (l) => [l.withdrawalId, l.depositId], (withdrawal, deposit) => ({ kind: 'transfer-rejected', withdrawal, deposit })),
   ignoredTransactionIds: (ids, { counted }) =>
     [...new Set(ids)].flatMap((id) => {
@@ -197,8 +210,8 @@ const FACTS: { [K in keyof Required<UserOverrides>]: (value: NonNullable<UserOve
   tokenSales: (sales, { counted }) =>
     sales.flatMap((sale) => {
       const payment = counted.get(sale.paymentId);
-      const deliveries = sale.deliveryIds.flatMap((id) => counted.get(id) ?? []).filter((tx) => tx.incoming !== undefined);
-      return payment && deliveries.length > 0 ? [{ kind: 'token-sale', sale, payment, deliveries }] : [];
+      const deliveries = sale.deliveryIds.flatMap((id) => counted.get(id) ?? []).filter(isPossibleDelivery);
+      return isPossiblePayment(payment) && deliveries.length > 0 ? [{ kind: 'token-sale', sale, payment, deliveries }] : [];
     }),
   timestamps: (times, data) => perTx(times, data, (tx, at) => (at === tx.timestamp || !isPossibleTime(at) ? undefined : { kind: 'time', tx, at, reason: reasonOf(data, tx.id, 'time') })),
   priceChoices: (choices, { counted }) =>

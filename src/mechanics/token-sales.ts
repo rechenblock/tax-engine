@@ -1,5 +1,6 @@
 import { berlinDateOf, Decimal, isFiat, ZERO, type AssetSymbol, type Transaction } from '../model/index.js';
 import { byText } from '../model/order.js';
+import { isPossibleDelivery, isPossiblePayment } from '../corrections.js';
 import { step, type Explanation, type ExplanationStep } from '../explain/explanation.js';
 import type { PriceUse, TokenSale } from '../types.js';
 import { valuationStep, type Valuation } from '../valuation/valuate.js';
@@ -38,10 +39,10 @@ export class TokenSales {
     const byId = new Map(transactions.map((t) => [t.id, t]));
     for (const s of sales) {
       const payment = byId.get(s.paymentId);
-      if (!payment?.outgoing || this.byTx.has(payment.id)) continue;
+      if (!isPossiblePayment(payment) || this.byTx.has(payment.id)) continue;
       const candidates = [...new Set(s.deliveryIds)]
-        .map((id) => byId.get(id))
-        .filter((t): t is Transaction => t !== undefined && t.incoming !== undefined && t.outgoing === undefined && !this.byTx.has(t.id));
+        .flatMap((id) => byId.get(id) ?? [])
+        .filter((t) => isPossibleDelivery(t) && !this.byTx.has(t.id));
       const token = candidates[0]?.incoming!.asset;
       if (!token || token === payment.outgoing.asset || isFiat(token)) continue;
       const deliveries = candidates.filter((t) => t.incoming!.asset === token).sort((a, b) => a.timestamp - b.timestamp || byText(a.id, b.id));

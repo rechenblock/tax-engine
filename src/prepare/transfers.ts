@@ -1,5 +1,6 @@
 import { chainHashOf, dec, isFiat, min, ZERO, type Decimal, type Transaction, pushTo } from '../model/index.js';
 import { byText } from '../model/order.js';
+import { isPossibleTransferLink } from '../corrections.js';
 import type { EngineSettings, TransferMatch, TransferSplit } from '../types.js';
 import { chainOf } from './chains.js';
 
@@ -168,7 +169,7 @@ export class DepositsByTime {
  * Last, coins that left a wallet and came **back to it** within `CANDIDATE_WINDOW_MS` are linked under the same conditions, unless a
  * movement of another own wallet in that time fits one of the two as well: then nobody but the user knows.
  *
- * Links by hand always win ({@link linkedByHand}); one between two different coins is none.
+ * Links by hand always win ({@link linkedByHand}); one between two different coins, or with a row that is a whole trade already, is none.
  * The pairs are listed in order of the withdrawal's time.
  *
  * Linked transfers are tax-neutral: lots move with their original purchase
@@ -305,7 +306,8 @@ function withoutRivals<C extends { w: Transaction; d: Transaction }>(candidates:
 /**
  * The links the user made, as far as they are transfers. Several may share one end: a withdrawal that arrived in parts, or
  * several withdrawals that arrived as one. Such a set is one movement on one side and several on the other; a link that
- * would join two sets, or one between two different coins, is none, and its ends are asked about.
+ * would join two sets, one between two different coins, or one of a row that is a whole trade already, is none, and its ends
+ * are asked about.
  */
 function linkedByHand(links: readonly TransferLink[], byId: ReadonlyMap<string, Transaction>, minRatio: number): TransferMatch[] {
   const partners = new Map<string, Transaction[]>();
@@ -314,7 +316,7 @@ function linkedByHand(links: readonly TransferLink[], byId: ReadonlyMap<string, 
   const sent: Transaction[] = [];
   for (const link of links) {
     const [w, d] = [byId.get(link.withdrawalId), byId.get(link.depositId)];
-    if (!w?.outgoing || !d?.incoming || w.outgoing.asset !== d.incoming.asset) continue;
+    if (!w || !d || !isPossibleTransferLink(w, d)) continue;
     if (partnersOf(w).length > 0 && (partnersOf(d).length > 0 || !alone(w))) continue;
     if (partnersOf(d).length > 0 && !alone(d)) continue;
     if (partnersOf(w).length === 0) sent.push(w);

@@ -10,7 +10,7 @@ const LAW = 'It follows from https://www.gesetze-im-internet.de/estg/__23.html, 
 
 describe('the legal basis of a pull request', () => {
   it('is not asked for what decides no figure', () => {
-    for (const f of ['README.md', 'src/explain/messages.ts', 'src/lots/positions.test.ts', 'src/cli/run.ts', 'cases/cashback/case.json', 'playground/src/App.tsx']) expect(request(null, file(f)).ok).toBe(true);
+    for (const f of ['README.md', 'src/explain/messages.ts', 'src/lots/positions.test.ts', 'src/cli/run.ts', 'src/jurisdictions/de/tree/sold.ts', 'cases/cashback/case.json', 'playground/src/App.tsx']) expect(request(null, file(f)).ok).toBe(true);
   });
 
   it('is asked for what decides which corrections of the user count', () => {

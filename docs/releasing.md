@@ -16,7 +16,7 @@ compare your own figures before you take the next.
 [CHANGELOG.md](../CHANGELOG.md) has a section **Figures** in every version that changes a result: what changes, for whom, by which
 rule. Programs built on the engine can take it over for their users.
 
-Public are the names exported from `@rechenblock/tax-engine`, `/model`, `/csv` and `/cases`, the table and the case files, and the
+Public are the names exported from `@rechenblock/tax-engine`, `/model`, `/csv`, `/cases` and `/tree`, the ids of the outcomes in the decision tree, the table and the case files, and the
 commands. Not public: the ids inside a result, the order of steps in an explanation and their exact wording.
 
 ## Making one (maintainers)

@@ -1,6 +1,6 @@
 /**
- * After the build: a page for every rule (English and German) and for every case, for people who arrive from a search and for
- * programs that run no JavaScript; rules.json, llms.txt, sitemap.xml; the imprint.
+ * After the build: a page for every rule and the decision tree (English and German) and for every case, for people who arrive from a
+ * search and for programs that run no JavaScript; rules.json, llms.txt, sitemap.xml; the imprint.
  */
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { DE_RULES, deRuleText, describeResult, type RuleDefinition } from '@rechenblock/tax-engine';
 import { runCase, type TaxCase } from '@rechenblock/tax-engine/cases';
 import { escapeHtml, toHtml } from './markdown';
+import { decidedBy, treePage } from './tree';
 
 const SITE = 'https://rechenblock.github.io/tax-engine/';
 const REPOSITORY = 'https://github.com/rechenblock/tax-engine';
@@ -19,6 +20,7 @@ type PageLanguage = 'en' | 'de';
 
 const WORDS = {
   en: {
+    tree: 'Decision tree',
     rules: 'Rules',
     cases: 'Worked cases',
     playground: 'Playground',
@@ -26,6 +28,7 @@ const WORDS = {
     rulesTitle: 'German crypto tax: the rules, with their legal basis',
     rulesIntro: 'What the Rechenblock Tax Engine applies for private investors in Germany. Each rule names the statute, the letter of the ministry or the ruling it rests on, and shows worked examples.',
     sources: 'Sources',
+    inTree: 'Where it decides',
     examples: 'Worked examples',
     disputed: 'Disputed: there is another view, and no final word yet. The engine takes the view of the tax administration, or the one closest to it, and says so in every result.',
     app: 'Your own transactions? <a href="https://rechenblock.de">Rechenblock</a> reads the files of exchanges and the addresses of wallets, finds the prices, applies these rules and explains every figure. Free, without an account, in your browser.',
@@ -34,6 +37,7 @@ const WORDS = {
     other: 'Deutsch',
   },
   de: {
+    tree: 'Entscheidungsbaum',
     rules: 'Regeln',
     cases: 'Beispielfälle (englisch)',
     playground: 'Ausprobieren',
@@ -41,6 +45,7 @@ const WORDS = {
     rulesTitle: 'Krypto-Steuern in Deutschland: die Regeln und ihre Fundstellen',
     rulesIntro: 'Was die Rechenblock Tax Engine für Privatanleger in Deutschland anwendet. Jede Regel nennt das Gesetz, das BMF-Schreiben oder das Urteil, auf dem sie beruht, und zeigt durchgerechnete Beispiele.',
     sources: 'Fundstellen',
+    inTree: 'Wo sie entscheidet',
     examples: 'Durchgerechnete Beispiele (englisch)',
     disputed: 'Umstritten: Es gibt eine andere Ansicht und noch kein letztes Wort. Die Engine folgt der Finanzverwaltung oder der Ansicht, die ihr am nächsten kommt, und sagt das in jedem Ergebnis.',
     app: 'Eigene Transaktionen? <a href="https://rechenblock.de">Rechenblock</a> liest die Dateien der Börsen und die Adressen der Wallets, findet die Kurse, wendet diese Regeln an und erklärt jede Zahl. Kostenlos, ohne Konto, in Ihrem Browser.',
@@ -61,12 +66,14 @@ interface Page {
   twin?: string;
   /** Not for search engines. */
   hidden?: true;
+  /** Needs more room than a text. */
+  wide?: true;
 }
 
 const written: Page[] = [];
 
 function write(page: Page): void {
-  const { path, language, title, description, body, twin, hidden } = page;
+  const { path, language, title, description, body, twin, hidden, wide } = page;
   const words = WORDS[language];
   const up = '../'.repeat(path.split('/').length - 1) || './';
   const home = language === 'de' ? `${up}?lang=de` : up;
@@ -85,10 +92,11 @@ ${hidden ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hre
 ${twin ? `<link rel="alternate" hreflang="${language === 'de' ? 'en' : 'de'}" href="${SITE}${twin}">\n` : ''}<link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${up}pages.css">
 </head>
-<body>
+<body${wide ? ' class="wide"' : ''}>
 <header>
 <a href="${home}">Rechenblock Tax Engine</a>
 <a href="${home}">${words.playground}</a>
+<a href="${up}${language === 'de' ? 'de/' : ''}decision-tree/">${words.tree}</a>
 <a href="${up}${language === 'de' ? 'de/' : ''}rules/">${words.rules}</a>
 <a href="${up}cases/">${words.cases}</a>
 <a href="${REPOSITORY}">${words.source}</a>
@@ -146,6 +154,12 @@ ${cases.map((c) => `<li><a href="${c.slug}.html">${escapeHtml(c.taxCase.title)}<
 </ul>`,
 });
 
+/* The decision tree ------------------------------------------------------------------------------- */
+
+const titleOf = (slug: string) => cases.find((c) => c.slug === slug)!.taxCase.title;
+write({ path: 'decision-tree/', twin: 'de/decision-tree/', language: 'en', wide: true, ...treePage('en', { rules: '../rules/', cases: '../cases/', playground: '../', titleOf }) });
+write({ path: 'de/decision-tree/', twin: 'decision-tree/', language: 'de', wide: true, ...treePage('de', { rules: '../rules/', cases: '../../cases/', playground: '../../', titleOf }) });
+
 /* Rules -------------------------------------------------------------------------------------------- */
 
 const ids = Object.keys(DE_RULES);
@@ -158,6 +172,7 @@ for (const language of ['en', 'de'] as const) {
   const toCases = language === 'de' ? '../../cases/' : '../cases/';
   for (const rule of rules) {
     const examples = cases.filter((c) => c.taxCase.rules.includes(rule.id));
+    const ends = decidedBy(rule.id, language);
     write({
       path: `${folder(language)}${rule.id}.html`,
       twin: `${twinOf(language)}${rule.id}.html`,
@@ -172,6 +187,7 @@ ${rule.disputed ? `<p class="disputed">${words.disputed}</p>` : ''}
 <ul>
 ${rule.refs.map((r) => `<li>${r.url ? `<a href="${escapeHtml(r.url)}">${escapeHtml(r.label)}</a>` : escapeHtml(r.label)}</li>`).join('\n')}
 </ul>
+${ends.length ? `<h2>${words.inTree}</h2>\n<ul>\n${ends.map((e) => `<li><a href="../decision-tree/#${e.id}">${escapeHtml(e.text)}</a></li>`).join('\n')}\n</ul>` : ''}
 ${examples.length ? `<h2>${words.examples}</h2>\n<ul>\n${examples.map((c) => `<li><a href="${toCases}${c.slug}.html">${escapeHtml(c.taxCase.title)}</a></li>`).join('\n')}\n</ul>` : ''}`,
     });
   }

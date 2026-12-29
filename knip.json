@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "src/{index,model/index,csv/index,cases/index,cli/main}.ts!",
+    "src/{index,model/index,csv/index,cases/index,tree/index,cli/main}.ts!",
     "scripts/*.{ts,mjs}",
     "test/**/*.test.ts",
     "src/**/*.test.ts"

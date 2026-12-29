@@ -28,6 +28,8 @@ Rechtsgrundlage führt. Die Erklärungen gibt es auf Deutsch, Englisch, Russisch
 
 - **Ohne Installation:** die [Probierseite](https://rechenblock.github.io/tax-engine/). Einen Fall auswählen oder eine Tabelle
   laden; nichts davon verlässt die Seite.
+- **Zum Lesen:** der [Entscheidungsbaum](https://rechenblock.github.io/tax-engine/de/decision-tree/). Was wird wann besteuert, mit einem
+  Beispiel zu jeder Antwort.
 - **Auf der Kommandozeile** (Node ab Version 22), mit einer [Tabelle der Transaktionen](docs/csv-format.md):
 
   ```sh

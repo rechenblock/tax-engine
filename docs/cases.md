@@ -54,6 +54,9 @@ npm test
 | `expect` | The figures. What is not stated is not checked, so state what the case is about: `years`, `sales` and `income` by row id, `balances` by wallet, `issues` by code (`[]`: nothing is open) |
 | `views` | The same history with another setting or answer and its own `expect`: for a disputed point, both positions |
 
+Last, the case gets its place in the [decision tree](decision-tree.md): its name under `cases` of the answer it is about, in
+`src/jurisdictions/de/tree/`. If no answer fits, one is missing ([testing.md](testing.md#the-decision-tree)).
+
 An editor that knows JSON schemas completes all of this from [`case.schema.json`](../cases/case.schema.json).
 
 ## What makes a good one

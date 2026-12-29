@@ -1,13 +1,15 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { runCase, type CaseOutcome, type TaxCase } from '../src/cases/index.js';
 import { DE_RULES, type DeRuleId } from '../src/jurisdictions/de/index.js';
 import type { RuleDefinition } from '../src/jurisdictions/types.js';
 import { describeResult } from '../src/text/describe.js';
+import { treeDocument } from './tree-document.js';
 
-/** The cases of this repository on disk, and what is generated from them. */
+/** The cases of this repository on disk, and what is generated from them and from the decision tree. */
 
-export const CASES = fileURLToPath(new URL('../cases/', import.meta.url));
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+export const CASES = `${ROOT}cases/`;
 
 export interface CaseFile {
   slug: string;
@@ -28,7 +30,9 @@ export const readCase = (slug: string): CaseFile => ({
 });
 
 /** A generated file as it is on disk, '' if there is none. */
-export const onDisk = (path: string): string => (existsSync(CASES + path) ? readFileSync(CASES + path, 'utf8') : '');
+export const onDisk = (path: string): string => (existsSync(ROOT + path) ? readFileSync(ROOT + path, 'utf8') : '');
+
+export const writeGenerated = (path: string, content: string): void => writeFileSync(ROOT + path, content);
 
 const ruleOf = (id: string): RuleDefinition | undefined => (DE_RULES as Record<string, RuleDefinition>)[id];
 
@@ -95,7 +99,7 @@ export function index(cases: readonly CaseFile[]): string {
   ].join('\n');
 }
 
-/** Every generated file: path below cases/ → content. */
+/** Every generated file: path in the repository → content. */
 export function generated(cases: readonly CaseFile[]): Map<string, string> {
-  return new Map([...cases.map((c) => [`${c.slug}/explained.md`, explained(c, runCase(c.taxCase, c.csv))] as const), ['README.md', index(cases)]]);
+  return new Map([...cases.map((c) => [`cases/${c.slug}/explained.md`, explained(c, runCase(c.taxCase, c.csv))] as const), ['cases/README.md', index(cases)], ['docs/decision-tree.md', treeDocument()]]);
 }

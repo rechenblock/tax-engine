@@ -15,7 +15,7 @@ const says = (place: string, value: unknown, expected: string) => `${place}: ${J
 const number = (value: unknown, place: string) => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? [] : [says(place, value, 'a number of at least 0')]);
 const trueOrFalse = (value: unknown, place: string) => (typeof value === 'boolean' ? [] : [says(place, value, 'true or false')]);
 
-const SETTINGS: Record<keyof Required<EngineSettings>, Allowed> = {
+export const SETTINGS: Record<keyof Required<EngineSettings>, Allowed> = {
   jurisdiction: ['DE'],
   costBasisScope: ['per-wallet', 'universal'],
   transferMatchWindowMs: number,

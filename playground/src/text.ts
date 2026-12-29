@@ -8,6 +8,7 @@ const en = {
   stays: 'Nothing you enter leaves this page. It is not allowed to connect to anything, and your browser enforces that.',
   explanationsIn: 'Language',
   source: 'Source',
+  tree: 'Decision tree',
   rules: 'Rules',
 
   promoTitle: 'This is the calculation inside Rechenblock',
@@ -18,6 +19,7 @@ const en = {
   transactions: 'Transactions',
   chooseCase: 'Start from a case',
   ownTable: 'Your own table',
+  backToTree: 'Back to its place in the decision tree',
   load: 'Load a table (CSV)',
   format: 'The format',
   table: 'Table of transactions',
@@ -112,6 +114,7 @@ const de: Words = {
   stays: 'Nichts, was Sie eingeben, verlässt diese Seite. Sie darf keine Verbindung aufbauen, und darauf achtet Ihr Browser.',
   explanationsIn: 'Sprache',
   source: 'Quelltext',
+  tree: 'Entscheidungsbaum',
   rules: 'Regeln',
 
   promoTitle: 'Das ist die Berechnung in Rechenblock',
@@ -122,6 +125,7 @@ const de: Words = {
   transactions: 'Transaktionen',
   chooseCase: 'Mit einem Fall beginnen',
   ownTable: 'Eigene Tabelle',
+  backToTree: 'Zurück zu seinem Platz im Entscheidungsbaum',
   load: 'Tabelle laden (CSV)',
   format: 'Das Format',
   table: 'Tabelle der Transaktionen',

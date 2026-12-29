@@ -9,6 +9,7 @@ A wrong figure in a tax return costs somebody money or trouble, so several indep
 | A second calculation | `test/properties/reference.test.ts` | The same tax calculated again by code that shares nothing with the engine, on random histories: every sale, every year and every coin left agree to the cent. Ordinary trades, and what is harder: loans, margin, derivatives, forced liquidations, tokens for coins, pools, protocols, under every view of the settings. A mistake would have to be made twice. |
 | A second calculation of the years | `test/properties/years.test.ts` | Limits, losses carried back and forward, the allowance, one person and two assessed together: again from the text of the law alone, for random results around the limits |
 | Properties | `test/properties/invariants.test.ts` | What must be true of any history: a year is the sum of its sales, the coins left are the balance, the order of the input does not matter, a transfer to oneself changes nothing, twice the amounts give twice the gains |
+| The decision tree | `test/tree.test.ts` | [What the engine decides in which case](decision-tree.md), complete and calculated: [below](#the-decision-tree) |
 | Purity | ESLint, `test/purity.test.ts` | No clock, no chance, no network; the same bytes every time |
 | Languages | `test/languages.test.ts` | Every sentence the cases produce, in every language, without holes |
 | Public names | `test/public-api.test.ts` | What other programs import does not disappear unnoticed |
@@ -36,6 +37,23 @@ sentence that is different now shows up in the diff of the pull request. A diff 
 
 Rechenblock, the app, runs each version against its own larger sample histories, and against real ones that stay private, before
 taking it.
+
+## The decision tree
+
+[decision-tree.md](decision-tree.md) and the [page](https://rechenblock.github.io/tax-engine/decision-tree/) lead from a question about
+somebody's coins to what the engine decides. The questions and answers are written by hand, in `src/jurisdictions/de/tree/`; each
+answer has a small history. What is decided, the working and the sources are calculated every time and stand nowhere. So the tree cannot
+say anything else than the engine, but it could leave something out, or ask a question that no longer fits. Against that:
+
+- **Nothing is missing.** The test fails when a rule, a type of transaction, a value of a setting or a case has no place in the tree. A new
+  case goes to the answer it belongs to (`cases`), and shares a rule with it. If none fits, an answer is missing.
+- **An answer rests on its rules.** The rules it names have to turn up in what the engine says about its history.
+- **Another reading decides something else.** Where a setting decides, the default stands first, and every reading has another outcome.
+- **A change is seen.** What is taxed in the end is worked out by hand for each outcome, and `npm run cases` writes every outcome into
+  decision-tree.md: a line in its diff is a reason to read the question and the note above it again.
+
+What no test sees: a new exception inside a rule that comes without a case, and a sentence that is badly put. The first is why a change of a
+rule needs a case; the second needs a reader.
 
 ## Rules for tests
 

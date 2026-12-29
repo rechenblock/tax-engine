@@ -178,3 +178,20 @@ exports[`the public names > @rechenblock/tax-engine/model 1`] = `
   "yearOf",
 ]
 `;
+
+exports[`the public names > @rechenblock/tax-engine/tree 1`] = `
+[
+  "DECISION_TREE",
+  "EXAMPLE_COLUMNS",
+  "POT_NAMES",
+  "TREE_LANGUAGES",
+  "TREE_QUESTION",
+  "decisionsOf",
+  "expectedOf",
+  "isDisputed",
+  "outcomeOf",
+  "tableOf",
+  "verdictText",
+  "workingTitle",
+]
+`;

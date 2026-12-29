@@ -31,6 +31,8 @@ English, German, Russian and Turkish are built in.
 
 ## Try it
 
+Read the [decision tree](https://rechenblock.github.io/tax-engine/decision-tree/): what is taxed in which case, with an example for each answer.
+
 In the [playground](https://rechenblock.github.io/tax-engine/): pick a case or load a table. Nothing you load leaves the page.
 
 On the command line, with Node 22 or later and a [table of transactions](docs/csv-format.md):

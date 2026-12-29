@@ -1,14 +1,14 @@
 /**
- * The cases in cases/:
+ * The cases in cases/, and the decision tree:
  *
- *   npm run cases                      write what is generated from them (explained.md, README.md)
+ *   npm run cases                      write what is generated from them (explained.md, README.md, docs/decision-tree.md)
  *   npm run cases -- check             is it up to date, do all figures agree? (CI)
  *   npm run cases -- new <name>        a folder with an example to change
  *   npm run cases -- figures <name>    all figures the engine gives, to compare with your own
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { runCase, type TaxCase } from '../src/cases/index.js';
-import { CASES, generated, listCases, onDisk, readCase } from './case-files.js';
+import { CASES, generated, listCases, onDisk, readCase, writeGenerated } from './case-files.js';
 
 const [command = 'write', name] = process.argv.slice(2);
 
@@ -57,8 +57,8 @@ if (command === 'new') {
     ];
   });
   const stale = [...generated(cases)].filter(([path, content]) => onDisk(path) !== content);
-  if (command === 'write') for (const [path, content] of stale) writeFileSync(CASES + path, content);
-  else wrong.push(...stale.map(([path]) => `cases/${path} is not up to date: run "npm run cases" and look at what changed`));
+  if (command === 'write') for (const [path, content] of stale) writeGenerated(path, content);
+  else wrong.push(...stale.map(([path]) => `${path} is not up to date: run "npm run cases" and look at what changed`));
   console.log(`${cases.length} cases${command === 'write' ? `, ${stale.length} files written` : ''}`);
   if (wrong.length > 0) fail(wrong.join('\n'));
 } else fail(`Unknown command "${command}": check, new <name>, figures <name>, or nothing to write the generated files.`);

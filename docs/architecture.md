@@ -35,6 +35,7 @@ Every arrow adds steps to an explanation. At the end `checks/` and `impact/` say
 | `funds/` | Where the money in a holding came from |
 | `compare/` | Why another calculation gives other figures |
 | `text/` | A whole result as Markdown |
+| `tree/` | The decision tree: its shape, and the outcome of an answer calculated from its example ([testing.md](testing.md#the-decision-tree)) |
 | `csv/`, `cases/`, `cli/` | Around the engine: the table, the test cases, the command line. Only `cli/` may touch Node. |
 
 What the parts do beyond that, and why: [modules.md](modules.md).
@@ -68,6 +69,7 @@ Inside `jurisdictions/de/`:
 | `joint.ts`, `joint-form.ts` | The joint return of spouses |
 | `forms.ts`, `anlage-so.ts` | Form lines per year as a table, and what goes into them |
 | `planning.ts`, `impact.ts`, `other-views.ts`, `other-ways.ts` | The law behind the planner, the rating of questions and the comparisons |
+| `tree/` | The questions and examples of the decision tree. They decide nothing |
 | `reform.ts`, `awv.ts` | The reform draft of 2027; the Bundesbank's reporting duty |
 
 ## Explanations
@@ -115,8 +117,9 @@ carries its `impact`: which amounts in which year an answer could move, and whet
 ## Adding things
 
 - **A type of transaction:** `TX_LABELS` in `model/transaction.ts` → `treatment.ts` of the country → a mechanic if none fits →
-  the sentences → a case → [csv-format.md](csv-format.md).
-- **A rule:** `rules.ts` with its sources and the three translations → where it applies → [rules-de.md](rules-de.md) → a case.
+  the sentences → a case → an answer in `jurisdictions/de/tree/` → [csv-format.md](csv-format.md).
+- **A rule:** `rules.ts` with its sources and the three translations → where it applies → [rules-de.md](rules-de.md) → a case → an answer in
+  `jurisdictions/de/tree/`.
 - **A new tax year:** compare `thresholds.ts` with the law and raise `VALUES_CHECKED_UNTIL`, then `forms.ts`, both tables with their
   sources; tests of the lines. A form without the first step fails a test.
 - **A correction:** a field of `UserOverrides` → `prepare/input.ts` → `corrections.ts`, where the compiler asks for it.

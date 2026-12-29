@@ -19,7 +19,7 @@ interface Props {
 const FORMAT = 'https://github.com/rechenblock/tax-engine/blob/main/docs/csv-format.md';
 
 export function TransactionsCard({ input, outcome, onChange, sample, onSample }: Props & { sample: SampleCase | undefined; onSample: (sample: SampleCase) => void }) {
-  const { words } = usePage();
+  const { words, language } = usePage();
   const [table, select] = [useId(), useId()];
   const { problems } = outcome;
   const unknownHeader = problems.some((p) => p.line === 1) && input.csv.trim() !== '';
@@ -29,6 +29,7 @@ export function TransactionsCard({ input, outcome, onChange, sample, onSample }:
       <label htmlFor={select}>{words.chooseCase}</label>
       <select id={select} value={sample?.slug ?? ''} onChange={(e) => onSample(CASES.find((c) => c.slug === e.target.value)!)}>
         {!sample && <option value="">{words.ownTable}</option>}
+        {sample?.fromTree && <option value={sample.slug}>{sample.taxCase.title}</option>}
         {CASES.map((c) => (
           <option key={c.slug} value={c.slug}>
             {c.taxCase.title}
@@ -36,6 +37,11 @@ export function TransactionsCard({ input, outcome, onChange, sample, onSample }:
         ))}
       </select>
       {sample && <p className="about">{sample.taxCase.about}</p>}
+      {sample?.fromTree && (
+        <p>
+          <a href={`${import.meta.env.BASE_URL}${language === 'de' ? 'de/' : ''}decision-tree/#${sample.slug}`}>{words.backToTree}</a>
+        </p>
+      )}
       <div className="row">
         <FileButton onText={(csv) => onChange({ ...inputOf({ slug: '', csv, taxCase: { title: '', about: '', rules: [], expect: {} } }), settings: ownSettings(input.settings, sample) })}>{words.load}</FileButton>
         <a href={FORMAT}>{words.format}</a>

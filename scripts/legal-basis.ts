@@ -8,9 +8,9 @@
  */
 import { readFileSync } from 'node:fs';
 
-/** Files that decide figures. Not: explanations, questions, documents, tests, everything around the engine. */
+/** Files that decide figures. Not: explanations, questions, documents, tests, the decision tree, everything around the engine. */
 const CORE = /^src\/(?:corrections|engine|types|securities|price-requests)\.ts$|^src\/(?:jurisdictions|lots|mechanics|model|prepare|valuation)\//;
-const TEST = /\.test\.ts$/;
+const TEST = /\.test\.ts$|^src\/jurisdictions\/[^/]+\/tree\//;
 const CASE = /^cases\/[^/]+\/case\.json$/;
 /** The transactions of a case decide its figures as much as what it expects. */
 const CASE_INPUT = /^cases\/[^/]+\/(?:case\.json|transactions\.csv)$/;

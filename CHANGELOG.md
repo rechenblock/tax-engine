@@ -6,6 +6,12 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Added
+
+- **The decision tree**: from what happened to somebody's coins to what the engine decides, 78 outcomes, each calculated from a small invented history, with
+  its working and its sources. As a [page](https://rechenblock.github.io/tax-engine/decision-tree/) in English and German, whose examples open in the
+  playground, as [a document](docs/decision-tree.md), and as data for programs: `@rechenblock/tax-engine/tree`.
+
 ## 0.14.0 – 2026-12-29
 
 ### Figures

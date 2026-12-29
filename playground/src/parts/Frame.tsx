@@ -26,6 +26,7 @@ export function Header({ onLanguage }: { onLanguage: (language: Language) => voi
         </span>
       </a>
       <nav>
+        <a href={`${import.meta.env.BASE_URL}${language === 'de' ? 'de/' : ''}decision-tree/`}>{words.tree}</a>
         <a href={`${import.meta.env.BASE_URL}${language === 'de' ? 'de/' : ''}rules/`}>{words.rules}</a>
         <a href={REPOSITORY}>{words.source}</a>
         <label>

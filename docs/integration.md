@@ -13,6 +13,7 @@ TypeScript source with them.
 | `@rechenblock/tax-engine/model` | `Transaction`, the types, `Decimal`, German calendar days |
 | `@rechenblock/tax-engine/csv` | the [table](csv-format.md): reading, writing, disguising |
 | `@rechenblock/tax-engine/cases` | running [cases](cases.md), for tests of your own |
+| `@rechenblock/tax-engine/tree` | the [decision tree](decision-tree.md) as data, English and German, and `outcomeOf` to calculate an outcome; not part of the main entry, so that only a page that shows it loads it |
 
 The shortest program is [examples/minimal.ts](../examples/minimal.ts). A complete small application is the
 [playground](../playground/README.md); every step below can be found in it.

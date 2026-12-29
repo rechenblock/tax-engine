@@ -156,7 +156,47 @@ test('the licences of what the page is built with come with it', async ({ page, 
   for (const name of ['react-dom', 'decimal.js', 'source-sans-3', 'Permission is hereby granted', 'SIL OPEN FONT LICENSE']) expect(text).toContain(name);
 });
 
-for (const address of ['./', './?lang=de&case=futures-in-stablecoins-and-coins', 'rules/', 'de/rules/DE.LOST.html', 'cases/margin-short.html', 'imprint.html']) {
+test('the decision tree: an outcome opens with its working, and its example can be changed', async ({ page }) => {
+  await page.goto('decision-tree/');
+  const line = page.getByRole('listitem').filter({ hasText: '11 March 2025, one day more' }).last();
+  await expect(line.locator('.verdicts')).toHaveText('tax-free · 1 ETH: +€1,500.00');
+  // sold in 2025, paid in 2026: the year it is taxed in stands beside the amount
+  await expect(page.locator('.end', { hasText: 'In the next year: taken by the platform' }).locator('.taxed')).toHaveText('2026 €1,500.00');
+  await line.locator('summary').click();
+  await expect(line).toContainText('Bought 2024-03-10');
+  await line.getByRole('link', { name: 'Change this example in the playground' }).click();
+  await expect(page.getByLabel('Start from a case')).toHaveValue('sold-a-day-later');
+  await expect(result(page)).toContainText('These are the figures the case expects.');
+  await expect(figure(page, 'Tax-free gains')).toHaveText('€1,500.00');
+  await table(page).fill((await table(page).inputValue()).replace('2025-03-11', '2025-03-10'));
+  await expect(figure(page, 'Private sales, § 23')).toHaveText('€1,500.00');
+  // the page speaks the other language: so does the example, and it is still the same
+  await page.getByLabel('Language').selectOption('de');
+  await expect(page.getByLabel('Mit einem Fall beginnen').locator('option:checked')).toHaveText(/am 11\.03\.2025, einen Tag später$/);
+  await expect(page).toHaveURL(/example=sold-a-day-later&lang=de/);
+  await page.getByRole('link', { name: 'Zurück zu seinem Platz im Entscheidungsbaum' }).click();
+  await expect(page.locator('#sold-a-day-later')).toBeVisible();
+});
+
+test('the decision tree: a reading that is no default is calculated with its setting', async ({ page }) => {
+  await page.goto('./?example=stolen-as-a-loss');
+  await expect(page.getByLabel('Lost or stolen coins')).toHaveValue('loss');
+  await expect(figure(page, 'Private sales, § 23')).toHaveText('-€500.00');
+  await expect(result(page)).toContainText('These are the figures the case expects.');
+});
+
+test('the decision tree: only what is disputed', async ({ page }) => {
+  await page.goto('de/decision-tree/');
+  const euros = page.locator('.end', { hasText: 'Euro' }).first();
+  await expect(euros).toBeVisible();
+  await page.getByLabel('Nur Umstrittenes').check();
+  await expect(euros).toBeHidden();
+  const shown = page.locator('.end:visible');
+  expect(await shown.count()).toBeGreaterThan(20);
+  await expect(shown.filter({ hasNot: page.locator('.badge, .tag') })).toHaveCount(0);
+});
+
+for (const address of ['./', './?lang=de&case=futures-in-stablecoins-and-coins', 'decision-tree/', 'de/decision-tree/', 'rules/', 'de/rules/DE.LOST.html', 'cases/margin-short.html', 'imprint.html']) {
   test(`${address} can be used by everybody, in light and dark, and fits a phone`, async ({ page }) => {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme });

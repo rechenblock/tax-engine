@@ -21,6 +21,7 @@ Every figure comes with its purchases, prices and rules; every rule has an id (s
 
 ## Examples
 
+- [Decision tree](https://raw.githubusercontent.com/rechenblock/tax-engine/main/docs/decision-tree.md): what is taxed in which case, one line per outcome with its rules
 - [Worked cases](https://raw.githubusercontent.com/rechenblock/tax-engine/main/cases/README.md): invented histories with their figures and explanations, listed by rule
 - [Playground](https://rechenblock.github.io/tax-engine/): the engine in the browser, nothing is uploaded
 

@@ -8,7 +8,7 @@ export function download(name: string, text: string): void {
 }
 
 /** What is chosen stays in the address, so that a link or a reload shows the same. Nothing a person loads goes there. */
-export function readAddress(): { case?: string; lang?: string; year?: string } {
+export function readAddress(): { case?: string; example?: string; lang?: string; year?: string } {
   return Object.fromEntries(new URLSearchParams(location.search));
 }
 

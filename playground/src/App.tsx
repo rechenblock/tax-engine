@@ -5,7 +5,7 @@ import { PageContext, pageFor, usePage } from './context';
 import { download, readAddress, writeAddress } from './lib/browser';
 import { calculateAll, type Outcome, type PlaygroundInput } from './lib/calculate';
 import { asJson, asMarkdown } from './lib/take';
-import { CASES, FIRST_CASE, inputOf, type SampleCase } from './lib/cases';
+import { CASES, exampleOf, FIRST_CASE, inputOf, type SampleCase } from './lib/cases';
 import { LawCard, MoreCard, PricesCard, TransactionsCard } from './parts/Input';
 import { MakeCase } from './parts/MakeCase';
 import { FormLines, OpenPoints, Records, YearFigures } from './parts/Result';
@@ -14,7 +14,7 @@ import { Footer, Header, Promo } from './parts/Frame';
 
 const start = readAddress();
 const firstLanguage = (): Language => LANGUAGES.find((l) => l === start.lang) ?? (navigator.language.startsWith('de') ? 'de' : 'en');
-const firstSample = (): SampleCase => CASES.find((c) => c.slug === start.case) ?? CASES.find((c) => c.slug === FIRST_CASE)!;
+const firstSample = (): SampleCase => CASES.find((c) => c.slug === start.case) ?? exampleOf(start.example, firstLanguage()) ?? CASES.find((c) => c.slug === FIRST_CASE)!;
 
 export function App() {
   const [language, setLanguage] = useState(firstLanguage);
@@ -29,7 +29,7 @@ export function App() {
   const calculated = useDeferredValue(input);
   const outcome = useMemo(() => calculateAll(calculated), [calculated]);
 
-  useEffect(() => writeAddress({ case: sample?.slug, lang: language, year: year?.toString() }), [sample, language, year]);
+  useEffect(() => writeAddress({ [sample?.fromTree ? 'example' : 'case']: sample?.slug, lang: language, year: year?.toString() }), [sample, language, year]);
   useEffect(() => {
     document.documentElement.lang = language === 'de' ? 'de' : 'en';
     document.title = `${page.words.title} · Rechenblock Tax Engine`;
@@ -40,6 +40,11 @@ export function App() {
     if (next.overrides !== input.overrides && next.csv !== input.csv) setSample(undefined);
     setInput(next);
   };
+  const chooseLanguage = (next: Language) => {
+    setLanguage(next);
+    // the examples of the tree have words of their own in each language
+    if (sample?.fromTree) setSample(exampleOf(sample.slug, next));
+  };
   const choose = (next: SampleCase) => {
     setSample(next);
     setInput(inputOf(next));
@@ -48,7 +53,7 @@ export function App() {
 
   return (
     <PageContext value={page}>
-      <Header onLanguage={setLanguage} />
+      <Header onLanguage={chooseLanguage} />
       <main>
         <Promo />
         <div className="columns">

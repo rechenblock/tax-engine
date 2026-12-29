@@ -10,7 +10,7 @@ import { describeResult } from '../text/describe.js';
 import type { EngineInput } from '../types.js';
 import { priceProblem } from '../csv/prices.js';
 import { ENGINE_VERSION } from '../version.js';
-import { createPriceTable, type PriceTable } from '../valuation/price-table.js';
+import { contradictions, createPriceTable, type PriceTable } from '../valuation/price-table.js';
 import { inputProblems, type InputFile } from './input-file.js';
 
 /**
@@ -97,10 +97,11 @@ function tableProblems(table: unknown): string[] {
   if (!isObject(table)) return ['{ "BTC": { "2024-03-01": "57000" } } is expected'];
   return Object.entries(table).flatMap(([asset, list]) => {
     if (!isObject(list)) return [`${asset}: { "2024-03-01": "57000" } is expected`];
-    return Object.entries(list).flatMap(([at, eur]) => {
+    const wrong = Object.entries(list).flatMap(([at, eur]) => {
       const problem = priceProblem(at, String(eur));
       return problem === undefined ? [] : [`${asset}.${at}: ${problem}`];
     });
+    return wrong.length > 0 ? wrong : contradictions(asset, list as Record<string, string>);
   });
 }
 

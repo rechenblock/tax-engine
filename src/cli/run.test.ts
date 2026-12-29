@@ -14,6 +14,7 @@ const FILES: Record<string, string> = {
   'typo.json': '{ "setings": { "lostCoins": "loss" }, "settings": { "residentsince": "2025-01-01", "lostCoins": "Loss", "residentSince": "2025-1-1", "securityTokens": { "X": "yes" } }, "overrides": { "label": {} }, "taxInputs": { "years": { "24": {}, "2024": { "servicesCostEur": "1", "servicesCostsEur": "1,5", "waiveLossCarryBack": "yes" } }, "lossCarryForward": { "year": "2023", "amountEur": "5" } } }',
   'list.json': '[]',
   'bad-prices.json': '{ "ETH": { "2024-03-01": "-5", "2024-02-30": "5", "2024-03-02": 3000 }, "BTC": "5" }',
+  'two-prices.json': '{ "ETH": { "2024-03-01T11:00:00Z": 3000, "2024-03-01T11:00Z": "3000.0", "2024-03-01T11:00:00.000Z": "300" } }',
   'case/case.json': JSON.stringify({ title: 'A case', about: '', rules: [], prices: { ETH: { '2024-03-01': '3000' } }, expect: { years: { 2025: { taxFreeGainEur: '1200' } } } }),
   'case/transactions.csv': TABLE,
   'wrong/case.json': JSON.stringify({ title: 'Wrong', about: '', rules: [], expect: { years: { 2025: { taxFreeGainEur: '1' } } } }),
@@ -79,6 +80,10 @@ describe('the command line', () => {
     expect(cli('my.csv', '--prices', 'bad-prices.json').err).toBe(
       'tax-engine: bad-prices.json: ETH.2024-03-01: "-5" is no price in euros (decimal point: 1234.56)\nbad-prices.json: ETH.2024-02-30: "2024-02-30" is neither a day (2024-01-15) nor a moment (2024-01-15T09:30:00Z)\nbad-prices.json: BTC: { "2024-03-01": "57000" } is expected',
     );
+  });
+
+  it('refuses two prices for one moment in JSON as in CSV', () => {
+    expect(cli('my.csv', '--prices', 'two-prices.json')).toMatchObject({ code: 2, err: 'tax-engine: two-prices.json: ETH has another price at 2024-03-01T11:00:00.000Z already: 3000' });
   });
 
   it('disguises a table, with a factor nobody is told', () => {

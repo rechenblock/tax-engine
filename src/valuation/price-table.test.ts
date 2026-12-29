@@ -16,4 +16,9 @@ describe('a price table', () => {
     expect(book.get('BTC', Date.parse('2024-03-01T09:00:00Z'))).toBeUndefined();
     expect(createPriceTable({}).get('constructor', 0)).toBeUndefined();
   });
+
+  it('refuses two prices for one moment, however it is written; the same one twice is no harm', () => {
+    expect(() => createPriceTable({ ETH: { '2024-03-01T12:00:00Z': '3164.46', '2024-03-01T12:00:00.000Z': '2000' } })).toThrow('ETH has another price at 2024-03-01T12:00:00.000Z already: 3164.46');
+    expect(createPriceTable({ ETH: { '2024-03-01T12:00Z': '3164.46', '2024-03-01T12:00:00Z': '3164.460' } }).get('ETH', Date.parse('2024-03-01T12:00:00Z'))?.eur).toBe('3164.460');
+  });
 });

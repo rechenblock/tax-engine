@@ -24,6 +24,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **What linking the two halves of a delisting would change** (`Issue.impact` of `possible-delisting-trade`) is what it changes: the payment is valued on
   the day the coins were taken, as the linked trade values it, not on the day it came. Where the two values happened to be equal, the question said that
   linking changes nothing. No figure of a year changes.
+- **Two prices for one moment** in a price table (`createPriceTable`, a price list as JSON), written in two ways (`…T12:00Z`, `…T12:00:00.000Z`), are refused;
+  the last one counted. A price list as CSV refuses them since 0.12.0.
 
 ## 0.12.1 – 2026-12-29
 

@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.14.0 – 2026-12-29
+
 ### Figures
 
 - **A sale paid for in a later year** (`DE.23.YEAR`) counts in the year of the payment, no longer in the year the coins left: the gain or loss with

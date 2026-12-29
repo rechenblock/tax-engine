@@ -14,7 +14,7 @@ amounts none can have (`amounts.ts`). It remembers what it changed and puts it b
 - The same blockchain transaction hash first, whatever the clocks say; then time window and received ratio, nearest first, never two
   different hashes. Links by hand win, rejected pairs are skipped. Last, coins
   that left a wallet and came back to it within `CANDIDATE_WINDOW_MS` (`cameBack`), if no other wallet fits. Deposits are kept by coin and time, so the work grows with
-  the number of transfers and not with its square.
+  the number of transfers; with its square only among those of one coin and one amount within `transferMatchWindowMs` of each other, where each fits each.
 - What arrived may be less than what left (a network fee, down to `transferMinReceivedRatio`), or more by less than
   `ROUNDING_EXCESS` (0.00000001: exchanges show eight decimals, a blockchain up to eighteen). The engine moves what left and lets the
   excess join the last lot that arrived (`LotBook.grow`, no cost), so that lots and balances agree at both ends.

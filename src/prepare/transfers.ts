@@ -1,4 +1,5 @@
 import { chainHashOf, dec, isFiat, min, ZERO, type Decimal, type Transaction, pushTo } from '../model/index.js';
+import { byText } from '../model/order.js';
 import type { EngineSettings, TransferMatch, TransferSplit } from '../types.js';
 import { chainOf } from './chains.js';
 
@@ -193,7 +194,7 @@ export function matchTransfers(
   const deposits = transactions.filter((t) => isCryptoDeposit(t) && !used.has(t.id));
 
   type Candidate = { w: Transaction; d: Transaction; gap: number; diff: number };
-  const byIds = (a: Candidate, b: Candidate) => a.w.id.localeCompare(b.w.id) || a.d.id.localeCompare(b.d.id);
+  const byIds = (a: Candidate, b: Candidate) => byText(a.w.id, b.w.id) || byText(a.d.id, b.d.id);
   const diffOf = (w: Transaction, d: Transaction) => dec(w.outgoing!.amount).minus(d.incoming!.amount).toNumber();
   const take = (candidates: Candidate[], how: Pick<TransferMatch, 'byHash' | 'late' | 'cameBack'> = {}) => {
     for (const c of candidates) {
@@ -279,9 +280,9 @@ export function matchTransfers(
   return matches.sort(
     (a, b) =>
       time(a.withdrawalId) - time(b.withdrawalId) ||
-      a.withdrawalId.localeCompare(b.withdrawalId) ||
+      byText(a.withdrawalId, b.withdrawalId) ||
       (a.split?.part ?? 0) - (b.split?.part ?? 0) ||
-      a.depositId.localeCompare(b.depositId),
+      byText(a.depositId, b.depositId),
   );
 }
 
@@ -328,7 +329,7 @@ function linkedByHand(links: readonly TransferLink[], byId: ReadonlyMap<string, 
     done.add(first.id);
     const [one, many] = together ? [first, partnersOf(first)] : [w, partnersOf(w)];
     // the coins that came first are those that left first
-    const ends = [...many].sort((a, b) => a.timestamp - b.timestamp || a.id.localeCompare(b.id));
+    const ends = [...many].sort((a, b) => a.timestamp - b.timestamp || byText(a.id, b.id));
     return divide(together ? 'deposit' : 'withdrawal', one, ends).map((m, i, all) => {
       const total = (side: 'sent' | 'received') => all.reduce((s, x) => s.plus(x[side]), ZERO);
       // far less arrived than a transfer takes as its fee: the rest is still where the coins went
@@ -398,7 +399,7 @@ function splitByHash(withdrawals: Transaction[], deposits: Transaction[], minRat
       })
       .map((other) => ({ other, amount: dec((shared === 'withdrawal' ? other.incoming : other.outgoing)!.amount) }))
       // the largest last: it carries the rest
-      .sort((a, b) => a.amount.comparedTo(b.amount) || a.other.id.localeCompare(b.other.id));
+      .sort((a, b) => a.amount.comparedTo(b.amount) || byText(a.other.id, b.other.id));
     if (ends.length < 2) continue;
     const total = dec((shared === 'withdrawal' ? one.outgoing : one.incoming)!.amount);
     const together = ends.reduce((s, e) => s.plus(e.amount), ZERO);

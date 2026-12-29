@@ -1,4 +1,5 @@
 import { BASE_CURRENCY, Decimal, ZERO, berlinDateOf, yearOf, type Transaction, type WalletId } from '../model/index.js';
+import { byText } from '../model/order.js';
 import { calculateOnce } from '../engine.js';
 import { step, type Explanation } from '../explain/explanation.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
@@ -214,7 +215,7 @@ function holdingsOf(result: EngineResult, asset: string): Map<WalletId, Decimal>
  * needed. With a pooled cost basis one leg suffices — the lot queue is shared.
  */
 function chooseLegs(sale: SaleSimulationInput, amount: Decimal, holdings: Map<WalletId, Decimal>, pooled: boolean): { wallet: WalletId; amount: Decimal }[] {
-  const largestFirst = [...holdings.entries()].sort(([wa, a], [wb, b]) => b.comparedTo(a) || wa.localeCompare(wb));
+  const largestFirst = [...holdings.entries()].sort(([wa, a], [wb, b]) => b.comparedTo(a) || byText(wa, wb));
   if (sale.wallet !== undefined) return [{ wallet: sale.wallet, amount }];
   if (pooled) return [{ wallet: largestFirst[0]![0], amount }];
   const legs: { wallet: WalletId; amount: Decimal }[] = [];

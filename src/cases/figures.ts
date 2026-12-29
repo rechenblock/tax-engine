@@ -1,4 +1,5 @@
 import { Decimal, type DecimalString } from '../model/index.js';
+import { byText } from '../model/order.js';
 import type { EngineResult } from '../types.js';
 import type { CaseFigures, ExpectedFigures, IncomeFigures, SaleFigures } from './types.js';
 
@@ -19,7 +20,7 @@ export function figuresOf(result: EngineResult): CaseFigures {
   const last = new Map<string, { wallet: string; asset: string; balance: DecimalString }>();
   for (const e of result.ledger) last.set(JSON.stringify([e.wallet, e.asset]), e);
   const balances: CaseFigures['balances'] = {};
-  for (const { wallet, asset, balance } of [...last.values()].sort((a, b) => a.wallet.localeCompare(b.wallet) || a.asset.localeCompare(b.asset))) {
+  for (const { wallet, asset, balance } of [...last.values()].sort((a, b) => byText(a.wallet, b.wallet) || byText(a.asset, b.asset))) {
     if (!new Decimal(balance).isZero()) (balances[wallet] ??= {})[asset] = balance;
   }
   return {

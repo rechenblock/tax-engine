@@ -1,4 +1,5 @@
 import { Decimal, ZERO, addDays, berlinDateOf, formatLocalDate, isFiat, yearOf, type AssetSymbol, type LocalDate, type WalletId } from '../model/index.js';
+import { byText } from '../model/order.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
 import type { EngineResult, HarvestCandidate, HarvestLot, HarvestSale, Lot, LossHarvestInput, LossHarvestPlan } from '../types.js';
 
@@ -41,7 +42,7 @@ export function planLossHarvest(result: EngineResult, input: LossHarvestInput): 
     const candidate = bestSale(asset, wallet, walked, new Decimal(price), yearEnd);
     if (candidate) candidates.push(candidate);
   }
-  candidates.sort((a, b) => new Decimal(a.taxableResultEur).comparedTo(b.taxableResultEur) || a.asset.localeCompare(b.asset));
+  candidates.sort((a, b) => new Decimal(a.taxableResultEur).comparedTo(b.taxableResultEur) || byText(a.asset, b.asset));
 
   const availableLoss = candidates.reduce((sum, c) => sum.minus(c.taxableResultEur), ZERO);
   const target = planning.lossTarget(headroom);

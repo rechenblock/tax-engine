@@ -1,4 +1,5 @@
 import { BASE_CURRENCY, Decimal, ZERO, berlinDateOf, dec, isFiat, min, type AssetSymbol, type Transaction, type WalletId, pushTo } from '../model/index.js';
+import { byText } from '../model/order.js';
 import { step, type Explanation } from '../explain/explanation.js';
 import type { PriceBook, PricePoint, PriceRequest, UserOverrides } from '../types.js';
 import { fiatKey, fundsIndex, lengthOf, missingPiece, slice, type FundsIndex, type FundsResultInput, type Piece, type Segment } from './pieces.js';
@@ -359,8 +360,8 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
     .sort((a, b) => dec(b.valueEur).comparedTo(a.valueEur));
   const changeEur = valueEur ? valueEur.minus(originsEur) : null;
 
-  nodes.sort((a, b) => a.level - b.level || a.timestamp - b.timestamp || a.id.localeCompare(b.id));
-  edgeList.sort((a, b) => (level.get(a.to) ?? 0) - (level.get(b.to) ?? 0) || a.to.localeCompare(b.to) || a.from.localeCompare(b.from));
+  nodes.sort((a, b) => a.level - b.level || a.timestamp - b.timestamp || byText(a.id, b.id));
+  edgeList.sort((a, b) => (level.get(a.to) ?? 0) - (level.get(b.to) ?? 0) || byText(a.to, b.to) || byText(a.from, b.from));
 
   /* 4. Issues, wallets, period, explanation. -------------------------------------------------------- */
   const pathTx = new Set(nodes.flatMap((n) => n.txIds));
@@ -377,7 +378,7 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
       perWallet.get(w)!.add(id);
     }
   }
-  const wallets = [...perWallet].map(([w, s]) => ({ wallet: w, transactions: s.size })).sort((a, b) => b.transactions - a.transactions || a.wallet.localeCompare(b.wallet));
+  const wallets = [...perWallet].map(([w, s]) => ({ wallet: w, transactions: s.size })).sort((a, b) => b.transactions - a.transactions || byText(a.wallet, b.wallet));
   const dates = nodes.map((n) => n.date).sort();
 
   const explanation: Explanation = [];

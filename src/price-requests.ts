@@ -1,4 +1,5 @@
 import { calculate } from './engine.js';
+import { byText } from './model/order.js';
 import type { EngineInput, PriceBook, PriceRequest } from './types.js';
 
 /**
@@ -19,5 +20,5 @@ export function collectPriceRequests(input: Omit<EngineInput, 'prices'>): PriceR
     },
   };
   calculate({ ...input, prices: recorder });
-  return [...seen.values()].sort((a, b) => a.timestamp - b.timestamp || a.asset.localeCompare(b.asset));
+  return [...seen.values()].sort((a, b) => a.timestamp - b.timestamp || byText(a.asset, b.asset));
 }

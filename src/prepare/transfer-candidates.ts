@@ -1,4 +1,5 @@
 import { dec, ZERO, type AssetAmount, type Decimal, type DecimalString, type Transaction, type TxLabel, type WalletId, pushTo } from '../model/index.js';
+import { byText } from '../model/order.js';
 import { leftOutIds, type EngineSettings, type TransferMatch, type UserOverrides } from '../types.js';
 import { amountsFit, CANDIDATE_WINDOW_MS, differentHashes, fits, isCryptoDeposit, isCryptoWithdrawal, linkKey, MINUTE_MS, ROUNDING_EXCESS, SAME_AMOUNT, sameHash, type TransferLink } from './transfers.js';
 
@@ -188,7 +189,7 @@ export function suggestTransferLinks(
   const minRatio = settings.transferMinReceivedRatio;
   const possible = (w: Transaction, d: Transaction) => !rejected.has(linkKey(w.id, d.id)) && !differentHashes(w, d);
   const byAsset = new Map<string, { ws: Transaction[]; ds: Transaction[] }>();
-  for (const t of [...unmatched].sort((a, b) => a.timestamp - b.timestamp || a.id.localeCompare(b.id))) {
+  for (const t of [...unmatched].sort((a, b) => a.timestamp - b.timestamp || byText(a.id, b.id))) {
     const [out, inn] = [isCryptoWithdrawal(t), isCryptoDeposit(t)];
     if (!out && !inn) continue;
     const asset = (out ? t.outgoing : t.incoming)!.asset;
@@ -212,7 +213,7 @@ export function suggestTransferLinks(
         return fit ? [{ w, d, fit, gap: Math.abs(d.timestamp - w.timestamp), diff: dec(w.outgoing!.amount).minus(d.incoming!.amount).abs() }] : [];
       }),
     );
-    pairs.sort((a, b) => FITS.indexOf(a.fit) - FITS.indexOf(b.fit) || a.gap - b.gap || a.diff.comparedTo(b.diff) || a.w.id.localeCompare(b.w.id) || a.d.id.localeCompare(b.d.id));
+    pairs.sort((a, b) => FITS.indexOf(a.fit) - FITS.indexOf(b.fit) || a.gap - b.gap || a.diff.comparedTo(b.diff) || byText(a.w.id, b.w.id) || byText(a.d.id, b.d.id));
     const free = ({ w, d }: Pair) => !used.has(w.id) && !used.has(d.id);
     const takeFree = (some: readonly Pair[]) => {
       for (const p of some) if (free(p)) take([{ withdrawalId: p.w.id, depositId: p.d.id }]);

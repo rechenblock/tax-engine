@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from '../engine.js';
+import { byText } from '../model/order.js';
 import { DEFAULT_SETTINGS } from '../types.js';
 import { funded, prices, textOf, tx } from '../../test/helpers.js';
 import { findTransferCandidates, suggestTransferLinks } from './transfer-candidates.js';
@@ -212,7 +213,7 @@ describe('many transfers', () => {
       const fits = gap >= 0 && gap <= DEFAULT_SETTINGS.transferMatchWindowMs && received <= sent && received >= sent * DEFAULT_SETTINGS.transferMinReceivedRatio;
       return fits ? [{ w: w.id, d: d.id, gap, diff: sent - received }] : [];
     }));
-    const nearest = (a: { w: string; d: string; gap: number; diff: number }, b: typeof a) => a.gap - b.gap || a.diff - b.diff || a.w.localeCompare(b.w) || a.d.localeCompare(b.d);
+    const nearest = (a: { w: string; d: string; gap: number; diff: number }, b: typeof a) => a.gap - b.gap || a.diff - b.diff || byText(a.w, b.w) || byText(a.d, b.d);
     const used = new Set<string>();
     const near = pairs.sort(nearest).filter((p) => !used.has(p.w) && !used.has(p.d) && used.add(p.w).add(p.d));
     // two days, almost all of it, and no movement left over that fits one of the two as well, in another wallet or back in the same
@@ -439,4 +440,22 @@ describe('findTransferCandidates', () => {
     expect(others({ ignoredTransactionIds: [real.id] })).toEqual([sameWallet.id, late.id, half.id]);
     expect(findTransferCandidates(all, transfers, half.id, { settings, overrides: { labels: { [half.id]: 'staking' } } })).toEqual([]);
   });
+});
+
+it('which of two pairs that fit equally well is a transfer does not depend on the language of the computer', () => {
+  // two withdrawals and two deposits of one moment; "ä" stands before "z" in German, after it in Swedish
+  const out = (id: string) => ({ ...tx('2025-01-05', 'A', 'withdrawal', { out: '1 ETH' }), id });
+  const into = (id: string, wallet: string) => ({ ...tx('2025-01-05', wallet, 'deposit', { in: '1 ETH' }), id });
+  const [rows, order] = [[out('a'), out('b'), into('ä', 'B'), into('z', 'C')], String.prototype.localeCompare];
+  const matched = () => matchTransfers(rows, DEFAULT_SETTINGS).map((m) => [m.withdrawalId, m.depositId]);
+  try {
+    for (const language of ['de-DE', 'sv-SE']) {
+      String.prototype.localeCompare = function (this: string, other: string) {
+        return new Intl.Collator(language).compare(this, other);
+      };
+      expect(matched(), language).toEqual([['a', 'z'], ['b', 'ä']]);
+    }
+  } finally {
+    String.prototype.localeCompare = order;
+  }
 });

@@ -7,6 +7,7 @@ const IMPURE = [
   { selector: "MemberExpression[object.name='Date'][property.name='now']", message: 'The engine has no clock: take the time as an argument.' },
   { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: 'The engine has no clock: take the time as an argument.' },
   { selector: "MemberExpression[object.name='Math'][property.name='random']", message: 'The engine is deterministic.' },
+  { selector: "MemberExpression[property.name='localeCompare']", message: 'The order would follow the language of the computer: byText (model/order.ts).' },
 ];
 const OUTSIDE = ['fetch', 'process', 'console', 'localStorage', 'indexedDB', 'window', 'document', 'crypto', 'setTimeout', 'setInterval', 'performance'];
 

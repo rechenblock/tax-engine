@@ -6,6 +6,13 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+- **Transfers that fit equally well** (`matchTransfers`): where two withdrawals and two deposits of one moment and one amount can be paired in two
+  ways, the ids decide, now in one order on every computer. The order followed the language of the system ("ä" before "z" in German, after it in
+  Swedish), so the same data could move other coins, and with them another cost, on another computer. Every list the engine sorts by a name or an id
+  has this order: capital letters before small ones.
+
 ## 0.12.1 – 2026-12-29
 
 No figure changes.

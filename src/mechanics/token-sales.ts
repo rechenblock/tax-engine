@@ -1,4 +1,5 @@
 import { berlinDateOf, Decimal, isFiat, ZERO, type AssetSymbol, type Transaction } from '../model/index.js';
+import { byText } from '../model/order.js';
 import { step, type Explanation, type ExplanationStep } from '../explain/explanation.js';
 import type { PriceUse, TokenSale } from '../types.js';
 import { valuationStep, type Valuation } from '../valuation/valuate.js';
@@ -45,7 +46,7 @@ export class TokenSales {
         .filter((t): t is Transaction => t !== undefined && t.incoming !== undefined && t.outgoing === undefined && !this.byTx.has(t.id));
       const token = candidates[0]?.incoming!.asset;
       if (!token || token === payment.outgoing.asset || isFiat(token)) continue;
-      const deliveries = candidates.filter((t) => t.incoming!.asset === token).sort((a, b) => a.timestamp - b.timestamp || a.id.localeCompare(b.id));
+      const deliveries = candidates.filter((t) => t.incoming!.asset === token).sort((a, b) => a.timestamp - b.timestamp || byText(a.id, b.id));
       const delivered = deliveries.reduce((sum, t) => sum.plus(t.incoming!.amount), ZERO);
       const entered = totalOf(s.total);
       const notes =

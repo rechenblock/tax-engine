@@ -1,4 +1,5 @@
 import { Decimal, ZERO, type AssetSymbol, type WalletId } from '../model/index.js';
+import { byText } from '../model/order.js';
 import type { LotHistory } from '../types.js';
 
 /**
@@ -85,7 +86,7 @@ export function lotsAt(lotHistory: LotHistory[], timestamp: number): LotAt[] {
     }
     if (remaining.greaterThan(0)) out.push({ lot, amount: remaining, costEur: remainingCost });
   }
-  return out.sort((a, b) => a.lot.wallet.localeCompare(b.lot.wallet) || a.lot.asset.localeCompare(b.lot.asset) || a.lot.acquiredAt - b.lot.acquiredAt);
+  return out.sort((a, b) => byText(a.lot.wallet, b.lot.wallet) || byText(a.lot.asset, b.lot.asset) || a.lot.acquiredAt - b.lot.acquiredAt);
 }
 
 /**

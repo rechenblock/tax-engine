@@ -6,7 +6,7 @@ import { runCase } from '../src/cases/index.js';
 describe('the engine is pure', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('asks no clock, no chance and no network, and gives the same result every time', () => {
+  it('asks no clock, no chance, no network and no language, and gives the same result every time', () => {
     const cases = listCases().map(readCase);
     const calculate = () => cases.map(({ taxCase, csv }) => JSON.stringify(runCase(taxCase, csv).runs.map((r) => r.result)));
     const before = calculate();
@@ -18,6 +18,7 @@ describe('the engine is pure', () => {
     vi.spyOn(Date, 'now').mockImplementation(spy('the time'));
     vi.spyOn(Math, 'random').mockImplementation(spy('a random number'));
     vi.spyOn(globalThis, 'fetch').mockImplementation(spy('the network'));
+    vi.spyOn(String.prototype, 'localeCompare').mockImplementation(spy('the language of the computer'));
     const after = calculate();
     expect(asked).toEqual([]);
     expect(after).toEqual(before);

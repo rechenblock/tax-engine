@@ -1,4 +1,5 @@
 import { isFiat, yearEndAt, type Transaction, type TxLabel, type WalletId } from '../model/index.js';
+import { byText } from '../model/order.js';
 import { DEFAULT_SETTINGS, type EngineInput, type EngineResult, type UserOverrides } from '../types.js';
 import type { Reading } from './figures.js';
 import type { WayId } from './types.js';
@@ -68,7 +69,7 @@ export function waysFor(input: EngineInput, base: EngineResult, year: number): W
 function byCount(names: string[]): string[] {
   const counts = new Map<string, number>();
   for (const n of names) counts.set(n, (counts.get(n) ?? 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([n]) => n);
+  return [...counts].sort((a, b) => b[1] - a[1] || byText(a[0], b[0])).map(([n]) => n);
 }
 
 const withLabels = (input: EngineInput, transactions: readonly Transaction[], label: TxLabel): EngineInput => {

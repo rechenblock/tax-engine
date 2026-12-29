@@ -1,4 +1,5 @@
 import { Decimal, ZERO, type AssetSymbol, type LocalDate } from '../model/index.js';
+import { byText } from '../model/order.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
 import type { AssetTaxFreeSchedule, EngineResult, Lot, TaxFreeUnlock, ThresholdHeadroom } from '../types.js';
 
@@ -63,7 +64,7 @@ export function taxFreeSchedule(openLots: Lot[], from: LocalDate, until?: LocalD
       taxableAmount: amount.minus(free).minus(capital).toString(),
       capitalAmount: capital.toString(),
       unlocks: [...unlocks.entries()]
-        .sort(([a], [b]) => a.localeCompare(b))
+        .sort(([a], [b]) => byText(a, b))
         .map(([date, u]): TaxFreeUnlock => ({
           date,
           asset,
@@ -75,5 +76,5 @@ export function taxFreeSchedule(openLots: Lot[], from: LocalDate, until?: LocalD
       fullyTaxFreeFrom: last,
     };
   });
-  return schedules.sort((a, b) => new Decimal(b.costEur).comparedTo(a.costEur) || a.asset.localeCompare(b.asset));
+  return schedules.sort((a, b) => new Decimal(b.costEur).comparedTo(a.costEur) || byText(a.asset, b.asset));
 }

@@ -41,8 +41,8 @@ export interface Piece {
   txId: string;
   timestamp: number;
   lot?: LotHistory;
-  /** Position in its wallet's queue: acquisition time and creation sequence (lots), arrival sequence (fiat). */
-  order: [number, number];
+  /** Position in its wallet's queue: acquisition time, row of that acquisition and creation sequence (lots), arrival sequence (fiat). */
+  order: [number, number, number];
 }
 
 /** Units [from, to) of a piece. */
@@ -114,10 +114,11 @@ function useAt(used: FundsIndex['used'], txId: string, asset: AssetSymbol, seg: 
 
 const seqOf = (lotId: string) => Number(lotId.replace(/\D/g, '')) || 0;
 const byQueue = (a: Segment, b: Segment) =>
-  a.piece.order[0] - b.piece.order[0] || a.piece.order[1] - b.piece.order[1] || a.from.comparedTo(b.from);
+  a.piece.order[0] - b.piece.order[0] || a.piece.order[1] - b.piece.order[1] || a.piece.order[2] - b.piece.order[2] || a.from.comparedTo(b.from);
 
 function buildIndex(result: FundsResultInput, transactions: Transaction[], overrides?: Pick<UserOverrides, 'manualTradeLinks' | 'labels'>): FundsIndex {
   const txById = new Map(transactions.map((t) => [t.id, t]));
+  const placeOf = new Map(transactions.map((t, i) => [t.id, i]));
   const labels = overrides?.labels ?? {};
   const tracked = (asset: AssetSymbol) => asset !== BASE_CURRENCY && (!isFiat(asset) || result.settings.trackForeignFiat);
   const used: FundsIndex['used'] = new Map();
@@ -144,7 +145,7 @@ function buildIndex(result: FundsResultInput, transactions: Transaction[], overr
       txId: lot.sinceTxId,
       timestamp: lot.since,
       lot,
-      order: [lot.acquiredAt, seqOf(lot.id)],
+      order: [lot.acquiredAt, placeOf.get(lot.originTxId) ?? transactions.length, seqOf(lot.id)],
     };
     lotPieces.set(lot.id, piece);
     let at = ZERO;
@@ -166,7 +167,7 @@ function buildIndex(result: FundsResultInput, transactions: Transaction[], overr
     for (const m of d.matches) {
       if (!m.short || lots.has(m.lotId)) continue;
       const amount = dec(m.amount);
-      const piece: Piece = { id: `B:${d.id}:${m.lotId}`, kind: 'borrowed', asset: d.asset, wallet: d.wallet, amount, value: dec(m.proceedsEur), txId: d.txId, timestamp: d.timestamp, order: [d.timestamp, 0] };
+      const piece: Piece = { id: `B:${d.id}:${m.lotId}`, kind: 'borrowed', asset: d.asset, wallet: d.wallet, amount, value: dec(m.proceedsEur), txId: d.txId, timestamp: d.timestamp, order: [d.timestamp, 0, 0] };
       useAt(used, d.txId, d.asset, { piece, from: ZERO, to: amount });
     }
   }
@@ -204,7 +205,7 @@ function buildIndex(result: FundsResultInput, transactions: Transaction[], overr
         // paid from or into the bank account directly: money that came from outside (or left) at this moment
         if (n.change.lessThan(0)) {
           const amount = n.change.negated();
-          const piece: Piece = { id: `P:${txId}:${k}`, kind: 'paid', asset: n.asset, wallet: n.wallet, amount, ...(n.asset === BASE_CURRENCY ? { value: amount } : {}), txId, timestamp: n.timestamp, order: [0, ++fiatSeq] };
+          const piece: Piece = { id: `P:${txId}:${k}`, kind: 'paid', asset: n.asset, wallet: n.wallet, amount, ...(n.asset === BASE_CURRENCY ? { value: amount } : {}), txId, timestamp: n.timestamp, order: [0, 0, ++fiatSeq] };
           useAt(used, txId, n.asset, { piece, from: ZERO, to: amount });
         }
         continue;
@@ -219,7 +220,7 @@ function buildIndex(result: FundsResultInput, transactions: Transaction[], overr
           ...(n.asset === BASE_CURRENCY ? { value: n.change } : {}),
           txId,
           timestamp: n.timestamp,
-          order: [0, fiatSeq],
+          order: [0, 0, fiatSeq],
         };
         queue.push({ piece, from: ZERO, to: piece.amount });
         push(created, txId, piece);
@@ -284,7 +285,7 @@ function buildIndex(result: FundsResultInput, transactions: Transaction[], overr
 }
 
 export function missingPiece(id: string, asset: AssetSymbol, wallet: WalletId, amount: Decimal, txId: string, timestamp: number): Piece {
-  return { id, kind: 'missing', asset, wallet, amount, ...(asset === BASE_CURRENCY ? { value: amount } : {}), txId, timestamp, order: [Number.MAX_SAFE_INTEGER, 0] };
+  return { id, kind: 'missing', asset, wallet, amount, ...(asset === BASE_CURRENCY ? { value: amount } : {}), txId, timestamp, order: [Number.MAX_SAFE_INTEGER, 0, 0] };
 }
 
 /** The part [from, to) of a sequence of segments, counted from the start of the sequence. */

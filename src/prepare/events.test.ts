@@ -116,3 +116,38 @@ describe('one record of a moment needs the coins another one brings', () => {
     expect(codes(run([buy, tx('2024-03-01T12:01:00Z', 'C', 'non-taxable-in', { in: '3000 EUR' })]))).toEqual(['negative-fiat-balance']);
   });
 });
+
+/** Which of them is used up first is another question than what has to be there first. */
+describe('coins that came at one moment are used up in the order of the rows', () => {
+  const day = '2025-01-02T11:00:00Z';
+  const p = prices([{ asset: 'BTC', date: day, eur: '1100' }]);
+  const bought = () => tx(day, 'A', 'trade', { out: '100 EUR', in: '1 BTC' });
+  const reward = () => tx(day, 'A', 'staking', { in: '1 BTC' });
+  const sold = (wallet = 'A') => tx('2025-01-03', wallet, 'trade', { out: '1 BTC', in: '2100 EUR' });
+  const run = (rows: ReturnType<typeof tx>[], settings = {}) => calculate({ transactions: [...funded('A'), ...rows], prices: p, settings });
+  const gains = (r: ReturnType<typeof run>) => r.disposals.map((d) => Number(d.gainEur));
+
+  it('a purchase and a reward: the one listed first is sold first', () => {
+    for (const costBasisScope of ['per-wallet', 'universal'] as const) {
+      // 2,100 − 100; 2,100 − 1,100
+      expect(gains(run([bought(), reward(), sold()], { costBasisScope }))).toEqual([2000]);
+      expect(gains(run([reward(), bought(), sold()], { costBasisScope }))).toEqual([1000]);
+    }
+  });
+
+  it('as if each had come a millisecond after the one before, and in a wallet they are moved to as well', () => {
+    const later = { ...reward(), timestamp: reward().timestamp + 1 };
+    const moved = (amount: string) => [tx('2025-01-02T15:00:00Z', 'A', 'withdrawal', { out: `${amount} BTC` }), tx('2025-01-02T15:05:00Z', 'B', 'deposit', { in: `${amount} BTC` })];
+    for (const second of [reward(), later]) {
+      expect(gains(run([bought(), second, sold()]))).toEqual([2000]);
+      expect(gains(run([bought(), second, ...moved('2'), sold('B')]))).toEqual([2000]);
+      expect(gains(run([bought(), second, ...moved('1'), sold('B')]))).toEqual([2000]);
+      expect(run([bought(), second, sold()]).openLots.map((l) => l.origin)).toEqual(['income']);
+    }
+  });
+
+  it('coins of an earlier day still go first, wherever their row stands', () => {
+    const old = tx('2024-06-01', 'A', 'trade', { out: '500 EUR', in: '1 BTC' });
+    expect(gains(run([bought(), reward(), sold(), old]))).toEqual([1600]);
+  });
+});

@@ -39,8 +39,9 @@ unknown column, a column that is there twice, a cell beyond the last column, a q
 
 ### Times
 
-- **Order:** purchases are used up in the order of their times, so keep what the source has, milliseconds too. Rows of one moment count
-  in the order of the table; what is finer than a millisecond is cut off.
+- **Order:** purchases are used up in the order of their times, so keep what the source has, milliseconds too. Coins that came
+  at one moment are used up in the order of the table; a row that needs coins another row of that moment brings waits for it. What is finer than a
+  millisecond is cut off.
 - **End of summer time:** the hour from 2 to 3 comes twice. Without an offset it is the first of the two; for the second write
   `2024-10-27T02:30:00+01:00`.
 - **Beginning of summer time:** the hour from 2 to 3 is left out. A time in it is an error: it probably is UTC, so write it with a `Z`.

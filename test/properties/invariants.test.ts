@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Decimal, ZERO, isFiat, type Transaction, type TxLabel } from '../../src/model/index.js';
+import { calculate } from '../../src/engine.js';
 import { lotPositionsAt } from '../../src/lots/positions.js';
+import { EMPTY_PRICE_BOOK } from '../../src/valuation/price-book.js';
 import { COLD, SCOPES, SEEDS, history, random, run } from './random-history.js';
 import { positions } from './random-positions.js';
 import type { EngineResult } from '../../src/types.js';
@@ -14,6 +16,8 @@ import type { EngineResult } from '../../src/types.js';
 const sum = (xs: (string | Decimal)[]) => xs.reduce<Decimal>((a, x) => a.plus(x), ZERO);
 /** Equal but for the last of 40 digits that proportional splits may leave. */
 const close = (a: string | Decimal, b: string | Decimal) => new Decimal(a).minus(b).abs().lessThan('1e-12');
+
+const row = (id: string, timestamp: number, label: TxLabel, sides: Pick<Transaction, 'incoming' | 'outgoing'>): Transaction => ({ id, timestamp, wallet: 'W', label, ...sides, source: { importer: 'test', fileName: 'test', line: 1, rawLabel: label } });
 
 function deepFreeze<T>(x: T): T {
   if (x && typeof x === 'object' && !Object.isFrozen(x)) {
@@ -164,6 +168,31 @@ describe('every result, on random histories', () => {
         }
       }
     }
+  });
+
+  it('coins that came at one moment are used up as if each had come a millisecond after the row before', () => {
+    const day = Date.UTC(2024, 4, 6, 10);
+    let told = 0;
+    for (const seed of SEEDS) {
+      const rnd = random(seed);
+      const some = (most: number) => String(1 + Math.floor(rnd() * most));
+      const values: Record<string, string> = {};
+      const came = Array.from({ length: 2 + Math.floor(rnd() * 5) }, (_, i) => {
+        const [id, coins, eur] = [`in-${i}`, { asset: 'BTC', amount: some(5) }, some(9000)];
+        if (rnd() < 0.5) return row(id, day, 'trade', { incoming: coins, outgoing: { asset: 'EUR', amount: eur } });
+        values[id] = eur;
+        return row(id, day, 'staking', { incoming: coins });
+      });
+      const sold = [30, 200, 366, 500].map((days, i) => row(`out-${i}`, day + days * 86_400_000, 'trade', { outgoing: { asset: 'BTC', amount: some(3) }, incoming: { asset: 'EUR', amount: some(9000) } }));
+      const gains = (rows: Transaction[], costBasisScope: (typeof SCOPES)[number]) =>
+        calculate({ transactions: rows, prices: EMPTY_PRICE_BOOK, settings: { costBasisScope }, overrides: { transactionValuesEur: values } }).disposals.map((d) => [d.txId, d.gainEur]);
+      for (const scope of SCOPES) {
+        const listed = gains([...came, ...sold], scope);
+        expect(listed, `seed ${seed} ${scope}`).toEqual(gains([...came.map((t, i) => ({ ...t, timestamp: day + i })), ...sold], scope));
+        if (JSON.stringify(listed) !== JSON.stringify(gains([...came.reverse(), ...sold], scope))) told++;
+      }
+    }
+    expect(told).toBeGreaterThan(SEEDS.length);
   });
 
   it('a purchase booked as two halves at the same moment changes no figure', () => {

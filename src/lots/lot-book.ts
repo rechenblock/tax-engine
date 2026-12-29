@@ -86,7 +86,7 @@ export interface InternalLot {
   remainingCost: Decimal;
   origin: LotOrigin;
   originTxId: string;
-  /** Monotonic sequence for stable ordering of lots acquired at the same instant. */
+  /** Monotonic sequence for stable ordering of lots of one transaction. */
   seq: number;
   /** Amount and cost when the lot came into its wallet. */
   amount: Decimal;
@@ -160,10 +160,15 @@ export class LotBook {
   private seq = 0;
   private context: LotContext | undefined;
 
-  /** @param order anything but the oldest first only to see how somebody else calculated (compare/). */
+  /**
+   * @param order anything but the oldest first only to see how somebody else calculated (compare/).
+   * @param place where a transaction stands in the data: of coins that came at one moment those listed first leave first,
+   * in whatever order the moment was calculated (prepare/moments.ts).
+   */
   constructor(
     private readonly scope: CostBasisScope,
     private readonly order: LotOrder = 'fifo',
+    private readonly place: (txId: string) => number = () => 0,
   ) {}
 
   /** The transaction being processed: lot changes from now on are recorded with it. */
@@ -186,14 +191,14 @@ export class LotBook {
     return p;
   }
 
-  /** Insert keeping FIFO order (oldest acquisition first). */
+  /** The oldest acquisition first; of one moment, what stands first in the data. */
+  private readonly byAge = (a: InternalLot, b: InternalLot): number =>
+    a.acquiredAt - b.acquiredAt || this.place(a.originTxId) - this.place(b.originTxId) || a.seq - b.seq;
+
+  /** Insert keeping FIFO order. */
   private insert(pool: InternalLot[], lot: InternalLot): void {
     let i = pool.length;
-    while (i > 0) {
-      const prev = pool[i - 1]!;
-      if (prev.acquiredAt < lot.acquiredAt || (prev.acquiredAt === lot.acquiredAt && prev.seq < lot.seq)) break;
-      i--;
-    }
+    while (i > 0 && this.byAge(pool[i - 1]!, lot) > 0) i--;
     pool.splice(i, 0, lot);
   }
 
@@ -369,7 +374,7 @@ export class LotBook {
 
   /** Every open lot of any asset and wallet that fits, oldest first. */
   find(fits: (lot: InternalLot) => boolean): InternalLot[] {
-    return [...this.pools.values()].flatMap((pool) => pool.filter(fits)).sort((a, b) => a.acquiredAt - b.acquiredAt || a.seq - b.seq);
+    return [...this.pools.values()].flatMap((pool) => pool.filter(fits)).sort(this.byAge);
   }
 
   /**

@@ -118,9 +118,10 @@ class CalculationRun implements EngineRun {
     const overrides = (this.overrides = usableOverrides(input.overrides ?? {}));
     this.settings = { ...DEFAULT_SETTINGS, ...input.settings };
     this.jurisdiction = jurisdictionFor(this.settings);
-    this.lots = new LotBook(this.settings.costBasisScope, input.lotOrder);
     this.prepared = new PreparedInput(input.transactions, overrides);
     const { transactions } = this.prepared;
+    const places = new Map(transactions.map((t, i) => [t.id, i]));
+    this.lots = new LotBook(this.settings.costBasisScope, input.lotOrder, (txId) => places.get(txId) ?? transactions.length);
 
     // what the data say as a whole: read before the first event
     this.sales = new TokenSales(this, overrides.tokenSales ?? [], transactions);

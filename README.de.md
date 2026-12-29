@@ -57,7 +57,7 @@ Voreingestellt ist die Sicht der Finanzverwaltung, die andere ist eine [Einstell
 
 Dieses Paket rechnet. [Rechenblock](https://rechenblock.de) erledigt den Rest: Exporte von Börsen und Adressen von Wallets
 einlesen, Kurse mit Quelle finden, nachfragen, wo etwas unklar ist, und den Bericht für das Finanzamt schreiben. Kostenlos,
-ohne Konto, und Ihre Transaktionen bleiben in Ihrem Browser. Im Moment (Dezember 2026) läuft ein geschlossener Test.
+ohne Konto, und Ihre Transaktionen bleiben in Ihrem Browser.
 
 ## Keine Steuerberatung
 

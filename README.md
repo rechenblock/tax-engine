@@ -103,7 +103,7 @@ histories, and properties that must hold for any history. How we decided what is
 This package calculates. [Rechenblock](https://rechenblock.de) does the rest for you: it reads the exports of exchanges and
 the addresses of wallets, finds the prices and names their source, asks about what is unclear and says what each answer
 would change, and writes the report for the Finanzamt. It is free, needs no account, and your transactions stay in your
-browser. It is in a closed test at the moment (December 2026).
+browser.
 
 If you use the engine in something of your own, we would like to hear about it in the
 [discussions](https://github.com/rechenblock/tax-engine/discussions).

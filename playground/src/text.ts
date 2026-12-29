@@ -12,7 +12,7 @@ const en = {
 
   promoTitle: 'This is the calculation inside Rechenblock',
   promo: 'The app does everything around it: it reads the files of exchanges and the addresses of wallets, finds each price and names its source, asks about what is unclear and says what an answer would change, plans a sale, and writes the report for the Finanzamt.',
-  promoFacts: 'Free, without an account, in your browser. In a closed test at the moment.',
+  promoFacts: 'Free, without an account, in your browser.',
   promoLink: 'rechenblock.de',
 
   transactions: 'Transactions',
@@ -116,7 +116,7 @@ const de: Words = {
 
   promoTitle: 'Das ist die Berechnung in Rechenblock',
   promo: 'Die App erledigt alles darum herum: Sie liest die Dateien der Börsen und die Adressen der Wallets, findet jeden Kurs und nennt seine Quelle, fragt nach, wo etwas unklar ist, und sagt, was die Antwort ändern würde, plant einen Verkauf und schreibt den Bericht für das Finanzamt.',
-  promoFacts: 'Kostenlos, ohne Konto, in Ihrem Browser. Zurzeit in einem geschlossenen Test.',
+  promoFacts: 'Kostenlos, ohne Konto, in Ihrem Browser.',
   promoLink: 'rechenblock.de',
 
   transactions: 'Transaktionen',

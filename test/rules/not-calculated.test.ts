@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculate, EMPTY_PRICE_BOOK } from '../../src/index.js';
+import { assessJointly, calculate, createFormatter, EMPTY_PRICE_BOOK, LANGUAGES, personFigures, renderExplanation } from '../../src/index.js';
 import type { EngineSettings, TaxInputs, TaxYearReport } from '../../src/types.js';
 import { tx } from '../helpers.js';
 
@@ -69,5 +69,40 @@ describe('losses on tokens that may be shares themselves (§ 20 Abs. 6 Satz 4 ES
     expect(open(years({}, trades('TSLAX', '200')))).toEqual({});
     expect(open(years({}, trades('EXSHARE', '1500'), { securityTokens: { EXSHARE: true } }))).toEqual({});
     expect(open(years({}, trades('EXSHARE', '200')))).toEqual({});
+  });
+});
+
+describe('the joint return of spouses', () => {
+  const figures = (taxInputs: TaxInputs['years'], transactions: Parameters<typeof calculate>[0]['transactions'] = [], settings: Partial<EngineSettings> = {}) =>
+    personFigures(calculate({ transactions, prices: EMPTY_PRICE_BOOK, taxInputs: { years: taxInputs ?? {} }, settings }));
+  const together = (a: ReturnType<typeof figures>, b: ReturnType<typeof figures>) => assessJointly({ name: 'Alex', figures: a }, { name: 'Kim', figures: b });
+  const year = (list: ReturnType<typeof together>, y: number) => list.find((x) => x.year === y)!;
+
+  it('names what the calculation of one of them left out, and whose it is', () => {
+    const kim = figures({ 2024: { otherServicesIncomeEur: '200', servicesCostsEur: '500' }, 2025: { otherServicesIncomeEur: '1200' } });
+    const list = together(figures({ 2025: { otherPrivateSalesEur: '3000' } }), kim);
+    expect(year(list, 2024).notCalculated).toBeUndefined();
+    const { notCalculated, income } = year(list, 2025);
+    expect(notCalculated).toMatchObject([{ person: 'b', code: 'services-loss', pot: 'other-income' }]);
+    expect(income.taxableEur).toBe('1200'); // the figure itself stays
+    expect(income.explanation.at(-1)).toEqual(notCalculated![0]!.explanation[0]);
+    for (const lang of LANGUAGES) expect(renderExplanation(notCalculated![0]!.explanation, createFormatter(), lang)[0]).toMatch(/Kim.*§ 22 Nr\. 3 Satz 4/);
+  });
+
+  it('a loss on tokens that may be shares', () => {
+    const trades = [
+      tx('2025-01-02', 'W', 'non-taxable-in', { in: '1200 EUR' }),
+      tx('2025-01-03', 'W', 'trade', { out: '1200 EUR', in: '1 EXSHARE' }),
+      tx('2025-01-04', 'W', 'trade', { out: '1 EXSHARE', in: '200 EUR' }),
+    ];
+    const list = together(figures({}, trades, { securityTokens: { EXSHARE: true } }), figures({ 2025: { otherCapitalIncomeEur: '5000' } }));
+    expect(year(list, 2025).notCalculated).toMatchObject([{ person: 'a', code: 'share-losses', pot: 'capital-income' }]);
+    expect(year(list, 2025).capital.explanation.at(-1)).toMatchObject({ kind: 'warning', message: { key: 'joint.notCalculated' } });
+  });
+
+  it('losses above 1 million €: of both together, once', () => {
+    const list = together(figures({ 2025: { otherPrivateSalesEur: '2000000' } }), figures({ 2025: { otherPrivateSalesEur: '-1500000' } }));
+    expect(year(list, 2025).notCalculated).toMatchObject([{ code: 'loss-cap', pot: 'private-sales' }]);
+    expect(year(list, 2025).notCalculated![0]).not.toHaveProperty('person');
   });
 });

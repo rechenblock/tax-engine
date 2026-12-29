@@ -1,7 +1,7 @@
 import { Decimal, isFiat, type LocalDate } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
 import type { Explanation } from '../../explain/explanation.js';
-import type { Disposal, EngineResult, TaxInputs, TaxYearInput, TaxYearReport } from '../../types.js';
+import type { Disposal, EngineResult, NotCalculated, TaxInputs, TaxYearInput, TaxYearReport } from '../../types.js';
 import { capitalOverYears, type CapitalPosition, type CapitalState } from './capital-offset.js';
 import { anlageSoLayout } from './forms.js';
 import { againstLimit } from './freigrenze.js';
@@ -60,7 +60,14 @@ export interface PersonYear {
    * joint exemption order it can be more than one person's half.
    */
   capital: { netEur: string; otherNetEur: string; allowanceUsedElsewhereEur?: string };
+  /**
+   * What the person's own calculation left out ({@link TaxYearReport.notCalculated}). Not the cap of losses: it depends on what
+   * both have together. Only the codes, because these figures are stored.
+   */
+  notCalculated?: LeftOutOfOne[];
 }
+
+type LeftOutOfOne = Exclude<NotCalculated['code'], 'loss-cap'>;
 
 export interface JointPerson {
   /** As the user calls them: shown in the explanations. */
@@ -110,6 +117,13 @@ export interface JointYear {
   income: OfBoth<JointIncome> & { taxableEur: string; explanation: Explanation };
   capital: OfBoth<JointCapital> & { allowanceEur: string; taxableEur: string; estimatedTaxEur: string; explanation: Explanation };
   formLines: JointFormLine[];
+  /** Rules that change this year's taxable amount and are not calculated: the joint figures are not the final ones. Only when there are any. */
+  notCalculated?: JointNotCalculated[];
+}
+
+export interface JointNotCalculated extends NotCalculated {
+  /** Whose income it is about; missing: that of both together. */
+  person?: keyof OfBoth<unknown>;
 }
 
 /** What the joint return needs of a person's calculation. */
@@ -136,7 +150,7 @@ const usedByBanks = (input: TaxYearInput | undefined): string | undefined => {
   return amount !== undefined && new Decimal(amount).greaterThan(0) ? amount : undefined;
 };
 
-function personYear({ year, privateSales: s, otherIncome: i, capitalIncome: c }: TaxYearReport, result: EngineResult): PersonYear {
+function personYear({ year, privateSales: s, otherIncome: i, capitalIncome: c, notCalculated = [] }: TaxYearReport, result: EngineResult): PersonYear {
   const ids = new Set(s.disposalIds);
   const sales = result.disposals.filter((d) => ids.has(d.id));
   const taxable = taxableSales(sales);
@@ -146,6 +160,7 @@ function personYear({ year, privateSales: s, otherIncome: i, capitalIncome: c }:
   };
   const crypto = taxable.filter((d) => !isFiat(d.asset));
   const { foreignMoney: m } = s;
+  const leftOut = notCalculated.flatMap(({ code }) => (code === 'loss-cap' ? [] : [code]));
   return {
     year,
     sales: {
@@ -162,6 +177,7 @@ function personYear({ year, privateSales: s, otherIncome: i, capitalIncome: c }:
     },
     income: { count: i.incomeIds.length, totalEur: i.totalEur, otherEur: i.otherEur, costsEur: i.costsEur },
     capital: { netEur: c.netEur, otherNetEur: c.otherNetEur },
+    ...(leftOut.length > 0 ? { notCalculated: leftOut } : {}),
   };
 }
 
@@ -187,15 +203,37 @@ export function assessJointly(a: JointPerson, b: JointPerson, scope: { from?: nu
   const [capitalA, capitalB] = capitalOverYears(persons.map((p) => new Map(years.map((year) => [year, capitalPosition(of(p, year))]))), together);
   return years.filter(together).map((year) => {
     const [ya, yb] = [of(a, year), of(b, year)];
+    const sales = salesTogether(year, persons, [lossesA!.get(year)!, lossesB!.get(year)!]);
+    const income = incomeTogether(year, persons, [ya, yb]);
+    const capital = capitalTogether(year, [a.name, b.name], [ya.capital, yb.capital], [capitalA!.get(year)!, capitalB!.get(year)!]);
+    const open = leftOutOf(sales, [[a.name, ya], [b.name, yb]]);
+    const said = (pot: NotCalculated['pot']) => open.filter((n) => n.pot === pot && n.person).flatMap((n) => n.explanation);
     return {
       year,
-      sales: salesTogether(year, persons, [lossesA!.get(year)!, lossesB!.get(year)!]),
-      income: incomeTogether(year, persons, [ya, yb]),
-      capital: capitalTogether(year, [a.name, b.name], [ya.capital, yb.capital], [capitalA!.get(year)!, capitalB!.get(year)!]),
+      sales,
+      income: { ...income, explanation: [...income.explanation, ...said('other-income')] },
+      capital: { ...capital, explanation: [...capital.explanation, ...said('capital-income')] },
       formLines: jointFormLines(year, persons, [ya, yb]),
+      ...(open.length > 0 ? { notCalculated: open } : {}),
     };
   });
 }
+
+/** What the figures of the year leave out: of both together the cap of losses, which their explanation names already, and of each what their own report says. */
+function leftOutOf(sales: JointYear['sales'], [a, b]: [[string, PersonYear], [string, PersonYear]]): JointNotCalculated[] {
+  const capped = sales.explanation.filter((s) => s.message.key === 'losses.limit');
+  const ofOne = (person: keyof OfBoth<unknown>, [name, year]: [string, PersonYear]) =>
+    (year.notCalculated ?? []).map((code): JointNotCalculated => {
+      const { pot, rule } = LEFT_OUT[code];
+      return { person, code, pot, explanation: [step('warning', 'joint.notCalculated', { name, code }, rule)] };
+    });
+  return [...(capped.length > 0 ? [{ code: 'loss-cap' as const, pot: 'private-sales' as const, explanation: capped }] : []), ...ofOne('a', a), ...ofOne('b', b)];
+}
+
+const LEFT_OUT = {
+  'services-loss': { pot: 'other-income', rule: 'DE.22.3.FREIGRENZE' },
+  'share-losses': { pot: 'capital-income', rule: 'DE.20.SECURITY_TOKEN' },
+} as const satisfies Record<LeftOutOfOne, { pot: NotCalculated['pot']; rule: string }>;
 
 /* § 23 ---------------------------------------------------------------------- */
 

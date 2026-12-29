@@ -858,6 +858,10 @@ export const tr: Messages = {
   'joint.capitalForwardOwn': (p, f) =>
     `Varsayım: ${p.spouse} için önceki yıllardan devreden zararlar (${f.eur(p.amount)}) yalnızca aynı eşin sonraki sermaye gelirini azaltır; yasa, eşler arasındaki mahsubu yalnızca o yılın zararları için öngörür.`,
   'joint.kapEach': () => 'Eşlerin her biri, kendi raporundaki satırlarla kendi Anlage KAP formunu verir. İkisi arasındaki mahsubu Finanzamt yapar.',
+  'joint.notCalculated': (p) =>
+    p.code === 'services-loss'
+      ? `Hesaplanmadı (${p.name}): Başka bir yılda hizmet gelirlerinin giderleri bu gelirlerden yüksekti. Bu zarar, buradaki aynı türden vergiye tabi geliri azaltabilir (§ 22 Nr. 3 Satz 4, § 10d EStG); tutar kişinin kendi raporunda yazar.`
+      : `Hesaplanmadı (${p.name}): Sermaye gelirinde, hissenin kendisi olabilecek token’lardan gelen bir zarar var. Öyleyse zarar yalnızca hisse kazançlarından düşülebilir (§ 20 Abs. 6 Satz 4 EStG) ve vergiye tabi tutar daha yüksek olurdu; hangi token’lar olduğu kişinin kendi raporunda yazar.`,
   'joint.oneForm': (p) =>
     `İkisi için tek bir Anlage SO: ilk sütun (Person A) ${p.nameA}, ikinci sütun (Person B) ${p.nameB}. Beyannamede Person A, ana formda ilk yazılan kişidir.`,
   'joint.formSum': (p, f) => `Bu satırda ikisi için tek bir alan var: ${p.nameA} ${f.eur(p.a)} + ${p.nameB} ${f.eur(p.b)} = ${f.eur(p.total)}.`,

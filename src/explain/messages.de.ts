@@ -894,6 +894,10 @@ export const de: Messages = {
   'joint.capitalForwardOwn': (p, f) =>
     `Verluste aus früheren Jahren (${p.spouse}, ${f.eur(p.amount)}) mindern nach der hier getroffenen Annahme nur eigene spätere Kapitalerträge; das Gesetz nennt den Ausgleich zwischen Ehegatten nur für Verluste des Jahres.`,
   'joint.kapEach': () => 'Jeder Ehegatte gibt eine eigene Anlage KAP ab, mit den Zeilen des eigenen Berichts. Die Verrechnung zwischen beiden nimmt das Finanzamt vor.',
+  'joint.notCalculated': (p) =>
+    p.code === 'services-loss'
+      ? `Nicht berechnet (${p.name}): In einem anderen Jahr waren die Werbungskosten zu Einnahmen aus Leistungen höher als diese Einnahmen. Der Verlust kann die hier steuerpflichtigen Einkünfte dieser Art mindern (§ 22 Nr. 3 Satz 4, § 10d EStG); den Betrag nennt der eigene Bericht.`
+      : `Nicht berechnet (${p.name}): Die Kapitalerträge enthalten einen Verlust aus Token, die selbst Aktien sein können. Dann dürfte er nur mit Gewinnen aus Aktien verrechnet werden (§ 20 Abs. 6 Satz 4 EStG), und der steuerpflichtige Betrag wäre höher; welche Token es sind, sagt der eigene Bericht.`,
   'joint.oneForm': (p) =>
     `Eine gemeinsame Anlage SO: Die erste Spalte (Person A) ist ${p.nameA}, die zweite (Person B) ${p.nameB}. Person A ist, wer im Hauptvordruck zuerst eingetragen ist.`,
   'joint.formSum': (p, f) => `Die Zeile hat ein Feld für beide: ${p.nameA} ${f.eur(p.a)} + ${p.nameB} ${f.eur(p.b)} = ${f.eur(p.total)}.`,

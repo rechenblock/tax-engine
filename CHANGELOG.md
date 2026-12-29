@@ -37,6 +37,9 @@ section: **Figures** says which results change, for whom and by which rule. What
 ### Added
 
 - `formLinesToEnter` and `formNotes`: the lines of a year somebody has to fill in, and what to know about them.
+- **Joint return** (`JointYear.notCalculated`): what the calculation of one spouse leaves out (`TaxYearReport.notCalculated`), and losses above
+  1 million €, are named in the joint year, too, with whose it is, and in the explanation of the amount. The joint figures looked final where those of
+  the person said that they are not. `PersonFigures` carry it (`PersonYear.notCalculated`); figures stored earlier have none.
 
 ## 0.12.1 – 2026-12-29
 

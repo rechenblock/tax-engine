@@ -43,6 +43,7 @@ export {
   type JointCapital,
   type JointFormLine,
   type JointIncome,
+  type JointNotCalculated,
   type JointPerson,
   type JointSales,
   type JointYear,

@@ -1089,6 +1089,10 @@ export const en = {
   'joint.capitalForwardOwn': (p: { spouse: string; amount: string }, f: Formatter) =>
     `${p.spouse}’s losses from earlier years (${f.eur(p.amount)}) are assumed to reduce only ${p.spouse}’s own later capital income; the law names the offset between spouses only for losses of the year.`,
   'joint.kapEach': () => 'Each spouse files an Anlage KAP of their own, with the lines of their own report. The tax office offsets between the two.',
+  'joint.notCalculated': (p: { name: string; code: 'services-loss' | 'share-losses' }) =>
+    p.code === 'services-loss'
+      ? `Not calculated: in another year ${p.name}’s costs of income from services were higher than that income. The loss can reduce ${p.name}’s taxable income of this kind here (§ 22 Nr. 3 Satz 4, § 10d EStG); ${p.name}’s own report names the amount.`
+      : `Not calculated: ${p.name}’s capital income contains a loss on tokens that may be shares themselves. It could then only be offset against gains on shares (§ 20 Abs. 6 Satz 4 EStG), and the taxable amount would be higher; ${p.name}’s own report names the tokens.`,
   'joint.oneForm': (p: { nameA: string; nameB: string }) =>
     `One Anlage SO for both: the first column (person A) is ${p.nameA}, the second (person B) ${p.nameB}. In the return person A is the one entered first on the main form.`,
   'joint.formSum': (p: { nameA: string; a: string; nameB: string; b: string; total: string }, f: Formatter) =>

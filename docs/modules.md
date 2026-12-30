@@ -106,6 +106,7 @@ None of them changes a figure.
 
 - `rows.ts`: transactions that cannot be right as they stand: an amount none can have, a type that does not fit, a price by hand far
   from the market
+- `market.ts`: trades for money far from the market, where the caller gives market prices (`EngineInput.marketPrices`)
 - `links.ts`: two that may belong together
 - `balances.ts`: a stated balance that differs, money below zero
 - `questions.ts`: results that rest on a view, or on a fact only the person knows: lost coins, liquidations, prediction markets, a

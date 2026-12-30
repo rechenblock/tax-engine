@@ -40,6 +40,8 @@ Every rule with a worked example: [cases/README.md](../cases/README.md#by-rule).
 - **Church tax, the more favourable test (Günstigerprüfung), your tax rate.** The figures are what goes into the forms, not the
   tax bill. The flat tax on capital income is given as an estimate.
 - **Average cost.** Allowed by the ministry's letter, deliberately no setting: [decision 5](decisions/0005-fifo-for-cost-and-holding-period.md).
+- **Interest on money**, in euros or another currency: the engine asks, and counts what is entered as other capital income. Gains on
+  foreign money in an account that bears interest are capital income, too, and not calculated.
 - **Derivatives without a settled result** in the data. Shares in token form that are registered shares themselves, whose
   losses count only against share gains.
 - **NFT trades with coins on both sides**, several NFTs for several coins, dividends reinvested by a multiplier.

@@ -75,7 +75,7 @@ lines. The [playground](playground/) is a complete small application to copy fro
 | --- | --- |
 | Private sales, § 23 EStG | sales, swaps, payments; first in, first out per wallet; holding period to the day; exemption limit; losses carried back and forward |
 | Other income, § 22 Nr. 3 EStG | staking, lending, mining, bounties; its own exemption limit; costs |
-| Capital income, § 20 EStG | futures, perpetuals, shares in token form, interest on money; allowance and losses |
+| Capital income, § 20 EStG | futures, perpetuals, shares in token form; allowance and losses; interest on money is asked about |
 | Harder cases | transfers between own wallets, margin and short sales, loans, liquidity pools, receipt tokens, NFTs, airdrops, hard forks, gifts, liquidations, token sales |
 | Tax return | figures per line of Anlage SO and Anlage KAP |
 | Around the calculation | open questions with what they could change, planning a sale, source of funds, comparing with other figures |

@@ -8,10 +8,10 @@ import { parseDecimal, TX_LABELS } from '../model/index.js';
 import { collectPriceRequests } from '../price-requests.js';
 import { describeResult } from '../text/describe.js';
 import type { EngineInput } from '../types.js';
+import { inputProblems, type InputFile } from '../csv/input-file.js';
 import { priceProblem } from '../csv/prices.js';
 import { ENGINE_VERSION } from '../version.js';
 import { contradictions, createPriceTable, type PriceTable } from '../valuation/price-table.js';
-import { inputProblems, type InputFile } from './input-file.js';
 
 /**
  * The command line: reads files, calculates, prints. It is also the shortest example of how an application uses the

@@ -12,6 +12,20 @@ const FILES: Record<string, string> = {
   'input.json': '{ "taxInputs": { "years": { "2024": { "servicesCostsEur": "100" } } } }',
   'broken.json': '{',
   'typo.json': '{ "setings": { "lostCoins": "loss" }, "settings": { "residentsince": "2025-01-01", "lostCoins": "Loss", "residentSince": "2025-1-1", "securityTokens": { "X": "yes" } }, "overrides": { "label": {} }, "taxInputs": { "years": { "24": {}, "2024": { "servicesCostEur": "1", "servicesCostsEur": "1,5", "waiveLossCarryBack": "yes" } }, "lossCarryForward": { "year": "2023", "amountEur": "5" } } }',
+  'corrections.json': JSON.stringify({
+    overrides: {
+      transactionValuesEur: { buy: '4.500,00', sell: 3400 },
+      labels: { reward: 'stake' },
+      giftOrigins: { reward: [{ amount: '0.1', acquiredDate: '1.3.2022', costEur: 'Infinity' }] },
+      fees: { buy: null, sell: { asset: 'ETH', amount: '0' } },
+      timestamps: { buy: '2024-01-10' },
+      manualTransferLinks: [{ withdrawalId: 'a' }],
+      tokenSales: [{ paymentId: 'buy', deliveryIds: ['reward'], totl: '5' }],
+      ignoredTransactionIds: 'buy',
+      spamAssets: [],
+      confirmed: { x: true },
+    },
+  }),
   'list.json': '[]',
   'bad-prices.json': '{ "ETH": { "2024-03-01": "-5", "2024-02-30": "5", "2024-03-02": 3000 }, "BTC": "5" }',
   'two-prices.json': '{ "ETH": { "2024-03-01T11:00:00Z": 3000, "2024-03-01T11:00Z": "3000.0", "2024-03-01T11:00:00.000Z": "300" } }',
@@ -80,6 +94,22 @@ describe('the command line', () => {
     expect(cli('my.csv', '--prices', 'bad-prices.json').err).toBe(
       'tax-engine: bad-prices.json: ETH.2024-03-01: "-5" is no price in euros (decimal point: 1234.56)\nbad-prices.json: ETH.2024-02-30: "2024-02-30" is neither a day (2024-01-15) nor a moment (2024-01-15T09:30:00Z)\nbad-prices.json: BTC: { "2024-03-01": "57000" } is expected',
     );
+  });
+
+  it('names a correction that is none: not applied, it would even have taken the place of the value in the table', () => {
+    const refused = cli('my.csv', '--input', 'corrections.json');
+    expect([refused.code, refused.out]).toEqual([2, '']);
+    expect(refused.err.split('\n').map((line) => line.replace(/^(tax-engine: )?corrections\.json: overrides\./, ''))).toEqual([
+      'transactionValuesEur.buy: "4.500,00" is not an amount of euros of at least 0 (1234.56)',
+      'labels.reward: "stake" is not a type (docs/csv-format.md)',
+      'giftOrigins.reward[0].acquiredDate: "1.3.2022" is not a day (2025-01-31)',
+      'giftOrigins.reward[0].costEur: "Infinity" is not an amount of euros of at least 0 (1234.56)',
+      'fees.sell.amount: "0" is not an amount above 0 (1234.56)',
+      'timestamps.buy: "2024-01-10" is not a moment in milliseconds since 1970 (UTC)',
+      'manualTransferLinks[0].depositId is missing',
+      'tokenSales[0].totl is not known (UserOverrides in src/types.ts)',
+      'ignoredTransactionIds: "buy" is not a list',
+    ]);
   });
 
   it('refuses two prices for one moment in JSON as in CSV', () => {

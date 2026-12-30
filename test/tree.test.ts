@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { listCases, readCase, RULES_WITHOUT_CASE } from '../scripts/case-files.js';
-import { inputProblems, SETTINGS } from '../src/cli/input-file.js';
+import { inputProblems, SETTINGS } from '../src/csv/input-file.js';
 import { readTransactions } from '../src/csv/index.js';
 import { DEFAULT_SETTINGS, type EngineSettings } from '../src/index.js';
 import { DE_RULES } from '../src/jurisdictions/de/index.js';

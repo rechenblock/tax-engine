@@ -123,6 +123,7 @@ exports[`the public names > @rechenblock/tax-engine/csv 1`] = `
   "PRICE_COLUMNS",
   "REQUIRED_COLUMNS",
   "disguise",
+  "inputProblems",
   "readPrices",
   "readTransactions",
   "writePriceRequests",

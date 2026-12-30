@@ -3,7 +3,7 @@ import { Ajv } from 'ajv';
 import { describe, expect, it } from 'vitest';
 import { CASES, generated, listCases, onDisk, readCase, RULES_WITHOUT_CASE } from '../scripts/case-files.js';
 import { runCase } from '../src/cases/index.js';
-import { inputProblems } from '../src/cli/input-file.js';
+import { inputProblems } from '../src/csv/input-file.js';
 import { readTransactions, writeTransactions } from '../src/csv/index.js';
 import { DE_RULES } from '../src/jurisdictions/de/index.js';
 

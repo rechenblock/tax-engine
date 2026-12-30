@@ -24,12 +24,16 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **A price table refuses a time without a zone** (`createPriceTable`): `2024-03-01T12:00:00` is another moment on every computer, so the same table gave a price on
   one and none on the other. It has to be a day (`2024-03-01`) or a moment with `Z` or an offset (`+01:00`). What is neither, such as `1.3.2024`, was never
   found and is refused, too. A price list as CSV or JSON takes an offset now as well.
+- **Corrections in a JSON file** (`--input`) are checked value by value, as [csv-format.md](docs/csv-format.md) says: an amount that is none (`"4.500,00"`), an unknown
+  type, a day no calendar has or a missing field is an error with its place. Such a correction was not applied, and a value that is none
+  even took the place of the one in the table. In a program, `calculate` leaves out what cannot be used, as before.
 
 ### Added
 
 - **The decision tree**: from what happened to somebody's coins to what the engine decides, 78 outcomes, each calculated from a small invented history, with
   its working and its sources. As a [page](https://rechenblock.github.io/tax-engine/decision-tree/) in English and German, whose examples open in the
   playground, as [a document](docs/decision-tree.md), and as data for programs: `@rechenblock/tax-engine/tree`.
+- `inputProblems` (`@rechenblock/tax-engine/csv`): what is wrong with such a file, each with its place.
 
 ## 0.14.0 – 2026-12-29
 

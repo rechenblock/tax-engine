@@ -9,6 +9,7 @@ import type {
   IncomeRecord,
   Issue,
   IssueCode,
+  IssueEffect,
   LotMatch,
   RangeQuestion,
   ResultRange,
@@ -38,6 +39,8 @@ export interface PartChange {
   now: Decimal;
   /** The part falls away, or its amount changes by this. */
   change: 'gone' | Decimal;
+  /** Several questions name this part and have one answer for it (a setting): it moves the result once. */
+  once?: true;
 }
 
 /** By how much the change moves the result. */
@@ -143,10 +146,12 @@ function rangeOf(year: number, pot: TaxPot, questions: OpenQuestion[], report: T
  * answer if that moves the result further that way, given the answers before. Returns what each of them moves.
  */
 function furthest(questions: OpenQuestion[], direction: 1 | -1): Map<string, Decimal> {
-  const parts = new Map<PartChange['part'], { gone: boolean; by: Decimal }>();
+  const parts = new Map<PartChange['part'], { gone: boolean; by: Decimal; once?: true }>();
   const value = (now: Decimal, p: { gone: boolean; by: Decimal }) => (p.gone ? ZERO : now.plus(p.by));
   const after = (c: PartChange) => {
     const was = parts.get(c.part) ?? { gone: false, by: ZERO };
+    if (was.once) return { was, then: was };
+    if (c.once) return { was, then: { ...was, by: moveOf(c), once: true as const } };
     return { was, then: c.change === 'gone' ? { ...was, gone: true } : { ...was, by: was.by.plus(c.change) } };
   };
   const weight = (q: OpenQuestion) => q.changes.reduce((s, c) => s.plus(moveOf(c)), ZERO).abs();
@@ -162,6 +167,29 @@ function furthest(questions: OpenQuestion[], direction: 1 | -1): Map<string, Dec
     moves.set(q.issue.id, move);
   }
   return moves;
+}
+
+/** The forms take whole euros. */
+const WHOLE_EURO = new Decimal(1);
+
+/**
+ * Whether a change that moves nothing alone does at an end of its year's range: with this question answered otherwise as well, another
+ * amount is taxable there than without it. `taxable`: of a pot whose result moves by an amount.
+ */
+export function mattersAtAnEnd(ranges: readonly YearRange[], taxable: (year: number, pot: TaxPot, delta: Decimal) => Decimal): (issue: Issue, effect: IssueEffect) => boolean {
+  const pots = new Map(ranges.flatMap((r) => r.pots.map((p) => [potKey(r.year, p.pot), p] as const)));
+  return (issue, { year, pot, deltaEur, shared }) => {
+    const range = pots.get(potKey(year, pot));
+    if (!range?.changesTax) return false;
+    const own = range.questions.find((q) => q.issueId === issue.id);
+    // a change several questions share is written down with one of them
+    const alone = new Decimal(deltaEur);
+    const moves = own ? [own.lowerEur, own.higherEur] : shared ? [Decimal.min(alone, ZERO), Decimal.max(alone, ZERO)] : [];
+    return moves.some((move, i) => {
+      const end = new Decimal(i === 0 ? range.lowEur : range.highEur).minus(range.resultEur);
+      return taxable(year, pot, end).minus(taxable(year, pot, end.minus(move))).abs().greaterThanOrEqualTo(WHOLE_EURO);
+    });
+  };
 }
 
 /** The pot's net result as calculated (with what the user entered besides the data). */

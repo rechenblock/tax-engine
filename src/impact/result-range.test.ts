@@ -58,7 +58,7 @@ describe('the range of a year’s result', () => {
   it('adds up small questions that only together reach a limit', () => {
     const weekly = Array.from({ length: 52 }, (_, w) => new Date(Date.UTC(2024, 0, 1 + w * 7)).toISOString().slice(0, 10));
     const r = calculate({ transactions: weekly.map((d) => tx(d, 'Kraken', 'deposit', { in: '0.003 ETH' })), prices: prices(weekly.map((date) => ({ asset: 'ETH', date, eur: '2640' }))) });
-    expect(r.issues.every((i) => i.impact.level === 'none')).toBe(true);
+    expect(r.issues.every((i) => i.impact.effects.every((e) => e.taxableAfterEur === '0' && e.together))).toBe(true);
     const range = rangeOf(r, 2024, 'other-income')!;
     expect(range).toMatchObject({ lowEur: '0', highEur: '411.84', taxableHighEur: '411.84', changesTax: true });
     expect(range.questions).toHaveLength(52);

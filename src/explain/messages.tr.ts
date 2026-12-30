@@ -702,6 +702,9 @@ export const tr: Messages = {
   'impact.notCalculated': (p, f) =>
     p.value === null ? 'Hesaba katılmadı; değeri bilinmiyor.' : `Hesaba katılmadı: ${f.eur(p.value)} hiçbir yerde yer almıyor.`,
   'impact.labelIgnored': () => 'İçe aktarılan tür kullanılıyor; bunun vergiyi değiştirip değiştirmediği, işlemin gerçekte ne olduğuna bağlıdır.',
+  'impact.together': (p) => `Tek başına bu, vergiyi değiştirmez. ${p.year} yılının diğer açık sorularıyla birlikte değiştirebilir: Sınırlar yılın toplamı için geçerlidir.`,
+  'impact.foreignMoney': () => 'Bu döviz işlemi hiçbir vergi tutarına girmiyor. Yabancı paralar izlenirse (bir ayar) bu paralarla yapılan tüm bozdurma ve ödemeler birlikte sayılır:',
+  'impact.possibleRewardMissing': (p, f) => `Eksik coinler bir ödül (staking, faiz) olsaydı, ${p.year} yılında ${f.eur(p.value)} diğer gelir eklenirdi.`,
   'impact.noTaxEffect': () => 'Hiçbir vergi tutarını değiştirmez.',
   'impact.openShort': (p, f) => `Bu satışın (satış bedeli ${f.eur(p.proceeds)}) kazancı veya zararı, coinler yerine konana kadar belli değildir; 0 € sayılır.`,
   'impact.unknownLoan': (p, f) => `Bu varsayım nedeniyle hesapta ${f.eur(p.gain)} vergiye tabi sonuç var; kredi geri ödemek ise satış değildir.`,

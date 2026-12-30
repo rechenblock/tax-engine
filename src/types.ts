@@ -1024,6 +1024,10 @@ export interface IssueEffect {
    * "possibility": the amount is not in the result but would be if the facts differ (a deposit that was a reward).
    */
   basis: 'assumption' | 'possibility';
+  /** Alone the change moves nothing; with the other open questions of the year it can ('may-change'). */
+  together?: true;
+  /** The same change stands with every question of this kind: one answer (a setting) settles all of them, and it counts once. */
+  shared?: IssueCode;
   /** Change of the pot's net result if the facts differ from the assumption: − an assumed gain, + a possible income, … */
   deltaEur: DecimalString;
   /** Whether that change moves the taxable amount ('changes-tax' / 'may-change') or not ('none'). */

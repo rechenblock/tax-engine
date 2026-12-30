@@ -122,7 +122,10 @@ calculated (a missing price, a shortfall, a swap whose sides are far apart) is r
 
 **`issue-impact.ts`** rates every issue by what it can do to the tax: the euro amount behind it, one effect per year and pot, and a level.
 `changes-tax`: an assumption moves a taxable amount. `may-change`: the real facts would. `unknown`: no price, or not calculated.
-`none`. Whether an amount moves what is taxable is asked from the jurisdiction (`taxEffect`), which knows the limits. A rating only
+`none`: nothing moves, whatever the answer. Because that is a promise, a change that is too small alone but moves a taxable amount at an
+end of its year's range, with the other open questions answered otherwise too, is `may-change` (`IssueEffect.together`). A question whose
+other answer is a setting (`foreign-currency`) is rated by a second calculation, and its change counts once for all questions of the kind
+(`shared`). Whether an amount moves what is taxable is asked from the jurisdiction (`taxEffect`), which knows the limits. A rating only
 names the parts of the result its answer changes (`PartChange`); the effects are their sums and are never written down a second time.
 
 **`result-range.ts`** brings the open issues of a year together: the lowest and the highest result other answers could give, and what

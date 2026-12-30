@@ -867,7 +867,7 @@ export const en = {
     `If one deposit came back in full, about ${f.eur(p.value)} were its yield in ${p.year}, and so much less is yield later.`,
   'impact.protocolMixPool': () =>
     'With another deposit the pool would have exchanged other amounts: the gain of this exchange, and its year, would differ.',
-  'impact.noDisposal': () => 'No sale: the coins left without a disposal (transfer, gift, loss). The missing purchase does not change a result.',
+  'impact.noDisposal': () => 'No sale: the coins left without a disposal (transfer, gift, loss). As long as they count as bought before, the missing purchase changes no result.',
   'impact.noGainAssumed': () => 'No gain is assumed for the missing units, so no tax amount depends on them.',
   'impact.zeroCostSold': (p: { gain: string; years: string }, f: Formatter) =>
     `These coins count as acquired for 0 € on the day of receipt. Of them, units sold within a year so far: ${f.eur(p.gain)} gain rests on that assumption (${p.years}).`,
@@ -914,6 +914,10 @@ export const en = {
   'impact.notCalculated': (p: { value: string | null }, f: Formatter) =>
     p.value === null ? 'Left out of the calculation; its value is not known.' : `Left out of the calculation: ${f.eur(p.value)} are not included anywhere.`,
   'impact.labelIgnored': () => 'The imported type is used; whether that changes the tax depends on what the transaction really was.',
+  'impact.together': (p: { year: number }) => `Alone this changes no tax. Together with the other open questions of ${p.year} it may: limits apply to the sum of a year.`,
+  'impact.foreignMoney': () => 'This exchange is in no tax amount. If foreign currencies are counted (a setting), all exchanges and payments in them count together:',
+  'impact.possibleRewardMissing': (p: { value: string; year: number }, f: Formatter) =>
+    `If the missing coins were a reward (staking, interest), ${f.eur(p.value)} would be other income in ${p.year}.`,
   'impact.noTaxEffect': () => 'Does not change any tax amount.',
   'impact.openShort': (p: { proceeds: string }, f: Formatter) =>
     `The gain or loss of this sale (sale price ${f.eur(p.proceeds)}) is not known until the coins are replaced; it counts as 0 €.`,

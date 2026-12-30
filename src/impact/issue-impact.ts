@@ -1,4 +1,4 @@
-import { Decimal, ZERO, berlinDateOf, yearOf, type Transaction } from '../model/index.js';
+import { Decimal, ZERO, berlinDateOf, isFiat, yearOf, type Transaction } from '../model/index.js';
 import { step, type ExplanationStep } from '../explain/explanation.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
 import type { Jurisdiction } from '../jurisdictions/types.js';
@@ -27,7 +27,7 @@ import type {
 } from '../types.js';
 import { priceChoiceKey } from '../types.js';
 import { isPriced, manualValuation, valueAmount } from '../valuation/valuate.js';
-import { movesOf, yearRanges, type OpenQuestion, type PartChange, type PotMove } from './result-range.js';
+import { mattersAtAnEnd, movesOf, yearRanges, type OpenQuestion, type PartChange, type PotMove } from './result-range.js';
 
 /**
  * Rates every data issue by what it can do to the tax result.
@@ -41,6 +41,9 @@ import { movesOf, yearRanges, type OpenQuestion, type PartChange, type PotMove }
  *   'may-change'   the assumption creates no tax, but the real facts would move a taxable amount
  *   'unknown'      the amount is not known (missing price, transaction not calculated)
  *   'none'         no tax amount moves, whatever the facts
+ *
+ * 'none' is a promise, so it is given last: a change that moves nothing alone, but does at an end of its year's range, where the
+ * other open questions get their other answer too, 'may-change' (`together`). A Freigrenze applies to the sum of a year.
  *
  * A doubtful price ('uncertain-price') is a possibility too: the other exchange's price would
  * change the proceeds, an income or the purchase price of coins sold later.
@@ -88,8 +91,22 @@ export function assessIssues(issues: PendingIssue[], ctx: ImpactContext): { issu
     const { yieldEur: _, ...issue } = pending;
     return { issue: { ...issue, impact }, changes };
   });
-  return { issues: questions.map((q) => q.issue), ranges: yearRanges(questions, ctx) };
+  const ranges = yearRanges(questions, ctx);
+  const matters = mattersAtAnEnd(ranges, (year, pot, delta) => ctx.jurisdiction.taxEffect(year, years.get(year), pot, delta).taxableAfter);
+  return { issues: questions.map(({ issue }) => ({ ...issue, impact: withTheOthers(issue.impact, (e) => matters(issue, e)) })), ranges };
 }
+
+/** The effects that move nothing alone, but do together with the year's other open questions. */
+function withTheOthers(impact: IssueImpact, matters: (e: IssueEffect) => boolean): IssueImpact {
+  const effects = impact.effects.map((e) => (e.level === 'none' && matters(e) ? inCompany(e) : e));
+  const found = effects.filter((e, i) => e !== impact.effects[i]);
+  if (found.length === 0) return impact;
+  const years = [...new Set(found.map((e) => e.year))].map((year) => step('fact', 'impact.together', { year }));
+  return { ...impact, level: strongest([impact.level, 'may-change']), effects, explanation: [...impact.explanation, ...years] };
+}
+
+const inCompany = (e: IssueEffect): IssueEffect => ({ ...e, level: 'may-change', together: true, explanation: [...e.explanation, step('fact', 'impact.together', { year: e.year })] });
+const strongest = (levels: IssueImpactLevel[]) => levels.reduce<IssueImpactLevel>((l, x) => (IMPACT_ORDER[x] > IMPACT_ORDER[l] ? x : l), 'none');
 
 /**
  * The impact of several issues taken together — e.g. 52 weekly deposits that may all be rewards:
@@ -99,17 +116,24 @@ export function assessIssues(issues: PendingIssue[], ctx: ImpactContext): { issu
 export function combineImpacts(issues: Pick<Issue, 'impact'>[], result: Pick<EngineResult, 'years' | 'settings'>): IssueImpact {
   const j = jurisdictionFor(result.settings);
   const reports = new Map(result.years.map((y) => [y.year, y]));
-  const sums = new Map<string, { year: number; pot: TaxPot; basis: Basis; delta: Decimal }>();
+  const sums = new Map<string, { year: number; pot: TaxPot; basis: Basis; delta: Decimal; together: boolean }>();
+  const counted = new Set<string>();
   for (const e of issues.flatMap((i) => i.impact.effects)) {
     const key = `${e.year}|${e.pot}|${e.basis}`;
+    if (e.shared) {
+      if (counted.has(`${key}|${e.shared}`)) continue;
+      counted.add(`${key}|${e.shared}`);
+    }
     const prev = sums.get(key);
-    sums.set(key, { year: e.year, pot: e.pot, basis: e.basis, delta: (prev?.delta ?? ZERO).plus(e.deltaEur) });
+    sums.set(key, { year: e.year, pot: e.pot, basis: e.basis, delta: (prev?.delta ?? ZERO).plus(e.deltaEur), together: (prev?.together ?? false) || e.together === true });
   }
   const effects: IssueEffect[] = [...sums.values()]
     .filter((s) => !s.delta.isZero())
-    .map((s) => effectOf(j, s.year, reports.get(s.year), s.pot, s.delta, s.basis))
+    .map((s) => {
+      const effect = effectOf(j, s.year, reports.get(s.year), s.pot, s.delta, s.basis);
+      return s.together && effect.level === 'none' ? inCompany(effect) : effect;
+    })
     .sort((a, b) => a.year - b.year);
-  const strongest = (levels: IssueImpactLevel[]) => levels.reduce<IssueImpactLevel>((l, x) => (IMPACT_ORDER[x] > IMPACT_ORDER[l] ? x : l), 'none');
   const amounts = issues.map((i) => i.impact.amountEur).filter((a): a is string => a !== undefined);
   const amount = effects.length > 0 ? largestChange(effects) : amounts.length > 0 ? amounts.reduce((s, a) => s.plus(a), ZERO) : undefined;
   return {
@@ -200,6 +224,8 @@ class IssueRating {
   private readonly about: ExplanationStep[] = [];
   /** What the other answer would change in the result. */
   private readonly changes: PartChange[] = [];
+  /** … and what another answer would change that is no matter of the assumption: the same coins as an income. */
+  private readonly besides: PartChange[] = [];
 
   constructor(
     private readonly issue: PendingIssue,
@@ -211,8 +237,10 @@ class IssueRating {
   rate(): { impact: IssueImpact; changes: PartChange[] } {
     const fallback = this.assess();
     const basis = ASSUMED.has(this.issue.code) ? 'assumption' : 'possibility';
-    const effects = movesOf(this.changes).map((m) => effectOf(this.ctx.jurisdiction, m.year, this.years.get(m.year), m.pot, m.delta, basis));
-    const level = effects.length > 0 ? effects.reduce<IssueImpactLevel>((l, e) => (IMPACT_ORDER[e.level] > IMPACT_ORDER[l] ? e.level : l), 'none') : fallback.level;
+    const effectsOf = (changes: readonly PartChange[], basis: Basis) =>
+      movesOf(changes).map((m): IssueEffect => ({ ...effectOf(this.ctx.jurisdiction, m.year, this.years.get(m.year), m.pot, m.delta, basis), ...(this.shared ? { shared: this.issue.code } : {}) }));
+    const effects = [...effectsOf(this.changes, basis), ...effectsOf(this.besides, 'possibility')];
+    const level = effects.length > 0 ? strongest(effects.map((e) => e.level)) : fallback.level;
     const amount = largestChange(effects) ?? fallback.amount;
     return {
       impact: {
@@ -221,8 +249,13 @@ class IssueRating {
         effects,
         explanation: [...this.about, ...effects.flatMap((e) => e.explanation)],
       },
-      changes: this.changes,
+      changes: [...this.changes, ...this.besides],
     };
+  }
+
+  /** The other answer is a setting: it settles every question of this kind. */
+  private get shared(): boolean {
+    return this.issue.code === 'foreign-currency';
   }
 
   /** Records what the other answer would change; returns the level and amount to use when that is nothing. */
@@ -304,8 +337,9 @@ class IssueRating {
         return this.openShort();
       case 'unknown-loan':
         return this.unknownLoan();
-      case 'negative-fiat-balance':
       case 'foreign-currency':
+        return this.foreignMoney();
+      case 'negative-fiat-balance':
       case 'reportable-trade':
       case 'protocol-rest':
         this.about.push(step('fact', 'impact.noTaxEffect', {}));
@@ -322,9 +356,9 @@ class IssueRating {
       (d) => d.txId === i.txIds[0] && d.asset === i.asset && d.matches.some((m) => m.origin === 'missing-history' && m.amount === i.amount),
     );
     if (!disposal) {
-      // Coins that left without a sale (transfer, gift, lost): the missing purchase changes no result.
+      // Coins that left without a sale (transfer, gift, lost): a missing purchase changes no result, a missing reward does.
       this.about.push(step('fact', 'impact.noDisposal', {}));
-      return { level: 'none' as const };
+      return this.missingReward();
     }
     const lost = gone(disposal, disposal.matches.filter((m) => m.origin === 'missing-history'));
     const gains = gainsOf(lost);
@@ -334,6 +368,35 @@ class IssueRating {
     }
     this.about.push(step('assumption', 'impact.missingHistory', { gain: sum(gains.values()).toString(), year: disposal.taxYear }));
     this.changes.push(...lost);
+    // the assumed gain is below a limit of its own; that of other income is lower
+    const settled = movesOf(lost).every((m) => !this.ctx.jurisdiction.taxEffect(m.year, this.years.get(m.year), m.pot, m.delta).changes);
+    return settled ? this.missingReward() : { level: 'none' as const };
+  }
+
+  /** What is missing need not be a purchase: as a reward the coins would be income. The day is not known; the latest is that on which they left. */
+  private missingReward(): { level: IssueImpactLevel; amount?: Decimal } {
+    const i = this.issue;
+    if (isFiat(i.asset!) || this.abroad()) return { level: 'none' };
+    const value = this.knownValue(i.txIds[0]!, undefined, { asset: i.asset!, amount: i.amount! }, i.timestamp);
+    if (value === undefined) {
+      this.about.push(step('fact', 'impact.unknownValue', {}));
+      return { level: 'unknown' };
+    }
+    const year = yearOf(berlinDateOf(i.timestamp));
+    this.about.push(step('fact', 'impact.possibleRewardMissing', { value: value.toString(), year }));
+    this.besides.push({ year, pot: 'other-income', part: this.issue.id, now: ZERO, change: value });
+    return { level: 'none', amount: value };
+  }
+
+  /** Money for money is not counted; with the setting that counts it, every exchange of the data is, and what was paid with it. */
+  private foreignMoney() {
+    const moves = this.ctx.views?.get('foreign-currency');
+    this.about.push(moves?.length === 0 ? step('fact', 'impact.noTaxEffect', {}) : step('fact', 'impact.foreignMoney', {}));
+    if (!moves) {
+      this.about.push(step('fact', 'impact.unknownValue', {}));
+      return { level: 'unknown' as const };
+    }
+    for (const m of moves) this.changes.push({ year: m.year, pot: m.pot, part: 'foreign-currency', now: ZERO, change: m.delta, once: true });
     return { level: 'none' as const };
   }
 
@@ -418,11 +481,8 @@ class IssueRating {
       return { level: 'unknown' as const };
     }
     const resold = this.issue.links !== undefined && this.linked(this.issue.links, txId, COINS);
-    if (!resold && this.purchased.has(txId)) {
-      // The cross-wallet trade entry covers it: linking uses the price paid instead of the market value.
-      this.about.push(step('fact', 'impact.purchasedElsewhere', { value: value.toString() }));
-      return { level: 'none' as const, amount: value };
-    }
+    // Probably the purchase the cross-wallet question is about; until that is answered it may be anything else.
+    if (!resold && this.purchased.has(txId)) this.about.push(step('fact', 'impact.purchasedElsewhere', { value: value.toString() }));
     if (!this.abroad()) {
       const year = yearOf(berlinDateOf(this.issue.timestamp));
       this.about.push(step('fact', 'impact.possibleIncome', { value: value.toString(), year }));

@@ -58,6 +58,18 @@ export function flagOtherViews(run: Checking, transactions: readonly Transaction
   return moves;
 }
 
+/**
+ * What counting foreign money would do to the years, while a setting leaves it out: the other answer to every question about a currency
+ * exchange. undefined: nobody asked, or it needs prices nobody has.
+ */
+export function foreignMoneyMoves(own: { years: readonly TaxYearReport[]; issues: readonly Asked[] }, recalculate: Recalculate): readonly PotMove[] | undefined {
+  if (!own.issues.some((i) => i.code === 'foreign-currency')) return undefined;
+  const other = recalculate({ trackForeignFiat: true });
+  const unpriced = new Set(own.issues.flatMap(missingPrice));
+  if (other.issues.flatMap(missingPrice).some((key) => !unpriced.has(key))) return undefined;
+  return difference(own.years, other.years);
+}
+
 const missingPrice = (i: Asked): string[] => (i.code === 'missing-price' ? [`${i.txIds[0]}|${i.asset}`] : []);
 
 /** By how much the results of the years differ, oldest year first. */

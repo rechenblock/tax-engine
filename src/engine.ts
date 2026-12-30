@@ -2,7 +2,7 @@ import { BASE_CURRENCY, TX_LABELS, berlinDateOf, dec, isFiat, yearOf, type Asset
 import { usableOverrides } from './corrections.js';
 import { flagBalanceMismatches, flagNegativeFiat } from './checks/balances.js';
 import { flagAmbiguousTransfers, flagCrossWalletTrades, flagDelistingTrades, flagMoneyTransfers, proposeLinks } from './checks/links.js';
-import { flagOtherViews, type Recalculate } from './checks/other-views.js';
+import { flagOtherViews, foreignMoneyMoves, type Recalculate } from './checks/other-views.js';
 import { flagBusiness, flagLiquidations, flagLostCoins, flagPredictions, flagReportableTrades, flagSecurityTokens } from './checks/questions.js';
 import { flagUnusualMoneyPrices } from './checks/market.js';
 import { flagImpossibleLabels, flagMissingReplacements, flagUnusable, flagUnusualManualPrices } from './checks/rows.js';
@@ -202,6 +202,7 @@ class CalculationRun implements EngineRun {
       issues.sort((a, b) => a.timestamp - b.timestamp);
       years = this.yearReports();
     }
+    const foreignMoney = underOtherView && foreignMoneyMoves({ years, issues }, underOtherView);
     const lotHistory = this.lots.history((l) => this.jurisdiction.taxFreeFrom(l, this.settings));
     const rated = assessIssues(issues, {
       jurisdiction: this.jurisdiction,
@@ -216,7 +217,7 @@ class CalculationRun implements EngineRun {
       overrides,
       balanceChecks,
       lots: lotHistory,
-      ...(views ? { views } : {}),
+      ...(views || foreignMoney ? { views: new Map([...(views ?? []), ...(foreignMoney ? [['foreign-currency' as const, foreignMoney] as const] : [])]) } : {}),
     });
     return {
       settings: this.settings,

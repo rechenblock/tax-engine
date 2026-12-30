@@ -53,6 +53,12 @@ describe('gifts received', () => {
     expect(r.disposals[0]!.matches[0]).toMatchObject({ acquiredDate: '2024-06-01', costEur: '0' });
   });
 
+  it.each(['Infinity', 'NaN', '-1', 'abc', ''])('a cost of "%s" is none: 0 € and the question stay', (costEur) => {
+    const r = run({ giftOrigins: { [gift.id]: [{ amount: '0.3', acquiredDate: '2024-03-15', costEur }] } });
+    expect(r.issues.map((i) => i.code)).toEqual(['gift-received']);
+    expect(r.disposals[0]!.gainEur).toBe('10000');
+  });
+
   it('a part dated after the gift arrived is not used either', () => {
     const r = run({ giftOrigins: { [gift.id]: [{ amount: '0.3', acquiredDate: '2024-06-02', costEur: '9000' }] } });
     expect(r.issues.map((i) => i.code)).toEqual(['gift-received']);

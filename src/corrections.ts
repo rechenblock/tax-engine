@@ -139,7 +139,7 @@ export function validGiftOrigins(parts: readonly GiftOrigin[], amount: string, a
   if (parts.length === 0) return false;
   const ok = (p: GiftOrigin) => {
     try {
-      return isLocalDate(p.acquiredDate) && p.acquiredDate <= arrived && new Decimal(p.amount).gt(0) && new Decimal(p.costEur).gte(0);
+      return isLocalDate(p.acquiredDate) && p.acquiredDate <= arrived && new Decimal(p.amount).gt(0) && isPossibleValue(p.costEur);
     } catch {
       return false;
     }

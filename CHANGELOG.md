@@ -11,6 +11,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **A transaction replaced with an entry that does not count either** (`UserOverrides.replacements`, issue `replacement-missing`) is asked about also where
   the entry is there but left out (`ignoredTransactionIds`), where it is the transaction itself, and where two entries replace each other. Neither
   counted, and nothing said so: a sale could be missing without a word. An entry replaced with a better one is no gap, as before.
+- **The giver's cost of a gift** (`UserOverrides.giftOrigins`) has to be an amount. `Infinity` passed, and the gain of the year became `-Infinity`, also in
+  the lines of the return; now such a gift counts with 0 €, and the question for the giver's purchase stays.
 
 ### Added
 

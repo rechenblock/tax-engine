@@ -4,7 +4,7 @@ import { step, type Explanation } from '../explain/explanation.js';
 import type { PriceBook, PricePoint, PriceRequest, TransferMatch } from '../types.js';
 import { fiatKey, fundsIndex, lengthOf, missingPiece, slice, type FundsCorrections, type FundsIndex, type FundsResultInput, type Piece, type Segment } from './pieces.js';
 import { roundingExcess } from '../prepare/transfers.js';
-import type { FundsAmount, FundsEdge, FundsNode, FundsOriginKind, FundsOriginTotal, FundsResult, FundsTarget, FundsTrace } from './types.js';
+import type { FundsAmount, FundsEdge, FundsKnown, FundsNode, FundsOriginKind, FundsOriginTotal, FundsResult, FundsTarget, FundsTrace } from './types.js';
 
 /**
  * Source of funds: follows the money of one outflow back to where it entered the data.
@@ -132,7 +132,7 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
   targetWork.acc.amount = amount;
   works.set('target', targetWork);
 
-  /** Pieces received free of charge that had no price on the day they came in (counted at 0 €). */
+  /** Pieces received free of charge that had no price on the day they came in. */
   const freeUnpriced = new Set<string>();
   const valueOf = (seg: Segment): Decimal | undefined => {
     const len = seg.to.minus(seg.from);
@@ -147,7 +147,7 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
       const price = priceAt(p.asset, p.timestamp);
       if (price) return len.times(price.eur);
       freeUnpriced.add(p.txId);
-      return ZERO; // its cost
+      return undefined; // its cost of 0 € says nothing about what it was worth
     }
     if (p.value !== undefined) return p.amount.isZero() ? ZERO : p.value.times(len).dividedBy(p.amount);
     const price = priceAt(p.asset, p.timestamp);
@@ -350,19 +350,23 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
   tw.changeEur = valueEur && costKnown ? valueEur.minus(costGiven).toString() : null;
 
   const originNodes = nodes.filter((n) => n.role === 'origin');
-  const byKind = new Map<FundsOriginKind, { value: Decimal; ids: string[] }>();
+  const byKind = new Map<FundsOriginKind, { value: Decimal; ids: string[]; unpriced: boolean }>();
   for (const n of originNodes) {
     const k = n.kind as FundsOriginKind;
-    const cur = byKind.get(k) ?? { value: ZERO, ids: [] };
+    const cur = byKind.get(k) ?? { value: ZERO, ids: [], unpriced: false };
     cur.value = cur.value.plus(n.amount.valueEur ?? 0);
+    cur.unpriced ||= works.get(n.id)!.acc.unknown;
     cur.ids.push(n.id);
     byKind.set(k, cur);
   }
   const originsEur = [...byKind.values()].reduce((acc, o) => acc.plus(o.value), ZERO);
+  const unpriced = [...byKind.values()].some((o) => o.unpriced);
+  const shareOf = (value: Decimal) => (unpriced ? null : originsEur.isZero() ? '0' : value.dividedBy(originsEur).toString());
   const origins: FundsOriginTotal[] = [...byKind]
-    .map(([kind, o]) => ({ kind, valueEur: o.value.toString(), share: originsEur.isZero() ? '0' : o.value.dividedBy(originsEur).toString(), nodeIds: o.ids }))
+    .map(([kind, o]) => ({ kind, known: KNOWN[kind], valueEur: o.value.toString(), ...(o.unpriced ? { unpriced: true as const } : {}), share: shareOf(o.value), nodeIds: o.ids }))
     .sort((a, b) => dec(b.valueEur).comparedTo(a.valueEur));
-  const changeEur = valueEur ? valueEur.minus(originsEur) : null;
+  const known = (['nothing', 'arrival'] as const).find((k) => origins.some((o) => o.known === k)) ?? 'origin';
+  const changeEur = valueEur && !unpriced ? valueEur.minus(originsEur) : null;
 
   nodes.sort((a, b) => a.level - b.level || a.timestamp - b.timestamp || byText(a.id, b.id));
   edgeList.sort((a, b) => (level.get(a.to) ?? 0) - (level.get(b.to) ?? 0) || byText(a.to, b.to) || byText(a.from, b.from));
@@ -407,7 +411,8 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
       explanation.push(step('assumption', 'funds.free', { kind: n.kind, amount: a, wallet: n.wallet, date: n.date, value: n.txIds.some((t) => freeUnpriced.has(t)) ? null : n.amount.valueEur }));
   }
   if (!complete) explanation.push(step('warning', truncated ? 'funds.truncated' : 'funds.unpriced', {}));
-  explanation.push(step('calculation', 'funds.result', { origins: originsEur.toString(), change: changeEur?.toString() ?? null, value: valueEur?.toString() ?? null }));
+  // without some of the values there is no sum to state
+  if (!unpriced) explanation.push(step('calculation', 'funds.result', { origins: originsEur.toString(), change: changeEur?.toString() ?? null, value: valueEur?.toString() ?? null }));
 
   return {
     status: 'ok',
@@ -424,6 +429,7 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
     nodes,
     edges: edgeList,
     origins,
+    known,
     originsEur: originsEur.toString(),
     changeEur: changeEur?.toString() ?? null,
     complete,
@@ -475,6 +481,22 @@ function isConverted(idx: FundsIndex, piece: Piece): boolean {
   const parent = piece.lot?.movedFrom ? idx.lots.get(piece.lot.movedFrom) : undefined;
   return parent !== undefined && parent.asset !== piece.asset;
 }
+
+/** What the data say about where money of a kind came from. */
+const KNOWN: Record<FundsOriginKind, FundsKnown> = {
+  'bank-deposit': 'origin',
+  pay: 'origin',
+  income: 'origin',
+  airdrop: 'origin',
+  'hard-fork': 'origin',
+  derivative: 'origin',
+  prediction: 'origin',
+  loan: 'origin',
+  gift: 'arrival',
+  'crypto-deposit': 'arrival',
+  other: 'arrival',
+  missing: 'nothing',
+};
 
 function originOfLot(origin: string): FundsOriginKind {
   switch (origin) {

@@ -1384,11 +1384,11 @@ export const en = {
   'funds.cryptoDeposit': (p: { amount: AssetAmount; wallet: string; date: LocalDate; value: string | null }, f: Formatter) =>
     `${f.amount(p.amount)} arrived in “${p.wallet}” on ${f.date(p.date)} from an address that is not in the data${p.value === null ? '' : `, counted at ${f.eur(p.value)} (market value on arrival)`}.`,
   'funds.free': (p: { kind: 'gift' | 'airdrop' | 'hard-fork'; amount: AssetAmount; wallet: string; date: LocalDate; value: string | null }, f: Formatter) =>
-    `${f.amount(p.amount)} came into “${p.wallet}” on ${f.date(p.date)} free of charge (${{ gift: 'a gift', airdrop: 'an airdrop', 'hard-fork': 'a hard fork' }[p.kind]})${p.value === null ? ': there was no market price that day, so they count at 0 €' : `, counted at ${f.eur(p.value)} (market value that day)`}. The tax calculation keeps their cost of 0 €.`,
+    `${f.amount(p.amount)} came into “${p.wallet}” on ${f.date(p.date)} free of charge (${{ gift: 'a gift', airdrop: 'an airdrop', 'hard-fork': 'a hard fork' }[p.kind]})${p.value === null ? ': there was no market price that day, so their value is unknown' : `, counted at ${f.eur(p.value)} (market value that day)`}. The tax calculation keeps their cost of 0 €.`,
   'advice.fundsMissing': () => 'Import the missing transactions or wallet to close the gap.',
   'advice.fundsCryptoDeposit': () => 'If it came from an own wallet, import that wallet to show where the money came from before.',
   'funds.truncated': () => 'The trace was cut off: it splits into too many parts. The origins shown cover only part of the outflow.',
-  'funds.unpriced': () => 'Some amounts have no known euro value (no price) and count as 0 € in the totals.',
+  'funds.unpriced': () => 'Some amounts have no known euro value (no price that day). They are missing from the totals, so it cannot be said what was gained or lost on the way.',
   'funds.result': (p: { origins: string; change: string | null; value: string | null }, f: Formatter) =>
     p.value === null || p.change === null
       ? `Origins in total: ${f.eur(p.origins)}.`

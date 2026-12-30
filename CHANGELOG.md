@@ -6,6 +6,26 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Added
+
+- **How far the source of funds is known** (`FundsTrace.known`, `FundsOriginTotal.known`): `origin` (a bank deposit, a reward, a loan), `arrival` (coins from an
+  address that is not in the data, a gift: the data end where they arrived) or `nothing` (missing history). A trace counted as told in full although 1 BTC
+  had come from an unknown address.
+- **"To a wallet of my own" is an answer** to `unmatched-withdrawal` (`UserOverrides.confirmed`): no figure changes, the withdrawal is asked about no more and
+  its record says who said so. Until now such a question went only with the other wallet's data.
+
+### Fixed
+
+- **`none` means that no answer changes the tax** (`IssueImpact.level`). Four questions said so and were wrong:
+  - several small ones of a year, each below an exemption limit alone: three withdrawals of 400 € gain each are 1,200 € taxable together. They are `may-change`
+    now where they matter at an end of the year's range (`IssueEffect.together`);
+  - a currency exchange while foreign money is not counted: what counting it would change is calculated and stands with the question, once for all of them
+    (`IssueEffect.shared`); `collectPriceRequests` asks for the prices this needs;
+  - a deposit that is probably a purchase paid elsewhere: as a reward it would be income;
+  - coins that left without having arrived (`missing-history`) and were not sold, or below the limit: likewise.
+- **Origins without a price have an unknown value** (`traceFunds`): `FundsOriginTotal.unpriced` marks them, the shares and `changeEur` are `null`. Rewards nobody had a
+  price for counted as 0 €, and the 5,000 € they were sold for as gained on the way. Gifts and airdrops without a price likewise.
+
 ## 0.18.0 – 2026-12-30
 
 ### Added

@@ -282,16 +282,40 @@ describe('traceFunds', () => {
     expect(renderExplanation([free], fmt, 'de')[0]).toContain('unentgeltlich');
   });
 
-  it('counts an airdrop without a price that day at 0 € and says so', () => {
+  it('coins without a price on the day they came: their value is unknown, and so is what was gained on the way', () => {
     const drop = tx('2025-02-01', 'Ex', 'airdrop', { in: '1000 NEWTOKEN' });
-    const sell = tx('2025-03-01', 'Ex', 'trade', { out: '1000 NEWTOKEN', in: '300 EUR' });
-    const payout = tx('2025-03-05', 'Ex', 'non-taxable-out', { out: '300 EUR' });
-    const t = ok(trace([drop, sell, payout], { kind: 'transaction', txId: payout.id }, { prices: priceBook([{ asset: 'NEWTOKEN', date: '2025-03-01', eur: '0.3' }]) }));
-    expect(origins(t)).toEqual({ airdrop: '0' });
-    expect(t.changeEur).toBe('300');
-    expect(t.complete).toBe(true);
+    const reward = tx('2025-02-02', 'Ex', 'staking', { in: '1000 NEWTOKEN' });
+    const sell = tx('2025-03-01', 'Ex', 'trade', { out: '2000 NEWTOKEN', in: '600 EUR' });
+    const bank = tx('2025-03-02', 'Ex', 'non-taxable-in', { in: '400 EUR' });
+    const payout = tx('2025-03-05', 'Ex', 'non-taxable-out', { out: '1000 EUR' });
+    const t = ok(trace([drop, reward, sell, bank, payout], { kind: 'transaction', txId: payout.id }, { prices: priceBook([{ asset: 'NEWTOKEN', date: '2025-03-01', eur: '0.3' }]) }));
+    expect(t.origins.map((o) => [o.kind, o.valueEur, o.unpriced ?? false, o.share])).toEqual([['bank-deposit', '400', false, null], ['income', '0', true, null], ['airdrop', '0', true, null]]);
+    expect(t.changeEur).toBeNull();
+    expect(t.complete).toBe(false);
+    expect(node(t, drop.id).amount.valueEur).toBeNull();
     expect(t.explanation.find((s) => s.message.key === 'funds.free')!.message.params).toMatchObject({ kind: 'airdrop', value: null });
+    const said = t.explanation.map((s) => s.message.key);
+    expect(said).toContain('funds.unpriced');
+    expect(said).not.toContain('funds.result');
     for (const lang of LANGUAGES) expect(renderExplanation(t.explanation, fmt, lang).join(' ')).not.toContain('undefined');
+  });
+
+  it('says how far the money is known: to where it came from, only to its arrival, or not even that', () => {
+    const payout = tx('2025-05-05', 'Ex', 'non-taxable-out', { out: '3000 EUR' });
+    const bank = tx('2025-01-10', 'Ex', 'non-taxable-in', { in: '1000 EUR' });
+    const sale = (day: string, coins: string) => tx(day, 'Ex', 'trade', { out: coins, in: '1000 EUR' });
+    const prices = priceBook(['2025-02-01', '2025-02-02', '2025-02-03'].map((date) => ({ asset: 'ETH', date, eur: '1000' })));
+    const known = (...txs: Transaction[]) => {
+      const t = ok(trace([...txs, payout], { kind: 'transaction', txId: payout.id }, { prices }));
+      return [t.known, Object.fromEntries(t.origins.map((o) => [o.kind, o.known]))];
+    };
+    const reward = [tx('2025-02-01', 'Ex', 'staking', { in: '1 ETH' }), sale('2025-03-01', '1 ETH')];
+    const outside = [tx('2025-02-02', 'Ex', 'deposit', { in: '1 ETH' }), sale('2025-03-02', '1 ETH')];
+    const gift = [tx('2025-02-03', 'Ex', 'gift-in', { in: '1 ETH' }), sale('2025-03-03', '1 ETH')];
+    expect(known(bank, tx('2025-01-11', 'Ex', 'non-taxable-in', { in: '1000 EUR' }), ...reward)).toEqual(['origin', { 'bank-deposit': 'origin', income: 'origin' }]);
+    // an address that is not in the data, and a gift: the data end where the coins arrived, whoever sent them
+    expect(known(bank, ...outside, ...gift)).toEqual(['arrival', { 'bank-deposit': 'origin', 'crypto-deposit': 'arrival', gift: 'arrival' }]);
+    expect(known(bank, ...outside)).toEqual(['nothing', { 'bank-deposit': 'origin', 'crypto-deposit': 'arrival', missing: 'nothing' }]);
   });
 
   it('lists the price lookups it needs and explains itself in every language', () => {

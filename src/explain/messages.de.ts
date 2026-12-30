@@ -1170,11 +1170,11 @@ export const de: Messages = {
   'funds.cryptoDeposit': (p, f) =>
     `${f.amount(p.amount)} gingen am ${f.date(p.date)} in „${p.wallet}“ von einer Adresse ein, die nicht in den Daten ist${p.value === null ? '' : `, angesetzt mit ${f.eur(p.value)} (Marktwert beim Eingang)`}.`,
   'funds.free': (p, f) =>
-    `${f.amount(p.amount)} gingen am ${f.date(p.date)} unentgeltlich in „${p.wallet}“ ein (${{ gift: 'Schenkung', airdrop: 'Airdrop', 'hard-fork': 'Hard Fork' }[p.kind]})${p.value === null ? ': An diesem Tag gab es keinen Marktkurs, sie zählen daher mit 0 €' : `, angesetzt mit ${f.eur(p.value)} (Marktwert an diesem Tag)`}. In der Steuerberechnung behalten sie ihre Anschaffungskosten von 0 €.`,
+    `${f.amount(p.amount)} gingen am ${f.date(p.date)} unentgeltlich in „${p.wallet}“ ein (${{ gift: 'Schenkung', airdrop: 'Airdrop', 'hard-fork': 'Hard Fork' }[p.kind]})${p.value === null ? ': An diesem Tag gab es keinen Marktkurs, ihr Wert ist daher unbekannt' : `, angesetzt mit ${f.eur(p.value)} (Marktwert an diesem Tag)`}. In der Steuerberechnung behalten sie ihre Anschaffungskosten von 0 €.`,
   'advice.fundsMissing': () => 'Importieren Sie die fehlenden Transaktionen oder die fehlende Wallet, um die Lücke zu schließen.',
   'advice.fundsCryptoDeposit': () => 'Kamen sie aus einer eigenen Wallet, importieren Sie diese, um die vorherige Herkunft des Geldes zu zeigen.',
   'funds.truncated': () => 'Die Rückverfolgung wurde abgebrochen: Sie zerfällt in zu viele Teile. Die gezeigte Herkunft deckt nur einen Teil des Abgangs ab.',
-  'funds.unpriced': () => 'Einige Beträge haben keinen bekannten Euro-Wert (kein Kurs) und zählen in den Summen mit 0 €.',
+  'funds.unpriced': () => 'Einige Beträge haben keinen bekannten Euro-Wert (kein Kurs an diesem Tag). Sie fehlen in den Summen; was unterwegs gewonnen oder verloren wurde, lässt sich daher nicht sagen.',
   'funds.result': (p, f) =>
     p.value === null || p.change === null
       ? `Herkunft insgesamt: ${f.eur(p.origins)}.`

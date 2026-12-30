@@ -1127,11 +1127,11 @@ export const tr: Messages = {
   'funds.cryptoDeposit': (p, f) =>
     `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanına, verilerde olmayan bir adresten ${f.amount(p.amount)} geldi${p.value === null ? '' : `; ${f.eur(p.value)} sayıldı (geldiği andaki piyasa değeri)`}.`,
   'funds.free': (p, f) =>
-    `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanına bedelsiz ${f.amount(p.amount)} geldi (${{ gift: 'hediye', airdrop: 'airdrop', 'hard-fork': 'hard fork' }[p.kind]})${p.value === null ? '; o gün piyasa fiyatı yoktu, bu yüzden 0 € sayılır' : `; ${f.eur(p.value)} sayıldı (o günkü piyasa değeri)`}. Vergi hesabında maliyetleri 0 € olarak kalır.`,
+    `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanına bedelsiz ${f.amount(p.amount)} geldi (${{ gift: 'hediye', airdrop: 'airdrop', 'hard-fork': 'hard fork' }[p.kind]})${p.value === null ? '; o gün piyasa fiyatı yoktu, bu yüzden değerleri bilinmiyor' : `; ${f.eur(p.value)} sayıldı (o günkü piyasa değeri)`}. Vergi hesabında maliyetleri 0 € olarak kalır.`,
   'advice.fundsMissing': () => 'Boşluğu kapatmak için eksik işlemleri veya cüzdanı içe aktarın.',
   'advice.fundsCryptoDeposit': () => 'Kendi cüzdanınızdan geldiyse, paranın daha önce nereden geldiğini göstermek için o cüzdanı içe aktarın.',
   'funds.truncated': () => 'İzleme kesildi: çok fazla parçaya ayrılıyor. Gösterilen kaynaklar, çıkışın yalnızca bir kısmını kapsar.',
-  'funds.unpriced': () => 'Bazı tutarların bilinen bir euro değeri yok (fiyat yok); toplamlarda 0 € sayılır.',
+  'funds.unpriced': () => 'Bazı tutarların bilinen bir euro değeri yok (o gün fiyat yok). Toplamlarda yer almazlar; bu yüzden yolda ne kazanıldığı veya kaybedildiği söylenemez.',
   'funds.result': (p, f) =>
     p.value === null || p.change === null
       ? `Kaynakların toplamı: ${f.eur(p.origins)}.`

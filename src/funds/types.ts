@@ -45,6 +45,12 @@ export type FundsOriginKind =
   | 'missing'
   | 'other';
 
+/**
+ * How far the data tell where an origin's money came from: to its source (a bank account, a reward, a loan), only to its arrival (nobody
+ * in the data sent it, or a gift, whose giver is not in the data), or not even how it arrived ("missing").
+ */
+export type FundsKnown = 'origin' | 'arrival' | 'nothing';
+
 /** A transaction on the way between an origin and the target. */
 export type FundsStepKind =
   /** One asset exchanged for another: a purchase, a sale, a swap, a currency exchange. */
@@ -101,10 +107,13 @@ export interface FundsEdge {
 
 export interface FundsOriginTotal {
   kind: FundsOriginKind;
-  /** Sum of the origins of this kind; unknown values count as 0 (see `complete`). */
+  known: FundsKnown;
+  /** Sum of the origins of this kind; unknown values count as 0 (see `unpriced`). */
   valueEur: DecimalString;
-  /** Share of all origins (0…1). */
-  share: DecimalString;
+  /** Some of them have no known value: there was no price on the day they came in. */
+  unpriced?: true;
+  /** Share of all origins (0…1); null: some origin has no known value, so nobody can say. */
+  share: DecimalString | null;
   nodeIds: string[];
 }
 
@@ -126,8 +135,10 @@ export interface FundsTrace {
   edges: FundsEdge[];
   /** By kind, largest first. */
   origins: FundsOriginTotal[];
+  /** How far all of the money is known: as far as the origin that is known least. */
+  known: FundsKnown;
   originsEur: DecimalString;
-  /** valueEur − originsEur: gains and losses on the way (trades, price changes until the payout, fees). */
+  /** valueEur − originsEur: gains and losses on the way (trades, price changes until the payout, fees). null: one of the two is not known. */
   changeEur: DecimalString | null;
   /** false if some value is unknown (no price) — sums count it as 0. */
   complete: boolean;

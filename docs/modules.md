@@ -145,6 +145,8 @@ No tax law. `traceFunds(input, target)` follows one outflow back to where its mo
 
 ## Planning: `planning/`
 
+- A margin position: what the sale of borrowed coins brought is a loan until they are bought back. The purchase is paid from that money, and
+  what is left of it is the profit of the position (origin `margin`), no loan any more.
 What if, without any effect on the calculation:
 
 - `simulateSale` adds a sale for euros, calculates again and returns the difference: the lots used, the taxable and the tax-free part, the

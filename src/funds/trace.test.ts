@@ -365,6 +365,21 @@ describe('loans, margin, receipt tokens and pools', () => {
     expect(origins(ok(trace([payin, short, cover, rest], { kind: 'transaction', txId: rest.id }, { prices: p })))).toEqual({ 'bank-deposit': '600' });
   });
 
+  it('a margin position that is closed: the loan is paid back from the sale, and what is left of it is its profit', () => {
+    const own = tx('2025-02-01', 'Margin', 'non-taxable-in', { in: '1000 EUR' });
+    const short = tx('2025-02-05', 'Margin', 'margin-trade', { out: '1 ETH', in: '3000 EUR' });
+    const cover = (amount: string, eur: string) => tx('2025-02-10', 'Margin', 'margin-trade', { out: `${eur} EUR`, in: `${amount} ETH` });
+    const payout = (eur: string) => tx('2025-03-01', 'Margin', 'non-taxable-out', { out: `${eur} EUR` });
+    const originsOf = (...rest: Transaction[]) => origins(ok(trace([own, short, ...rest], { kind: 'transaction', txId: rest.at(-1)!.id }, { prices: p })));
+    expect(originsOf(cover('1', '2600'), payout('1400'))).toEqual({ 'bank-deposit': '1000', margin: '400' });
+    // a loss: the loan took a part of the own money
+    expect(originsOf(cover('1', '3600'), payout('400'))).toEqual({ 'bank-deposit': '400' });
+    // half of it bought back: 1.500 € are still borrowed
+    expect(originsOf(cover('0.5', '1300'), payout('2700'))).toEqual({ 'bank-deposit': '1000', loan: '1500', margin: '200' });
+    // paid out while it was open: borrowed money, whatever came later
+    expect(originsOf(payout('4000'))).toEqual({ 'bank-deposit': '1000', loan: '3000' });
+  });
+
   it('follows coins through a receipt token to their purchase', () => {
     const buy = tx('2025-01-03', 'Ex', 'trade', { out: '9000 EUR', in: '3 ETH' });
     const into = tx('2025-02-01', 'Ex', 'receipt-token', { out: '2 ETH', in: '1.6 RETHX' });

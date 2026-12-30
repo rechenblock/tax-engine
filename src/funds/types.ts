@@ -41,6 +41,8 @@ export type FundsOriginKind =
   | 'prediction'
   /** Borrowed: a loan paid out, or coins an exchange lent for a margin sale. */
   | 'loan'
+  /** What was left of a sale of borrowed coins once they were bought back: the profit of a margin position. */
+  | 'margin'
   /** More was spent or sent than the data holds: the origin of this part is unknown. */
   | 'missing'
   | 'other';

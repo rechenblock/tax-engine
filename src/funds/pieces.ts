@@ -25,9 +25,10 @@ export interface Piece {
   id: string;
   /**
    * borrowed: coins an exchange lent for a margin sale — they never were in the wallet. paid: money a marketplace trade
-   * was paid with by bank transfer, never in the wallet either (`Transaction.paidOutside`).
+   * was paid with by bank transfer, never in the wallet either (`Transaction.paidOutside`). margin-profit: what was left of the
+   * money from borrowed coins once they were bought back.
    */
-  kind: 'lot' | 'fiat' | 'missing' | 'borrowed' | 'paid';
+  kind: 'lot' | 'fiat' | 'missing' | 'borrowed' | 'paid' | 'margin-profit';
   asset: AssetSymbol;
   wallet: WalletId;
   amount: Decimal;
@@ -187,6 +188,11 @@ function buildIndex(result: FundsResultInput, recorded: Transaction[], overrides
     useAt(used, tx.id, issue.asset, { piece, from: ZERO, to: piece.amount });
   }
 
+  // Margin sales by the purchase that replaced the coins: with the loan paid back, the rest of the sale's money is no loan any more.
+  const settles = new Map<string, { saleId: string; asset: AssetSymbol; share: Decimal; covered: Decimal }[]>();
+  for (const d of result.disposals)
+    for (const m of d.matches) if (m.short === 'covered' && !lots.has(m.lotId)) push(settles, m.originTxId, { saleId: d.txId, asset: d.asset, share: dec(m.amount).dividedBy(d.amount), covered: dec(m.amount) });
+
   // 2. Euros (and untracked currencies): FIFO per account over the ledger, netted per transaction.
   const queues = new Map<string, Segment[]>();
   let fiatSeq = 0;
@@ -231,6 +237,22 @@ function buildIndex(result: FundsResultInput, recorded: Transaction[], overrides
         push(created, txId, piece);
       } else if (n.change.lessThan(0)) {
         let need = n.change.negated();
+        for (const s of settles.get(txId) ?? []) {
+          const bought = txById.get(txId)?.incoming;
+          const sale = queue.find((q) => q.piece.kind === 'fiat' && q.piece.txId === s.saleId)?.piece;
+          if (bought?.asset !== s.asset || !sale) continue;
+          // the coins bought back are paid from what their sale brought
+          const brought = sale.amount.times(s.share);
+          const cost = Decimal.min(n.change.negated().times(s.covered).dividedBy(bought.amount), need);
+          const paid = takeFrom(queue, sale, Decimal.min(cost, brought));
+          for (const seg of paid) useAt(used, txId, n.asset, seg);
+          need = need.minus(total(paid));
+          const at = queue.findIndex((q) => q.piece === sale);
+          const amount = total(takeFrom(queue, sale, brought.minus(total(paid))));
+          if (amount.isZero()) continue;
+          const profit: Piece = { ...sale, id: `margin:${txId}:${s.saleId}`, kind: 'margin-profit', amount, ...(n.asset === BASE_CURRENCY ? { value: amount } : {}), txId, timestamp: n.timestamp };
+          queue.splice(at, 0, { piece: profit, from: ZERO, to: amount });
+        }
         while (need.greaterThan(0) && queue.length > 0) {
           const head = queue[0]!;
           const left = head.to.minus(head.from);
@@ -287,6 +309,19 @@ function buildIndex(result: FundsResultInput, recorded: Transaction[], overrides
     capitalTxIds: new Set(result.capitalIncome.map((r) => r.txId)),
     lastTimestamp: transactions.reduce((m, t) => Math.max(m, t.timestamp), -Infinity),
   };
+}
+
+const total = (list: readonly Segment[]): Decimal => list.reduce((s, x) => s.plus(x.to).minus(x.from), ZERO);
+
+/** Takes up to `amount` of one piece out of a queue, wherever it stands in it. */
+function takeFrom(queue: Segment[], piece: Piece, amount: Decimal): Segment[] {
+  const at = queue.findIndex((s) => s.piece === piece);
+  const seg = queue[at];
+  if (!seg || !amount.greaterThan(0)) return [];
+  const end = Decimal.min(seg.to, seg.from.plus(amount));
+  if (end.equals(seg.to)) queue.splice(at, 1);
+  else queue[at] = { piece, from: end, to: seg.to };
+  return [{ piece, from: seg.from, to: end }];
 }
 
 export function missingPiece(id: string, asset: AssetSymbol, wallet: WalletId, amount: Decimal, txId: string, timestamp: number): Piece {

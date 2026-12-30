@@ -202,6 +202,7 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
     // a marketplace trade paid by bank transfer: the money came straight from the bank
     if (piece.kind === 'paid') return { work: workFor(piece.id, () => txNode(piece.txId, 'origin', 'bank-deposit', piece, { id: piece.id, detail: 'paid-outside' })), expand: 'none' };
     if (piece.kind === 'borrowed') return { work: workFor(`loan:${piece.txId}`, () => txNode(piece.txId, 'origin', 'loan', piece, { id: `loan:${piece.txId}`, detail: 'margin' })), expand: 'none' };
+    if (piece.kind === 'margin-profit') return { work: workFor(piece.id, () => txNode(piece.txId, 'origin', 'margin', piece, { id: piece.id })), expand: 'none' };
     const lot = piece.lot;
     if (lot?.movedFrom) {
       const id = groupKey(lot.sinceTxId);
@@ -492,6 +493,7 @@ const KNOWN: Record<FundsOriginKind, FundsKnown> = {
   derivative: 'origin',
   prediction: 'origin',
   loan: 'origin',
+  margin: 'origin',
   gift: 'arrival',
   'crypto-deposit': 'arrival',
   other: 'arrival',

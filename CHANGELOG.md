@@ -6,6 +6,11 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Fixed
+
+- **The profit of a margin position is no loan** (`traceFunds`, new origin `margin`): once the borrowed coins are bought back, the loan is paid from what their sale
+  brought, and the rest is the profit. Of 1,000 € paid in and 400 € gained this way, the trace called the 400 € and more of the money borrowed.
+
 ## 0.19.0 – 2026-12-30
 
 ### Added

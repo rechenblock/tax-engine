@@ -156,6 +156,8 @@ const after = (seconds: number) =>
         ? `${Math.floor(seconds / 3600)} h ${Math.round((seconds % 3600) / 60)} min`
         : `${Math.round(seconds / DAY)} days`;
 
+const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
+
 const PRICE_METHODS: Record<string, string> = {
   'hourly-close': 'hourly close',
   'daily-close': 'daily close',
@@ -327,13 +329,13 @@ export const en = {
 
   /* holding period -------------------------------------------------------- */
   'holding.within': (p: { acquired: LocalDate; disposed: LocalDate; periodEnd: LocalDate; days: number }, f: Formatter) =>
-    `Bought ${f.date(p.acquired)}, sold ${f.date(p.disposed)} (${p.days} days): within the one-year holding period, which ended ${f.date(p.periodEnd)} → taxable.`,
+    `Bought ${f.date(p.acquired)}, sold ${f.date(p.disposed)} (${days(p.days)}): within the one-year holding period, which ended ${f.date(p.periodEnd)} → taxable.`,
   'holding.outside': (p: { acquired: LocalDate; disposed: LocalDate; taxFreeFrom: LocalDate; days: number }, f: Formatter) =>
-    `Bought ${f.date(p.acquired)}, sold ${f.date(p.disposed)} (${p.days} days): tax-free since ${f.date(p.taxFreeFrom)}.`,
+    `Bought ${f.date(p.acquired)}, sold ${f.date(p.disposed)} (${days(p.days)}): tax-free since ${f.date(p.taxFreeFrom)}.`,
   'holding.newHolding': (p: { acquired: LocalDate; from: LocalDate; days: number }, f: Formatter) =>
-    `Acquired ${f.date(p.acquired)} (${p.days} days held) — on or after ${f.date(p.from)}: a new holding under the planned reform (draft, not law). Its gain is capital income (§ 20), whatever the holding period.`,
+    `Acquired ${f.date(p.acquired)} (${days(p.days)} held) — on or after ${f.date(p.from)}: a new holding under the planned reform (draft, not law). Its gain is capital income (§ 20), whatever the holding period.`,
   'holding.security': (p: { asset: string; days: number; answered: boolean }) =>
-    `${p.answered ? `You said ${p.asset} is a security in token form` : `${p.asset} is a security in token form`} (${p.days} days held): its gain is capital income (§ 20) — securities have no holding period.`,
+    `${p.answered ? `You said ${p.asset} is a security in token form` : `${p.asset} is a security in token form`} (${days(p.days)} held): its gain is capital income (§ 20) — securities have no holding period.`,
   'holding.beforeResidence': (p: { disposed: LocalDate; residentSince: LocalDate }, f: Formatter) =>
     `Sold on ${f.date(p.disposed)}, before you became resident in Germany (${f.date(p.residentSince)}): not German income. The coins bought before keep their date and cost.`,
   'income.beforeResidence': (p: { date: LocalDate; residentSince: LocalDate }, f: Formatter) =>
@@ -582,7 +584,7 @@ export const en = {
   'short.coveredByOwn': (p: { amount: AssetAmount; acquired: LocalDate; wallet: string; cost: string }, f: Formatter) =>
     `${f.amount(p.amount)} of the borrowed units were replaced by units you already owned before the sale (bought ${f.date(p.acquired)} in “${p.wallet}” for ${f.eur(p.cost)}). You owned such coins when you sold, so the normal holding period of those units applies.`,
   'holding.short': (p: { sold: LocalDate; acquired: LocalDate; days: number }, f: Formatter) =>
-    `Sold ${f.date(p.sold)}, bought ${p.days === 0 ? 'on the same day' : `${f.date(p.acquired)} (${p.days} days later)`}: sold before it was bought — always a private sale, there is no holding period → taxable.`,
+    `Sold ${f.date(p.sold)}, bought ${p.days === 0 ? 'on the same day' : `${f.date(p.acquired)} (${days(p.days)} later)`}: sold before it was bought — always a private sale, there is no holding period → taxable.`,
   'holding.shortOpen': (p: { sold: LocalDate }, f: Formatter) =>
     `Borrowed units sold ${f.date(p.sold)} and not replaced yet: the result is open and counts as 0 € for now.`,
   'holding.borrowed': (p: { received: LocalDate }, f: Formatter) =>

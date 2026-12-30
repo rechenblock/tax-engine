@@ -28,6 +28,11 @@ describe.each(LANGUAGES)('in %s', (language) => {
     expect(texts.filter(({ text }) => HOLE.test(text) || text.trim() !== text || text === '')).toEqual([]);
   });
 
+  it('one of a thing is not many of them', () => {
+    const texts = messages.map((m) => renderMessage(m, f, language));
+    expect(texts.filter((text) => /(?<![\d.,])1 (days|Tage|purchases|Käufe|sales|Verkäufe|transactions|Transaktionen)\b/.test(text))).toEqual([]);
+  });
+
   it('every rule has a title, a summary and a legal reference', () => {
     for (const id of Object.keys(DE_RULES)) {
       const rule = deRuleText(id, language)!;

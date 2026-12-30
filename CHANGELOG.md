@@ -22,6 +22,10 @@ section: **Figures** says which results change, for whom and by which rule. What
 - `againstLimit(amount, limit)`: what of an amount counts under an exemption limit (`privateSalesLimit`, `otherIncomeLimit`): nothing below it, all of it from
   the limit on. The same comparison the calculation makes, for amounts that are not in the data, such as those of a return made without the engine.
 
+### Fixed
+
+- Coins held for one day are held for "1 day" and "1 Tag" in the explanations, no longer for "1 days" and "1 Tage".
+
 ## 0.17.0 – 2026-12-30
 
 ### Figures

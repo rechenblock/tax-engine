@@ -52,7 +52,7 @@ Rules shown:
 - The units sold are taken from the oldest purchase still held in “Exchange” (first in, first out). `DE.23.FIFO_PER_WALLET`
 - Gain = €46.54 sale price − €46.53 purchase cost − €0.00 fees = €0.00. All units were held one year or less → €0.00 counts for § 23. `DE.23.GAIN`
 - Lots:
-  - 50 USDT, bought 2024-07-01: €46.54 − €46.53 − €0.00 = €0.00. Bought 2024-07-01, sold 2024-07-02 (1 days): within the one-year holding period, which ended 2025-07-01 → taxable. `DE.23.HOLDING_PERIOD`
+  - 50 USDT, bought 2024-07-01: €46.54 − €46.53 − €0.00 = €0.00. Bought 2024-07-01, sold 2024-07-02 (1 day): within the one-year holding period, which ended 2025-07-01 → taxable. `DE.23.HOLDING_PERIOD`
 
 _A calculation, not tax advice._
 

@@ -61,7 +61,7 @@ Rules shown:
 - The units sold are taken from the oldest purchase still held in “Futures account” (first in, first out). `DE.23.FIFO_PER_WALLET`
 - Gain = €394.90 sale price − €396.00 purchase cost − €0.00 fees = -€1.10. All units were held one year or less → -€1.10 counts for § 23. `DE.23.GAIN`
 - Lots:
-  - 430 USDT, bought 2024-02-01: €394.90 − €396.00 − €0.00 = -€1.10. Bought 2024-02-01, sold 2024-02-02 (1 days): within the one-year holding period, which ended 2025-02-01 → taxable. `DE.23.HOLDING_PERIOD`
+  - 430 USDT, bought 2024-02-01: €394.90 − €396.00 − €0.00 = -€1.10. Bought 2024-02-01, sold 2024-02-02 (1 day): within the one-year holding period, which ended 2025-02-01 → taxable. `DE.23.HOLDING_PERIOD`
 
 #### 2024-03-01 · 2.5 USDT · Futures account · gain €0.01 (`derivative-fee-1`)
 

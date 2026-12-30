@@ -43,7 +43,7 @@ Rules shown:
 - The units sold are taken from the oldest purchase still held in “Exchange” (first in, first out). `DE.23.FIFO_PER_WALLET`
 - Gain = €1,999.00 sale price − €1,000.00 purchase cost − €0.00 fees = €999.00. All units were held one year or less → €999.00 counts for § 23. `DE.23.GAIN`
 - Lots:
-  - 1 LTC, bought 2024-01-09: €1,999.00 − €1,000.00 − €0.00 = €999.00. Bought 2024-01-09, sold 2024-01-10 (1 days): within the one-year holding period, which ended 2025-01-09 → taxable. `DE.23.HOLDING_PERIOD`
+  - 1 LTC, bought 2024-01-09: €1,999.00 − €1,000.00 − €0.00 = €999.00. Bought 2024-01-09, sold 2024-01-10 (1 day): within the one-year holding period, which ended 2025-01-09 → taxable. `DE.23.HOLDING_PERIOD`
 
 ### Income received
 

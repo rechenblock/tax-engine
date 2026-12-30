@@ -18,6 +18,8 @@ const nach = (seconds: number) =>
         ? `${Math.floor(seconds / 3600)} Std. ${Math.round((seconds % 3600) / 60)} Min.`
         : `${Math.round(seconds / DAY)} Tage`;
 
+const days = (n: number) => `${n} ${n === 1 ? 'Tag' : 'Tage'}`;
+
 const KATEGORIE = {
   staking: 'Staking-Belohnung',
   interest: 'Zinsen aus Lending',
@@ -213,13 +215,13 @@ export const de: Messages = {
 
   /* Haltefrist -------------------------------------------------------------- */
   'holding.within': (p, f) =>
-    `Angeschafft ${f.date(p.acquired)}, veräußert ${f.date(p.disposed)} (${p.days} Tage): innerhalb der Haltefrist bis ${f.date(p.periodEnd)} → steuerpflichtig.`,
+    `Angeschafft ${f.date(p.acquired)}, veräußert ${f.date(p.disposed)} (${days(p.days)}): innerhalb der Haltefrist bis ${f.date(p.periodEnd)} → steuerpflichtig.`,
   'holding.outside': (p, f) =>
-    `Angeschafft ${f.date(p.acquired)}, veräußert ${f.date(p.disposed)} (${p.days} Tage): steuerfrei seit ${f.date(p.taxFreeFrom)}.`,
+    `Angeschafft ${f.date(p.acquired)}, veräußert ${f.date(p.disposed)} (${days(p.days)}): steuerfrei seit ${f.date(p.taxFreeFrom)}.`,
   'holding.newHolding': (p, f) =>
-    `Angeschafft ${f.date(p.acquired)} (${p.days} Tage gehalten) – ab ${f.date(p.from)}: Neubestand nach der geplanten Reform (Entwurf, kein geltendes Recht). Der Gewinn ist Kapitalertrag (§ 20), unabhängig von der Haltedauer.`,
+    `Angeschafft ${f.date(p.acquired)} (${days(p.days)} gehalten) – ab ${f.date(p.from)}: Neubestand nach der geplanten Reform (Entwurf, kein geltendes Recht). Der Gewinn ist Kapitalertrag (§ 20), unabhängig von der Haltedauer.`,
   'holding.security': (p) =>
-    `${p.answered ? `Nach Ihrer Angabe ist ${p.asset} ein Wertpapier in Token-Form` : `${p.asset} ist ein Wertpapier in Token-Form`} (${p.days} Tage gehalten): Der Gewinn ist ein Kapitalertrag (§ 20) – für Wertpapiere gibt es keine Haltefrist.`,
+    `${p.answered ? `Nach Ihrer Angabe ist ${p.asset} ein Wertpapier in Token-Form` : `${p.asset} ist ein Wertpapier in Token-Form`} (${days(p.days)} gehalten): Der Gewinn ist ein Kapitalertrag (§ 20) – für Wertpapiere gibt es keine Haltefrist.`,
   'holding.beforeResidence': (p, f) =>
     `Veräußert am ${f.date(p.disposed)}, vor Begründung der unbeschränkten Steuerpflicht in Deutschland (${f.date(p.residentSince)}): keine inländischen Einkünfte. Vorher angeschaffte Coins behalten Anschaffungstag und -kosten.`,
   'income.beforeResidence': (p, f) =>
@@ -442,7 +444,7 @@ export const de: Messages = {
   'short.coveredByOwn': (p, f) =>
     `${f.amount(p.amount)} der geliehenen Einheiten wurden durch Einheiten ersetzt, die Ihnen schon vor der Veräußerung gehörten (angeschafft ${f.date(p.acquired)} in „${p.wallet}“ für ${f.eur(p.cost)}). Sie besaßen beim Verkauf solche Coins, daher gilt deren normale Haltefrist.`,
   'holding.short': (p, f) =>
-    `Veräußert ${f.date(p.sold)}, angeschafft ${p.days === 0 ? 'am selben Tag' : `${f.date(p.acquired)} (${p.days} Tage später)`}: Veräußerung vor dem Erwerb – stets ein privates Veräußerungsgeschäft, ohne Haltefrist → steuerpflichtig.`,
+    `Veräußert ${f.date(p.sold)}, angeschafft ${p.days === 0 ? 'am selben Tag' : `${f.date(p.acquired)} (${days(p.days)} später)`}: Veräußerung vor dem Erwerb – stets ein privates Veräußerungsgeschäft, ohne Haltefrist → steuerpflichtig.`,
   'holding.shortOpen': (p, f) => `Geliehene Einheiten, veräußert ${f.date(p.sold)}, noch nicht ersetzt: Das Ergebnis ist offen und vorläufig mit 0 € angesetzt.`,
   'holding.borrowed': (p, f) =>
     `Geliehen am ${f.date(p.received)}, nie angeschafft: Eine Veräußerung wäre ein Leerverkauf ohne Haltefrist → steuerpflichtig. Das Ergebnis hängt davon ab, was der Ersatz kostet.`,

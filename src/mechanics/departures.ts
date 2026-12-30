@@ -110,8 +110,9 @@ export class Departures {
   /** … and where they are is asked about. `about` says that it is the rest of a transfer. */
   leftForUnknown(tx: Transaction, out: AssetAmount, about: ExplanationStep[] = []): void {
     const { run } = this;
-    this.staysOutside(tx, out, about);
-    if (isFiat(out.asset)) return;
+    const own = run.confirmed(tx.id, 'unmatched-withdrawal');
+    this.staysOutside(tx, out, own ? [...about, step('fact', 'issue.confirmed', { what: 'unmatched-withdrawal' })] : about);
+    if (own || isFiat(out.asset)) return;
     run.issue('unmatched-withdrawal', 'warning', [tx.id], tx.timestamp, [
       ...about,
       step('warning', 'issue.unmatchedWithdrawal', { amount: out, wallet: tx.wallet, date: berlinDateOf(tx.timestamp) }, run.m.transfer),

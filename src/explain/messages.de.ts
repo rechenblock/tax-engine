@@ -623,6 +623,7 @@ export const de: Messages = {
       'money-interest': 'Nach Ihrer Angabe sind diese Zinsen außerhalb dieser Berechnung berücksichtigt.',
       'foreign-currency': 'Nach Ihrer Angabe ist dieser Währungstausch außerhalb dieser Berechnung berücksichtigt.',
       'reportable-trade': 'Nach Ihrer Angabe ist die Frage einer Meldung an die Bundesbank geklärt.',
+      'unmatched-withdrawal': 'Nach Ihrer Angabe gingen diese Coins an eine eigene Wallet, die nicht in den Daten ist.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p, f) =>

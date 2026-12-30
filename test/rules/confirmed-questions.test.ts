@@ -53,9 +53,12 @@ const lost = tx('2024-04-01', 'Market', 'prediction-loss', { out: '50 USDC' });
 const forked = tx('2024-03-01', 'Ledger', 'hard-fork', { in: '1 BCH' });
 const interest = tx('2024-03-01', 'Kraken', 'interest', { in: '100 EUR' });
 const exchanged = tx('2024-03-01', 'Kraken', 'trade', { out: '100 USD', in: '92 EUR' });
+const bought = tx('2024-01-02', 'Bitvavo', 'trade', { out: '3000 EUR', in: '2 ETH' });
+const sent = tx('2024-02-10', 'Bitvavo', 'withdrawal', { out: '1 ETH' });
 const large = tx('2024-05-02', 'Kraken', 'trade', { out: '13000 EUR', in: '0.23636 BTC' });
 
 const CASES: Case[] = [
+  { what: 'unmatched-withdrawal', history: [bought, sent], about: [sent], another: tx('2024-03-01', 'Bitvavo', 'withdrawal', { out: '0.5 ETH' }) },
   { what: 'forced-liquidation', history: [recent, forced], about: [forced], another: tx('2024-03-01', 'Lender', 'liquidation', { out: '0.5 ETH', in: '1000 EUR' }) },
   { what: 'loan-view', history: [eth, borrowed, repaid], about: [borrowed, repaid], another: tx('2024-03-01', 'Nexo', 'loan-received', { in: '1 ETH' }) },
   { what: 'pool-view', history: [poolCoins, joined, left], about: [joined, left], another: tx('2024-06-01', 'Wallet', 'liquidity-pool', { out: '1 ETH', in: '1 LPT' }) },

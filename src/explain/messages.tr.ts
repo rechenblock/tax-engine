@@ -585,6 +585,7 @@ export const tr: Messages = {
       'money-interest': 'Bu faizin bu hesaplamanın dışında dikkate alındığını belirttiniz.',
       'foreign-currency': 'Bu döviz işleminin bu hesaplamanın dışında dikkate alındığını belirttiniz.',
       'reportable-trade': 'Bundesbank’a bildirim konusunun çözüldüğünü belirttiniz.',
+      'unmatched-withdrawal': 'Bu coinlerin verilerde yer almayan kendi cüzdanınıza gittiğini belirttiniz.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p, f) =>

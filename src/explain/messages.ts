@@ -795,6 +795,7 @@ export const en = {
       'money-interest': 'You stated: this interest is looked after outside this calculation.',
       'foreign-currency': 'You stated: this currency exchange is looked after outside this calculation.',
       'reportable-trade': 'You stated: the question of a report to the Bundesbank is settled.',
+      'unmatched-withdrawal': 'You stated: these coins went to a wallet of your own that is not in the data.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p: { amount: AssetAmount; most: AssetAmount; place: string; value: string }, f: Formatter) =>

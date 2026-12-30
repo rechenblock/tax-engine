@@ -26,6 +26,7 @@ import type {
   UserOverrides,
   YearRange,
 } from '../types.js';
+import { onlyRounding } from '../prepare/transfers.js';
 import { priceChoiceKey } from '../types.js';
 import { isPriced, manualValuation, valueAmount } from '../valuation/valuate.js';
 import { mattersAtAnEnd, movesOf, yearRanges, type OpenQuestion, type PartChange, type PotMove } from './result-range.js';
@@ -730,15 +731,27 @@ class IssueRating {
     return { level: 'none' as const, amount: value };
   }
 
-  /** Units that left without a sale, had they been sold for `value`: the gain that would count, by its place in the result. */
+  /**
+   * Units that left without a sale, had they been sold for `value`: the gain that would count, by its place in the result.
+   * What the wallet did not hold would count as in every sale: as bought that day for 0 €.
+   */
   private ifSold(event: NeutralEvent, value: Decimal): Map<TaxPot, Decimal> {
     const pots = new Map<TaxPot, Decimal>();
-    for (const lot of event.lots ?? []) {
+    const unheld = this.unheldOf(event, value);
+    const lots: Pick<LotMovement, 'acquiredDate' | 'origin' | 'amount' | 'costEur'>[] = [...(event.lots ?? [])];
+    if (unheld) lots.push({ acquiredDate: event.date, origin: 'missing-history', amount: unheld.toString(), costEur: '0' });
+    for (const lot of lots) {
       const holding = this.ctx.jurisdiction.assessHolding({ acquiredDate: lot.acquiredDate, origin: lot.origin, asset: event.asset }, event.date, this.ctx.settings);
       const pot = potOf(holding);
       if (pot) pots.set(pot, (pots.get(pot) ?? ZERO).plus(value.times(lot.amount).dividedBy(event.amount)).minus(lot.costEur));
     }
     return pots;
+  }
+
+  /** How much of what left the wallet did not hold, beyond a difference of rounding. */
+  private unheldOf(event: NeutralEvent, value: Decimal): Decimal | undefined {
+    const rest = new Decimal(event.amount).minus(sum((event.lots ?? []).map((l) => new Decimal(l.amount))));
+    return isFiat(event.asset) || onlyRounding(rest, value.times(rest).dividedBy(event.amount)) ? undefined : rest;
   }
 
   /** Counted as a move to an own wallet. Had it been a sale, the units held one year or less would give a taxable gain. */
@@ -767,6 +780,8 @@ class IssueRating {
       return { level: 'none' as const, amount: value };
     }
     this.about.push(step('fact', 'impact.possibleSale', { value: value.toString(), gain: sum(pots.values()).toString(), year: event.taxYear }));
+    const unheld = this.unheldOf(event, value);
+    if (unheld) this.about.push(step('assumption', 'impact.possibleSaleUnheld', { amount: { asset: event.asset, amount: unheld.toString() } }));
     for (const [pot, gain] of pots) this.added(event.taxYear, pot, gain);
     return { level: 'none' as const, amount: value };
   }

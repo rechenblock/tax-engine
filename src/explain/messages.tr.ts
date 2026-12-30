@@ -676,6 +676,8 @@ export const tr: Messages = {
     `Kendi cüzdanınıza taşıma sayıldı: vergi yok. Coinleri sattıysanız veya harcadıysanız (değer ${f.eur(p.value)}), bir yıl veya daha kısa süre elde tutulan birimler ${p.year} yılında ${f.eur(p.gain)} vergiye tabi sonuç doğurur.`,
   'impact.possibleSaleTaxFree': (p, f) =>
     `Kendi cüzdanınıza taşıma sayıldı. Coinleri satmış veya harcamış olsanız bile (değer ${f.eur(p.value)}): her birim bir yıldan uzun süre elde tutuldu, yani vergisiz.`,
+  'impact.possibleSaleUnheld': (p, f) =>
+    `Bunun ${f.amount(p.amount)} kadarı verilerinize göre cüzdanda yoktu: bir satışta bu birimler, alımları bulunana kadar 0 € karşılığında alınmış sayılırdı.`,
   'impact.withdrawalWithoutHoldings': () =>
     'Verilerinize göre cüzdanda bu coinlerden hiç yoktu, bu yüzden olası bir satışın kazancı hesaplanamaz; önce eksik alımı veya girişi bulun.',
   'impact.crossWalletPrice': (p, f) =>

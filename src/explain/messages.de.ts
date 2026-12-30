@@ -714,6 +714,8 @@ export const de: Messages = {
     `Als Übertragung an Ihre eigene Wallet gezählt – keine Steuer. Haben Sie die Coins verkauft oder ausgegeben (Wert ${f.eur(p.value)}), ergäben die bis zu einem Jahr gehaltenen Einheiten ein steuerpflichtiges Ergebnis von ${f.eur(p.gain)} in ${p.year}.`,
   'impact.possibleSaleTaxFree': (p, f) =>
     `Als Übertragung an Ihre eigene Wallet gezählt. Selbst wenn Sie die Coins verkauft oder ausgegeben haben (Wert ${f.eur(p.value)}): Alle Einheiten wurden länger als ein Jahr gehalten – steuerfrei.`,
+  'impact.possibleSaleUnheld': (p, f) =>
+    `${f.amount(p.amount)} davon hielt die Wallet laut Ihren Daten nicht: Bei einem Verkauf würden diese Einheiten als für 0 € gekauft gelten, bis ihr Kauf gefunden ist.`,
   'impact.withdrawalWithoutHoldings': () =>
     'Laut Ihren Daten hielt die Wallet keine dieser Coins; der Gewinn eines möglichen Verkaufs lässt sich nicht berechnen – suchen Sie zuerst den fehlenden Kauf oder die fehlende Einzahlung.',
   'impact.crossWalletPrice': (p, f) =>

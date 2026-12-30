@@ -203,6 +203,21 @@ describe('unmatched withdrawal: counted as a move to an own wallet', () => {
   });
 });
 
+describe('units the wallet did not hold', () => {
+  const p = prices([{ asset: 'BTC', date: '2024-06-01', eur: '60000' }]);
+  const old = tx('2022-01-10', 'Kraken', 'trade', { out: '4000 EUR', in: '0.1 BTC' });
+  const run = (label: 'withdrawal' | 'payment') => calculate({ transactions: [old, { ...tx('2024-06-01', 'Kraken', 'withdrawal', { out: '0.5 BTC' }), label }], prices: p });
+
+  it('of a withdrawal, had it been a sale, count as bought for 0 €: the units held longer than a year do not answer for them', () => {
+    const { impact } = issueOf(run('withdrawal').issues, 'unmatched-withdrawal');
+    expect(impact).toMatchObject({ level: 'may-change', effects: [{ pot: 'private-sales', deltaEur: '24000' }] });
+    expect(run('payment').years.at(-1)!.privateSales.netEur).toBe('24000');
+    const keys = impact.explanation.map((s) => s.message.key);
+    expect(keys).toContain('impact.possibleSaleUnheld');
+    expect(keys).not.toContain('impact.possibleSaleTaxFree');
+  });
+});
+
 describe('several issues together', () => {
   it('52 small deposits stay below the income limit each, but not together', () => {
     const weekly = Array.from({ length: 52 }, (_, w) => {

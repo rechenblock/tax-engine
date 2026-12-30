@@ -10,6 +10,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 - **A withdrawal to an unknown place is rated with its fee** (`Issue.impact`, `EngineResult.ranges`): had it been a sale, the fee would lower its result. Coins worth as much
   as they had cost, with a fee of 2 €, were said to have no effect on the tax, and answering "I paid with them" lowered the taxable result by 2 €.
+- **Units a wallet did not hold count in that rating, too**: had such a withdrawal been a sale, they would count as bought for 0 €. Of 0.5 BTC withdrawn from a wallet with
+  0.1 BTC held for two years it said that every unit was held longer than a year.
 
 ## 0.20.0 – 2026-12-30
 

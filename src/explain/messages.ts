@@ -886,6 +886,8 @@ export const en = {
     `Counted as a move to your own wallet — no tax. If you sold or spent the coins (value ${f.eur(p.value)}), the units held one year or less would give a taxable result of ${f.eur(p.gain)} in ${p.year}.`,
   'impact.possibleSaleTaxFree': (p: { value: string }, f: Formatter) =>
     `Counted as a move to your own wallet. Even if you sold or spent the coins (value ${f.eur(p.value)}): every unit was held longer than one year — tax-free.`,
+  'impact.possibleSaleUnheld': (p: { amount: AssetAmount }, f: Formatter) =>
+    `The wallet did not hold ${f.amount(p.amount)} of it according to your data: in a sale these units would count as bought for 0 €, until their purchase is found.`,
   'impact.withdrawalWithoutHoldings': () =>
     'The wallet held none of these coins according to your data, so the gain of a possible sale cannot be computed — first find the missing purchase or deposit.',
   'impact.crossWalletPrice': (p: { paid: string; market: string }, f: Formatter) =>

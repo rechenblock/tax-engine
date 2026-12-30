@@ -45,6 +45,17 @@ describe('a result as Markdown', () => {
     expect(text).not.toContain('`other`');
   });
 
+  it('a line whose amount or whose entry is not 0 is one to fill in: rounded, the two are not zero together', () => {
+    const lines = (rows: string) => described(rows, { details: false }).split('\n').filter((line) => line.includes('Anlage SO'));
+    // a fee of 0.001 € is entered as 1 €: without the line, the entries do not add up
+    const fee = lines('2025-01-10,W,buy,1,ETH,100,EUR,b\n2025-02-10,W,sell,1100,EUR,1,ETH,s').length;
+    const withFee = describeResult(runCase({ title: '', about: '', rules: [], expect: {} }, `${HEAD.trim()},fee_amount,fee_asset\n2025-01-10,W,buy,1,ETH,100,EUR,b,,\n2025-02-10,W,sell,1100,EUR,1,ETH,s,0.001,EUR`).runs[0]!.result, { details: false });
+    expect(withFee.split('\n').filter((line) => line.includes('Anlage SO'))).toHaveLength(fee + 1);
+    // sold for what it cost: a gain of 0 €, in the form 100 € − 101 €
+    expect(lines('2025-01-10,W,buy,1,ETH,100.10,EUR,b\n2025-02-10,W,sell,100.10,EUR,1,ETH,s').join('\n')).toContain('Gewinn / Verlust – -€1.00');
+    expect(lines('2025-01-10,W,buy,1,ETH,100,EUR,b\n2025-02-10,W,sell,100,EUR,1,ETH,s').join('\n')).not.toContain('Gewinn / Verlust');
+  });
+
   it('says that a form is not out yet, once', () => {
     const text = described('2027-01-10,W,buy,1,ETH,1000,EUR,b\n2027-02-10,W,sell,3000,EUR,1,ETH,s', { details: false });
     expect(text).toContain('### Lines of the tax return');

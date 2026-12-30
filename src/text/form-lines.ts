@@ -3,12 +3,13 @@ import type { Explanation } from '../explain/explanation.js';
 import type { FormLine, TaxYearReport } from '../types.js';
 
 /**
- * The lines of a year's return somebody has to fill in: those with an amount, and those whose 0 is an entry, too. That is every
+ * The lines of a year's return somebody has to fill in: those with an amount or an entry (a fee of a tenth of a cent is entered
+ * as 1 €, and a gain of 0 € can be −1 € there, the lines above it being rounded), and those whose 0 is an entry, too. That is every
  * line of a coin's own block (Anlage SO from 2026) and every line of Anlage KAP, which has one only where the form asks for it:
  * the allowance banks used ("ggf. 0"), gains and losses that cancel out.
  */
 export const formLinesToEnter = ({ formLines, capitalIncome }: Pick<TaxYearReport, 'formLines' | 'capitalIncome'>): FormLine[] => [
-  ...formLines.filter((l) => l.about !== undefined || !new Decimal(l.valueEur).isZero()),
+  ...formLines.filter((l) => l.about !== undefined || [l.valueEur, l.entryEur].some((eur) => !new Decimal(eur).isZero())),
   ...capitalIncome.formLines,
 ];
 

@@ -473,7 +473,8 @@ export interface TaxYearInput {
   waiveLossCarryBack?: boolean;
   /**
    * Net capital income (+) or loss (−) of the year that is not in the imported data: bank interest,
-   * dividends, fund and share gains, … Germany: shares the saver's allowance and the loss offset of § 20 EStG.
+   * dividends, fund and share gains, … Germany: shares the saver's allowance and the loss offset of § 20 EStG. Losses on
+   * shares belong in it only as far as there are gains on shares (§ 20 Abs. 6 Satz 4 EStG).
    */
   otherCapitalIncomeEur?: DecimalString;
   /**

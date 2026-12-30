@@ -22,6 +22,7 @@ Further basis:
 - 2 derivative results in 2024: profits €10,000.00 − losses €2,000.00 − fees €0.00 = €8,000.00. `DE.20.DERIVATIVES`
 - Assumption: the platform is abroad and withheld no German tax, so the income has to be declared in the tax return (Anlage KAP). If a German bank or broker withheld tax, use its tax certificate instead. `DE.20.FLAT_TAX`
 - Other capital income you entered for this year (bank interest, dividends, funds, shares, …): -€2,000.00.
+- It is assumed that this loss counts against all capital income. A loss on shares does not: it may only be offset against gains on shares (§ 20 Abs. 6 Satz 4 EStG). If part of it is one, the taxable amount is higher. `DE.20.LOSSES`
 - All capital income of the year is offset against each other: crypto €8,000.00 + other -€2,000.00 = €6,000.00. `DE.20.LOSSES`
 - Saver’s allowance (Sparer-Pauschbetrag) of €1,000.00: €1,000.00 of it is deducted, €5,000.00 remain. Actual expenses are not deductible. `DE.20.ALLOWANCE`
 - Taxable capital income: €5,000.00. `DE.20.ALLOWANCE`

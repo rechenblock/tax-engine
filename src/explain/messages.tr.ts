@@ -901,6 +901,8 @@ export const tr: Messages = {
   'capital.lossCapRepealed': (p) =>
     `${p.year} yılı için yasa, vadeli işlem zararlarını başlangıçta yılda 20.000 € ile sınırlıyor ve yalnızca vadeli işlem kazançlarından mahsup ettiriyordu. Jahressteuergesetz 2024, henüz kesinleşmemiş tüm durumlar için bu sınırı kaldırdı, bu yüzden burada uygulanmaz. ${p.year} tahakkukunuz zaten kesinleştiyse ve sınırı uyguladıysa Finanzamt rakamları geçerlidir.`,
   'capital.other': (p, f) => `Bu yıl için girdiğiniz diğer sermaye geliri (banka faizi, temettü, fonlar, hisseler, …): ${f.eur(p.other)}.`,
+  'capital.otherLoss': () =>
+    'Bu zararın tüm sermaye gelirlerinden düşülebildiği varsayılır. Hisse zararı için bu geçerli değildir: yalnızca hisse kazançlarından düşülebilir (§ 20 Abs. 6 Satz 4 EStG). İçinde böyle bir zarar varsa vergiye tabi tutar daha yüksektir.',
   'capital.total': (p, f) => `Yılın tüm sermaye gelirleri birbirinden mahsup edilir: kripto ${f.eur(p.crypto)} + diğer ${f.eur(p.other)} = ${f.eur(p.total)}.`,
   'capital.noOther': () =>
     'Bu yıl için başka sermaye geliri girilmedi. Faiz, temettü ve fon ya da hisse kazançları aynı tasarruf istisnasını ve aynı zarar mahsubunu paylaşır; bu tahmin yalnızca burada girileni içerir.',

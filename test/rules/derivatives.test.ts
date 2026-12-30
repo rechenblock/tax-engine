@@ -121,6 +121,14 @@ describe('capital income per year (§ 20 EStG)', () => {
     expect(res.years[0]!.capitalIncome).toMatchObject({ netEur: '-400', otherNetEur: '2000', totalNetEur: '1600', allowanceUsedEur: '1000', taxableEur: '600' });
   });
 
+  it('a loss entered there says what it is taken for: one on shares counts only against gains on shares (§ 20 Abs. 6 S. 4 EStG)', () => {
+    const year = (otherCapitalIncomeEur: string) => calculate({ transactions: [eurProfit('2024-03-01', '3000')], prices: prices([]), taxInputs: { years: { 2024: { otherCapitalIncomeEur } } } }).years[0]!.capitalIncome;
+    const assumed = (eur: string) => year(eur).explanation.filter((s) => s.kind === 'assumption').map((s) => s.message.key);
+    expect(year('-500')).toMatchObject({ totalNetEur: '2500', taxableEur: '1500' });
+    expect(assumed('-500')).toContain('capital.otherLoss');
+    expect(assumed('500')).not.toContain('capital.otherLoss');
+  });
+
   it('§ 20 results stay out of the § 23 private sales and their exemption limit', () => {
     const res = calculate({ transactions: [eurProfit('2024-03-01', '5000')], prices: prices([]) });
     expect(res.years[0]!.privateSales.totalNetEur).toBe('0');

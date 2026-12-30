@@ -937,6 +937,8 @@ export const de: Messages = {
   'capital.lossCapRepealed': (p) =>
     `Für ${p.year} waren Verluste aus Termingeschäften ursprünglich auf 20.000 € im Jahr und auf die Verrechnung mit Termingeschäftsgewinnen beschränkt. Das Jahressteuergesetz 2024 hat diese Grenze für alle offenen Fälle aufgehoben; sie wird hier nicht angewendet. Ist der Bescheid für ${p.year} bereits bestandskräftig und wurde sie angewendet, gelten die Zahlen des Finanzamts.`,
   'capital.other': (p, f) => `Von Ihnen erfasste weitere Kapitalerträge dieses Jahres (Zinsen, Dividenden, Fonds, Aktien, …): ${f.eur(p.other)}.`,
+  'capital.otherLoss': () =>
+    'Angenommen wird, dass dieser Verlust mit allen Kapitalerträgen verrechnet werden darf. Für einen Verlust aus Aktien gilt das nicht: Er darf nur mit Gewinnen aus Aktien verrechnet werden (§ 20 Abs. 6 Satz 4 EStG). Steckt ein solcher darin, ist der steuerpflichtige Betrag höher.',
   'capital.total': (p, f) =>
     `Alle Kapitalerträge des Jahres werden miteinander verrechnet: Krypto ${f.eur(p.crypto)} + weitere ${f.eur(p.other)} = ${f.eur(p.total)}.`,
   'capital.noOther': () =>

@@ -18,7 +18,7 @@ import { step } from './step.js';
  *   1. per year: everything is netted, profits − losses − fees of the crypto
  *      records plus other capital income entered (draftYear): one general loss
  *      pot; the separate pot for share losses, § 20 Abs. 6 S. 4, is the user's
- *      business when entering the other figure. Actual expenses are not
+ *      business when entering the other figure (a loss entered says so). Actual expenses are not
  *      deductible (Abs. 9 S. 1).
  *   2. across years: losses brought forward, then the saver's allowance
  *      (capital-offset.ts). What is left is taxed at 25 % plus solidarity
@@ -198,6 +198,7 @@ function finishYear(draft: YearDraft, state: CapitalState, inputs: TaxInputs): C
   if (!other.isZero()) {
     explanation.push(
       step('fact', 'capital.other', { other: other.toString() }),
+      ...(other.lessThan(0) ? [step('assumption', 'capital.otherLoss', {}, LOSSES)] : []),
       step('calculation', 'capital.total', { crypto: net.toString(), other: other.toString(), total: total.toString() }, LOSSES),
     );
   } else if (hasCrypto) {

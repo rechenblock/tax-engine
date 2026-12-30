@@ -1136,6 +1136,8 @@ export const en = {
     `For ${p.year} the law originally limited losses from forward transactions to 20.000 € a year and let them be offset only against gains of the same kind. The Jahressteuergesetz 2024 repealed this limit for all cases not yet final, so it is not applied here. If your ${p.year} assessment is already final and applied it, the tax office’s figures count.`,
   'capital.other': (p: { other: string }, f: Formatter) =>
     `Other capital income you entered for this year (bank interest, dividends, funds, shares, …): ${f.eur(p.other)}.`,
+  'capital.otherLoss': () =>
+    'It is assumed that this loss counts against all capital income. A loss on shares does not: it may only be offset against gains on shares (§ 20 Abs. 6 Satz 4 EStG). If part of it is one, the taxable amount is higher.',
   'capital.total': (p: { crypto: string; other: string; total: string }, f: Formatter) =>
     `All capital income of the year is offset against each other: crypto ${f.eur(p.crypto)} + other ${f.eur(p.other)} = ${f.eur(p.total)}.`,
   'capital.noOther': () =>

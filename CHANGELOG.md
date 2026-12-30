@@ -27,6 +27,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **Corrections in a JSON file** (`--input`) are checked value by value, as [csv-format.md](docs/csv-format.md) says: an amount that is none (`"4.500,00"`), an unknown
   type, a day no calendar has or a missing field is an error with its place. Such a correction was not applied, and a value that is none
   even took the place of the one in the table. In a program, `calculate` leaves out what cannot be used, as before.
+- **A loss entered as other capital income** (`otherCapitalIncomeEur`) says what it is taken for: one that counts against all capital income. A loss on shares counts
+  only against gains on shares (§ 20 Abs. 6 S. 4 EStG), which nothing said at that place. No figure changes.
 
 ### Added
 

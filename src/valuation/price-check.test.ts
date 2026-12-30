@@ -135,6 +135,8 @@ describe('a price nobody had traded at for long', () => {
     expect(r.ranges.find((y) => y.year === 2024)?.unrated).toEqual([issue.id]);
     expect(text(issue.explanation)).toContain('nobody had traded SOL/EUR on Alpha since 01.03.2024, 10:00 UTC');
     for (const lang of LANGUAGES) expect(text([...issue.explanation, ...issue.impact.explanation], lang)).not.toMatch(/undefined|null/);
+    // the price itself says it, too, wherever it stands
+    for (const lang of LANGUAGES) expect(text(r.incomes[0]!.explanation, lang)).toContain('01.03.2024, 10:00 UTC');
   });
 
   it('is an ordinary quiet hour below a day, and a trifle below 1 €', () => {

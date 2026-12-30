@@ -124,7 +124,7 @@ export const de: Messages = {
   'valuation.eur': (p, f) => `Euro-Wert ${f.eur(p.eur)} direkt aus dem Euro-Betrag der Transaktion (${f.amount(p.amount)}).`,
   'valuation.manual': (p, f) => `Euro-Wert ${f.eur(p.eur)} für ${f.amount(p.amount)} manuell erfasst${p.reason ? `; Begründung: „${p.reason}“` : ''}.`,
   'valuation.market': (p, f) =>
-    `${f.amount(p.amount)} × ${f.price(p.unitPrice)} = ${f.eur(p.eur)} – Kurs: ${p.pair}, ${PRICE_METHODS_DE[p.method] ?? p.method}, ${p.provider} (${priceMoment(p.at)})${p.note ? `; ${p.note}` : ''}` +
+    `${f.amount(p.amount)} × ${f.price(p.unitPrice)} = ${f.eur(p.eur)} – Kurs: ${p.pair}, ${PRICE_METHODS_DE[p.method] ?? p.method}, ${p.provider} (${priceMoment(p.at)})${p.note ? `; ${p.note}` : ''}${p.quietSince ? `; dort seit dem ${priceMoment(p.quietSince)} kein Handel` : ''}` +
     (!p.check
       ? p.chosen === 'primary'
         ? '; von Ihnen bestätigt'

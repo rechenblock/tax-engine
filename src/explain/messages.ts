@@ -222,6 +222,8 @@ export const en = {
       method: string;
       at: string;
       note: string;
+      /** Nobody has traded there since. */
+      quietSince?: string;
       check: CheckParam | null;
       chosen: 'primary' | 'check' | null;
       /** A receipt or wrapped token valued by the coins one unit gives back. */
@@ -229,7 +231,7 @@ export const en = {
     },
     f: Formatter,
   ) =>
-    `${f.amount(p.amount)} × ${f.price(p.unitPrice)} = ${f.eur(p.eur)} — price: ${p.pair} ${PRICE_METHODS[p.method] ?? p.method} from ${p.provider} (${p.at})${p.note ? `; ${p.note}` : ''}` +
+    `${f.amount(p.amount)} × ${f.price(p.unitPrice)} = ${f.eur(p.eur)} — price: ${p.pair} ${PRICE_METHODS[p.method] ?? p.method} from ${p.provider} (${p.at})${p.note ? `; ${p.note}` : ''}${p.quietSince ? `; nobody had traded there since ${priceMoment(p.quietSince)}` : ''}` +
     (!p.check
       ? p.chosen === 'primary'
         ? '; confirmed by you'

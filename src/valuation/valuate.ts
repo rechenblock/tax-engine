@@ -139,6 +139,7 @@ export function valuationStep(v: Valuation, rule: string): ExplanationStep {
           method: v.price!.source.method,
           at: v.price!.source.at,
           note: v.price!.source.note ?? '',
+          ...(v.price!.source.quietSince ? { quietSince: v.price!.source.quietSince } : {}),
           check: v.price!.check ? { provider: v.price!.check.provider, pair: v.price!.check.pair, unitPrice: v.price!.check.eur, deviation: v.price!.check.deviation } : null,
           chosen: v.choice ?? null,
           standsFor: v.price!.standsFor ?? null,

@@ -118,7 +118,7 @@ export const tr: Messages = {
   'valuation.eur': (p, f) => `Euro değeri ${f.eur(p.eur)}, doğrudan işlemin euro tutarından alındı (${f.amount(p.amount)}).`,
   'valuation.manual': (p, f) => `${f.amount(p.amount)} için euro değeri elle girildi: ${f.eur(p.eur)}${p.reason ? `; gerekçe: “${p.reason}”` : ''}.`,
   'valuation.market': (p, f) =>
-    `${f.amount(p.amount)} × ${f.price(p.unitPrice)} = ${f.eur(p.eur)} — fiyat: ${p.pair}, ${PRICE_METHODS[p.method] ?? p.method}, kaynak ${p.provider} (${priceMoment(p.at)})${p.note ? `; ${p.note}` : ''}` +
+    `${f.amount(p.amount)} × ${f.price(p.unitPrice)} = ${f.eur(p.eur)} — fiyat: ${p.pair}, ${PRICE_METHODS[p.method] ?? p.method}, kaynak ${p.provider} (${priceMoment(p.at)})${p.note ? `; ${p.note}` : ''}${p.quietSince ? `; orada ${priceMoment(p.quietSince)} tarihinden beri işlem yapılmadı` : ''}` +
     (!p.check
       ? p.chosen === 'primary'
         ? '; siz onayladınız'

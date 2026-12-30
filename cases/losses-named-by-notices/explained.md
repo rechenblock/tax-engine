@@ -21,6 +21,7 @@ Rules shown:
 - Declare the loss of €1,500.00: it can be offset against private-sale gains of the previous year or carried forward. `DE.23.LOSSES`
 - There are no data for 2022 here, so nothing is carried back. If you had taxable private-sale gains in 2022, the tax office offsets the loss there first. `DE.23.LOSS_CARRYOVER`
 - Remaining loss carry-forward at 31.12.2023: €1,500.00. The tax office records it in a separate notice. `DE.23.LOSS_CARRYOVER`
+- Your tax office notice names €1,200.00 as the loss left at 31.12.2023, the calculation €1,500.00. From 2024 on the notice counts. If it is right, something is missing or different in the data of 2023 or earlier. `DE.23.LOSS_CARRYOVER`
 - Loss offsets are estimated from the years calculated here and your entries; other private sales are assumed only where you entered them. The tax office determines the official figures — if its notice states a different remaining loss, enter it. `DE.23.LOSS_CARRYOVER`
 
 ### Lines of the tax return
@@ -153,6 +154,7 @@ _A calculation, not tax advice._
 - Declare the loss of €1,500.00: it can be offset against private-sale gains of the previous year or carried forward. `DE.23.LOSSES`
 - There are no data for 2022 here, so nothing is carried back. If you had taxable private-sale gains in 2022, the tax office offsets the loss there first. `DE.23.LOSS_CARRYOVER`
 - Remaining loss carry-forward at 31.12.2023: €1,500.00. The tax office records it in a separate notice. `DE.23.LOSS_CARRYOVER`
+- Your tax office notice names €1,200.00 as the loss left at 31.12.2023, the calculation €1,500.00. From 2024 on the notice counts. If it is right, something is missing or different in the data of 2023 or earlier. `DE.23.LOSS_CARRYOVER`
 - Loss offsets are estimated from the years calculated here and your entries; other private sales are assumed only where you entered them. The tax office determines the official figures — if its notice states a different remaining loss, enter it. `DE.23.LOSS_CARRYOVER`
 
 #### Lines of the tax return

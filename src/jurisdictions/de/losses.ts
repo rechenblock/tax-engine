@@ -97,6 +97,8 @@ function noticesOf({ lossCarryForward = {} }: TaxInputs): Notice[] {
 export interface YearState {
   position: YearPosition;
   hasData: boolean;
+  /** What a notice names as left at the end of this very year; until then the calculated figure counts. */
+  notice?: Decimal;
   /** The tax office's figure, in the first year with data after it: there it is what the losses begin with. */
   official?: Notice & { computed: Decimal };
   broughtForward: Decimal;
@@ -186,6 +188,8 @@ export function lossesOverYears(persons: readonly LossPerson[], together: (year:
         toName[i] = undefined;
       }
       state.broughtForward = pools[i]!;
+      const own = given[i]!.find((n) => n.year === year);
+      if (own) state.notice = own.amount;
       return state;
     });
     const loss = now.map((s) => s.position.loss);
@@ -320,6 +324,7 @@ function toResult(s: YearState, previousHasData: boolean, other: OtherSide | und
     );
   }
   if (s.remaining.greaterThan(0)) ex.push(step('calculation', 'losses.remaining', { year, remaining: s.remaining.toString() }, RULE));
+  if (s.notice && !s.notice.equals(s.remaining)) ex.push(step('fact', 'losses.noticeDiffers', { year, amount: s.notice.toString(), computed: s.remaining.toString() }, RULE));
   if (ex.length > 0) ex.push(step('assumption', 'losses.estimate', {}, RULE));
   if ([s.used, s.carriedBackIn, s.carriedBackOut, spouseLosses, usedBySpouse].some((v) => v.greaterThan(LOSS_CAP))) ex.push(step('warning', 'losses.limit', {}, RULE));
 
@@ -331,6 +336,7 @@ function toResult(s: YearState, previousHasData: boolean, other: OtherSide | und
     ...(spouseLosses.greaterThan(0) ? { spouseLossesEur: spouseLosses.toString() } : {}),
     ...(usedBySpouse.greaterThan(0) ? { usedBySpouseEur: usedBySpouse.toString() } : {}),
     remainingEur: s.remaining.toString(),
+    ...(s.notice ? { noticeEur: s.notice.toString() } : {}),
     taxableEur: s.taxable.toString(),
     explanation: ex,
   };

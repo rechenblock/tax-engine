@@ -126,7 +126,9 @@ export const de: Messages = {
   'valuation.market': (p, f) =>
     `${f.amount(p.amount)} × ${f.price(p.unitPrice)} = ${f.eur(p.eur)} – Kurs: ${p.pair}, ${PRICE_METHODS_DE[p.method] ?? p.method}, ${p.provider} (${priceMoment(p.at)})${p.note ? `; ${p.note}` : ''}` +
     (!p.check
-      ? ''
+      ? p.chosen === 'primary'
+        ? '; von Ihnen bestätigt'
+        : ''
       : p.chosen === 'check'
         ? `; von Ihnen gewählt statt ${p.check.pair}, ${p.check.provider} (${f.price(p.check.unitPrice)})`
         : p.chosen === 'primary'
@@ -518,7 +520,12 @@ export const de: Messages = {
   'issue.uncertainPrice': (p, f) =>
     `Zwei Börsen nennen für ${f.amount(p.amount)} am ${f.date(p.date)} unterschiedliche Kurse: ${p.pair}, ${p.provider} ${f.price(p.unitPrice)} (Wert ${f.eur(p.eur)}), ` +
     `${p.checkPair}, ${p.checkProvider} ${f.price(p.checkUnitPrice)} (Wert ${f.eur(p.checkEur)}) – ${percent(p.deviation, f)}. ` +
-    `Ursache kann ein dünner Markt oder eine Ausreißer-Kerze sein. Bewertet ist mit ${p.provider} (dokumentierte Reihenfolge).`,
+    (p.quietSince
+      ? `${p.pair} hatte auf ${p.provider} seit dem ${priceMoment(p.quietSince)} niemand gehandelt: Dieser Kurs ist alt. Bewertet ist trotzdem mit ihm (dokumentierte Reihenfolge).`
+      : `Ursache kann ein dünner Markt oder eine Ausreißer-Kerze sein. Bewertet ist mit ${p.provider} (dokumentierte Reihenfolge).`),
+  'issue.oldPrice': (p, f) =>
+    `Der Kurs für ${f.amount(p.amount)} am ${f.date(p.date)} ist alt: ${p.pair} hatte auf ${p.provider} seit dem ${priceMoment(p.quietSince)} niemand gehandelt, und keine andere Börse ` +
+    `hatte einen Kurs zum Vergleichen. Bewertet ist mit dem letzten, ${f.price(p.unitPrice)} (Wert ${f.eur(p.eur)}).`,
   'issue.unmatchedDeposit': (p, f) =>
     `${f.amount(p.amount)} sind am ${f.date(p.date)} in „${p.wallet}“ ohne zugehörige Auszahlung eingegangen.`,
   'issue.unmatchedWithdrawal': (p, f) =>
@@ -593,6 +600,7 @@ export const de: Messages = {
     'Ist es dasselbe Geld, verknüpfen Sie beides als Übertragung: Es behält Tag und Kosten seiner Anschaffung. Ist es das nicht, lehnen Sie die Verknüpfung ab.',
   'advice.missingPrice': () => 'Erfassen Sie den Wert von Hand.',
   'advice.uncertainPrice': () => 'Prüfen Sie, welcher Kurs stimmt, und wählen Sie ihn.',
+  'advice.oldPrice': () => 'Behalten Sie diesen Kurs, oder geben Sie einen besseren ein und sagen Sie, woher er stammt.',
   'advice.unmatchedDeposit': () => 'Kam es aus Ihrer eigenen Wallet, importieren Sie diese; haben Sie es anderswo gekauft, verknüpfen Sie die Zahlung.',
   'advice.unmatchedWithdrawal': () => 'Ging es an Ihre eigene Wallet, importieren Sie diese; wurde es verkauft, ausgegeben oder verschenkt, ändern Sie die Art.',
   'advice.restOutside': () => 'Kamen auch sie in einer Ihrer Wallets an, verknüpfen Sie diese Einzahlung ebenfalls mit derselben Auszahlung.',
@@ -744,6 +752,8 @@ export const de: Messages = {
   'impact.linkedNotSold': () => 'Von dem, was ankam, gilt bisher nichts als innerhalb eines Jahres verkauft. Verknüpft behalten die Coins ihre Kaufdaten und Kaufpreise, und die ältesten in der Wallet werden zuerst verkauft.',
   'impact.unknownValue': () => 'Der Wert ist unbekannt, deshalb lässt sich die Wirkung auf die Steuer nicht berechnen; er zählt mit 0 €, bis Sie ihn eingeben.',
   'impact.priceDoubt': (p, f) => `Mit dem Kurs der anderen Börse wäre der Wert ${f.eur(p.checkValue)} statt ${f.eur(p.value)}.`,
+  'impact.oldPrice': (p, f) => `Was die Coins wirklich wert waren, ist nicht bekannt: Im Ergebnis stehen ${f.eur(p.value)}, bis Sie einen anderen Kurs eingeben.`,
+  'impact.oldPriceHeld': (p, f) => `Auf diesen ${f.eur(p.value)} beruht kein steuerpflichtiges Ergebnis: Ein anderer Kurs ändert bisher keine Steuer.`,
   'impact.notCalculated': (p, f) => (p.value === null ? 'Nicht berechnet; der Wert ist unbekannt.' : `Nicht berechnet: ${f.eur(p.value)} sind nirgends enthalten.`),
   'impact.labelIgnored': () => 'Es gilt die importierte Art; ob das die Steuer ändert, hängt davon ab, was die Transaktion wirklich war.',
   'impact.together': (p) => `Für sich allein ändert das keine Steuer. Zusammen mit den anderen offenen Fragen des Jahres ${p.year} kann es das: Freigrenzen gelten für die Summe eines Jahres.`,
@@ -870,6 +880,8 @@ export const de: Messages = {
     `Alle privaten Veräußerungsgeschäfte des Jahres werden miteinander verrechnet: Kryptowerte ${f.eur(p.crypto)} + weitere ${f.eur(p.other)} = ${f.eur(p.total)}.`,
   'losses.official': (p, f) =>
     `Verbleibender Verlustvortrag zum 31.12.${p.year} laut Feststellungsbescheid: ${f.eur(p.amount)} (anstelle des berechneten Werts von ${f.eur(p.computed)}).`,
+  'losses.noticeDiffers': (p, f) =>
+    `Der Feststellungsbescheid nennt zum 31.12.${p.year} einen verbleibenden Verlust von ${f.eur(p.amount)}, berechnet sind ${f.eur(p.computed)}. Ab ${p.year + 1} zählt der Bescheid. Stimmt er, fehlt in den Daten von ${p.year} oder früher etwas, oder es ist dort anders.`,
   'losses.forwardUsed': (p, f) =>
     `Verlustvortrag aus Vorjahren: ${f.eur(p.available)}. Davon werden ${f.eur(p.used)} mit dem steuerpflichtigen Gewinn dieses Jahres von ${f.eur(p.gain)} verrechnet.`,
   'losses.forwardBelowLimit': (p, f) =>
@@ -1060,9 +1072,9 @@ export const de: Messages = {
   'form.wholeEuros': () =>
     'Das Formular nimmt volle Euro. Die einzutragenden Beträge sind, wie die Anleitung es verlangt, zu Ihren Gunsten gerundet: Einnahmen ab-, Kosten und Verluste aufgerundet; ein Gewinn oder Verlust ist die Differenz der gerundeten Beträge.',
   'form.separateList': () => 'Die Einzelaufstellung beifügen (das Formular verlangt eine gesonderte Erläuterung der Gewinnermittlung).',
-  'form.allocation': (p) => `Gleicher Betrag wie Zeile ${p.gainLine}, der steuerpflichtigen Person (A) zugerechnet.`,
+  'form.allocation': (p) => `Gleicher Betrag wie Zeile ${p.gainLine}, Ihnen zugerechnet.`,
   'form.allocationBoth': (p) =>
-    `Zeile ${p.gainLine} zuzüglich Zeile ${p.otherLine}, der steuerpflichtigen Person (A) zugerechnet.`,
+    `Zeile ${p.gainLine} zuzüglich Zeile ${p.otherLine}, Ihnen zugerechnet.`,
   'form.lossCarryBackOption': (p) =>
     `Der Verlust wird automatisch nach ${p.toYear} zurückgetragen. Soll darauf (insgesamt) verzichtet werden, in Zeile ${p.line} „1 = Ja“ eintragen.`,
   'form.lossCarryBackWaived': (p) =>
@@ -1098,7 +1110,7 @@ export const de: Messages = {
 
   /* Verkaufssimulation ------------------------------------------------------------ */
   'simulation.hypothetical': (p, f) =>
-    `Simulation: Verkauf von ${f.amount(p.amount)} am ${f.date(p.date)} zu je ${f.price(p.unitPrice)} = ${f.eur(p.proceeds)}. Es wird nichts gespeichert; Ihre Daten bleiben unverändert.`,
+    `Simulation: Verkauf von ${f.amount(p.amount)} am ${f.date(p.date)} zu je ${f.price(p.unitPrice)} = ${f.eur(p.proceeds)}${p.fee === null ? '' : `, abzüglich ${f.eur(p.fee)} Gebühr`}. Es wird nichts gespeichert; Ihre Daten bleiben unverändert.`,
   'simulation.priceMarket': (p) =>
     `Kurs: ${p.pair}, ${PRICE_METHODS_DE[p.method] ?? p.method}, ${p.provider} (${priceMoment(p.at)}) – der letzte bekannte Kurs; der Kurs am Verkaufstag wird abweichen.`,
   'simulation.priceEntered': () => 'Kurs von Ihnen eingegeben.',
@@ -1125,6 +1137,7 @@ export const de: Messages = {
     'Schätzung auf Basis Ihrer heutigen Daten: tatsächlicher Kurs, Gebühren und spätere Transaktionen ändern das Ergebnis. Die Einkommensteuer selbst wird nicht berechnet – ein steuerpflichtiger Gewinn wird mit Ihrem persönlichen Steuersatz besteuert.',
   'simulation.invalidAmount': () => 'Bitte eine Menge größer als 0 eingeben.',
   'simulation.invalidPrice': () => 'Bitte einen Kurs von 0 € oder mehr eingeben.',
+  'simulation.invalidFee': () => 'Bitte eine Gebühr von 0 € oder mehr eingeben.',
   'simulation.insufficient': (p, f) =>
     `Sie möchten ${f.amount(p.requested)} verkaufen, laut Ihren Daten ${p.wallet ? `hält „${p.wallet}“` : 'halten Ihre Wallets'} aber nur ${f.amount(p.available)}.`,
   'simulation.beforeLast': (p, f) =>

@@ -120,7 +120,9 @@ export const tr: Messages = {
   'valuation.market': (p, f) =>
     `${f.amount(p.amount)} × ${f.price(p.unitPrice)} = ${f.eur(p.eur)} — fiyat: ${p.pair}, ${PRICE_METHODS[p.method] ?? p.method}, kaynak ${p.provider} (${priceMoment(p.at)})${p.note ? `; ${p.note}` : ''}` +
     (!p.check
-      ? ''
+      ? p.chosen === 'primary'
+        ? '; siz onayladınız'
+        : ''
       : p.chosen === 'check'
         ? `; ${p.check.provider} kaynağındaki ${p.check.pair} fiyatı (${f.price(p.check.unitPrice)}) yerine bunu siz seçtiniz`
         : p.chosen === 'primary'
@@ -486,7 +488,12 @@ export const tr: Messages = {
   'issue.uncertainPrice': (p, f) =>
     `${f.date(p.date)} tarihindeki ${f.amount(p.amount)} için iki borsanın fiyatı birbirini tutmuyor: ${p.provider} kaynağında ${p.pair} ${f.price(p.unitPrice)} (değer ${f.eur(p.eur)}), ` +
     `${p.checkProvider} kaynağında ${p.checkPair} ${f.price(p.checkUnitPrice)} (değer ${f.eur(p.checkEur)}); fark ${percent(p.deviation, f)}. ` +
-    `Sığ bir piyasa veya tuhaf bir mum buna yol açabilir. Hesapta ${p.provider} kullanıldı (belgelenmiş sıra).`,
+    (p.quietSince
+      ? `${p.provider} borsasında ${p.pair}, ${priceMoment(p.quietSince)} tarihinden beri hiç işlem görmemişti: bu fiyat eski. Hesapta yine de o kullanıldı (belgelenmiş sıra).`
+      : `Sığ bir piyasa veya tuhaf bir mum buna yol açabilir. Hesapta ${p.provider} kullanıldı (belgelenmiş sıra).`),
+  'issue.oldPrice': (p, f) =>
+    `${f.date(p.date)} tarihindeki ${f.amount(p.amount)} için kullanılan fiyat eski: ${p.provider} borsasında ${p.pair}, ${priceMoment(p.quietSince)} tarihinden beri hiç işlem görmemişti ve başka hiçbir borsada ` +
+    `karşılaştırılacak bir fiyat yoktu. Hesapta son fiyat kullanıldı: ${f.price(p.unitPrice)} (değer ${f.eur(p.eur)}).`,
   'issue.unmatchedDeposit': (p, f) => `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanına ${f.amount(p.amount)} geldi, buna uyan bir çıkış yok.`,
   'issue.unmatchedWithdrawal': (p, f) => `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından ${f.amount(p.amount)} çıktı, buna uyan bir giriş yok.`,
   'issue.labelCorrectionIgnored': (p, f) =>
@@ -555,6 +562,7 @@ export const tr: Messages = {
     'Aynı paraysa ikisini transfer olarak bağlayın: edinildiği gün ve maliyeti korunur. Değilse bağlantıyı reddedin.',
   'advice.missingPrice': () => 'Değeri elle girin.',
   'advice.uncertainPrice': () => 'Hangi fiyatın doğru olduğuna bakın ve onu seçin.',
+  'advice.oldPrice': () => 'Bu fiyatı bırakın ya da daha iyi bir fiyat girip nereden aldığınızı belirtin.',
   'advice.unmatchedDeposit': () => 'Kendi cüzdanınızdan geldiyse o cüzdanı içe aktarın; başka bir yerde satın aldıysanız ödemeyi bağlayın.',
   'advice.unmatchedWithdrawal': () => 'Kendi cüzdanınıza gittiyse o cüzdanı içe aktarın; sattıysanız, harcadıysanız veya hediye ettiyseniz türünü değiştirin.',
   'advice.restOutside': () => 'Onlar da cüzdanlarınızdan birine ulaştıysa o girişi de aynı çıkışa bağlayın.',
@@ -706,6 +714,8 @@ export const tr: Messages = {
   'impact.linkedNotSold': () => 'Gelen coinlerden şimdiye kadar hiçbiri bir yıl içinde satılmış sayılmıyor. Bağlanınca coinler alış tarihlerini ve fiyatlarını korur ve önce cüzdandaki en eskiler satılır.',
   'impact.unknownValue': () => 'Değeri bilinmiyor, bu yüzden vergiye etkisi hesaplanamaz; siz girene kadar 0 € sayılır.',
   'impact.priceDoubt': (p, f) => `Diğer borsanın fiyatıyla değer ${f.eur(p.value)} yerine ${f.eur(p.checkValue)} olurdu.`,
+  'impact.oldPrice': (p, f) => `Coinlerin gerçekte ne kadar ettiği bilinmiyor: siz başka bir fiyat girene kadar sonuçta ${f.eur(p.value)} yer alıyor.`,
+  'impact.oldPriceHeld': (p, f) => `Vergiye tabi hiçbir sonuç bu ${f.eur(p.value)} tutarına dayanmıyor: başka bir fiyat şimdilik vergiyi değiştirmez.`,
   'impact.notCalculated': (p, f) =>
     p.value === null ? 'Hesaba katılmadı; değeri bilinmiyor.' : `Hesaba katılmadı: ${f.eur(p.value)} hiçbir yerde yer almıyor.`,
   'impact.labelIgnored': () => 'İçe aktarılan tür kullanılıyor; bunun vergiyi değiştirip değiştirmediği, işlemin gerçekte ne olduğuna bağlıdır.',
@@ -831,6 +841,8 @@ export const tr: Messages = {
   /* loss carry-over ---------------------------------------------------------- */
   'losses.official': (p, f) =>
     `Finanzamt bildiriminize göre 31.12.${p.year} itibarıyla kalan devreden zarar (Verlustvortrag): ${f.eur(p.amount)} (hesaplanan ${f.eur(p.computed)} yerine bu kullanılır).`,
+  'losses.noticeDiffers': (p, f) =>
+    `Vergi dairesinin bildirimi 31.12.${p.year} itibarıyla kalan zararı ${f.eur(p.amount)} olarak gösteriyor, hesaplanan ise ${f.eur(p.computed)}. ${p.year + 1} yılından itibaren bildirim geçerlidir. Bildirim doğruysa ${p.year} yılının veya öncesinin verilerinde bir şey eksik ya da farklıdır.`,
   'losses.forwardUsed': (p, f) =>
     `Önceki yıllardan devreden zarar: ${f.eur(p.available)}. Bunun ${f.eur(p.used)} kadarı bu yılın vergiye tabi kazancından (${f.eur(p.gain)}) mahsup edilir.`,
   'losses.forwardBelowLimit': (p, f) => `Devreden zarar (${f.eur(p.available)}) kullanılmaz: bu yılın kazancı muafiyet sınırının altında, yani zaten vergisiz.`,
@@ -1021,9 +1033,9 @@ export const tr: Messages = {
   'form.wholeEuros': () =>
     "Forma tam euro yazılır. Girilecek tutarlar, Anleitung’un istediği gibi lehinize yuvarlanmıştır: gelirler aşağı, maliyetler ve zararlar yukarı; kazanç veya zarar, yuvarlanmış tutarların farkıdır.",
   'form.separateList': () => 'Elden çıkarmaların tek tek listesini ekleyin (form, kazancın nasıl hesaplandığının ayrı bir açıklamasını ister).',
-  'form.allocation': (p) => `${p.gainLine}. satırla aynı tutar, size (Person A) ait.`,
+  'form.allocation': (p) => `${p.gainLine}. satırla aynı tutar, size ait.`,
   'form.allocationBoth': (p) =>
-    `${p.gainLine}. satır artı ${p.otherLine}. satır, size (Person A) ait.`,
+    `${p.gainLine}. satır artı ${p.otherLine}. satır, size ait.`,
   'form.lossCarryBackOption': (p) => `Zarar otomatik olarak ${p.toYear} yılına geri taşınır. Bundan vazgeçmek için (yalnızca tamamen mümkündür) ${p.line}. satıra 1 yazın.`,
   'form.lossCarryBackWaived': (p) =>
     `Zararın geri taşınmasından vazgeçtiniz: ${p.line}. satıra 1 yazın (“… von einem Verlustrücktrag … in das Jahr ${p.toYear} abzusehen”).`,
@@ -1056,7 +1068,7 @@ export const tr: Messages = {
 
   /* sale simulator ------------------------------------------------------------- */
   'simulation.hypothetical': (p, f) =>
-    `Deneme: ${f.date(p.date)} tarihinde ${f.amount(p.amount)} satılırsa, birim fiyat ${f.price(p.unitPrice)}, satış bedeli ${f.eur(p.proceeds)}. Hiçbir şey kaydedilmez; verileriniz değişmez.`,
+    `Deneme: ${f.date(p.date)} tarihinde ${f.amount(p.amount)} satılırsa, birim fiyat ${f.price(p.unitPrice)}, satış bedeli ${f.eur(p.proceeds)}${p.fee === null ? '' : `, ücret ${f.eur(p.fee)}`}. Hiçbir şey kaydedilmez; verileriniz değişmez.`,
   'simulation.priceMarket': (p) =>
     `Fiyat: ${p.pair}, ${PRICE_METHODS[p.method] ?? p.method}, kaynak ${p.provider} (${priceMoment(p.at)}). Bilinen son fiyattır; satış günündeki fiyat farklı olur.`,
   'simulation.priceEntered': () => 'Fiyatı siz girdiniz.',
@@ -1081,6 +1093,7 @@ export const tr: Messages = {
     'Bugünkü verilerinizden bir tahmin: gerçek fiyat, ücretler ve sonraki işlemler sonucu değiştirir. Gelir vergisinin kendisi hesaplanmaz; vergiye tabi kazanç kişisel oranınızla vergilenir.',
   'simulation.invalidAmount': () => '0 değerinden büyük bir miktar girin.',
   'simulation.invalidPrice': () => '0 € veya daha yüksek bir fiyat girin.',
+  'simulation.invalidFee': () => '0 € veya daha yüksek bir ücret girin.',
   'simulation.insufficient': (p, f) =>
     `${f.amount(p.requested)} satmak istiyorsunuz, ama verilerinize göre ${p.wallet ? `“${p.wallet}” cüzdanında` : 'cüzdanlarınızda'} yalnızca ${f.amount(p.available)} var.`,
   'simulation.beforeLast': (p, f) =>

@@ -44,9 +44,15 @@ export const PRICE_CHECK_TOLERANCE = new Decimal('0.05');
 export const PRICE_CHECK_MIN_EUR = new Decimal('1');
 
 /**
+ * From when on a price nobody traded at is asked about, if no second exchange has one: a quiet hour of a small coin is
+ * ordinary, a day without a trade (a halted exchange, a pair nobody uses any more) says little about what the coins were worth.
+ */
+export const PRICE_QUIET_MS = 24 * 3_600_000;
+
+/**
  * Euro value at the market price. `choice` "check" takes the second exchange's price
  * instead (the first one becomes its check); "primary" keeps the first and only records
- * that the user confirmed it.
+ * that the user confirmed it (against the second exchange's, or although it is an old one).
  */
 export function valueAmount(amount: AssetAmount, timestamp: number, prices: PriceBook, choice?: PriceChoice): Valuation {
   const qty = dec(amount.amount);
@@ -55,7 +61,7 @@ export function valueAmount(amount: AssetAmount, timestamp: number, prices: Pric
   if (isNft(amount.asset)) return { eur: ZERO, method: 'missing', amount };
   const found = usablePrice(prices.get(amount.asset, timestamp));
   if (!found) return { eur: ZERO, method: 'missing', amount };
-  const chosen = choice && found.check ? choice : undefined;
+  const chosen = choice && (found.check || (choice === 'primary' && isOld(found))) ? choice : undefined;
   const price = chosen === 'check' ? swapCheck(found as PricePoint & { check: PriceCheck }) : found;
   return { eur: qty.times(price.eur), method: 'market', amount, price, ...(chosen ? { choice: chosen } : {}) };
 }
@@ -96,6 +102,13 @@ export function doubtedBy(v: Valuation): Decimal | undefined {
   const other = dec(v.amount.amount).times(check.eur);
   return other.minus(v.eur).abs().lessThan(PRICE_CHECK_MIN_EUR) ? undefined : other;
 }
+
+/** Nobody had traded there for {@link PRICE_QUIET_MS}, and no second exchange says what the coin was worth then. */
+const isOld = (p: PricePoint): boolean => !p.check && p.source.quietSince !== undefined && p.timestamp - Date.parse(p.source.quietSince) >= PRICE_QUIET_MS;
+
+/** The value rests on an old price nothing confirms, the user has not confirmed it either, and it is no trifle. */
+export const restsOnOldPrice = (v: Valuation): boolean =>
+  v.method === 'market' && !v.choice && v.price !== undefined && isOld(v.price) && v.eur.abs().greaterThanOrEqualTo(PRICE_CHECK_MIN_EUR);
 
 export function isPriced(v: Valuation): boolean {
   return v.method !== 'missing';

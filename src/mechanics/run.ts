@@ -63,7 +63,7 @@ export interface EngineRun extends Law, Questions, Values, Coins, Results {}
 export type Checking = Law & Questions & Pick<Values, 'market' | 'manual'>;
 
 /** What an issue is about besides its transactions. */
-export type IssueDetails = Pick<PendingIssue, 'wallet' | 'asset' | 'amount' | 'since' | 'price' | 'sides' | 'laterArrival' | 'links' | 'deposits' | 'yieldEur'>;
+export type IssueDetails = Pick<PendingIssue, 'wallet' | 'asset' | 'amount' | 'since' | 'price' | 'oldPrice' | 'sides' | 'laterArrival' | 'links' | 'deposits' | 'yieldEur'>;
 
 export interface DisposalInput {
   txId: string;

@@ -86,6 +86,11 @@ describe('the user’s corrections as facts', () => {
     expect(listed(o, [out, into])).toEqual(['replaced in']);
   });
 
+  it('of one left out with the reason, if there is one', () => {
+    const left = (o: UserOverrides) => correctionsOf(all, o).flatMap((c) => (c.kind === 'ignored' ? [[c.tx.id, c.reason?.reason]] : []));
+    expect(left({ ignoredTransactionIds: ['in', 'out'], reasons: { 'in|left-out': { reason: 'recorded twice' } } })).toEqual([['in', 'recorded twice'], ['out', undefined]]);
+  });
+
   it('are those the calculation applies: a type that does not fit, a gift or an airdrop of another type are not', () => {
     const parts = [{ amount: '1', acquiredDate: '2020-01-01', costEur: '7000' }];
     expect(listed({ giftOrigins: { gift: parts, in: parts }, airdropAnswers: { drop: 'nothing', in: 'service' } })).toEqual(['gift-origin gift', 'airdrop-answer drop']);

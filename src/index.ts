@@ -22,7 +22,7 @@ export { matchTransfers, findAmbiguousTransfers, carriesFees, amountsFit, roundi
 export { findTransferCandidates, LATE_WINDOW_MS, type TransferCandidate, type TransferFit } from './prepare/transfer-candidates.js';
 export { buildLedger } from './prepare/ledger.js';
 export { suggestDelistingLinks, suggestTradeLinks } from './prepare/events.js';
-export { simulateSale, SIMULATION_SOURCE } from './planning/simulate.js';
+export { simulateSale, simulateSales, SIMULATION_SOURCE } from './planning/simulate.js';
 export { taxFreeSchedule, thresholdHeadroom } from './planning/schedule.js';
 export { lotChanges, lotPositionsAt, lotsAt, type LotAt, type LotChange, type LotPosition } from './lots/positions.js';
 export { planLossHarvest } from './planning/harvest.js';

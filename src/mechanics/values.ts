@@ -2,12 +2,12 @@ import { Decimal, berlinDateOf, type AssetAmount } from '../model/index.js';
 import { step } from '../explain/explanation.js';
 import type { PendingIssue } from '../impact/issue-impact.js';
 import { priceChoiceKey, reasonText, type PriceBook, type PriceUse, type UserOverrides } from '../types.js';
-import { doubtedBy, isPriced, manualValuation, valueAmount, type Valuation } from '../valuation/valuate.js';
+import { doubtedBy, isPriced, manualValuation, restsOnOldPrice, valueAmount, type Valuation } from '../valuation/valuate.js';
 import type { Law, Questions, Values } from './run.js';
 
 /** What amounts are worth during the calculation: the word of the user first, then the price book. What is missing or doubtful is asked. */
 export class EuroValues implements Values {
-  /** "uncertain-price" issues by transaction and coin (one per pair, its uses collected). */
+  /** "uncertain-price" and "old-price" issues by transaction and coin (one per pair, its uses collected). */
   private readonly doubts = new Map<string, PendingIssue>();
 
   constructor(
@@ -38,20 +38,33 @@ export class EuroValues implements Values {
   /**
    * A second exchange's price far from the one used (valuate.ts, PRICE_CHECK_TOLERANCE)
    * becomes an "uncertain-price" issue with both prices, unless the user already chose
-   * one. `uses` says where the value counts, for the impact; a value that counts nowhere
-   * (e.g. a fee left neutrally) raises nothing.
+   * one; an old price nothing confirms becomes an "old-price" issue. `uses` says where the
+   * value counts, for the impact; a value that counts nowhere (e.g. a fee left neutrally)
+   * raises nothing.
    */
   doubt(v: Valuation, txId: string, timestamp: number, uses: PriceUse[]): void {
     const { run } = this;
-    const other = uses.length > 0 ? doubtedBy(v) : undefined;
     const point = v.price;
-    if (other === undefined || !point?.check) return;
+    const other = doubtedBy(v);
+    if (uses.length === 0 || !point || (other === undefined && !restsOnOldPrice(v))) return;
     const key = priceChoiceKey(txId, v.amount.asset);
     const known = this.doubts.get(key);
     if (known) {
       // the same coins valued again in the transaction (e.g. a payment and its fee): same price, more uses
-      const seen = new Set(known.price!.uses.map((u) => JSON.stringify(u)));
-      known.price!.uses.push(...uses.filter((u) => !seen.has(JSON.stringify(u))));
+      const all = (known.price ?? known.oldPrice)!.uses;
+      const seen = new Set(all.map((u) => JSON.stringify(u)));
+      all.push(...uses.filter((u) => !seen.has(JSON.stringify(u))));
+      return;
+    }
+    const { provider, pair, quietSince = null } = point.source;
+    if (other === undefined || !point.check) {
+      const params = { amount: v.amount, date: berlinDateOf(timestamp), provider, pair, unitPrice: point.eur, eur: v.eur.toString(), quietSince: quietSince! };
+      const issue = run.issue('old-price', 'warning', [txId], timestamp, [step('warning', 'issue.oldPrice', params, run.m.valuation), step('advice', 'advice.oldPrice', {})], {
+        asset: v.amount.asset,
+        amount: v.amount.amount,
+        oldPrice: { point, valueEur: v.eur.toString(), uses: [...uses] },
+      });
+      this.doubts.set(key, issue);
       return;
     }
     const check = point.check;
@@ -67,10 +80,11 @@ export class EuroValues implements Values {
           {
             amount: v.amount,
             date: berlinDateOf(timestamp),
-            provider: point.source.provider,
-            pair: point.source.pair,
+            provider,
+            pair,
             unitPrice: point.eur,
             eur: v.eur.toString(),
+            quietSince,
             checkProvider: check.provider,
             checkPair: check.pair,
             checkUnitPrice: check.eur,
@@ -86,7 +100,7 @@ export class EuroValues implements Values {
     this.doubts.set(key, issue);
   }
 
-  /** Two exchanges disagree about the price of this coin in this transaction, and the user has not chosen yet. */
+  /** The price of this coin in this transaction is asked about: two exchanges disagree, or it is an old one. */
   isDoubted(txId: string, asset: string): boolean {
     return this.doubts.has(priceChoiceKey(txId, asset));
   }

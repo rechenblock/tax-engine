@@ -12,7 +12,9 @@ import {
   type EngineSettings,
   type SaleSimulation,
   type SaleSimulationInput,
+  type SaleSimulationOk,
   type SaleSimulationRejected,
+  type SalesSimulation,
   type SimulatedLot,
   type TaxYearReport,
 } from '../types.js';
@@ -37,11 +39,43 @@ import {
 export const SIMULATION_SOURCE = 'simulation';
 
 export function simulateSale(input: EngineInput, asked: SaleSimulationInput, baseline: EngineResult = calculateOnce(input)): SaleSimulation {
+  return simulate(input, asked, baseline).simulation;
+}
+
+/**
+ * Several sales, the earliest first (of one day: as given): each is calculated with those before it as if they were made, so two that
+ * are fine alone and cross the exemption limit together show it.
+ */
+export function simulateSales(input: EngineInput, asked: readonly SaleSimulationInput[], baseline: EngineResult = calculateOnce(input)): SalesSimulation {
+  let state = { input, result: baseline };
+  const sales = [...asked]
+    .sort((a, b) => a.timestamp - b.timestamp)
+    .map((sale) => {
+      const { simulation, next } = simulate(state.input, sale, state.result);
+      if (next) state = next;
+      return { input: sale, simulation };
+    });
+  const made = sales.flatMap(({ simulation }) => (simulation.status === 'ok' ? [simulation] : []));
+  const sum = (pick: (s: SaleSimulationOk) => string) => made.reduce((a, s) => a.plus(pick(s)), ZERO).toString();
+  const { headroom } = jurisdictionFor({ ...DEFAULT_SETTINGS, ...input.settings }).planning;
+  return {
+    sales,
+    proceedsEur: sum((s) => s.proceedsEur),
+    gainEur: sum((s) => s.gainEur),
+    taxableGainEur: sum((s) => s.taxableGainEur),
+    taxFreeGainEur: sum((s) => s.taxFreeGainEur),
+    years: [...new Set(made.map((s) => s.taxYear))].map((year) => ({ year, before: headroom(year, baseline), after: headroom(year, state.result) })),
+  };
+}
+
+/** One sale, and the calculation with it in the data (`next`), for the sale after it. */
+function simulate(input: EngineInput, asked: SaleSimulationInput, baseline: EngineResult): { simulation: SaleSimulation; next?: { input: EngineInput; result: EngineResult } } {
   const settings: EngineSettings = { ...DEFAULT_SETTINGS, ...input.settings };
   const last = input.transactions.reduce((max, t) => Math.max(max, timeOf(t, input.overrides ?? {})), Number.NEGATIVE_INFINITY);
   const sale: SaleSimulationInput = { ...asked, timestamp: afterLast(asked.timestamp, last) };
   const amount = parseDecimal(sale.amount);
   const price = parseDecimal(sale.priceEur);
+  const fee = parseDecimal(sale.feeEur ?? '0');
   const pooled = settings.costBasisScope === 'universal';
 
   const holdings = holdingsOf(baseline, sale.asset);
@@ -49,14 +83,13 @@ export function simulateSale(input: EngineInput, asked: SaleSimulationInput, bas
   // a place's coins are sold by its wallet, together with what is free there
   const from = sale.wallet === undefined ? [] : [...new Set([sale.wallet, homeWallet(sale.wallet)])];
   const available = from.length > 0 && !pooled ? from.reduce((a, w) => a.plus(holdings.get(w) ?? ZERO), ZERO) : total;
-  const reject = (status: SaleSimulationRejected['status'], explanation: Explanation): SaleSimulationRejected => ({
-    status,
-    availableAmount: available.toString(),
-    explanation,
+  const reject = (status: SaleSimulationRejected['status'], explanation: Explanation): { simulation: SaleSimulationRejected } => ({
+    simulation: { status, availableAmount: available.toString(), explanation },
   });
 
   if (!amount || amount.lessThanOrEqualTo(0)) return reject('invalid-amount', [step('warning', 'simulation.invalidAmount', {})]);
   if (!price || price.lessThan(0)) return reject('invalid-price', [step('warning', 'simulation.invalidPrice', {})]);
+  if (!fee || fee.lessThan(0)) return reject('invalid-fee', [step('warning', 'simulation.invalidFee', {})]);
   if (sale.timestamp < last) return reject('before-last-transaction', [step('warning', 'simulation.beforeLast', { date: berlinDateOf(last) })]);
   if (amount.greaterThan(available)) {
     return reject('insufficient-balance', [
@@ -73,7 +106,7 @@ export function simulateSale(input: EngineInput, asked: SaleSimulationInput, bas
 
   // 2. Recalculate with the hypothetical trades.
   const taken = new Set(input.transactions.map((t) => t.id));
-  const hypothetical = (name: string, wallet: WalletId, what: Pick<Transaction, 'label' | 'outgoing' | 'incoming' | 'protocol'>): Transaction => {
+  const hypothetical = (name: string, wallet: WalletId, what: Pick<Transaction, 'label' | 'outgoing' | 'incoming' | 'fee' | 'protocol'>): Transaction => {
     let id = `simulation-${name}`;
     while (taken.has(id)) id = `_${id}`;
     return { id, timestamp: sale.timestamp, wallet, ...what, source: { importer: SIMULATION_SOURCE, fileName: '', line: 0, rawLabel: 'simulation' } };
@@ -86,10 +119,13 @@ export function simulateSale(input: EngineInput, asked: SaleSimulationInput, bas
       label: 'trade',
       outgoing: { asset: sale.asset, amount: leg.amount.toString() },
       incoming: { asset: BASE_CURRENCY, amount: leg.amount.times(price).toString() },
+      // each wallet pays the part of what it sells
+      ...(fee.greaterThan(0) ? { fee: { asset: BASE_CURRENCY, amount: fee.times(leg.amount).dividedBy(amount).toString() } } : {}),
     }),
   );
   const ids = new Set(trades.map((t) => t.id));
-  const after = calculateOnce({ ...input, transactions: [...input.transactions, ...returns, ...trades] });
+  const next: EngineInput = { ...input, transactions: [...input.transactions, ...returns, ...trades] };
+  const after = calculateOnce(next);
   const disposals = after.disposals.filter((d) => ids.has(d.txId));
 
   // 3. Marginal effect.
@@ -130,6 +166,7 @@ export function simulateSale(input: EngineInput, asked: SaleSimulationInput, bas
       date,
       unitPrice: price.toString(),
       proceeds: amount.times(price).toString(),
+      fee: fee.greaterThan(0) ? fee.toString() : null,
     }),
     sale.priceSource
       ? step('fact', 'simulation.priceMarket', {
@@ -170,7 +207,7 @@ export function simulateSale(input: EngineInput, asked: SaleSimulationInput, bas
   }
   explanation.push(step('assumption', 'simulation.disclaimer', {}));
 
-  return {
+  const simulation: SaleSimulationOk = {
     status: 'ok',
     asset: sale.asset,
     amount: amount.toString(),
@@ -196,6 +233,7 @@ export function simulateSale(input: EngineInput, asked: SaleSimulationInput, bas
     disposals,
     explanation,
   };
+  return { simulation, next: { input: next, result: after } };
 }
 
 /** Who plans a sale names its day, hardly its time: on the day of the last transaction it comes right after that one. */

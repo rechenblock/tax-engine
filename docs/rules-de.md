@@ -622,6 +622,12 @@ prices and the impact of the other one (proceeds, income, or the purchase price 
 The user keeps the first price or takes the second (`UserOverrides.priceChoices`, per transaction and
 coin), and the choice is named as a correction (Rz. 90). Normal spreads between exchanges stay well below 5 %.
 
+**An old price.** An exchange repeats its last price for every hour without a trade; the price source says since when nobody has traded
+(`PriceSource.quietSince`). Where a second exchange traded, the two are compared as above, and the question names the old price as the reason.
+Where none did, and nobody had traded for 24 hours or longer (`PRICE_QUIET_MS`, from 1 € of value on — generic, not law) → issue `old-price`. No other
+source is taken by itself: sources that change from hour to hour are not the one documented method Rz. 91 asks for. The user keeps the price
+(`priceChoices`, "primary"), states another with its reason (`manualPrices`) or names a source for the coin (`priceSources`).
+
 **A price set by hand.** Where no source has a price, or the user has a better one (the exchange's own statement, a
 contract note), `UserOverrides.manualPrices` sets one for a coin and an hour, with a reason and optionally the evidence. It counts for every transaction of that coin in that hour, in place of the source; the
 valuation step says it was set by the user and why.

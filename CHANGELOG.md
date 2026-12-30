@@ -6,6 +6,21 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Added
+
+- **An old price is asked about** (new issue `old-price`, `Issue.oldPrice`): an exchange repeats its last price while nobody trades. A price source that knows since when
+  says it (`PriceSource.quietSince`). After a day without a trade, and without a second exchange's price to compare, the user is asked: keep it, or state
+  a better one. No figure changes until then. Where a second exchange traded, `uncertain-price` names the old price as the reason.
+- **Several sales at once** (`simulateSales`): each is calculated after those before it, so two that are fine alone and cross an exemption limit together
+  show it. A sale can have a fee (`SaleSimulationInput.feeEur`).
+- **The tax office's notice stands in its own year, too** (`LossCarryover.noticeEur`): where it names another loss than the calculation, the year says so. Until now
+  only the year after did.
+- **A reason for leaving a transaction out** (`UserOverrides.reasons`, `reasonKey(id, 'left-out')`): `correctionsOf` hands it on.
+
+### Fixed
+
+- The line of the form that attributes the result spoke of "person A" to both spouses of a joint return. It says "to you".
+
 ## 0.21.0 – 2026-12-30
 
 ### Fixed

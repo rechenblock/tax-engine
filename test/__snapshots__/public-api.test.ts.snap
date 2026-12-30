@@ -98,6 +98,7 @@ exports[`the public names > @rechenblock/tax-engine 1`] = `
   "saverAllowance",
   "securityAnswer",
   "simulateSale",
+  "simulateSales",
   "suggestDelistingLinks",
   "suggestTradeLinks",
   "taxFreeFrom",

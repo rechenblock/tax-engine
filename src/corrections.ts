@@ -36,7 +36,7 @@ export type Correction =
   | { kind: 'transfer-link'; withdrawal: Transaction; deposit: Transaction }
   /** The automatic matching must not link the two. */
   | { kind: 'transfer-rejected'; withdrawal: Transaction; deposit: Transaction }
-  | { kind: 'ignored'; tx: Transaction }
+  | { kind: 'ignored'; tx: Transaction; reason: CorrectionReason | undefined }
   /** Left out: an entry of the user's own stands in its place (`entry` is missing only in damaged data). */
   | { kind: 'replaced'; tx: Transaction; entryId: string; entry: Transaction | undefined; reason: CorrectionReason | undefined }
   /** Another fee than recorded (`tx.fee`); null: none was paid. */
@@ -193,10 +193,10 @@ const FACTS: { [K in keyof Required<UserOverrides>]: (value: NonNullable<UserOve
     perPair(links, data, (l) => [l.outgoingId, l.incomingId], (outgoing, incoming) => (isPossibleTradeLink(outgoing, incoming) ? { kind: 'trade-link', outgoing, incoming } : undefined)),
   manualTransferLinks: (links, data) => perPair(links, data, (l) => [l.withdrawalId, l.depositId], (withdrawal, deposit) => (isPossibleTransferLink(withdrawal, deposit) ? { kind: 'transfer-link', withdrawal, deposit } : undefined)),
   rejectedTransferLinks: (links, data) => perPair(links, data, (l) => [l.withdrawalId, l.depositId], (withdrawal, deposit) => ({ kind: 'transfer-rejected', withdrawal, deposit })),
-  ignoredTransactionIds: (ids, { counted }) =>
+  ignoredTransactionIds: (ids, data) =>
     [...new Set(ids)].flatMap((id) => {
-      const tx = counted.get(id);
-      return tx ? [{ kind: 'ignored', tx }] : [];
+      const tx = data.counted.get(id);
+      return tx ? [{ kind: 'ignored', tx, reason: reasonOf(data, id, 'left-out') }] : [];
     }),
   replacements: (replacements, data) =>
     Object.entries(replacements).flatMap(([id, entryId]) => {

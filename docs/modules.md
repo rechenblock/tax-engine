@@ -154,7 +154,8 @@ What if, without any effect on the calculation:
 
 - `simulateSale` adds a sale for euros, calculates again and returns the difference: the lots used, the taxable and the tax-free part, the
   year against its limit, what of it is taxed after losses of other years and what is left of those, other years changed by losses. It rejects
-  selling more than is held, or before the day of the last transaction.
+  selling more than is held, or before the day of the last transaction. A fee (`feeEur`) lowers the gain. `simulateSales` does it for several
+  sales, each after those before it, with their years without any of them and with all.
 - `taxFreeSchedule`: when the coins still held become tax-free. `thresholdHeadroom`: how much gain a year can still take.
 - `planLossHarvest` walks each queue, oldest first, and finds the cheapest sales whose loss reaches the jurisdiction's `lossTarget`.
   A loss behind an older purchase with a larger gain cannot be realised alone; it is named in `behindGains`.

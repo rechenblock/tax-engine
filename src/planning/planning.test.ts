@@ -5,7 +5,7 @@ import { LANGUAGES, createFormatter, renderExplanation } from '../explain/render
 import { EMPTY_PRICE_BOOK } from '../valuation/price-book.js';
 import { ts, tx } from '../../test/helpers.js';
 import type { EngineInput, SaleSimulationOk } from '../types.js';
-import { simulateSale } from './simulate.js';
+import { simulateSale, simulateSales } from './simulate.js';
 import { taxFreeSchedule, thresholdHeadroom } from './schedule.js';
 
 const fmt = createFormatter('de-DE');
@@ -156,6 +156,60 @@ describe('simulateSale', () => {
       const lines = renderExplanation(r.explanation, fmt, lang);
       expect(lines.every((l) => l.length > 0 && !l.includes('undefined'))).toBe(true);
     }
+  });
+});
+
+describe('the fee of a sale', () => {
+  it('lowers the gain as with a real sale, shared by the wallets that sell', () => {
+    const sale = { asset: 'BTC', amount: '1.25', priceEur: '48000', timestamp: ts('2026-06-01') };
+    const r = ok(simulateSale(input, { ...sale, feeEur: '100' }));
+    const real = calculate({ ...input, transactions: [...input.transactions, tx('2026-06-01', 'Ex', 'trade', { out: '1.25 BTC', in: '60000 EUR', fee: '100 EUR' })] });
+    expect(r.gainEur).toBe(real.disposals[0]!.gainEur);
+    expect(r.taxableGainEur).toBe('1980'); // a fifth of the units, a fifth of the fee
+    for (const lang of LANGUAGES) expect(renderExplanation(r.explanation, fmt, lang)[0]).toMatch(/100,00/);
+    const two: EngineInput = { ...input, transactions: [...input.transactions, tx('2026-02-02', 'Other', 'trade', { out: '40000 EUR', in: '1 BTC' })] };
+    const both = ok(simulateSale(two, { ...sale, amount: '3', feeEur: '300' }));
+    expect(both.gainEur).toBe('53700'); // 144,000 − 90,000 − 300
+  });
+
+  it('is refused below zero', () => {
+    expect(simulateSale(input, { asset: 'BTC', amount: '1', priceEur: '50000', feeEur: '-1', timestamp: ts('2026-06-01') }).status).toBe('invalid-fee');
+  });
+});
+
+describe('simulateSales', () => {
+  /** 1 ETH and 1 SOL bought this year for 1,000 € each. */
+  const short: EngineInput = {
+    transactions: [tx('2026-01-10', 'Ex', 'trade', { out: '1000 EUR', in: '1 ETH' }), tx('2026-01-11', 'Ex', 'trade', { out: '1000 EUR', in: '1 SOL' })],
+    prices: EMPTY_PRICE_BOOK,
+  };
+  const sell = (asset: string, date: string, extra = {}) => ({ asset, amount: '1', priceEur: '1600', timestamp: ts(date), ...extra });
+
+  it('two sales below the limit cross it together', () => {
+    const r = simulateSales(short, [sell('SOL', '2026-06-02'), sell('ETH', '2026-06-01')]);
+    expect(r.sales.map((s) => [s.input.asset, ok(s.simulation).year.after.status])).toEqual([['ETH', 'below'], ['SOL', 'reached']]);
+    expect(r).toMatchObject({ gainEur: '1200', taxableGainEur: '1200', taxFreeGainEur: '0', proceedsEur: '3200' });
+    expect(r.years).toEqual([{ year: 2026, before: expect.objectContaining({ amountEur: '0' }), after: expect.objectContaining({ amountEur: '1200', status: 'reached', taxableEur: '1200' }) }]);
+  });
+
+  it('is what the calculation gives once they are made', () => {
+    const r = simulateSales(short, [sell('ETH', '2026-06-01'), sell('SOL', '2027-03-02')]);
+    const made = calculate({
+      ...short,
+      transactions: [...short.transactions, tx('2026-06-01', 'Ex', 'trade', { out: '1 ETH', in: '1600 EUR' }), tx('2027-03-02', 'Ex', 'trade', { out: '1 SOL', in: '1600 EUR' })],
+    });
+    expect(r.years.map((y) => [y.year, y.after.amountEur])).toEqual(made.years.filter((y) => y.year >= 2026).map((y) => [y.year, y.privateSales.netEur]));
+    expect(r.taxFreeGainEur).toBe('600');
+  });
+
+  it('the same coins are not sold twice, and what is not possible changes nothing', () => {
+    const r = simulateSales(short, [sell('ETH', '2026-06-01'), sell('ETH', '2026-06-01'), sell('SOL', '2026-06-01', { amount: '0' }), sell('SOL', '2026-06-01')]);
+    expect(r.sales.map((s) => s.simulation.status)).toEqual(['ok', 'insufficient-balance', 'invalid-amount', 'ok']);
+    expect(r.gainEur).toBe('1200');
+  });
+
+  it('without sales nothing', () => {
+    expect(simulateSales(short, [])).toEqual({ sales: [], proceedsEur: '0', gainEur: '0', taxableGainEur: '0', taxFreeGainEur: '0', years: [] });
   });
 });
 

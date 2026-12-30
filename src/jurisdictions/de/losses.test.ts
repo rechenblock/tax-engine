@@ -74,4 +74,19 @@ describe('the loss carry-forward from the notice of the tax office', () => {
     expect(saying(2022, 2024, 2025)).toEqual([2024]);
     for (const noticeOf of [2022, 2023, 2024, 2025]) expect(years(noticeOf).at(-1)!.privateSales.losses.taxableEur, String(noticeOf)).toBe('3500');
   });
+
+  it('stands beside the calculated figure in its own year, and the difference is said there', () => {
+    const [own, next] = years(2025, 2025);
+    expect(own!.privateSales.losses).toMatchObject({ remainingEur: '0', noticeEur: '500' });
+    expect(own!.privateSales.explanation.filter((s) => s.message.key === 'losses.noticeDiffers').map((s) => s.message.params)).toEqual([{ year: 2025, amount: '500', computed: '0' }]);
+    expect(next!.privateSales.losses.noticeEur).toBeUndefined();
+    // the same figure: nothing to say
+    const same = calculate({
+      transactions: [...funded('X'), trade('2025-02-01', '1500 EUR', '1 ETH'), trade('2025-06-01', '1 ETH', '1000 EUR')],
+      prices: prices([]),
+      taxInputs: { lossCarryForward: { 2025: '500' } },
+    }).years.at(-1)!.privateSales;
+    expect(same.losses).toMatchObject({ remainingEur: '500', noticeEur: '500' });
+    expect(same.explanation.some((s) => s.message.key === 'losses.noticeDiffers')).toBe(false);
+  });
 });

@@ -118,7 +118,7 @@ const overrides: UserOverrides = {
 
 | Function | Answers |
 | --- | --- |
-| `simulateSale` | What would selling this today mean for the year? |
+| `simulateSale`, `simulateSales` | What would selling this today mean for the year? And several sales together? |
 | `taxFreeSchedule` | From when is which purchase tax-free? |
 | `planLossHarvest` | Which losses could still be realised? |
 | `lotPositionsAt` | What was held on a day, at which cost? |

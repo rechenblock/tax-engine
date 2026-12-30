@@ -21,6 +21,7 @@ import type {
   LotOrigin,
   NeutralEvent,
   PriceBook,
+  PriceUse,
   TaxPot,
   TaxYearReport,
   UserOverrides,
@@ -48,7 +49,8 @@ import { mattersAtAnEnd, movesOf, yearRanges, type OpenQuestion, type PartChange
  * other open questions get their other answer too, 'may-change' (`together`). A Freigrenze applies to the sum of a year.
  *
  * A doubtful price ('uncertain-price') is a possibility too: the other exchange's price would
- * change the proceeds, an income or the purchase price of coins sold later.
+ * change the proceeds, an income or the purchase price of coins sold later. An old price
+ * nothing confirms ('old-price') moves the same parts, but nobody knows how far: 'unknown'.
  *
  * A rating names the parts of the result its answer would change (`PartChange`), and nothing else: the
  * effects per year and pot are their sums, and result-range.ts makes the range of each year's result of them.
@@ -344,6 +346,8 @@ class IssueRating {
         return this.balanceMismatch();
       case 'uncertain-price':
         return this.priceDoubt();
+      case 'old-price':
+        return this.oldPrice();
       case 'open-short-sale':
         return this.openShort();
       case 'unknown-loan':
@@ -869,16 +873,32 @@ class IssueRating {
    * coins sold later (in the tax year of each sale); a derivative result its capital income.
    */
   private priceDoubt() {
-    const i = this.issue;
-    const doubt = i.price;
+    const doubt = this.issue.price;
     if (!doubt) return { level: 'unknown' as const };
-    const txId = i.txIds[0]!;
+    const txId = this.issue.txIds[0]!;
     const delta = new Decimal(doubt.checkValueEur).minus(doubt.valueEur);
-    const perUnit = new Decimal(doubt.point.check.eur).minus(doubt.point.eur);
     this.about.push(step('fact', 'impact.priceDoubt', { value: doubt.valueEur, checkValue: doubt.checkValueEur }));
+    this.otherPrice(txId, doubt.uses, delta, new Decimal(doubt.point.check.eur).minus(doubt.point.eur));
+    return { level: 'none' as const, amount: delta.abs() };
+  }
+
+  /** What the coins were really worth is not known, only which results rest on the old price: any other one moves them. */
+  private oldPrice(): { level: IssueImpactLevel } {
+    const old = this.issue.oldPrice;
+    if (!old) return { level: 'unknown' };
+    const before = this.changes.length;
+    this.otherPrice(this.issue.txIds[0]!, old.uses, new Decimal(old.valueEur), new Decimal(old.point.eur));
+    const moved = this.changes.splice(before).length > 0;
+    this.about.push(step('fact', moved ? 'impact.oldPrice' : 'impact.oldPriceHeld', { value: old.valueEur }));
+    return { level: moved ? 'unknown' : 'none' };
+  }
+
+  /** What changes if the coins valued were worth `delta` more, `perUnit` for each of them. */
+  private otherPrice(txId: string, uses: readonly PriceUse[], delta: Decimal, perUnit: Decimal): void {
+    const i = this.issue;
     const tx = this.ctx.transactions.get(txId);
     const received = tx?.incoming ? new Decimal(tx.incoming.amount) : ZERO;
-    for (const use of doubt.uses) {
+    for (const use of uses) {
       switch (use.kind) {
         case 'proceeds':
           for (const d of this.ctx.disposals) {
@@ -908,7 +928,6 @@ class IssueRating {
           break;
       }
     }
-    return { level: 'none' as const, amount: delta.abs() };
   }
 
   /** A different purchase price of the coins `txId` brought in: the opposite change of the gain of each taxable sale of them. */

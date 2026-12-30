@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calculate } from '../engine.js';
 import { createFormatter, LANGUAGES, renderExplanation } from '../explain/render.js';
 import { tx, ts } from '../../test/helpers.js';
-import { priceChoiceKey, type Issue, type PriceBook, type PricePoint } from '../types.js';
+import { manualPriceKey, priceChoiceKey, type Issue, type PriceBook, type PricePoint } from '../types.js';
 import { createPriceBook } from './price-book.js';
 
 /*
@@ -113,5 +113,60 @@ describe('uncertain price', () => {
     expect(issue).toMatchObject({ asset: 'ETH', price: { uses: [{ kind: 'cost', asset: 'BTC' }] } });
     // BTC cost 3,000 → 3,300: the sale on 01.05. gains 300 € less
     expect(issue.impact.effects).toEqual([expect.objectContaining({ year: 2024, pot: 'private-sales', deltaEur: '-300' })]);
+  });
+});
+
+/*
+ * Nobody traded in the hour, so the exchange repeats the last earlier price (`source.quietSince`). With a second exchange's
+ * price the two are compared as always; without one an old price is asked about ("old-price"), and nothing changes until then.
+ */
+describe('a price nobody had traded at for long', () => {
+  const since = (p: PricePoint, quietSince: string): PricePoint => ({ ...p, source: { ...p.source, quietSince } });
+  const old = (r: { issues: Issue[] }) => r.issues.filter((i) => i.code === 'old-price');
+  const reward = () => tx('2024-03-05', 'Ex', 'staking', { in: '10 SOL' });
+  const priced = (p: PricePoint, overrides = {}, t = reward()) => ({ t, r: calculate({ transactions: [t], prices: book(p), overrides }) });
+
+  it('is asked about without a second price, and counts until it is answered', () => {
+    const { t, r } = priced(since(point('SOL', '2024-03-05', '150'), '2024-03-01T10:00:00Z'));
+    const issue = old(r)[0]!;
+    expect(issue).toMatchObject({ severity: 'warning', txIds: [t.id], asset: 'SOL', amount: '10', oldPrice: { valueEur: '1500', uses: [{ kind: 'income' }] } });
+    expect(issue.impact).toMatchObject({ level: 'unknown', effects: [] });
+    expect(r.incomes[0]!.valueEur).toBe('1500');
+    expect(r.ranges.find((y) => y.year === 2024)?.unrated).toEqual([issue.id]);
+    expect(text(issue.explanation)).toContain('nobody had traded SOL/EUR on Alpha since 01.03.2024, 10:00 UTC');
+    for (const lang of LANGUAGES) expect(text([...issue.explanation, ...issue.impact.explanation], lang)).not.toMatch(/undefined|null/);
+  });
+
+  it('is an ordinary quiet hour below a day, and a trifle below 1 €', () => {
+    expect(old(priced(since(point('SOL', '2024-03-05', '150'), '2024-03-04T14:00:00Z')).r)).toEqual([]);
+    expect(old(priced(since(point('SOL', '2024-03-05', '0.09'), '2024-03-01T10:00:00Z')).r)).toEqual([]);
+  });
+
+  it('raises nothing where a second exchange agrees, and is the reason where it does not', () => {
+    const agrees = priced(since(point('SOL', '2024-03-05', '150', '149'), '2024-03-01T10:00:00Z')).r;
+    expect([...old(agrees), ...doubts(agrees)]).toEqual([]);
+    const { r } = priced(since(point('SOL', '2024-03-05', '150', '120'), '2024-03-01T10:00:00Z'));
+    expect(old(r)).toEqual([]);
+    for (const lang of LANGUAGES) expect(text(doubts(r)[0]!.explanation, lang)).toContain('01.03.2024, 10:00 UTC');
+    expect(text(doubts(r)[0]!.explanation)).not.toContain('odd candle');
+  });
+
+  it('is kept by the user, or replaced by a price of their own', () => {
+    const quiet = since(point('SOL', '2024-03-05', '150'), '2024-03-01T10:00:00Z');
+    const t = reward();
+    const kept = priced(quiet, { priceChoices: { [priceChoiceKey(t.id, 'SOL')]: 'primary' } }, t).r;
+    expect(old(kept)).toEqual([]);
+    expect(kept.incomes[0]!.valueEur).toBe('1500');
+    for (const lang of LANGUAGES) expect(text(kept.incomes[0]!.explanation, lang)).toMatch(/confirmed by you|von Ihnen bestätigt|подтверждён вами|siz onayladınız/);
+    const own = priced(quiet, { manualPrices: { [manualPriceKey('SOL', t.timestamp)]: { eur: '140', reason: 'price list of the exchange' } } }, t).r;
+    expect(old(own)).toEqual([]);
+    expect(own.incomes[0]!.valueEur).toBe('1400');
+  });
+
+  it('has no effect while no taxable result rests on it: coins still held', () => {
+    const t = tx('2024-03-05', 'Ex', 'deposit', { in: '1 SOL' });
+    const issue = old(priced(since(point('SOL', '2024-03-05', '150'), '2024-03-01T10:00:00Z'), {}, t).r)[0]!;
+    expect(issue.oldPrice!.uses).toEqual([{ kind: 'cost', asset: 'SOL' }]);
+    expect(issue.impact.level).toBe('none');
   });
 });

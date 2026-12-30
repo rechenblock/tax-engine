@@ -17,6 +17,11 @@ export interface PriceSource {
   at: string;
   /** Free text, e.g. "USD price × ECB USD/EUR rate of 2019-03-11". */
   note?: string;
+  /**
+   * Nobody traded the pair in the hour of `at`: the price is the last earlier one, repeated by the exchange. Since when, as far as the
+   * price source knows (ISO timestamp): nobody has traded from then on, perhaps longer.
+   */
+  quietSince?: string;
 }
 
 /**
@@ -154,7 +159,7 @@ export interface UserOverrides {
    * the data, left out, or leads back to the one it replaces): the issue "replacement-missing" says so.
    */
   replacements?: Record<string, string>;
-  /** Why the user set a value, a time, a fee, or replaced a transaction: key {@link reasonKey} (BMF Rz. 90: marked and reasoned). */
+  /** Why the user set a value, a time, a fee, replaced a transaction or left it out: key {@link reasonKey} (BMF Rz. 90: marked and reasoned). */
   reasons?: Record<string, CorrectionReason>;
   /**
    * Coins bought and delivered later, perhaps in parts: a token sale (ICO, IDO), a launchpad, tokens that vest. One
@@ -215,7 +220,7 @@ export function parseConfirmKey(key: string): { txId: string; what: ConfirmedAss
 }
 
 /** What a reason is given for; for a replacement the transaction is the user's own entry. */
-export type ReasonedCorrection = 'value' | 'time' | 'fee' | 'replacement';
+export type ReasonedCorrection = 'value' | 'time' | 'fee' | 'replacement' | 'left-out';
 
 /** Why something was corrected by hand (`UserOverrides.reasons`). */
 export interface CorrectionReason {
@@ -907,6 +912,8 @@ export type IssueCode =
   | 'replacement-missing'
   | 'balance-mismatch'
   | 'uncertain-price'
+  /** Nobody had traded at the market price used for a day or longer, and no second exchange had one to compare it with. */
+  | 'old-price'
   /** Borrowed coins were sold and not replaced yet: the result of that sale is still open. */
   | 'open-short-sale'
   /** Coins were paid back for a loan that is not in the data. */
@@ -959,6 +966,8 @@ export interface Issue {
   amount?: DecimalString;
   /** The two prices of an "uncertain-price" issue. */
   price?: PriceDoubt;
+  /** The price of an "old-price" issue. */
+  oldPrice?: OldPrice;
   /**
    * What was given and what was received, at the market, of an "unusual-trade-price" issue. `counted`: the side whose value
    * the calculation takes for both, because its coin has the more reliable price; without it both values count.
@@ -1007,6 +1016,16 @@ export interface PriceDoubt {
   valueEur: DecimalString;
   checkValueEur: DecimalString;
   /** What the value is used for: where the other price would change the result. */
+  uses: PriceUse[];
+}
+
+/** A market price from a time long before, which nothing confirms (issue "old-price"). */
+export interface OldPrice {
+  /** The price used; `source.quietSince` says since when nobody has traded there. */
+  point: PricePoint;
+  /** Value of the issue's amount at this price. */
+  valueEur: DecimalString;
+  /** What the value is used for: where a better price would change the result. */
   uses: PriceUse[];
 }
 
@@ -1220,8 +1239,10 @@ export interface LossCarryover {
   spouseLossesEur?: DecimalString;
   /** Joint return: own losses taken off the spouse's gain, of this year or the year before. Only when there are any. */
   usedBySpouseEur?: DecimalString;
-  /** Loss carry-forward left at the end of the year (verbleibender Verlustvortrag). */
+  /** Loss carry-forward left at the end of the year (verbleibender Verlustvortrag), as calculated. */
   remainingEur: DecimalString;
+  /** What the tax office's notice names as left at the end of this very year (`TaxInputs.lossCarryForward`): from the next year on it counts. Only when there is one. */
+  noticeEur?: DecimalString;
   /** Taxable private-sale income after the Freigrenze and all loss offsets. */
   taxableEur: DecimalString;
   explanation: Explanation;
@@ -1425,6 +1446,8 @@ export interface SaleSimulationInput {
   timestamp: number;
   /** Assumed price of one unit in EUR. */
   priceEur: DecimalString;
+  /** What the sale costs in EUR (the platform's fee): it lowers the gain. */
+  feeEur?: DecimalString;
   /**
    * Wallet to sell from. A place where a protocol holds coins ("Kraken · DeFi"): they come back into their wallet first,
    * which sells them with what it has. Omitted: the wallets holding the asset, largest holding
@@ -1485,13 +1508,26 @@ export interface SaleSimulationOk {
 }
 
 export interface SaleSimulationRejected {
-  status: 'invalid-amount' | 'invalid-price' | 'insufficient-balance' | 'before-last-transaction';
+  status: 'invalid-amount' | 'invalid-price' | 'invalid-fee' | 'insufficient-balance' | 'before-last-transaction';
   /** Units of the asset that could be sold (from the chosen wallet, or all wallets). */
   availableAmount: DecimalString;
   explanation: Explanation;
 }
 
 export type SaleSimulation = SaleSimulationOk | SaleSimulationRejected;
+
+/** Several hypothetical sales, one after the other. */
+export interface SalesSimulation {
+  /** Each as it would be after those before it, by day; one that is not possible is left out of those that follow. */
+  sales: { input: SaleSimulationInput; simulation: SaleSimulation }[];
+  /** All possible ones together. */
+  proceedsEur: DecimalString;
+  gainEur: DecimalString;
+  taxableGainEur: DecimalString;
+  taxFreeGainEur: DecimalString;
+  /** Their tax years without any of them and with all. */
+  years: { year: number; before: SimulatedYear; after: SimulatedYear }[];
+}
 
 /** Units of an asset that become tax-free on one day (end of the holding period). */
 export interface TaxFreeUnlock {

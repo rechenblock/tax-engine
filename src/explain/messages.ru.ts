@@ -135,7 +135,9 @@ export const ru: Messages = {
   'valuation.market': (p, f) =>
     `${f.amount(p.amount)} × ${f.price(p.unitPrice)} = ${f.eur(p.eur)} — курс: ${p.pair}, ${METHOD[p.method] ?? p.method}, ${p.provider} (${priceMoment(p.at)})${p.note ? `; ${p.note}` : ''}` +
     (!p.check
-      ? ''
+      ? p.chosen === 'primary'
+        ? '; подтверждён вами'
+        : ''
       : p.chosen === 'check'
         ? `; выбран вами вместо ${p.check.pair}, ${p.check.provider} (${f.price(p.check.unitPrice)})`
         : p.chosen === 'primary'
@@ -523,7 +525,12 @@ export const ru: Messages = {
   'issue.uncertainPrice': (p, f) =>
     `Две биржи расходятся в цене ${f.amount(p.amount)} на ${f.date(p.date)}: ${p.pair}, ${p.provider} ${f.price(p.unitPrice)} (стоимость ${f.eur(p.eur)}), ` +
     `${p.checkPair}, ${p.checkProvider} ${f.price(p.checkUnitPrice)} (стоимость ${f.eur(p.checkEur)}) — ${percent(p.deviation, f)}. ` +
-    `Так бывает на неликвидном рынке или из-за выброса в свече. Стоимость посчитана по ${p.provider} (задокументированный порядок).`,
+    (p.quietSince
+      ? `На ${p.provider} с ${priceMoment(p.quietSince)} никто не торговал ${p.pair}: эта цена старая. Стоимость всё равно посчитана по ней (задокументированный порядок).`
+      : `Так бывает на неликвидном рынке или из-за выброса в свече. Стоимость посчитана по ${p.provider} (задокументированный порядок).`),
+  'issue.oldPrice': (p, f) =>
+    `Цена ${f.amount(p.amount)} на ${f.date(p.date)} старая: на ${p.provider} с ${priceMoment(p.quietSince)} никто не торговал ${p.pair}, а у других бирж ` +
+    `нет цены для сравнения. Стоимость посчитана по последней: ${f.price(p.unitPrice)} (стоимость ${f.eur(p.eur)}).`,
   'issue.unmatchedDeposit': (p, f) =>
     `${f.amount(p.amount)} поступили в «${p.wallet}» ${f.date(p.date)} без соответствующего вывода.`,
   'issue.unmatchedWithdrawal': (p, f) =>
@@ -599,6 +606,7 @@ export const ru: Messages = {
     'Если это те же деньги, свяжите их как перевод: день и стоимость приобретения сохранятся. Если нет, отклоните связь.',
   'advice.missingPrice': () => 'Введите стоимость вручную.',
   'advice.uncertainPrice': () => 'Проверьте, какая цена верна, и выберите её.',
+  'advice.oldPrice': () => 'Оставьте эту цену или введите более точную и укажите, откуда она.',
   'advice.unmatchedDeposit': () => 'Если они пришли с вашего кошелька — импортируйте его; если вы купили их в другом месте — свяжите с оплатой.',
   'advice.unmatchedWithdrawal': () => 'Если на ваш кошелёк — импортируйте его; если вы продали, потратили или подарили — измените тип.',
   'advice.restOutside': () => 'Если они тоже пришли на ваш кошелёк, свяжите и то поступление с этим же выводом.',
@@ -750,6 +758,8 @@ export const ru: Messages = {
   'impact.linkedNotSold': () => 'Из пришедшего пока ничего не считается проданным в течение года. После связи монеты сохраняют даты и цены покупки, и первыми продаются самые старые в кошельке.',
   'impact.unknownValue': () => 'Стоимость неизвестна, поэтому влияние на налог посчитать нельзя; пока вы её не введёте, она равна 0 €.',
   'impact.priceDoubt': (p, f) => `По цене другой биржи стоимость была бы ${f.eur(p.checkValue)} вместо ${f.eur(p.value)}.`,
+  'impact.oldPrice': (p, f) => `Сколько монеты стоили на самом деле, неизвестно: в результате стоят ${f.eur(p.value)}, пока вы не введёте другую цену.`,
+  'impact.oldPriceHeld': (p, f) => `На этих ${f.eur(p.value)} не держится ни один облагаемый результат: другая цена пока не меняет налог.`,
   'impact.notCalculated': (p, f) => (p.value === null ? 'Не участвует в расчёте; стоимость неизвестна.' : `Не участвует в расчёте: ${f.eur(p.value)} нигде не учтены.`),
   'impact.labelIgnored': () => 'Используется импортированный тип; меняет ли это налог, зависит от того, чем транзакция была на самом деле.',
   'impact.together': (p) => `Само по себе это налог не меняет. Вместе с другими открытыми вопросами ${p.year} года может: пороги действуют на сумму за год.`,
@@ -877,6 +887,8 @@ export const ru: Messages = {
   /* перенос убытков -------------------------------------------------------- */
   'losses.official': (p, f) =>
     `Остаток убытка к переносу на 31.12.${p.year} по уведомлению налоговой: ${f.eur(p.amount)} (используется вместо расчётных ${f.eur(p.computed)}).`,
+  'losses.noticeDiffers': (p, f) =>
+    `В уведомлении налоговой остаток убытка на 31.12.${p.year} — ${f.eur(p.amount)}, а по расчёту ${f.eur(p.computed)}. С ${p.year + 1} года считается по уведомлению. Если оно верно, в данных за ${p.year} год или раньше чего-то не хватает или что-то записано иначе.`,
   'losses.forwardUsed': (p, f) =>
     `Убыток, перенесённый из прошлых лет: ${f.eur(p.available)}. Из него ${f.eur(p.used)} зачтено против облагаемой прибыли этого года ${f.eur(p.gain)}.`,
   'losses.forwardBelowLimit': (p, f) =>
@@ -1071,9 +1083,9 @@ export const ru: Messages = {
   'form.wholeEuros': () =>
     'В форму вносятся целые евро. Суммы для ввода округлены в вашу пользу, как требует инструкция: доходы вниз, расходы и убытки вверх; прибыль или убыток — разница округлённых сумм.',
   'form.separateList': () => 'Приложите детальный список выбытий (форма требует отдельного пояснения, как рассчитана прибыль).',
-  'form.allocation': (p) => `Та же сумма, что в строке ${p.gainLine}, отнесённая к вам (Person A).`,
+  'form.allocation': (p) => `Та же сумма, что в строке ${p.gainLine}, отнесённая к вам.`,
   'form.allocationBoth': (p) =>
-    `Строка ${p.gainLine} плюс строка ${p.otherLine}, отнесённые к вам (Person A).`,
+    `Строка ${p.gainLine} плюс строка ${p.otherLine}, отнесённые к вам.`,
   'form.lossCarryBackOption': (p) =>
     `Убыток автоматически переносится назад в ${p.toYear} год. Чтобы отказаться от переноса (только полностью), укажите 1 в строке ${p.line}.`,
   'form.lossCarryBackWaived': (p) =>
@@ -1109,7 +1121,7 @@ export const ru: Messages = {
 
   /* симулятор продажи ------------------------------------------------------------ */
   'simulation.hypothetical': (p, f) =>
-    `Симуляция: продажа ${f.amount(p.amount)} ${f.date(p.date)} по ${f.price(p.unitPrice)} за единицу = ${f.eur(p.proceeds)}. Ничего не сохраняется, ваши данные не меняются.`,
+    `Симуляция: продажа ${f.amount(p.amount)} ${f.date(p.date)} по ${f.price(p.unitPrice)} за единицу = ${f.eur(p.proceeds)}${p.fee === null ? '' : `, минус комиссия ${f.eur(p.fee)}`}. Ничего не сохраняется, ваши данные не меняются.`,
   'simulation.priceMarket': (p) =>
     `Цена: ${p.pair}, ${METHOD[p.method] ?? p.method}, ${p.provider} (${priceMoment(p.at)}) — последняя известная цена; в день продажи цена будет другой.`,
   'simulation.priceEntered': () => 'Цена введена вами.',
@@ -1136,6 +1148,7 @@ export const ru: Messages = {
     'Оценка по вашим данным на сегодня: реальная цена, комиссии и последующие транзакции изменят результат. Сам подоходный налог не рассчитывается — облагаемая прибыль облагается по вашей личной ставке.',
   'simulation.invalidAmount': () => 'Введите количество больше 0.',
   'simulation.invalidPrice': () => 'Введите цену от 0 €.',
+  'simulation.invalidFee': () => 'Введите комиссию от 0 €.',
   'simulation.insufficient': (p, f) =>
     `Вы хотите продать ${f.amount(p.requested)}, но по вашим данным ${p.wallet ? `в «${p.wallet}»` : 'в ваших кошельках'} только ${f.amount(p.available)}.`,
   'simulation.beforeLast': (p, f) =>

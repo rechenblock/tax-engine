@@ -124,7 +124,7 @@ export interface CheckParam {
   deviation: string;
 }
 
-/** Params of `issue.uncertainPrice`: the price used and the second exchange's. */
+/** Params of `issue.uncertainPrice`: the price used (`quietSince`: an old one, nobody has traded there since) and the second exchange's. */
 export interface UncertainPriceParams {
   amount: AssetAmount;
   date: LocalDate;
@@ -132,6 +132,7 @@ export interface UncertainPriceParams {
   pair: string;
   unitPrice: string;
   eur: string;
+  quietSince: string | null;
   checkProvider: string;
   checkPair: string;
   checkUnitPrice: string;
@@ -230,7 +231,9 @@ export const en = {
   ) =>
     `${f.amount(p.amount)} × ${f.price(p.unitPrice)} = ${f.eur(p.eur)} — price: ${p.pair} ${PRICE_METHODS[p.method] ?? p.method} from ${p.provider} (${p.at})${p.note ? `; ${p.note}` : ''}` +
     (!p.check
-      ? ''
+      ? p.chosen === 'primary'
+        ? '; confirmed by you'
+        : ''
       : p.chosen === 'check'
         ? `; chosen by you instead of ${p.check.pair} from ${p.check.provider} (${f.price(p.check.unitPrice)})`
         : p.chosen === 'primary'
@@ -667,7 +670,12 @@ export const en = {
   'issue.uncertainPrice': (p: UncertainPriceParams, f: Formatter) =>
     `Two exchanges disagree about the price of ${f.amount(p.amount)} on ${f.date(p.date)}: ${p.pair} from ${p.provider} ${f.price(p.unitPrice)} (value ${f.eur(p.eur)}), ` +
     `${p.checkPair} from ${p.checkProvider} ${f.price(p.checkUnitPrice)} (value ${f.eur(p.checkEur)}) — ${percent(p.deviation, f)}. ` +
-    `A thin market or an odd candle can cause this. The value uses ${p.provider} (the documented order).`,
+    (p.quietSince
+      ? `Nobody had traded ${p.pair} on ${p.provider} since ${priceMoment(p.quietSince)}: that is an old price. The value uses it all the same (the documented order).`
+      : `A thin market or an odd candle can cause this. The value uses ${p.provider} (the documented order).`),
+  'issue.oldPrice': (p: { amount: AssetAmount; date: LocalDate; provider: string; pair: string; unitPrice: string; eur: string; quietSince: string }, f: Formatter) =>
+    `The price of ${f.amount(p.amount)} on ${f.date(p.date)} is an old one: nobody had traded ${p.pair} on ${p.provider} since ${priceMoment(p.quietSince)}, and no other exchange ` +
+    `had a price to compare it with. The value uses the last one, ${f.price(p.unitPrice)} (value ${f.eur(p.eur)}).`,
   'issue.unmatchedDeposit': (p: { amount: AssetAmount; wallet: string; date: LocalDate }, f: Formatter) =>
     `${f.amount(p.amount)} arrived in “${p.wallet}” on ${f.date(p.date)} without a matching withdrawal.`,
   'issue.unmatchedWithdrawal': (p: { amount: AssetAmount; wallet: string; date: LocalDate }, f: Formatter) =>
@@ -765,6 +773,7 @@ export const en = {
     'If it is the same money, link the two as a transfer: it keeps the day and the cost it was acquired with. If it is not, reject the link.',
   'advice.missingPrice': () => 'Enter the value manually.',
   'advice.uncertainPrice': () => 'Check which price is right and choose it.',
+  'advice.oldPrice': () => 'Keep this price, or enter a better one and say where it comes from.',
   'advice.unmatchedDeposit': () => 'If it came from your own wallet, import that wallet; if you bought it elsewhere, link the payment.',
   'advice.unmatchedWithdrawal': () => 'If it went to your own wallet, import it; if you sold, spent or gave it away, change its type.',
   'advice.restOutside': () => 'If they reached a wallet of yours too, link that deposit to the same withdrawal as well.',
@@ -918,6 +927,8 @@ export const en = {
   'impact.unknownValue': () => 'The value is not known, so its effect on the tax cannot be computed; it counts as 0 € until you enter it.',
   'impact.priceDoubt': (p: { value: string; checkValue: string }, f: Formatter) =>
     `At the other exchange’s price the value would be ${f.eur(p.checkValue)} instead of ${f.eur(p.value)}.`,
+  'impact.oldPrice': (p: { value: string }, f: Formatter) => `What the coins were really worth is not known: ${f.eur(p.value)} are in the result until you enter another price.`,
+  'impact.oldPriceHeld': (p: { value: string }, f: Formatter) => `No taxable result rests on these ${f.eur(p.value)}: another price changes no tax so far.`,
   'impact.notCalculated': (p: { value: string | null }, f: Formatter) =>
     p.value === null ? 'Left out of the calculation; its value is not known.' : `Left out of the calculation: ${f.eur(p.value)} are not included anywhere.`,
   'impact.labelIgnored': () => 'The imported type is used; whether that changes the tax depends on what the transaction really was.',
@@ -1059,6 +1070,8 @@ export const en = {
   /* loss carry-over ---------------------------------------------------------- */
   'losses.official': (p: { year: number; amount: string; computed: string }, f: Formatter) =>
     `Remaining loss carry-forward at 31.12.${p.year} from your tax office notice: ${f.eur(p.amount)} (used instead of the computed ${f.eur(p.computed)}).`,
+  'losses.noticeDiffers': (p: { year: number; amount: string; computed: string }, f: Formatter) =>
+    `Your tax office notice names ${f.eur(p.amount)} as the loss left at 31.12.${p.year}, the calculation ${f.eur(p.computed)}. From ${p.year + 1} on the notice counts. If it is right, something is missing or different in the data of ${p.year} or earlier.`,
   'losses.forwardUsed': (p: { available: string; used: string; gain: string }, f: Formatter) =>
     `Loss carried forward from earlier years: ${f.eur(p.available)}. ${f.eur(p.used)} of it is offset against this year’s taxable gain of ${f.eur(p.gain)}.`,
   'losses.forwardBelowLimit': (p: { available: string }, f: Formatter) =>
@@ -1273,9 +1286,9 @@ export const en = {
   'form.wholeEuros': () =>
     'The form takes whole euros. The amounts to enter are rounded in your favour, as the Anleitung asks: income down, costs and losses up; a gain or loss is the difference of the rounded amounts.',
   'form.separateList': () => 'Attach the itemised list of disposals (the form asks for a separate explanation of how the gain was calculated).',
-  'form.allocation': (p: { gainLine: string }) => `Same amount as line ${p.gainLine}, assigned to you (person A).`,
+  'form.allocation': (p: { gainLine: string }) => `Same amount as line ${p.gainLine}, assigned to you.`,
   'form.allocationBoth': (p: { gainLine: string; otherLine: string }) =>
-    `Line ${p.gainLine} plus line ${p.otherLine}, assigned to you (person A).`,
+    `Line ${p.gainLine} plus line ${p.otherLine}, assigned to you.`,
   'form.lossCarryBackOption': (p: { line: string; toYear: number }) =>
     `The loss is carried back to ${p.toYear} automatically. To waive the carry-back instead (only completely), enter 1 in line ${p.line}.`,
   'form.lossCarryBackWaived': (p: { line: string; toYear: number }) =>
@@ -1310,8 +1323,8 @@ export const en = {
     `The year’s net result was already at or above the limit of ${f.eur(p.limit)} (${f.eur(p.before)}); with this sale it is ${f.eur(p.after)} and fully taxable.`,
 
   /* sale simulator ------------------------------------------------------------- */
-  'simulation.hypothetical': (p: { amount: AssetAmount; date: LocalDate; unitPrice: string; proceeds: string }, f: Formatter) =>
-    `What-if: selling ${f.amount(p.amount)} on ${f.date(p.date)} at ${f.price(p.unitPrice)} each = ${f.eur(p.proceeds)}. Nothing is saved; your data stays unchanged.`,
+  'simulation.hypothetical': (p: { amount: AssetAmount; date: LocalDate; unitPrice: string; proceeds: string; fee: string | null }, f: Formatter) =>
+    `What-if: selling ${f.amount(p.amount)} on ${f.date(p.date)} at ${f.price(p.unitPrice)} each = ${f.eur(p.proceeds)}${p.fee === null ? '' : `, less a fee of ${f.eur(p.fee)}`}. Nothing is saved; your data stays unchanged.`,
   'simulation.priceMarket': (p: { provider: string; pair: string; method: string; at: string }) =>
     `Price: ${p.pair} ${PRICE_METHODS[p.method] ?? p.method} from ${p.provider} (${p.at}) — the latest known price; the price on the day of the sale will differ.`,
   'simulation.priceEntered': () => 'Price entered by you.',
@@ -1338,6 +1351,7 @@ export const en = {
     'Estimate from your data as of today: the real price, fees and later transactions change the result. Income tax itself is not computed — a taxable gain is taxed at your personal rate.',
   'simulation.invalidAmount': () => 'Enter an amount greater than 0.',
   'simulation.invalidPrice': () => 'Enter a price of 0 € or more.',
+  'simulation.invalidFee': () => 'Enter a fee of 0 € or more.',
   'simulation.insufficient': (p: { requested: AssetAmount; available: AssetAmount; wallet: string | null }, f: Formatter) =>
     `You want to sell ${f.amount(p.requested)}, but ${p.wallet ? `“${p.wallet}” holds` : 'your wallets hold'} only ${f.amount(p.available)} according to your data.`,
   'simulation.beforeLast': (p: { date: LocalDate }, f: Formatter) =>

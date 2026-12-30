@@ -564,6 +564,7 @@ export const tr: Messages = {
   'advice.giftReceived': () => 'Doğru elde tutma süresi için hediye edenin alış tarihini ve maliyetini girin.',
   'advice.feeKeptBack': () =>
     'Bu ücreti platform ödülden kestiyse yalnızca gelen tutar hesaba katılır: bu işlemi hesaplamadan çıkarın ve gelen tutarı ücretsiz olarak elle girin.',
+  'issue.accepted': () => 'Buna baktınız ve hesaplandığı gibi bıraktınız.',
   'issue.confirmed': (p) =>
     ({
       'protocol-surplus': 'Bunun protokolün getirisi olduğunu, eksik bir yatırma olmadığını onayladınız.',

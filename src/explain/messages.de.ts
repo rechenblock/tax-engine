@@ -602,6 +602,7 @@ export const de: Messages = {
   'advice.giftReceived': () => 'Erfassen Sie Anschaffungsdatum und -kosten des Schenkers, damit die Haltefrist stimmt.',
   'advice.feeKeptBack': () =>
     'Hat die Plattform diese Gebühr von der Belohnung einbehalten, zählt nur, was angekommen ist: Lassen Sie diese Transaktion weg und tragen Sie den angekommenen Betrag ohne Gebühr von Hand ein.',
+  'issue.accepted': () => 'Nach Ihrer Angabe geprüft und so belassen, wie es berechnet ist.',
   'issue.confirmed': (p) =>
     ({
       'protocol-surplus': 'Nach Ihrer Angabe ist das der Ertrag des Protokolls; es fehlt keine Einzahlung.',

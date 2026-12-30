@@ -87,6 +87,7 @@ const OVERRIDES: Record<keyof Required<UserOverrides>, Check> = {
   tokenSales: listOf(withFields({ paymentId: text, deliveryIds: listOf(text) }, { total: quantity, contractDate: oneOf(true) })),
   confirmed: recordOf(oneOf(true)),
   protocols: recordOf(text),
+  accepted: listOf(withFields({ code: text, txIds: listOf(text) }, { wallet: text, asset: text, amount: quantity })),
 };
 
 const YEAR_FIGURES: Record<keyof Required<TaxYearInput>, true> = {

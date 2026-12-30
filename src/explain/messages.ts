@@ -774,6 +774,7 @@ export const en = {
   'advice.giftReceived': () => 'Enter the giver’s purchase date and cost to get the correct holding period.',
   'advice.feeKeptBack': () =>
     'If the platform kept this fee back from the reward, only what arrived counts: leave this transaction out and enter the amount that arrived by hand, without a fee.',
+  'issue.accepted': () => 'You looked at this and left it as calculated.',
   'issue.confirmed': (p: { what: ConfirmedAssumption }) =>
     ({
       'protocol-surplus': 'You confirmed: this is the yield of the protocol, no deposit is missing.',

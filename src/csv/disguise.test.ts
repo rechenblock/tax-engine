@@ -63,6 +63,11 @@ describe('disguising a table', () => {
           ignoredTransactionIds: ['gone'],
           tokenSales: [{ paymentId: 'e-771', deliveryIds: ['e-773'], total: '10' }],
           replacements: { 'e-771': 'e-775' },
+          accepted: [
+            { code: 'unmatched-withdrawal', txIds: ['e-772'], asset: 'ETH', amount: '2' },
+            { code: 'balance-mismatch', txIds: [], wallet: 'Ledger of mine', asset: 'ETH', amount: '1' },
+            { code: 'unmatched-withdrawal', txIds: ['e-772', 'gone'], asset: 'ETH', amount: '3' },
+          ],
         },
         taxInputs: { years: { 2024: { servicesCostsEur: '100', waiveLossCarryBack: true } }, lossCarryForward: { 2023: '1000' } },
       },
@@ -78,6 +83,10 @@ describe('disguising a table', () => {
       protocols: { 'row-4': 'Protocol A' },
       tokenSales: [{ paymentId: 'row-1', deliveryIds: ['row-3'], total: '5' }],
       replacements: { 'row-1': 'row-5' },
+      accepted: [
+        { code: 'unmatched-withdrawal', txIds: ['row-2'], asset: 'ETH', amount: '1' },
+        { code: 'balance-mismatch', txIds: [], wallet: 'Wallet B', asset: 'ETH', amount: '0.5' },
+      ],
     });
     expect(taxInputs).toEqual({ years: { 2024: { servicesCostsEur: '50', waiveLossCarryBack: true } }, lossCarryForward: { 2023: '500' } });
   });

@@ -255,6 +255,8 @@ const FACTS: { [K in keyof Required<UserOverrides>]: (value: NonNullable<UserOve
   statedBalances: () => [],
   // each is part of what it is the reason for
   reasons: () => [],
+  // nothing is calculated differently: the question itself says that it was left as it is
+  accepted: () => [],
 };
 
 /** The user's corrections that count for these transactions (as imported), kind by kind. */

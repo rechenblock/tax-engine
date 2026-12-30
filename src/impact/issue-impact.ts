@@ -1,3 +1,4 @@
+import { acceptedBy } from '../checks/accepted.js';
 import { Decimal, ZERO, berlinDateOf, isFiat, yearOf, type Transaction } from '../model/index.js';
 import { step, type ExplanationStep } from '../explain/explanation.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
@@ -91,9 +92,18 @@ export function assessIssues(issues: PendingIssue[], ctx: ImpactContext): { issu
     const { yieldEur: _, ...issue } = pending;
     return { issue: { ...issue, impact }, changes };
   });
-  const ranges = yearRanges(questions, ctx);
+  const left = acceptedBy(ctx.overrides);
+  const isLeft = new Set(questions.filter((q) => left(q.issue)));
+  const ranges = yearRanges(questions.filter((q) => !isLeft.has(q)), ctx);
   const matters = mattersAtAnEnd(ranges, (year, pot, delta) => ctx.jurisdiction.taxEffect(year, years.get(year), pot, delta).taxableAfter);
-  return { issues: questions.map(({ issue }) => ({ ...issue, impact: withTheOthers(issue.impact, (e) => matters(issue, e)) })), ranges };
+  return {
+    issues: questions.map((q) =>
+      isLeft.has(q)
+        ? { ...q.issue, explanation: [...q.issue.explanation, step('fact', 'issue.accepted', {})], accepted: true as const }
+        : { ...q.issue, impact: withTheOthers(q.issue.impact, (e) => matters(q.issue, e)) },
+    ),
+    ranges,
+  };
 }
 
 /** The effects that move nothing alone, but do together with the year's other open questions. */

@@ -111,6 +111,9 @@ None of them changes a figure.
 - `balances.ts`: a stated balance that differs, money below zero
 - `questions.ts`: results that rest on a view, or on a fact only the person knows: lost coins, liquidations, prediction markets, a
   possible business, security tokens; and trades to be reported beside the tax
+- `accepted.ts`: questions the user leaves as the calculation answers them (`UserOverrides.accepted`). No figure changes; the question stays
+  in the result (`Issue.accepted`), with the user's statement in its explanation, and is no part of the year's range any more. It is told
+  by its transactions, its coin and the amount: with more coins missing it is asked again
 - `other-views.ts`: disputed treatments whose other view moves every later sale (loans, pools). The jurisdiction names them
   (`otherViews`), `calculate` runs a second time with the other setting, and what differs is the effect of the question. Calculations
   made only to be compared use `calculateOnce`, which leaves these questions out
@@ -142,11 +145,11 @@ No tax law. `traceFunds(input, target)` follows one outflow back to where its mo
   valued on the day they came in: their tax cost of 0 € means nothing to a bank.
 - `trace.ts` walks segments of pieces. A moved lot leads to its parent; a piece a trade brought in leads to the same share of everything
   the trade gave, fees included; everything else is an origin: bank deposit, reward, airdrop, gift, from outside, derivative, missing.
+- A margin position: what the sale of borrowed coins brought is a loan until they are bought back. The purchase is paid from that money, and
+  what is left of it is the profit of the position (origin `margin`), no loan any more.
 
 ## Planning: `planning/`
 
-- A margin position: what the sale of borrowed coins brought is a loan until they are bought back. The purchase is paid from that money, and
-  what is left of it is the profit of the position (origin `margin`), no loan any more.
 What if, without any effect on the calculation:
 
 - `simulateSale` adds a sale for euros, calculates again and returns the difference: the lots used, the taxable and the tax-free part, the

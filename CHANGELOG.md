@@ -6,6 +6,12 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Added
+
+- **A question can be left as calculated** (`UserOverrides.accepted`; `acceptedQuestion` makes the entry of an issue, `acceptedKey` tells two apart): nobody knows
+  better, or it does not matter. No figure changes. The question stays in the result (`Issue.accepted`), its explanation says that the user left it so, and it
+  is no part of `ranges` any more. When it is about something else, such as more coins missing, it is open again.
+
 ### Fixed
 
 - **The profit of a margin position is no loan** (`traceFunds`, new origin `margin`): once the borrowed coins are bought back, the loan is paid from what their sale

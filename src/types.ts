@@ -172,6 +172,22 @@ export interface UserOverrides {
    * is looked for among the deposits of the same name first.
    */
   protocols?: Record<string, string>;
+  /**
+   * Questions the user looked at and leaves as the calculation answers them ({@link acceptedQuestion} makes one of an issue): they
+   * know no better, or it does not matter to them. No figure changes. The question stays in the result, marked ({@link Issue.accepted}) and
+   * with the user's statement in its explanation, but is open no more: it is no part of {@link EngineResult.ranges}. Once it is about
+   * something else (more coins missing, another difference) it is asked again.
+   */
+  accepted?: AcceptedQuestion[];
+}
+
+/** What a question is about, as `UserOverrides.accepted` keeps it. `wallet`: only of a question without transactions (a balance). */
+export interface AcceptedQuestion {
+  code: IssueCode;
+  txIds: string[];
+  wallet?: WalletId;
+  asset?: AssetSymbol;
+  amount?: DecimalString;
 }
 
 /**
@@ -963,6 +979,8 @@ export interface Issue {
   /** What the issue means for the tax result. */
   impact: IssueImpact;
 }
+  /** The user left it as calculated ({@link UserOverrides.accepted}): open no more. */
+  accepted?: true;
 
 /** Coins put into a protocol at one moment and not back yet. */
 export interface ProtocolDeposit {

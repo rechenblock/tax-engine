@@ -181,6 +181,10 @@ const OVERRIDES: CoverOverride = {
   }),
   confirmed: (v, c) => byId(v, c),
   protocols: (v, c) => byId(v, c, c.protocol),
+  accepted: (v, c) => v.flatMap((q) => {
+    const txIds = q.txIds.flatMap((id) => c.id(id) ?? []);
+    return txIds.length < q.txIds.length ? [] : [{ ...q, txIds, ...(q.wallet === undefined ? {} : { wallet: c.wallet(q.wallet) }), ...(q.amount === undefined ? {} : { amount: c.scaled(q.amount) }) }];
+  }),
 };
 
 function links<T extends Record<string, string>>(list: readonly T[], cover: Cover): T[] {

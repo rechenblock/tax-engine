@@ -60,6 +60,7 @@ export interface LossPerson {
 export interface YearState {
   position: YearPosition;
   hasData: boolean;
+  /** The tax office's figure, in the first year with data after it: there it is what the losses begin with. */
   official?: { year: number; amount: Decimal; computed: Decimal };
   broughtForward: Decimal;
   used: Decimal;
@@ -87,6 +88,7 @@ export function lossesOverYears(persons: readonly LossPerson[], together: (year:
   const ends = persons.flatMap(({ positions }) => positions.map((p) => p.year));
   const all = persons.map(() => new Map<number, YearState>());
   const pools = persons.map(() => ZERO);
+  const notices: YearState['official'][] = persons.map(() => undefined);
   /** Each person, then each with the other. */
   const each = persons.map((_, i) => i);
   const pairs = persons.length === 2 ? ([[0, 1], [1, 0]] as const) : [];
@@ -113,8 +115,12 @@ export function lossesOverYears(persons: readonly LossPerson[], together: (year:
       // The tax office's figure replaces our estimate from here on.
       if (official && year === official.year + 1) {
         const amount = new Decimal(official.amountEur);
-        state.official = { year: official.year, amount, computed: pools[i]! };
+        notices[i] = { year: official.year, amount, computed: pools[i]! };
         pools[i] = amount;
+      }
+      if (found && notices[i]) {
+        state.official = notices[i]!;
+        notices[i] = undefined;
       }
       state.broughtForward = pools[i]!;
       return state;

@@ -51,3 +51,27 @@ describe('the loss to declare and carry is that of all private sales of the year
     expect(textOf(sales('-200').explanation)).toContain('Declare the loss of €700.00');
   });
 });
+
+/** § 10d Abs. 4 EStG: the figure of the notice is what the losses go on with, and the first year that uses it says so. */
+describe('the loss carry-forward from the notice of the tax office', () => {
+  const trade = (date: string, out: string, inn: string) => tx(date, 'X', 'trade', { out, in: inn });
+  /** 4,000 € of gain in 2026; before, in the years named, a sale without gain or loss. */
+  const years = (noticeOf: number, ...busy: number[]) =>
+    calculate({
+      transactions: [...funded('X'), ...busy.flatMap((y) => [trade(`${y}-03-01`, '10 EUR', '1 XYZ'), trade(`${y}-04-01`, '1 XYZ', '10 EUR')]), trade('2026-02-01', '1000 EUR', '1 ETH'), trade('2026-06-01', '1 ETH', '5000 EUR')],
+      prices: prices([]),
+      taxInputs: { lossCarryForward: { year: noticeOf, amountEur: '500' } },
+    }).years;
+  const saying = (noticeOf: number, ...busy: number[]) => years(noticeOf, ...busy).filter((y) => y.privateSales.explanation.some((s) => s.message.key === 'losses.official')).map((y) => y.year);
+
+  it('is named in the year after it', () => {
+    expect(saying(2025)).toEqual([2026]);
+    expect(saying(2024, 2025)).toEqual([2025]);
+  });
+
+  it('with years without transactions between: in the first with some, once; the sums are the same', () => {
+    expect(saying(2023)).toEqual([2026]);
+    expect(saying(2022, 2024, 2025)).toEqual([2024]);
+    for (const noticeOf of [2022, 2023, 2024, 2025]) expect(years(noticeOf).at(-1)!.privateSales.losses.taxableEur, String(noticeOf)).toBe('3500');
+  });
+});

@@ -29,6 +29,7 @@ exports[`the public names > @rechenblock/tax-engine 1`] = `
   "TX_LABEL_NAMES_TR",
   "UNUSUAL_PRICE_MIN_EUR",
   "UNUSUAL_PRICE_RATIO",
+  "againstLimit",
   "amountsFit",
   "anlageKapLayout",
   "anlageSoLayout",

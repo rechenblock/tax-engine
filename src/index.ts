@@ -38,7 +38,7 @@ export { de as messagesDe, PRICE_METHODS_DE, TX_LABEL_NAMES_DE } from './explain
 export { ru as messagesRu, TX_LABEL_NAMES_RU } from './explain/messages.ru.js';
 export { tr as messagesTr, TX_LABEL_NAMES_TR } from './explain/messages.tr.js';
 export type { Jurisdiction, RuleDefinition, LegalReference } from './jurisdictions/types.js';
-export { germany, DE_RULES, DE_RULE_TEXTS_DE, DE_RULE_TEXTS_RU, DE_RULE_TEXTS_TR, deRuleText, taxFreeFrom, HOLDING_PERIOD_YEARS, privateSalesLimit, otherIncomeLimit, saverAllowance, anlageSoLayout, anlageKapLayout, type AnlageKapLayout, type AnlageSoLayout, type DeRuleId, isAfterReformCutoff, isNewHolding, REFORM_2027_DRAFT_URL, REFORM_2027_NEW_HOLDINGS_FROM } from './jurisdictions/de/index.js';
+export { germany, DE_RULES, DE_RULE_TEXTS_DE, DE_RULE_TEXTS_RU, DE_RULE_TEXTS_TR, deRuleText, taxFreeFrom, HOLDING_PERIOD_YEARS, privateSalesLimit, otherIncomeLimit, againstLimit, type AgainstLimit, saverAllowance, anlageSoLayout, anlageKapLayout, type AnlageKapLayout, type AnlageSoLayout, type DeRuleId, isAfterReformCutoff, isNewHolding, REFORM_2027_DRAFT_URL, REFORM_2027_NEW_HOLDINGS_FROM } from './jurisdictions/de/index.js';
 export {
   assessJointly,
   personFigures,

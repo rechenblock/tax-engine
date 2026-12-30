@@ -19,6 +19,8 @@ section: **Figures** says which results change, for whom and by which rule. What
   after" that very day when the last transaction was in the evening.
 - `LossHarvestPlan.taxableAfterEur`: what is still taxed after all suggested sales. `behindGains`: coins with a loss that no sale realises alone, because older
   purchases with a larger gain are sold first; the explanation said that no coin was worth less than it cost.
+- `againstLimit(amount, limit)`: what of an amount counts under an exemption limit (`privateSalesLimit`, `otherIncomeLimit`): nothing below it, all of it from
+  the limit on. The same comparison the calculation makes, for amounts that are not in the data, such as those of a return made without the engine.
 
 ## 0.17.0 – 2026-12-30
 

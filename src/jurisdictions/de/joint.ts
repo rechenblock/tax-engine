@@ -89,6 +89,10 @@ export interface JointSales {
   spouseLossesEur: string;
   /** Own losses of other years taken off it. */
   ownLossesEur: string;
+  /** The part of both that is a loss of the year after, carried back into this one. */
+  carriedBackInEur: string;
+  /** Own loss of this year carried back to the year before, to the own gain there and to the spouse's. */
+  carriedBackOutEur: string;
   taxableEur: string;
   /** Own loss carry-forward at the end of the year. */
   remainingEur: string;
@@ -203,7 +207,7 @@ export function assessJointly(a: JointPerson, b: JointPerson, scope: { from?: nu
   const [capitalA, capitalB] = capitalOverYears(persons.map((p) => new Map(years.map((year) => [year, capitalPosition(of(p, year))]))), together);
   return years.filter(together).map((year) => {
     const [ya, yb] = [of(a, year), of(b, year)];
-    const sales = salesTogether(year, persons, [lossesA!.get(year)!, lossesB!.get(year)!]);
+    const sales = salesTogether(year, persons, [lossesA!.get(year)!, lossesB!.get(year)!], [lossesA!.get(year - 1), lossesB!.get(year - 1)]);
     const income = incomeTogether(year, persons, [ya, yb]);
     const capital = capitalTogether(year, [a.name, b.name], [ya.capital, yb.capital], [capitalA!.get(year)!, capitalB!.get(year)!]);
     const open = leftOutOf(sales, [[a.name, ya], [b.name, yb]]);
@@ -243,7 +247,9 @@ function ownLimit(name: string, kind: 'sales' | 'income', amount: Decimal, limit
   return step(outcome === 'none' ? 'fact' : 'rule', 'joint.ownLimit', { name, kind, amount: amount.toString(), limit: limit.toString(), outcome }, SALES);
 }
 
-function salesTogether(year: number, persons: readonly [JointPerson, JointPerson], states: [YearState, YearState]): JointYear['sales'] {
+type BeforeStates = [YearState | undefined, YearState | undefined];
+
+function salesTogether(year: number, persons: readonly [JointPerson, JointPerson], states: [YearState, YearState], before: BeforeStates): JointYear['sales'] {
   const limit = privateSalesLimit(year);
   const names = persons.map((p) => p.name) as [string, string];
   const totals = states.map(({ position: p }, i) => (p.loss.greaterThan(0) ? p.loss.negated() : p.belowLimit ? totalSales(persons[i]!.figures.years.find((y) => y.year === year)!) : p.taxableGain));
@@ -282,6 +288,8 @@ function salesTogether(year: number, persons: readonly [JointPerson, JointPerson
       belowLimit: s.position.belowLimit,
       spouseLossesEur: s.spouseLoss.plus(s.spouseForward).plus(s.spouseBack).toString(),
       ownLossesEur: s.used.plus(s.carriedBackIn).toString(),
+      carriedBackInEur: s.carriedBackIn.plus(s.spouseBack).toString(),
+      carriedBackOutEur: s.carriedBackOut.plus(before[1 - i]?.spouseBack ?? 0).toString(),
       taxableEur: s.taxable.toString(),
       remainingEur: s.remaining.toString(),
     }),

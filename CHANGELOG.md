@@ -20,6 +20,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ### Added
 
+- `JointSales.carriedBackInEur` and `carriedBackOutEur`: the loss that went between this year and the one before or after, own and of the spouse; until now only
+  the steps said it.
 - `SaleSimulation.broughtBack`: the coins that have to come back from a protocol before the sale, by the place they are in. The wallets in `legs` are those that sell.
 
 ## 0.16.0 – 2026-12-30

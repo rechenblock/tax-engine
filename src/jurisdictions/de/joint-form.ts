@@ -228,13 +228,13 @@ const range = (dates: { firstAcquired: LocalDate; lastSold: LocalDate }[]) => ({
 
 /** What each entered as the result of other private sales (gold, jewellery), where there is any. */
 const ownOtherSales = (persons: Both<JointPerson>, years: Both<PersonYear>) =>
-  persons.map(({ name }, i) => ({ name, value: new Decimal(years[i]!.sales.otherNetEur) })).filter((o) => !o.value.isZero());
+  persons.map(({ name }, i) => ({ name, person: i === 0 ? ('a' as const) : ('b' as const), value: new Decimal(years[i]!.sales.otherNetEur) })).filter((o) => !o.value.isZero());
 
 /** The sales in the data have a list; for those only entered the user has their own papers. */
 const separateList = (years: Both<PersonYear>): Explanation => (years.some((y) => y.sales.count > 0) ? [step('fact', 'form.separateList', {})] : []);
 
 const waivers = (layout: AnlageSoLayout, persons: Both<JointPerson>, years: Both<PersonYear>): Explanation =>
-  persons.filter((_, i) => years[i]!.sales.waiveLossCarryBack).map(({ name }) => step('fact', 'joint.waived', { name, line: layout.lossCarryBackWaiver, toYear: layout.year - 1 }));
+  persons.flatMap(({ name }, i) => (years[i]!.sales.waiveLossCarryBack ? [step('fact', 'joint.waived', { name, person: i === 0 ? 'a' : 'b', line: layout.lossCarryBackWaiver, toYear: layout.year - 1 })] : []));
 
 /** What is left of a person's sales without the foreign money. */
 function cryptoPart({ sales: s }: PersonYear): SalesFigures {

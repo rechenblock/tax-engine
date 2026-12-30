@@ -61,14 +61,15 @@ describe('spouses assessed together: private sales (BMF 05.10.2000, Rz. 41, 42)'
 
   it("a loss goes back to the year before: to the own gain, then to the spouse's", () => {
     const years = joint([y(2023, { sales: 2000 }), y(2024, { sales: -5000 })], [y(2023, { sales: 2500 }), y(2024)]);
-    expect(of(years, 2023).sales).toMatchObject({ taxableEur: '0', a: { ownLossesEur: '2000' }, b: { spouseLossesEur: '2500' } });
-    expect(of(years, 2024).sales.a.remainingEur).toBe('500');
+    expect(of(years, 2023).sales).toMatchObject({ taxableEur: '0', a: { ownLossesEur: '2000', carriedBackInEur: '2000' }, b: { spouseLossesEur: '2500', carriedBackInEur: '2500' } });
+    // 5,000 = 2,000 to the own gain + 2,500 to the spouse's + 500 left
+    expect(of(years, 2024).sales).toMatchObject({ a: { carriedBackOutEur: '4500', remainingEur: '500' }, b: { carriedBackOutEur: '0' } });
   });
 
   it('no carry-back for the one who waives it', () => {
     const years = joint([y(2023, { sales: 2000 }), y(2024, { sales: -5000, waive: true })], [y(2023, { sales: 2500 }), y(2024)]);
     expect(of(years, 2023).sales.taxableEur).toBe('4500');
-    expect(of(years, 2024).sales.a.remainingEur).toBe('5000');
+    expect(of(years, 2024).sales.a).toMatchObject({ remainingEur: '5000', carriedBackOutEur: '0' });
   });
 
   it('years assessed singly: own losses only, and they come along into the joint years (§ 62d EStDV)', () => {
@@ -115,6 +116,9 @@ describe('spouses assessed together: private sales (BMF 05.10.2000, Rz. 41, 42)'
       const used = sum((x) => [x.sales.a.ownLossesEur, x.sales.a.spouseLossesEur, x.sales.b.ownLossesEur, x.sales.b.spouseLossesEur]);
       const last = years[years.length - 1]!.sales;
       expect(used.plus(last.a.remainingEur).plus(last.b.remainingEur).toString()).toBe(losses.toString());
+      // what went back out of a year came into the one before
+      const back = (key: 'carriedBackInEur' | 'carriedBackOutEur') => sum((x) => [x.sales.a[key], x.sales.b[key]]).toString();
+      expect(back('carriedBackOutEur')).toBe(back('carriedBackInEur'));
       expect(years.every((x) => !x.sales.a.taxableEur.startsWith('-') && !x.sales.b.taxableEur.startsWith('-'))).toBe(true);
     }
   });

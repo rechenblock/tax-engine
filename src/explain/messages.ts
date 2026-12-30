@@ -1123,7 +1123,7 @@ export const en = {
     `Line ${p.line} says whose the results of lines ${p.gainLine} and ${p.otherLine} are; the two columns add up to them.`,
   'joint.noAmountsPerCoin': (p: { name: string }) =>
     `The figures of ${p.name} were taken over before they held the amounts per coin and platform that this form asks for. Take them over again; until then their crypto sales stand here as one sum.`,
-  'joint.waived': (p: { name: string; line: string; toYear: number }) => `${p.name} waives the loss carry-back to ${p.toYear}: enter 1 in line ${p.line}, in their column.`,
+  'joint.waived': (p: { name: string; person: 'a' | 'b'; line: string; toYear: number }) => `${p.name} waives the loss carry-back to ${p.toYear}: enter 1 in line ${p.line}, in their column.`,
   'report.income.entered': (p: { other: string; costs: string }, f: Formatter) =>
     `Entered by you for this year: other income of this kind ${f.eur(p.other)}, costs ${f.eur(p.costs)}.`,
   'report.income.net': (p: { crypto: string; other: string; costs: string; net: string }, f: Formatter) =>
@@ -1243,7 +1243,7 @@ export const en = {
     `Not in the form: ${f.eur(p.value)} from coins sold on their platform only after more than one year. The form asks for line ${p.line} only together with entries in lines ${p.from} to ${p.to}. These sales are in the list you attach.`,
   'form.noGainLine': (p: { value: string }, f: Formatter) =>
     `The form has no line for the result of the crypto sales: the tax office calculates it from the entries. By this calculation it is ${f.eur(p.value)}, before rounding to whole euros.`,
-  'form.otherSales': (p: { name?: string; value: string }, f: Formatter) =>
+  'form.otherSales': (p: { name?: string; person?: 'a' | 'b'; value: string }, f: Formatter) =>
     `This line contains ${p.name === undefined ? 'your' : `${p.name}’s`} own entry of other private sales, ${f.eur(p.value)}.`,
   'form.otherSalesLines': (p: { from: string; to: string; withMoney: boolean }) =>
     `Only the result of these sales was entered. What was sold, the dates, the sale price, the cost and the expenses go into lines ${p.from} to ${p.to}, from your own papers: price less cost and expenses has to give this result.${p.withMoney ? ' Add the amounts to those of the foreign money in the same lines.' : ''}`,

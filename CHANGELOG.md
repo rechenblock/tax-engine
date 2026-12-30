@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.20.0 – 2026-12-30
+
 ### Added
 
 - **A question can be left as calculated** (`UserOverrides.accepted`; `acceptedQuestion` makes the entry of an issue, `acceptedKey` tells two apart): nobody knows

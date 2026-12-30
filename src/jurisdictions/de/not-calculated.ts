@@ -23,7 +23,7 @@ export function withNotCalculated(years: TaxYearReport[], disposals: readonly Di
   const shares = shareLosses(years, disposals, settings);
   return years.map((y): TaxYearReport => {
     const { losses } = y.privateSales;
-    const capped = [losses.usedEur, losses.carriedBackInEur, losses.carriedBackOutEur].some((v) => new Decimal(v).greaterThan(LOSS_CAP));
+    const capped = [losses.usedEur, losses.carriedBackInEur, losses.carriedBackOutEur, losses.spouseLossesEur ?? 0, losses.usedBySpouseEur ?? 0].some((v) => new Decimal(v).greaterThan(LOSS_CAP));
     const service = services.get(y.year);
     const share = shares.get(y.year);
     const open: NotCalculated[] = [

@@ -1056,10 +1056,14 @@ export const en = {
     `There are no data for ${p.toYear} here, so nothing is carried back. If you had taxable private-sale gains in ${p.toYear}, the tax office offsets the loss there first.`,
   'losses.waived': (p: { toYear: number }) =>
     `You waived the loss carry-back to ${p.toYear} (§ 10d Abs. 1 Satz 6 EStG): the whole loss is carried forward.`,
+  'losses.namedByNotice': (p: { name?: string; amount: string; year: number; toYear: number }, f: Formatter) =>
+    `${p.name ? `${p.name}: ` : ''}The tax office’s notice still names ${f.eur(p.amount)} of this loss as left at 31.12.${p.year}. So this part was not carried back to ${p.toYear}: a loss counts only once.`,
+  'losses.backToSpouse': (p: { amount: string; spouse: string; toYear: number }, f: Formatter) =>
+    `${f.eur(p.amount)} of this year’s loss is carried back to ${p.toYear} and offset against ${p.spouse}’s gain there.`,
   'losses.remaining': (p: { year: number; remaining: string }, f: Formatter) =>
     `Remaining loss carry-forward at 31.12.${p.year}: ${f.eur(p.remaining)}. The tax office records it in a separate notice.`,
-  'losses.taxable': (p: { before: string; used: string; back: string; taxable: string }, f: Formatter) =>
-    `Taxable private-sale income: ${f.eur(p.before)} − loss carry-forward ${f.eur(p.used)} − loss carried back ${f.eur(p.back)} = ${f.eur(p.taxable)}.`,
+  'losses.taxable': (p: { before: string; used: string; back: string; spouse?: string; taxable: string }, f: Formatter) =>
+    `Taxable private-sale income: ${f.eur(p.before)} − loss carry-forward ${f.eur(p.used)} − loss carried back ${f.eur(p.back)}${p.spouse ? ` − losses of the spouse ${f.eur(p.spouse)}` : ''} = ${f.eur(p.taxable)}.`,
   'losses.estimate': () =>
     'Loss offsets are estimated from the years calculated here and your entries; other private sales are assumed only where you entered them. The tax office determines the official figures — if its notice states a different remaining loss, enter it.',
   'losses.limit': () =>

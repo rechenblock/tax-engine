@@ -60,7 +60,7 @@ describe('the loss carry-forward from the notice of the tax office', () => {
     calculate({
       transactions: [...funded('X'), ...busy.flatMap((y) => [trade(`${y}-03-01`, '10 EUR', '1 XYZ'), trade(`${y}-04-01`, '1 XYZ', '10 EUR')]), trade('2026-02-01', '1000 EUR', '1 ETH'), trade('2026-06-01', '1 ETH', '5000 EUR')],
       prices: prices([]),
-      taxInputs: { lossCarryForward: { year: noticeOf, amountEur: '500' } },
+      taxInputs: { lossCarryForward: { [noticeOf]: '500' } },
     }).years;
   const saying = (noticeOf: number, ...busy: number[]) => years(noticeOf, ...busy).filter((y) => y.privateSales.explanation.some((s) => s.message.key === 'losses.official')).map((y) => y.year);
 

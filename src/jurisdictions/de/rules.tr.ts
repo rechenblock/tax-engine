@@ -64,7 +64,7 @@ export const DE_RULE_TEXTS_TR: Record<DeRuleId, { title: string; summary: string
   'DE.23.LOSS_CARRYOVER': {
     title: 'Zararın önceki yıla taşınması ve sonraki yıllara devri',
     summary:
-      'Kendi yılında kullanılmayan özel satış zararı önce bir önceki yıla (yalnızca bir yıl) taşınır ve o yılın vergiye tabi özel satış kazancından mahsup edilir; kalanı süre sınırı olmadan sonraki yıllara devredilir. Muafiyet sınırı, zararlar mahsup edilmeden önce denetlenir: sınırın altındaki kazanç vergisizdir ve zarar tüketmez; sınırda veya üzerindeki kazanç ise mahsuptan sonra kalan tutar sınırın altında olsa bile vergiye tabi kalır (BFH IX R 27/04). Önceki yıla taşımadan vazgeçebilirsiniz: 2022 ve sonrasının zararlarında yalnızca tamamen, daha öncekilerde başvuruda tutarı belirterek kısmen de. Kalan zararı Finanzamt ayrı bir bildirimle tespit eder.',
+      'Kendi yılında kullanılmayan özel satış zararı önce bir önceki yıla (yalnızca bir yıl) taşınır ve o yılın vergiye tabi özel satış kazancından mahsup edilir; kalanı süre sınırı olmadan sonraki yıllara devredilir. Muafiyet sınırı, zararlar mahsup edilmeden önce denetlenir: sınırın altındaki kazanç vergisizdir ve zarar tüketmez; sınırda veya üzerindeki kazanç ise mahsuptan sonra kalan tutar sınırın altında olsa bile vergiye tabi kalır (BFH IX R 27/04). Önceki yıla taşımadan vazgeçebilirsiniz: 2022 ve sonrasının zararlarında yalnızca tamamen, daha öncekilerde başvuruda tutarı belirterek kısmen de. Kalan zararı Finanzamt her yıl için ayrı bir bildirimle tespit eder: zarardan geri taşınan kısım çıkarılır, önceki yıllardan kalan eklenir. Bu yüzden bildirimde hâlâ görünen bir zarar geri taşınmamıştır.',
   },
   'DE.23.LOSS_REALISATION': {
     title: 'Zararı gerçekleştirmek (satış ve geri alım)',
@@ -274,7 +274,7 @@ export const DE_RULE_TEXTS_TR: Record<DeRuleId, { title: string; summary: string
   'DE.JOINT.SALES': {
     title: 'Birlikte vergilendirilen eşler: özel satışlar ve diğer gelirler',
     summary:
-      'Birlikte vergilendirilen eşler ve kayıtlı partnerler tek bir beyanname verir, ama önce her birinin geliri ayrı belirlenir. Her birinin kendi muafiyet sınırları vardır (özel satışlar, diğer gelirler); birinin kullanmadığı kısım diğerine yaramaz. Birinin özel satış zararı, diğerinin vergiye tabi kazancını azaltır; o kazanç sınırın altında kaldığı için zaten vergisizse azaltmaz. Başka yılların zararları önce zararı eden eşin kazancını, sonra diğerininkini azaltır. İkisi için, her birine bir sütun ayrılmış tek bir Anlage SO vardır.',
+      'Birlikte vergilendirilen eşler ve kayıtlı partnerler tek bir beyanname verir, ama önce her birinin geliri ayrı belirlenir. Her birinin kendi muafiyet sınırları vardır (özel satışlar, diğer gelirler); birinin kullanmadığı kısım diğerine yaramaz. Birinin özel satış zararı, diğerinin vergiye tabi kazancını azaltır; o kazanç sınırın altında kaldığı için zaten vergisizse azaltmaz. Başka yılların zararları önce zararı eden eşin kazancını, sonra diğerininkini azaltır. Eşlerin ayrı vergilendirildiği bir önceki yıla, yalnızca birlikte vergilendirilen yılda mahsup edilmeyen kısım geri taşınır ve yalnızca kişinin kendi kazancından düşülür. İkisi için, her birine bir sütun ayrılmış tek bir Anlage SO vardır.',
   },
   'DE.JOINT.CAPITAL': {
     title: 'Birlikte vergilendirilen eşler: sermaye geliri',

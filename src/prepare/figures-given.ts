@@ -16,21 +16,24 @@ const NEVER_NEGATIVE: ReadonlySet<string> = new Set<keyof TaxYearInput>(['servic
  * below zero. Compared or added all the same they would give a result that looks like one ("2025-1-1" is, as text, after every day of 2025). Each with the
  * place it stands at; the calculation throws them, for they are a mistake of whoever calls it, not a gap in the data.
  */
-export function impossibleFigures({ settings = {}, taxInputs = {} }: Pick<EngineInput, 'settings' | 'taxInputs'>): string[] {
+export function impossibleFigures({ settings = {}, taxInputs = {}, spouse }: Pick<EngineInput, 'settings' | 'taxInputs' | 'spouse'>): string[] {
   const { residentSince } = settings;
-  const { years = {}, lossCarryForward } = taxInputs;
+  const { years = {} } = taxInputs;
+  const notices = [['taxInputs', taxInputs.lossCarryForward], ['spouse.figures', spouse?.figures.lossCarryForward]].flatMap(([whose, byYear = {}]) =>
+    Object.entries(byYear).map(([year, eur]) => ({ place: `${whose}.lossCarryForward`, year, eur })),
+  );
   const amounts: [place: string, eur: string, possible: (eur: string) => boolean][] = [
     ...Object.entries(years).flatMap(([year, { waiveLossCarryBack: _, ...figures }]) =>
-      Object.entries(figures).map(([name, eur]): [string, string, (eur: string) => boolean] => [`years.${year}.${name}`, eur, NEVER_NEGATIVE.has(name) ? isPossibleValue : isNumber]),
+      Object.entries(figures).map(([name, eur]): [string, string, (eur: string) => boolean] => [`taxInputs.years.${year}.${name}`, eur, NEVER_NEGATIVE.has(name) ? isPossibleValue : isNumber]),
     ),
-    ...(lossCarryForward ? [['lossCarryForward.amountEur', lossCarryForward.amountEur, isPossibleValue] satisfies [string, string, (eur: string) => boolean]] : []),
+    ...notices.filter(({ year }) => isYearName(year)).map(({ place, year, eur }): [string, string, (eur: string) => boolean] => [`${place}.${year}`, eur, isPossibleValue]),
   ];
   return [
     ...(residentSince === undefined || isLocalDate(residentSince) ? [] : [`settings.residentSince: "${residentSince}" is no day (2025-01-31)`]),
     ...Object.keys(years).filter((year) => !isYearName(year)).map((year) => `taxInputs.years.${year} is no year`),
-    ...(lossCarryForward && !isYear(lossCarryForward.year) ? [`taxInputs.lossCarryForward.year: ${JSON.stringify(lossCarryForward.year)} is no year`] : []),
+    ...notices.filter(({ year }) => !isYearName(year)).map(({ place, year }) => `${place}.${year} is no year: the notices are given by year ({ "2023": "1200" })`),
     ...amounts
       .filter(([, eur, possible]) => (eur as string | undefined) !== undefined && !possible(eur))
-      .map(([place, eur]) => `taxInputs.${place}: "${eur}" is ${isNumber(eur) ? 'below 0 €: it is entered without a sign' : 'no amount of euros (1234.56)'}`),
+      .map(([place, eur]) => `${place}: "${eur}" is ${isNumber(eur) ? 'below 0 €: it is entered without a sign' : 'no amount of euros (1234.56)'}`),
   ];
 }

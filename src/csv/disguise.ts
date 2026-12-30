@@ -204,6 +204,6 @@ function coveredTaxInputs({ years, lossCarryForward }: TaxInputs, cover: Cover):
   const year = (figures: TaxYearInput): TaxYearInput => Object.fromEntries(Object.entries(figures).map(([name, v]) => [name, typeof v === 'boolean' ? v : cover.scaled(v)]));
   return {
     ...(years ? { years: Object.fromEntries(Object.entries(years).map(([y, figures]) => [y, year(figures)])) } : {}),
-    ...(lossCarryForward ? { lossCarryForward: { ...lossCarryForward, amountEur: cover.scaled(lossCarryForward.amountEur) } } : {}),
+    ...(lossCarryForward ? { lossCarryForward: Object.fromEntries(Object.entries(lossCarryForward).map(([y, eur]) => [y, cover.scaled(eur)])) } : {}),
   };
 }

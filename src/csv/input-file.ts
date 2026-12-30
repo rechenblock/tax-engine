@@ -1,6 +1,6 @@
 import { isNumber, isPossibleTime, isPossibleValue } from '../corrections.js';
 import { Decimal, isLocalDate, TX_LABELS } from '../model/index.js';
-import { impossibleFigures, isYear, isYearName } from '../prepare/figures-given.js';
+import { impossibleFigures, isYearName } from '../prepare/figures-given.js';
 import type { EngineSettings, TaxInputs, TaxYearInput, UserOverrides } from '../types.js';
 
 /** What stands beside a table (docs/csv-format.md, "Settings, corrections, other figures"): the file of `--input`. */
@@ -135,9 +135,7 @@ function figureProblems({ years = {}, lossCarryForward, ...unknown }: Record<str
       if (figures['waiveLossCarryBack'] !== undefined) problems.push(...trueOrFalse(figures['waiveLossCarryBack'], `taxInputs.${place}.waiveLossCarryBack`));
     }
   }
-  if (lossCarryForward === undefined) return problems;
-  const { year, amountEur, ...rest } = isObject(lossCarryForward) ? lossCarryForward : {};
-  if (!isYear(year)) problems.push(`taxInputs.lossCarryForward.year: ${JSON.stringify(year)} is no year`);
-  if (amountEur === undefined) problems.push('taxInputs.lossCarryForward.amountEur is missing');
-  return [...problems, ...Object.keys(rest).map((name) => named(`lossCarryForward.${name}`))];
+  // what is no year in it, impossibleFigures names
+  if (lossCarryForward !== undefined && !isObject(lossCarryForward)) problems.push('taxInputs.lossCarryForward: the notices are given by year ({ "2023": "1200" })');
+  return problems;
 }

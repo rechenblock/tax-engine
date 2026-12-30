@@ -64,7 +64,7 @@ describe('disguising a table', () => {
           tokenSales: [{ paymentId: 'e-771', deliveryIds: ['e-773'], total: '10' }],
           replacements: { 'e-771': 'e-775' },
         },
-        taxInputs: { years: { 2024: { servicesCostsEur: '100', waiveLossCarryBack: true } }, lossCarryForward: { year: 2023, amountEur: '1000' } },
+        taxInputs: { years: { 2024: { servicesCostsEur: '100', waiveLossCarryBack: true } }, lossCarryForward: { 2023: '1000' } },
       },
       { factor: '0.5' },
     );
@@ -79,13 +79,13 @@ describe('disguising a table', () => {
       tokenSales: [{ paymentId: 'row-1', deliveryIds: ['row-3'], total: '5' }],
       replacements: { 'row-1': 'row-5' },
     });
-    expect(taxInputs).toEqual({ years: { 2024: { servicesCostsEur: '50', waiveLossCarryBack: true } }, lossCarryForward: { year: 2023, amountEur: '500' } });
+    expect(taxInputs).toEqual({ years: { 2024: { servicesCostsEur: '50', waiveLossCarryBack: true } }, lossCarryForward: { 2023: '500' } });
   });
 
   it('hides an amount written as a number, too: the calculation takes it', () => {
     const figures = { servicesCostsEur: 1537, waiveLossCarryBack: true } as unknown as TaxYearInput;
-    const { taxInputs } = disguise({ transactions, taxInputs: { years: { 2024: figures }, lossCarryForward: { year: 2023, amountEur: 1000 as unknown as string } } }, { factor: '0.5' });
-    expect(taxInputs).toEqual({ years: { 2024: { servicesCostsEur: '768.5', waiveLossCarryBack: true } }, lossCarryForward: { year: 2023, amountEur: '500' } });
+    const { taxInputs } = disguise({ transactions, taxInputs: { years: { 2024: figures }, lossCarryForward: { 2023: 1000 as unknown as string } } }, { factor: '0.5' });
+    expect(taxInputs).toEqual({ years: { 2024: { servicesCostsEur: '768.5', waiveLossCarryBack: true } }, lossCarryForward: { 2023: '500' } });
   });
 
   it('puts a row whose time was corrected in its place', () => {

@@ -85,8 +85,9 @@ describe('the command line', () => {
       'typo.json: taxInputs.years.24 is no year',
       'typo.json: taxInputs.years.2024.servicesCostEur is not known (TaxInputs in src/types.ts)',
       'typo.json: taxInputs.years.2024.waiveLossCarryBack: "yes" is not true or false',
-      'typo.json: taxInputs.lossCarryForward.year: "2023" is no year',
       'typo.json: settings.residentSince: "2025-1-1" is no day (2025-01-31)',
+      'typo.json: taxInputs.lossCarryForward.year is no year: the notices are given by year ({ "2023": "1200" })',
+      'typo.json: taxInputs.lossCarryForward.amountEur is no year: the notices are given by year ({ "2023": "1200" })',
       'typo.json: taxInputs.years.2024.servicesCostsEur: "1,5" is no amount of euros (1234.56)',
     ]);
     expect(cli('prices', 'my.csv', '--input', 'typo.json').code).toBe(2);

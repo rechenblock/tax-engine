@@ -83,13 +83,13 @@ describe('spouses assessed together: private sales (BMF 05.10.2000, Rz. 41, 42)'
   });
 
   it("the tax office's figure replaces the computed carry-forward of the one it is about", () => {
-    const years = joint([y(2023, { sales: -1000 }), y(2024, { sales: 5000 })], [y(2023, { sales: -1000 }), y(2024)], undefined, { b: { lossCarryForward: { year: 2023, amountEur: '3000' } } });
+    const years = joint([y(2023, { sales: -1000 }), y(2024, { sales: 5000 })], [y(2023, { sales: -1000 }), y(2024)], undefined, { b: { lossCarryForward: { 2023: '3000' } } });
     expect(of(years, 2024).sales).toMatchObject({ taxableEur: '1000', a: { ownLossesEur: '1000', spouseLossesEur: '3000' } });
   });
 
   it('says that the notices decide how the rest of both losses is divided, and only then', () => {
     const said = (years: JointYear[], year: number) => of(years, year).sales.explanation.some((s) => s.message.key === 'joint.restDivided');
-    const carried = (amountEur: string) => ({ lossCarryForward: { year: 2023, amountEur } });
+    const carried = (amountEur: string) => ({ lossCarryForward: { 2023: amountEur } });
     // 300,000 € of gains, 500,000 € of losses from both
     expect(said(joint([y(2024, { sales: 250_000 })], [y(2024, { sales: 50_000 })], undefined, { a: carried('50000'), b: carried('450000') }), 2024)).toBe(true);
     // both lose, and a part goes back to the one gain of the year before

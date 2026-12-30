@@ -1,12 +1,12 @@
 import { Decimal, isFiat, type LocalDate } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
 import type { Explanation } from '../../explain/explanation.js';
-import type { Disposal, EngineResult, NotCalculated, TaxInputs, TaxYearInput, TaxYearReport } from '../../types.js';
+import type { Disposal, EngineResult, NotCalculated, TaxYearInput, TaxYearReport } from '../../types.js';
 import { capitalOverYears, type CapitalPosition, type CapitalState } from './capital-offset.js';
 import { anlageSoLayout } from './forms.js';
 import { againstLimit } from './freigrenze.js';
 import { jointFormLines, type JointFormLine } from './joint-form.js';
-import { lossesOverYears, yearPosition, type LossPerson, type YearState } from './losses.js';
+import { lossesOverYears, spousePerson, totalSales, type YearState } from './losses.js';
 import { saleDates, salesPerCoin, taxableSales, type SalesPerCoin } from './sales.js';
 import { CAPITAL_LOSSES_SHARED_FROM, flatTax, jointSaverAllowance, LOSS_CAP, otherIncomeLimit, privateSalesLimit } from './thresholds.js';
 import { step } from './step.js';
@@ -30,8 +30,8 @@ const CAPITAL = 'DE.JOINT.CAPITAL';
 /** What a joint return needs of one spouse: the figures of the years, no transactions. Decimal strings. */
 export interface PersonFigures {
   years: PersonYear[];
-  /** From the tax office's notice (`TaxInputs.lossCarryForward`). */
-  lossCarryForward?: { year: number; amountEur: string };
+  /** From the tax office's notices (`TaxInputs.lossCarryForward`). */
+  lossCarryForward?: Record<number, string>;
 }
 
 export interface PersonYear {
@@ -199,7 +199,7 @@ export function assessJointly(a: JointPerson, b: JointPerson, scope: { from?: nu
   if (years.length === 0) return [];
   const of = (p: JointPerson, year: number) => p.figures.years.find((y) => y.year === year) ?? NO_YEAR(year);
 
-  const [lossesA, lossesB] = lossesOverYears(persons.map((p) => lossPerson(p, years, of)), together);
+  const [lossesA, lossesB] = lossesOverYears(persons.map((p) => spousePerson({ ...p.figures, years: years.map((year) => of(p, year)) })), together);
   const [capitalA, capitalB] = capitalOverYears(persons.map((p) => new Map(years.map((year) => [year, capitalPosition(of(p, year))]))), together);
   return years.filter(together).map((year) => {
     const [ya, yb] = [of(a, year), of(b, year)];
@@ -237,17 +237,6 @@ const LEFT_OUT = {
 
 /* § 23 ---------------------------------------------------------------------- */
 
-function lossPerson(p: JointPerson, years: number[], of: (p: JointPerson, year: number) => PersonYear): LossPerson {
-  const inputs: TaxInputs = {
-    years: Object.fromEntries(p.figures.years.filter((y) => y.sales.waiveLossCarryBack).map((y) => [y.year, { waiveLossCarryBack: true }])),
-    ...(p.figures.lossCarryForward ? { lossCarryForward: p.figures.lossCarryForward } : {}),
-  };
-  return { inputs, positions: years.map((year) => yearPosition(year, totalSales(of(p, year)))) };
-}
-
-/** The figures of a spouse may have been stored by an earlier version, whose totals still held traces of divided amounts. */
-const totalSales = (y: PersonYear) => euroTotal(new Decimal(y.sales.netEur).plus(y.sales.otherNetEur));
-
 /** A person's amount against their own exemption limit. */
 function ownLimit(name: string, kind: 'sales' | 'income', amount: Decimal, limit: Decimal) {
   const { outcome } = againstLimit(amount, limit);
@@ -269,6 +258,9 @@ function salesTogether(year: number, persons: readonly [JointPerson, JointPerson
     if (s.spouseForward.greaterThan(0)) ex.push(step('rule', 'joint.spouseForward', { name, spouse, amount: s.spouseForward.toString() }, SALES));
     if (s.carriedBackIn.greaterThan(0)) ex.push(step('rule', 'joint.ownBack', { name, amount: s.carriedBackIn.toString(), fromYear: year + 1 }, SALES));
     if (s.spouseBack.greaterThan(0)) ex.push(step('rule', 'joint.spouseBack', { name, spouse, amount: s.spouseBack.toString(), fromYear: year + 1 }, SALES));
+  });
+  states.forEach(({ named }, i) => {
+    if (named) ex.push(step('fact', 'losses.namedByNotice', { name: names[i]!, amount: named.amount.toString(), year: named.year, toYear: year - 1 }, 'DE.23.LOSS_CARRYOVER'));
   });
   const taxable = states[0].taxable.plus(states[1].taxable);
   ex.push(step('calculation', 'joint.total', { nameA: names[0], a: states[0].taxable.toString(), nameB: names[1], b: states[1].taxable.toString(), total: taxable.toString() }, SALES));

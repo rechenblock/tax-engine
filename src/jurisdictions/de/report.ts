@@ -79,7 +79,7 @@ export function buildGermanYearReports(input: YearReportInput): TaxYearReport[] 
   );
 }
 
-function yearReports({ disposals, incomes, capitalIncome, issues, pay, taxInputs, settings }: YearReportInput, before: Map<number, BeforeResidence>): TaxYearReport[] {
+function yearReports({ disposals, incomes, capitalIncome, issues, pay, taxInputs, settings, spouse }: YearReportInput, before: Map<number, BeforeResidence>): TaxYearReport[] {
   const enteredYears = Object.entries(taxInputs.years ?? {})
     .filter(([, input]) => [input.otherPrivateSalesEur, input.otherServicesIncomeEur, input.servicesCostsEur].some((v) => !new Decimal(v ?? 0).isZero()))
     .map(([year]) => Number(year));
@@ -103,7 +103,7 @@ function yearReports({ disposals, incomes, capitalIncome, issues, pay, taxInputs
         taxInputs,
       ),
     );
-  const losses = carryLosses(drafts.map((d) => d.position), taxInputs);
+  const losses = carryLosses(drafts.map((d) => d.position), taxInputs, spouse);
   const capital = buildCapitalYears([...years], { records: capitalIncome, disposals, incomes }, taxInputs, settings);
   const reports = drafts.map((d): TaxYearReport => {
     const moved = before.get(d.year);

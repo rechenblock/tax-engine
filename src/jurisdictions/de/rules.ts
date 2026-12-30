@@ -128,7 +128,7 @@ export const DE_RULES = {
     id: 'DE.23.LOSS_CARRYOVER',
     title: 'Loss carry-back and carry-forward',
     summary:
-      'A private-sale loss that is not used within its year is first carried back to the previous year (only one year) and offset against that year’s taxable private-sale gain; the rest is carried forward without time limit. The exemption limit is tested before losses are offset: a gain below the limit is tax-free and does not use up losses, and a gain at or above the limit stays taxable after the offset even if the rest is below the limit (BFH IX R 27/04). You can waive the carry-back: for losses from 2022 on only completely, for earlier ones also in part, with the amount named in the application. The tax office determines the remaining loss in a separate notice.',
+      'A private-sale loss that is not used within its year is first carried back to the previous year (only one year) and offset against that year’s taxable private-sale gain; the rest is carried forward without time limit. The exemption limit is tested before losses are offset: a gain below the limit is tax-free and does not use up losses, and a gain at or above the limit stays taxable after the offset even if the rest is below the limit (BFH IX R 27/04). You can waive the carry-back: for losses from 2022 on only completely, for earlier ones also in part, with the amount named in the application. The tax office determines the remaining loss of every year in a separate notice: the loss less what was carried back, plus what was left before. So a loss the notice still names was not carried back.',
     refs: [
       { label: '§ 23 Abs. 3 Satz 8 EStG', url: ESTG_23.url },
       { label: '§ 10d Abs. 1 Satz 6, Abs. 2, Abs. 4 EStG (Verluste bis 2021: Abs. 1 Satz 5, 6 a. F.; § 52 Abs. 18b EStG)', url: ESTG_10D.url },
@@ -509,7 +509,7 @@ export const DE_RULES = {
     id: 'DE.JOINT.SALES',
     title: 'Spouses assessed together: private sales and other income',
     summary:
-      'Spouses and registered partners who are assessed together file one return, but the income of each is determined on their own first. Each has their own exemption limits (private sales, other income); what one does not use of theirs is no use to the other. A private-sale loss of the one reduces a taxable gain of the other — unless that gain is tax-free anyway because it is below the limit. Losses of other years first reduce the gains of the one who made them, then those of the spouse. There is one Anlage SO for both, with a column for each.',
+      'Spouses and registered partners who are assessed together file one return, but the income of each is determined on their own first. Each has their own exemption limits (private sales, other income); what one does not use of theirs is no use to the other. A private-sale loss of the one reduces a taxable gain of the other — unless that gain is tax-free anyway because it is below the limit. Losses of other years first reduce the gains of the one who made them, then those of the spouse. Only what the joint year itself did not offset goes back to a year before in which both were assessed singly, there against the own gain. There is one Anlage SO for both, with a column for each.',
     refs: [
       { label: '§§ 26, 26b EStG', url: 'https://www.gesetze-im-internet.de/estg/__26b.html' },
       { label: 'BMF 05.10.2000 (BStBl I S. 1383), Rz. 41, 42' },

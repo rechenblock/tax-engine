@@ -870,10 +870,14 @@ export const de: Messages = {
     `Für ${p.toYear} liegen hier keine Daten vor; es wird kein Verlustrücktrag angesetzt. Gab es ${p.toYear} steuerpflichtige Gewinne aus privaten Veräußerungsgeschäften, verrechnet das Finanzamt den Verlust zuerst dort.`,
   'losses.waived': (p) =>
     `Sie verzichten auf den Verlustrücktrag nach ${p.toYear} (§ 10d Abs. 1 Satz 6 EStG): Der gesamte Verlust wird vorgetragen.`,
+  'losses.namedByNotice': (p, f) =>
+    `${p.name ? `${p.name}: ` : ''}Der Feststellungsbescheid weist von diesem Verlust zum 31.12.${p.year} noch ${f.eur(p.amount)} aus. Dieser Teil wurde also nicht nach ${p.toYear} zurückgetragen: Ein Verlust zählt nur einmal.`,
+  'losses.backToSpouse': (p, f) =>
+    `${f.eur(p.amount)} des Verlusts dieses Jahres werden nach ${p.toYear} zurückgetragen und mit dem dortigen Gewinn von ${p.spouse} verrechnet.`,
   'losses.remaining': (p, f) =>
     `Verbleibender Verlustvortrag zum 31.12.${p.year}: ${f.eur(p.remaining)}. Das Finanzamt stellt ihn gesondert fest.`,
   'losses.taxable': (p, f) =>
-    `Steuerpflichtige Einkünfte aus privaten Veräußerungsgeschäften: ${f.eur(p.before)} − Verlustvortrag ${f.eur(p.used)} − Verlustrücktrag ${f.eur(p.back)} = ${f.eur(p.taxable)}.`,
+    `Steuerpflichtige Einkünfte aus privaten Veräußerungsgeschäften: ${f.eur(p.before)} − Verlustvortrag ${f.eur(p.used)} − Verlustrücktrag ${f.eur(p.back)}${p.spouse ? ` − Verluste des Ehegatten ${f.eur(p.spouse)}` : ''} = ${f.eur(p.taxable)}.`,
   'losses.estimate': () =>
     'Die Verlustverrechnung ist eine Schätzung aus den Jahren in dieser Auswertung und Ihren Angaben; weitere private Veräußerungsgeschäfte werden nur berücksichtigt, soweit Sie sie angegeben haben. Maßgeblich sind die Feststellungen des Finanzamts.',
   'losses.limit': () =>

@@ -271,6 +271,7 @@ class CalculationRun implements EngineRun {
       pay: this.neutral.filter((e) => e.kind === 'pay-received'),
       settings: this.settings,
       taxInputs: this.input.taxInputs ?? {},
+      ...(this.input.spouse ? { spouse: this.input.spouse } : {}),
     });
   }
 

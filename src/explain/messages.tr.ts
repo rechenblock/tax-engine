@@ -832,9 +832,13 @@ export const tr: Messages = {
     `Burada ${p.toYear} yılı için veri yok, bu yüzden hiçbir şey geri taşınmaz. ${p.toYear} yılında vergiye tabi özel satış kazancınız olduysa Finanzamt zararı önce oradan mahsup eder.`,
   'losses.waived': (p) =>
     `Zararın ${p.toYear} yılına geri taşınmasından (Verlustrücktrag) vazgeçtiniz (§ 10d Abs. 1 Satz 6 EStG): zararın tamamı sonraki yıllara devredilir.`,
+  'losses.namedByNotice': (p, f) =>
+    `${p.name ? `${p.name}: ` : ''}Finanzamt bildirimi, 31.12.${p.year} itibarıyla bu zarardan hâlâ ${f.eur(p.amount)} kaldığını gösteriyor. Demek ki bu kısım ${p.toYear} yılına geri taşınmadı: bir zarar yalnızca bir kez sayılır.`,
+  'losses.backToSpouse': (p, f) =>
+    `Bu yılın zararının ${f.eur(p.amount)} kadarı ${p.toYear} yılına geri taşınır ve orada ${p.spouse} için hesaplanan kazançtan düşülür.`,
   'losses.remaining': (p, f) => `31.12.${p.year} itibarıyla kalan devreden zarar: ${f.eur(p.remaining)}. Finanzamt bunu ayrı bir bildirimle tespit eder.`,
   'losses.taxable': (p, f) =>
-    `Vergiye tabi özel satış geliri: ${f.eur(p.before)} − önceki yıllardan devreden zarar ${f.eur(p.used)} − sonraki yıldan geri taşınan zarar ${f.eur(p.back)} = ${f.eur(p.taxable)}.`,
+    `Vergiye tabi özel satış geliri: ${f.eur(p.before)} − önceki yıllardan devreden zarar ${f.eur(p.used)} − sonraki yıldan geri taşınan zarar ${f.eur(p.back)}${p.spouse ? ` − eşin zararları ${f.eur(p.spouse)}` : ''} = ${f.eur(p.taxable)}.`,
   'losses.estimate': () =>
     'Zarar mahsupları, burada hesaplanan yıllardan ve girdiklerinizden tahmin edilir; diğer özel satışlar yalnızca girdiğiniz yerde hesaba katılır. Resmî rakamları Finanzamt belirler; bildiriminde farklı bir kalan zarar yazıyorsa onu girin.',
   'losses.limit': () =>

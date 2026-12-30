@@ -363,7 +363,7 @@ describe('losses across years (§ 23 Abs. 3 Sätze 7–8, § 10d EStG)', () => {
   });
 
   it("the tax office's loss carry-forward replaces the computed one", () => {
-    const year = run([[2022, -100], [2024, 1500]], { lossCarryForward: { year: 2023, amountEur: '2000' } });
+    const year = run([[2022, -100], [2024, 1500]], { lossCarryForward: { 2023: '2000' } });
     expect(year(2024).losses).toMatchObject({ broughtForwardEur: '2000', usedEur: '1500', taxableEur: '0', remainingEur: '500' });
     expect(text(year(2024).explanation)).toContain('loss carry-forward at 31.12.2023 from your tax office notice: 2.000,00');
   });

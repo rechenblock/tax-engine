@@ -24,8 +24,8 @@ export interface YearResults {
 
 export interface PersonResults {
   years: YearResults[];
-  /** The tax office's notice: the loss from private sales left at the end of this year. */
-  notice?: { year: number; amount: Decimal };
+  /** The tax office's notices: the loss from private sales left at the end of these years. */
+  notices: { year: number; amount: Decimal }[];
 }
 
 export interface TaxedYear {
@@ -50,7 +50,7 @@ const total = (items: Item[]) => items.reduce((a, x) => a.plus(x.left), NONE);
 /** One list of years per person. With two persons, the years from `together` on are assessed jointly. */
 export function taxedYears(persons: PersonResults[], together = Infinity): TaxedYear[][] {
   const known = persons.flatMap((p) => p.years.map((y) => y.year));
-  const first = Math.min(...known, ...persons.flatMap((p) => (p.notice ? [p.notice.year] : [])));
+  const first = Math.min(...known, ...persons.flatMap((p) => p.notices.map((n) => n.year)));
   const last = Math.max(...known);
   const calendar = Array.from({ length: last - first + 1 }, (_, i) => first + i);
   const of = (owner: number, year: number): YearResults =>
@@ -72,8 +72,24 @@ export function taxedYears(persons: PersonResults[], together = Infinity): Taxed
   const gains: Item[] = [];
   const losses: Item[] = [];
   const leftAt = new Map<string, Decimal>();
+  const limitOf = (year: number) => (year < 2024 ? 600 : 1000);
+  /** The least of this loss that has to stay for the next notice to come out: one it names cannot have gone back as well. */
+  const staysFor = (owner: number, year: number, loss: Decimal, older: Decimal): Decimal => {
+    const notice = persons[owner]!.notices.filter((n) => n.year >= year).sort((a, b) => a.year - b.year)[0];
+    if (!notice) return NONE;
+    /** What the notice would name if this much of the loss stayed. */
+    const named = (stays: Decimal) =>
+      calendar.filter((y) => y > year && y <= notice.year).reduce((left, y) => {
+        const result = of(owner, y).sales;
+        if (result.isNegative()) return left.minus(result);
+        return result.greaterThanOrEqualTo(limitOf(y)) ? Decimal.max(0, left.minus(result)) : left;
+      }, older.plus(stays));
+    if (named(NONE).greaterThanOrEqualTo(notice.amount)) return NONE;
+    const over = named(loss).minus(notice.amount);
+    return over.isNegative() ? loss : loss.minus(over);
+  };
   for (const year of calendar) {
-    const limit = year < 2024 ? 600 : 1000;
+    const limit = limitOf(year);
     for (const owner of owners) {
       const result = of(owner, year).sales;
       if (result.greaterThanOrEqualTo(limit)) gains.push({ owner, year, left: result });
@@ -87,14 +103,25 @@ export function taxedYears(persons: PersonResults[], together = Infinity): Taxed
     for (const owner of owners) for (const gain of gainsOf(year, owner)) offset(gain, made(owner, (y) => y < year));
     if (joint(year)) for (const owner of owners) for (const gain of gainsOf(year, owner)) offset(gain, made(1 - owner, (y) => y < year));
     // what is left of this year's goes one year back, the own gain before the spouse's
-    const goesBack = (owner: number) => (of(owner, year).waived ? [] : made(owner, (y) => y === year));
-    for (const owner of owners) for (const gain of gainsOf(year - 1, owner)) offset(gain, goesBack(owner));
-    if (joint(year) && joint(year - 1)) for (const owner of owners) for (const gain of gainsOf(year - 1, owner)) offset(gain, goesBack(1 - owner));
+    const mayGoBack = owners.map((owner) => {
+      if (of(owner, year).waived) return NONE;
+      const loss = total(made(owner, (y) => y === year));
+      return loss.minus(staysFor(owner, year, loss, total(made(owner, (y) => y < year))));
+    });
+    const back = (gain: Item, owner: number) => {
+      const part = Decimal.min(gain.left, mayGoBack[owner]!);
+      mayGoBack[owner] = mayGoBack[owner]!.minus(part);
+      const share: Item = { owner, year, left: part };
+      offset(share, made(owner, (y) => y === year));
+      gain.left = gain.left.minus(part);
+    };
+    for (const owner of owners) for (const gain of gainsOf(year - 1, owner)) back(gain, owner);
+    if (joint(year) && joint(year - 1)) for (const owner of owners) for (const gain of gainsOf(year - 1, owner)) back(gain, 1 - owner);
     for (const owner of owners) {
       leftAt.set(`${owner} ${year}`, total(made(owner, () => true)));
       // from the notice on, the office's figure stands for every loss up to its year
-      const notice = persons[owner]!.notice;
-      if (notice?.year === year) {
+      const notice = persons[owner]!.notices.find((n) => n.year === year);
+      if (notice) {
         for (const loss of made(owner, () => true)) loss.left = NONE;
         losses.push({ owner, year, left: notice.amount });
       }

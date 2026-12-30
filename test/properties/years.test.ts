@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calculate } from '../../src/engine.js';
 import { assessJointly, personFigures } from '../../src/jurisdictions/de/joint.js';
 import { Decimal, type Transaction } from '../../src/model/index.js';
-import type { EngineResult, TaxInputs, TaxYearInput } from '../../src/types.js';
+import type { EngineResult, SpouseInput, TaxInputs, TaxYearInput } from '../../src/types.js';
 import { prices, tx } from '../helpers.js';
 import { random } from './random-history.js';
 import { taxedYears, type PersonResults, type YearResults } from './reference-years.js';
@@ -89,16 +89,18 @@ function person(seed: number): Person {
       usedByBanks,
     });
   }
-  const notice = rnd() < 0.3 ? { year: FIRST - 1 + Math.floor(rnd() * 7), amount: cents(4000) } : undefined;
+  // none, one, or one for several years, as whoever makes a loss every year gets them
+  const amounts = new Map(rnd() < 0.5 ? Array.from({ length: 1 + Math.floor(rnd() * 3) }, () => [FIRST - 1 + Math.floor(rnd() * 7), cents(4000)] as const) : []);
+  const notices = [...amounts].map(([year, amount]) => ({ year, amount }));
   return {
     transactions,
-    inputs: { years, ...(notice ? { lossCarryForward: { year: notice.year, amountEur: notice.amount.toFixed() } } : {}) },
-    results: { years: results, ...(notice ? { notice } : {}) },
+    inputs: { years, ...(notices.length > 0 ? { lossCarryForward: Object.fromEntries(notices.map((n) => [n.year, n.amount.toFixed()])) } : {}) },
+    results: { years: results, notices },
   };
 }
 
 const euro = prices(Array.from({ length: LAST - FIRST + 1 }, (_, i) => ({ asset: 'SOL', date: `${FIRST + i}-06-01`, eur: '1' })));
-const calculated = (p: Person): EngineResult => calculate({ transactions: p.transactions, prices: euro, taxInputs: p.inputs });
+const calculated = (p: Person, spouse?: SpouseInput): EngineResult => calculate({ transactions: p.transactions, prices: euro, taxInputs: p.inputs, ...(spouse ? { spouse } : {}) });
 /** A year in which nothing happened is in no result. */
 const isEmpty = (y: YearResults) => y.sales.isZero() && y.income.isZero() && y.capital.isZero();
 const show = (figures: Record<string, Decimal | string>) => Object.entries(figures).map(([k, v]) => `${k} ${new Decimal(v).toFixed()}`).join(', ');
@@ -144,6 +146,37 @@ describe('what is taxable of every year, calculated twice', () => {
       }
     }
     expect(differences.slice(0, 5).join('\n')).toBe('');
+  });
+
+  it('for one whose spouse joins later: single years and joint ones, in the own report as in the joint return', () => {
+    const differences: string[] = [];
+    const seen = { lastSingleYear: 0, bySpouse: 0, ofSpouse: 0 };
+    for (const [seed, other] of SEEDS.flatMap((x) => [[x, x + 1], [x + 1, x]] as const)) {
+      const [a, b] = [person(seed), person(other)];
+      const from = seed % 3 === 0 ? FIRST : FIRST + (seed % (LAST - FIRST));
+      const figures = personFigures(calculated(b));
+      const { years } = calculated(a, { myName: 'Alex', name: 'Kim', from, figures });
+      const alone = new Map(calculated(a).years.map((y) => [y.year, y.privateSales.losses.taxableEur]));
+      const [reference] = taxedYears([a.results, b.results], from);
+      const joint = assessJointly({ name: 'Alex', figures: personFigures(calculated(a)) }, { name: 'Kim', figures }, { from });
+      for (const { year, privateSales: { losses: l, freigrenze, totalNetEur } } of years) {
+        const r = reference!.find((x) => x.year === year);
+        const engine = show({ taxable: l.taxableEur, left: l.remainingEur });
+        if (r && engine !== show({ taxable: r.sales, left: r.salesLossLeft })) differences.push(`seed ${seed} from ${from}, ${year}: ${engine}, reference ${show({ taxable: r.sales, left: r.salesLossLeft })}`);
+        const j = joint.find((x) => x.year === year)?.sales.a;
+        if (j && engine !== show({ taxable: j.taxableEur, left: j.remainingEur })) differences.push(`seed ${seed} from ${from}, ${year}: ${engine}, joint return ${j.taxableEur}, ${j.remainingEur}`);
+        // the parts add up
+        const [gain, loss] = [Decimal.max(0, freigrenze.taxableEur), Decimal.max(0, new Decimal(totalNetEur).negated())];
+        const [ofSpouse, bySpouse] = [l.spouseLossesEur ?? '0', l.usedBySpouseEur ?? '0'];
+        if (!gain.minus(l.usedEur).minus(l.carriedBackInEur).minus(ofSpouse).equals(l.taxableEur)) differences.push(`seed ${seed}, ${year}: the gain does not add up`);
+        if (!loss.plus(l.broughtForwardEur).minus(l.usedEur).minus(l.carriedBackOutEur).minus(bySpouse).equals(l.remainingEur)) differences.push(`seed ${seed}, ${year}: the losses do not add up`);
+        if (year === from - 1 && alone.get(year) !== l.taxableEur) seen.lastSingleYear++;
+        if (bySpouse !== '0') seen.bySpouse++;
+        if (ofSpouse !== '0') seen.ofSpouse++;
+      }
+    }
+    expect(differences.slice(0, 5).join('\n')).toBe('');
+    expect(Math.min(seen.lastSingleYear, seen.bySpouse, seen.ofSpouse), JSON.stringify(seen)).toBeGreaterThan(5);
   });
 
   it('for two assessed together, from the first year on or from a later one', () => {

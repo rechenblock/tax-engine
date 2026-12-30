@@ -452,11 +452,31 @@ export interface TaxInputs {
   /** Per tax year. */
   years?: Record<number, TaxYearInput>;
   /**
-   * Remaining loss carry-forward from private sales at the end of `year`, as
-   * stated in the tax office's notice (Verlustfeststellungsbescheid). Replaces
-   * the computed carry-forward from that point on.
+   * Remaining loss carry-forward from private sales at the end of a year, as stated in the tax office's notices
+   * (Verlustfeststellungsbescheide), by year: `{ 2023: '1200', 2025: '300' }`. Each replaces the computed carry-forward from
+   * the year after it on; and a loss it still names did not go back to the year before.
    */
-  lossCarryForward?: { year: number; amountEur: DecimalString };
+  lossCarryForward?: Record<number, DecimalString>;
+}
+
+/**
+ * The other person of a joint return (Germany: §§ 26, 26b EStG). They take part in the losses only: what a loss of the one took
+ * off the other's gain is not there for another year of the one. The joint figures themselves: `assessJointly`.
+ */
+export interface SpouseInput {
+  /** What the person of this calculation and the spouse are called in the explanations. */
+  myName: string;
+  name: string;
+  /** The first year assessed together; left out: every year. */
+  from?: number;
+  /** What `personFigures` gives for the spouse's own calculation. */
+  figures: SpouseFigures;
+}
+
+export interface SpouseFigures {
+  years: { year: number; sales: { netEur: DecimalString; otherNetEur: DecimalString; waiveLossCarryBack?: true } }[];
+  /** As {@link TaxInputs.lossCarryForward}. */
+  lossCarryForward?: Record<number, DecimalString>;
 }
 
 export interface TaxYearInput {
@@ -490,6 +510,8 @@ export interface EngineInput {
   settings?: Partial<EngineSettings>;
   overrides?: UserOverrides;
   taxInputs?: TaxInputs;
+  /** The other person of a joint return. */
+  spouse?: SpouseInput;
   /** Balances the imported files state, to compare with the calculated ones. */
   fileBalances?: FileBalance[];
   /** Only for looking for the reason why another calculation differs (compare/): never a result to report. */
@@ -1164,6 +1186,10 @@ export interface LossCarryover {
   carriedBackInEur: DecimalString;
   /** This year's loss carried back to the previous year. */
   carriedBackOutEur: DecimalString;
+  /** Joint return: losses of the spouse taken off this year's gain. Only when there are any. */
+  spouseLossesEur?: DecimalString;
+  /** Joint return: own losses taken off the spouse's gain, of this year or the year before. Only when there are any. */
+  usedBySpouseEur?: DecimalString;
   /** Loss carry-forward left at the end of the year (verbleibender Verlustvortrag). */
   remainingEur: DecimalString;
   /** Taxable private-sale income after the Freigrenze and all loss offsets. */

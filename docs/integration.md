@@ -124,7 +124,7 @@ const overrides: UserOverrides = {
 | `lotPositionsAt` | What was held on a day, at which cost? |
 | `traceFunds` | Which money did this holding come from? |
 | `compareOwnFigures` | Why does another calculation say something else? |
-| `assessJointly` | Two spouses in one return |
+| `assessJointly` | Two spouses in one return. Give each one's calculation the other as `spouse` (`personFigures` of the other's result): otherwise a loss the one's gain used up is carried back a second time |
 
 ## Good to know
 

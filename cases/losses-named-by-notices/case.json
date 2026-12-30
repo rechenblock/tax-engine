@@ -1,0 +1,40 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Two notices of the tax office, and a loss that counts once",
+  "about": "2023: −1,500 €. 2024: +2,000 €. 2025: −300 €. 2026: +2,000 €. The notice at the end of 2023 says 1,200 € and not 1,500 €: 2024 is 2,000 − 1,200 = 800 €. The notice at the end of 2025 still names the 300 € of 2025. What is left at the end of a year is its loss less what was carried back (§ 10d Abs. 4 Satz 2 EStG), so nothing of them went back into 2024; 2026 is 2,000 − 300 = 1,700 €. If nothing were left at the end of 2025, the 300 € would have gone back: 2024 would be 500 € and 2026 2,000 €.",
+  "rules": ["DE.23.LOSS_CARRYOVER"],
+  "taxInputs": { "lossCarryForward": { "2023": "1200", "2025": "300" } },
+  "expect": {
+    "years": {
+      "2023": { "privateSalesEur": "-1500", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "1500" },
+      "2024": { "privateSalesEur": "2000", "privateSalesTaxableEur": "800", "lossCarriedForwardEur": "0" },
+      "2025": { "privateSalesEur": "-300", "privateSalesTaxableEur": "0", "lossCarriedForwardEur": "300" },
+      "2026": { "privateSalesEur": "2000", "privateSalesTaxableEur": "1700", "lossCarriedForwardEur": "0" }
+    },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Nothing left at the end of 2025",
+      "taxInputs": { "lossCarryForward": { "2023": "1200", "2025": "0" } },
+      "expect": {
+        "years": {
+          "2024": { "privateSalesTaxableEur": "500" },
+          "2025": { "lossCarriedForwardEur": "0" },
+          "2026": { "privateSalesTaxableEur": "2000" }
+        }
+      }
+    },
+    {
+      "title": "No notice entered",
+      "taxInputs": {},
+      "expect": {
+        "years": {
+          "2024": { "privateSalesTaxableEur": "200" },
+          "2025": { "lossCarriedForwardEur": "0" },
+          "2026": { "privateSalesTaxableEur": "2000" }
+        }
+      }
+    }
+  ]
+}

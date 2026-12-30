@@ -1,6 +1,8 @@
 import { Decimal, ZERO } from '../../model/index.js';
 import type { Explanation } from '../../explain/explanation.js';
-import type { LossCarryover, TaxInputs } from '../../types.js';
+import { euroTotal } from '../../model/euros.js';
+import { isYearName } from '../../prepare/figures-given.js';
+import type { LossCarryover, SpouseFigures, SpouseInput, TaxInputs } from '../../types.js';
 import { againstLimit } from './freigrenze.js';
 import { step } from './step.js';
 import { LAST_PARTIAL_WAIVER, LOSS_CAP, privateSalesLimit } from './thresholds.js';
@@ -22,16 +24,23 @@ import { LAST_PARTIAL_WAIVER, LOSS_CAP, privateSalesLimit } from './thresholds.j
  *      before could also be kept back in part, which is said, not calculated);
  *      the rest is carried forward without time limit.
  *
+ * The tax office's notice of a year (§ 10d Abs. 4) says what is left at its end: the loss of the year less what went back,
+ * plus what was left before (S. 2). So it replaces the computed figure, and a loss it still names did not go back to the
+ * year before, whatever the reason ({@link namedByNotice}).
+ *
  * Which earlier year's loss is used first does not matter: § 23 losses never
  * expire, so only the total in the pool counts. Years without data count as
  * years without private sales.
  *
  * Spouses assessed together (joint.ts): every step first for each on their own,
  * then between the two (BMF 05.10.2000, Rz. 41, 42); a loss stays with the one
- * who made it until it is used.
+ * who made it until it is used. So the last year before the joint ones gets back only what the spouse's gain of the first
+ * joint year left of a loss: § 10d Abs. 1 S. 1 EStG carries back what the year itself did not offset, and a loss of a joint
+ * year goes back into a year assessed singly for the one who made it (§ 62d Abs. 1 EStDV).
  */
 
 const RULE = 'DE.23.LOSS_CARRYOVER';
+const JOINT = 'DE.JOINT.SALES';
 
 /** A year's private-sale result after the Freigrenze, before losses of other years. */
 export interface YearPosition {
@@ -56,17 +65,47 @@ export interface LossPerson {
   inputs: TaxInputs;
 }
 
+/** A spouse as their own calculation left them (`personFigures`). */
+export const spousePerson = ({ years, lossCarryForward }: SpouseFigures): LossPerson => ({
+  positions: years.map((y) => yearPosition(y.year, totalSales(y))),
+  inputs: {
+    years: Object.fromEntries(years.filter((y) => y.sales.waiveLossCarryBack).map((y) => [y.year, { waiveLossCarryBack: true }])),
+    ...(lossCarryForward ? { lossCarryForward } : {}),
+  },
+});
+
+/** The figures of a spouse may have been stored by an earlier version, whose totals still held traces of divided amounts. */
+export const totalSales = ({ sales }: SpouseFigures['years'][number]): Decimal => euroTotal(new Decimal(sales.netEur).plus(sales.otherNetEur));
+
+/** What a notice names as left at the end of its year. */
+interface Notice {
+  year: number;
+  amount: Decimal;
+}
+
+/** The notices of a person, the earliest first. */
+function noticesOf({ lossCarryForward = {} }: TaxInputs): Notice[] {
+  return Object.entries(lossCarryForward)
+    .map(([year, amount]) => {
+      if (!isYearName(year)) throw new Error(`lossCarryForward: ${JSON.stringify(year)} is no year ({ "2023": "1200" })`);
+      return { year: Number(year), amount: new Decimal(amount) };
+    })
+    .sort((a, b) => a.year - b.year);
+}
+
 /** What became of a person's year. The `spouse…` figures are only filled in years assessed together. */
 export interface YearState {
   position: YearPosition;
   hasData: boolean;
   /** The tax office's figure, in the first year with data after it: there it is what the losses begin with. */
-  official?: { year: number; amount: Decimal; computed: Decimal };
+  official?: Notice & { computed: Decimal };
   broughtForward: Decimal;
   used: Decimal;
   carriedBackIn: Decimal;
   carriedBackOut: Decimal;
   waived: boolean;
+  /** The part of the loss that would have gone back, but a notice (of this year or a later one) still names it. */
+  named?: Notice;
   remaining: Decimal;
   /** Taxable gain still open for a carry-back from the following year. */
   taxable: Decimal;
@@ -76,19 +115,44 @@ export interface YearState {
   spouseBack: Decimal;
 }
 
-export function carryLosses(positions: YearPosition[], inputs: TaxInputs): Map<number, LossCarryover> {
+export function carryLosses(positions: YearPosition[], inputs: TaxInputs, spouse?: SpouseInput): Map<number, LossCarryover> {
   if (positions.length === 0) return new Map();
-  const [states] = lossesOverYears([{ positions, inputs }], () => false);
-  return new Map(positions.map((p) => [p.year, toResult(states!.get(p.year)!, states!.get(p.year - 1)?.hasData ?? false)]));
+  const me: LossPerson = { positions, inputs };
+  const from = spouse?.from ?? -Infinity;
+  const [mine, theirs] = lossesOverYears(spouse ? [me, spousePerson(spouse.figures)] : [me], (year) => year >= from);
+  return new Map(
+    positions.map(({ year }) => {
+      const other = spouse && theirs ? { names: spouse, year: theirs.get(year)!, before: theirs.get(year - 1) } : undefined;
+      return [year, toResult(mine!.get(year)!, mine!.get(year - 1)?.hasData ?? false, other)];
+    }),
+  );
+}
+
+/**
+ * What of the losses has to be left at the end of `year` for the next notice to be right, read backwards from it: a gain of a
+ * year between used up losses first, a loss of such a year came on top. The person's own years only; where the notice
+ * cannot follow from them (it names more than they ever had), all of it is left and nothing went back.
+ */
+function namedByNotice({ positions }: LossPerson, notices: readonly Notice[], year: number): Notice | undefined {
+  const next = notices.find((n) => n.year >= year);
+  if (!next) return undefined;
+  let left = next.amount;
+  for (let y = next.year; y > year && left.greaterThan(0); y--) {
+    const p = positions.find((x) => x.year === y);
+    if (p) left = Decimal.max(ZERO, left.plus(p.taxableGain).minus(p.loss));
+  }
+  return { year: next.year, amount: left };
 }
 
 /** The years of one person, or of two spouses who are assessed together in the years `together` names. */
 export function lossesOverYears(persons: readonly LossPerson[], together: (year: number) => boolean): Map<number, YearState>[] {
-  const starts = persons.flatMap(({ positions, inputs }) => [...positions.map((p) => p.year), ...(inputs.lossCarryForward ? [inputs.lossCarryForward.year + 1] : [])]);
+  const given = persons.map(({ inputs }) => noticesOf(inputs));
+  const starts = persons.flatMap(({ positions }, i) => [...positions.map((p) => p.year), ...given[i]!.map((n) => n.year + 1)]);
   const ends = persons.flatMap(({ positions }) => positions.map((p) => p.year));
   const all = persons.map(() => new Map<number, YearState>());
   const pools = persons.map(() => ZERO);
-  const notices: YearState['official'][] = persons.map(() => undefined);
+  /** The figure of the tax office until a year with data names it. */
+  const toName: YearState['official'][] = persons.map(() => undefined);
   /** Each person, then each with the other. */
   const each = persons.map((_, i) => i);
   const pairs = persons.length === 2 ? ([[0, 1], [1, 0]] as const) : [];
@@ -97,7 +161,6 @@ export function lossesOverYears(persons: readonly LossPerson[], together: (year:
     const now = persons.map(({ positions, inputs }, i): YearState => {
       const found = positions.find((p) => p.year === year);
       const position = found ?? { year, taxableGain: ZERO, loss: ZERO, belowLimit: false };
-      const official = inputs.lossCarryForward;
       const state: YearState = {
         position,
         hasData: found !== undefined,
@@ -113,14 +176,14 @@ export function lossesOverYears(persons: readonly LossPerson[], together: (year:
         spouseBack: ZERO,
       };
       // The tax office's figure replaces our estimate from here on.
-      if (official && year === official.year + 1) {
-        const amount = new Decimal(official.amountEur);
-        notices[i] = { year: official.year, amount, computed: pools[i]! };
-        pools[i] = amount;
+      const official = given[i]!.find((n) => n.year === year - 1);
+      if (official) {
+        toName[i] = { ...official, computed: pools[i]! };
+        pools[i] = official.amount;
       }
-      if (found && notices[i]) {
-        state.official = notices[i]!;
-        notices[i] = undefined;
+      if (found && toName[i]) {
+        state.official = toName[i]!;
+        toName[i] = undefined;
       }
       state.broughtForward = pools[i]!;
       return state;
@@ -151,24 +214,31 @@ export function lossesOverYears(persons: readonly LossPerson[], together: (year:
         now[against]!.taxable = now[against]!.taxable.minus(x);
       }
     }
-    for (const i of each) {
-      const previous = all[i]!.get(year - 1);
-      if (now[i]!.waived || !previous) continue;
-      const x = Decimal.min(loss[i]!, previous.taxable);
-      loss[i] = loss[i]!.minus(x);
-      now[i]!.carriedBackOut = x;
+    // what a notice still names did not go back; what is left of earlier years is named first
+    const named = each.map((i) => namedByNotice(persons[i]!, given[i]!, year));
+    const kept = each.map((i) => Decimal.min(loss[i]!, Decimal.max(ZERO, (named[i]?.amount ?? ZERO).minus(pools[i]!))));
+    const goBack = (of: number, against: number): Decimal => {
+      const previous = all[against]!.get(year - 1);
+      if (now[of]!.waived || !previous) return ZERO;
+      const x = Decimal.min(loss[of]!.minus(kept[of]!), previous.taxable);
+      loss[of] = loss[of]!.minus(x);
       previous.taxable = previous.taxable.minus(x);
-      previous.carriedBackIn = x;
+      return x;
+    };
+    for (const i of each) {
+      const s = now[i]!;
+      s.carriedBackOut = goBack(i, i);
+      const previous = all[i]!.get(year - 1);
+      if (!previous) continue;
+      previous.carriedBackIn = s.carriedBackOut;
+      const held = Decimal.min(kept[i]!, previous.taxable);
+      if (held.greaterThan(0) && !s.waived) s.named = { year: named[i]!.year, amount: held };
     }
     // the year before was assessed together too: what is left goes back to the spouse's gain there
     if (joint && together(year - 1)) {
       for (const [of, against] of pairs) {
-        const previous = all[against]!.get(year - 1);
-        if (now[of]!.waived || !previous) continue;
-        const x = Decimal.min(loss[of]!, previous.taxable);
-        loss[of] = loss[of]!.minus(x);
-        previous.taxable = previous.taxable.minus(x);
-        previous.spouseBack = x;
+        const x = goBack(of, against);
+        if (x.greaterThan(0)) all[against]!.get(year - 1)!.spouseBack = x;
       }
     }
     for (const i of each) {
@@ -180,56 +250,86 @@ export function lossesOverYears(persons: readonly LossPerson[], together: (year:
   return all;
 }
 
-function toResult(s: YearState, previousHasData: boolean): LossCarryover {
+/** The spouse's side of a year: the year itself, and the one before, into which an own loss can have gone back. */
+interface OtherSide {
+  names: Pick<SpouseInput, 'myName' | 'name'>;
+  year: YearState;
+  before: YearState | undefined;
+}
+
+function toResult(s: YearState, previousHasData: boolean, other: OtherSide | undefined): LossCarryover {
   const { year, taxableGain, loss, belowLimit } = s.position;
   const ex: Explanation = [];
+  const spouseLosses = s.spouseLoss.plus(s.spouseForward).plus(s.spouseBack);
+  // own losses that went into the spouse's gain: of this year, of earlier ones, and of this year into the year before
+  const [lossToSpouse, forwardToSpouse, backToSpouse] = [other?.year.spouseLoss ?? ZERO, other?.year.spouseForward ?? ZERO, other?.before?.spouseBack ?? ZERO];
+  const usedBySpouse = lossToSpouse.plus(forwardToSpouse).plus(backToSpouse);
+  const mine = { name: other?.names.myName ?? '', spouse: other?.names.name ?? '' };
+  const theirs = { name: mine.spouse, spouse: mine.name };
 
   if (s.official) {
     ex.push(
       step('fact', 'losses.official', { year: s.official.year, amount: s.official.amount.toString(), computed: s.official.computed.toString() }, RULE),
     );
   }
+  if (s.spouseLoss.greaterThan(0)) ex.push(step('rule', 'joint.spouseLoss', { ...mine, amount: s.spouseLoss.toString() }, JOINT));
+  if (lossToSpouse.greaterThan(0)) ex.push(step('rule', 'joint.spouseLoss', { ...theirs, amount: lossToSpouse.toString() }, JOINT));
   if (s.broughtForward.greaterThan(0)) {
     const available = s.broughtForward.toString();
     if (s.used.greaterThan(0)) {
       ex.push(step('rule', 'losses.forwardUsed', { available, used: s.used.toString(), gain: taxableGain.toString() }, RULE));
     } else if (belowLimit) {
       ex.push(step('rule', 'losses.forwardBelowLimit', { available }, RULE));
-    } else {
+    } else if (taxableGain.isZero() && forwardToSpouse.isZero()) {
       ex.push(step('rule', 'losses.forwardKept', { available }, RULE));
     }
   }
-  if (loss.greaterThan(0)) {
+  if (s.spouseForward.greaterThan(0)) ex.push(step('rule', 'joint.spouseForward', { ...mine, amount: s.spouseForward.toString() }, JOINT));
+  if (forwardToSpouse.greaterThan(0)) ex.push(step('rule', 'joint.spouseForward', { ...theirs, amount: forwardToSpouse.toString() }, JOINT));
+  if (loss.greaterThan(lossToSpouse)) {
     const toYear = year - 1;
     if (s.waived) ex.push(step('fact', 'losses.waived', { toYear }, RULE));
-    else if (s.carriedBackOut.greaterThan(0)) {
-      ex.push(step('rule', 'losses.carriedBackOut', { amount: s.carriedBackOut.toString(), loss: loss.toString(), toYear }, RULE));
-      if (year <= LAST_PARTIAL_WAIVER) ex.push(step('advice', 'losses.partialWaiver', { toYear }, RULE));
-    } else if (previousHasData) ex.push(step('rule', 'losses.noCarryBack', { toYear }, RULE));
-    else ex.push(step('assumption', 'losses.noCarryBackNoData', { toYear }, RULE));
+    else {
+      if (s.carriedBackOut.greaterThan(0)) {
+        ex.push(step('rule', 'losses.carriedBackOut', { amount: s.carriedBackOut.toString(), loss: loss.toString(), toYear }, RULE));
+        if (year <= LAST_PARTIAL_WAIVER) ex.push(step('advice', 'losses.partialWaiver', { toYear }, RULE));
+      }
+      if (backToSpouse.greaterThan(0)) ex.push(step('rule', 'losses.backToSpouse', { amount: backToSpouse.toString(), spouse: mine.spouse, toYear }, JOINT));
+      if (s.named) ex.push(step('fact', 'losses.namedByNotice', { amount: s.named.amount.toString(), year: s.named.year, toYear }, RULE));
+      else if (s.carriedBackOut.plus(backToSpouse).isZero()) ex.push(previousHasData ? step('rule', 'losses.noCarryBack', { toYear }, RULE) : step('assumption', 'losses.noCarryBackNoData', { toYear }, RULE));
+    }
   }
   if (s.carriedBackIn.greaterThan(0)) {
     ex.push(step('rule', 'losses.carriedBackIn', { amount: s.carriedBackIn.toString(), fromYear: year + 1 }, RULE));
   }
-  if (s.used.greaterThan(0) || s.carriedBackIn.greaterThan(0)) {
+  if (s.spouseBack.greaterThan(0)) ex.push(step('rule', 'joint.spouseBack', { ...mine, amount: s.spouseBack.toString(), fromYear: year + 1 }, JOINT));
+  if (s.used.greaterThan(0) || s.carriedBackIn.greaterThan(0) || spouseLosses.greaterThan(0)) {
     ex.push(
       step(
         'calculation',
         'losses.taxable',
-        { before: taxableGain.toString(), used: s.used.toString(), back: s.carriedBackIn.toString(), taxable: s.taxable.toString() },
+        {
+          before: taxableGain.toString(),
+          used: s.used.toString(),
+          back: s.carriedBackIn.toString(),
+          ...(spouseLosses.greaterThan(0) ? { spouse: spouseLosses.toString() } : {}),
+          taxable: s.taxable.toString(),
+        },
         RULE,
       ),
     );
   }
   if (s.remaining.greaterThan(0)) ex.push(step('calculation', 'losses.remaining', { year, remaining: s.remaining.toString() }, RULE));
   if (ex.length > 0) ex.push(step('assumption', 'losses.estimate', {}, RULE));
-  if ([s.used, s.carriedBackIn, s.carriedBackOut].some((v) => v.greaterThan(LOSS_CAP))) ex.push(step('warning', 'losses.limit', {}, RULE));
+  if ([s.used, s.carriedBackIn, s.carriedBackOut, spouseLosses, usedBySpouse].some((v) => v.greaterThan(LOSS_CAP))) ex.push(step('warning', 'losses.limit', {}, RULE));
 
   return {
     broughtForwardEur: s.broughtForward.toString(),
     usedEur: s.used.toString(),
     carriedBackInEur: s.carriedBackIn.toString(),
     carriedBackOutEur: s.carriedBackOut.toString(),
+    ...(spouseLosses.greaterThan(0) ? { spouseLossesEur: spouseLosses.toString() } : {}),
+    ...(usedBySpouse.greaterThan(0) ? { usedBySpouseEur: usedBySpouse.toString() } : {}),
     remainingEur: s.remaining.toString(),
     taxableEur: s.taxable.toString(),
     explanation: ex,

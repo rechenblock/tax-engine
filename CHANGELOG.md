@@ -6,6 +6,27 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+- **A loss the tax office's notice still names is no longer carried back as well** (`DE.23.LOSS_CARRYOVER`, `taxInputs.lossCarryForward`). What is left at the
+  end of a year is its loss less what went back (§ 10d Abs. 4 S. 2 EStG), so the two exclude each other. +2,000 € in 2024, −300 € in 2025, +2,000 € in 2026
+  and a notice that names 300 € at the end of 2025: 2024 is 2,000 € and no longer 1,700 €; 2026 stays 1,700 €. The same for the notice of a later year.
+- **A loss the spouse's gain used up is no longer carried back as well** (`DE.JOINT.SALES`), once the calculation knows the spouse (`EngineInput.spouse`, new).
+  +1,500 € in 2024, −700 € in 2025, assessed together from 2025 on with a spouse who has +1,650 €: 2024 stays at 1,500 € and is no longer 800 € (§ 10d Abs. 1 S. 1
+  EStG: only what the year itself did not offset). In the joint years, `privateSales.losses` of the one are then those of the joint return. Without a spouse
+  nothing changes, and `assessJointly` gives the figures it gave.
+
+### Changed
+
+- **`taxInputs.lossCarryForward` holds the notice of every year**, by year: `{ 2023: '1200', 2025: '300' }` instead of `{ year: 2023, amountEur: '1200' }`. There is
+  one notice for the end of each year, and entering the next one took the earlier one away, whose year then changed. The earlier shape is refused with
+  a message. The same field of `PersonFigures`.
+
+### Added
+
+- `EngineInput.spouse` (`SpouseInput`): the other person of a joint return, with what `personFigures` gives for them. `LossCarryover.spouseLossesEur` and
+  `usedBySpouseEur` say what the losses of the one took off the gain of the other.
+
 ## 0.15.0 – 2026-12-30
 
 ### Figures

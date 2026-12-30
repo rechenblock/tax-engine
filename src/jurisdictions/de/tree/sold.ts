@@ -111,7 +111,7 @@ export const sold: Branch = {
           rows: ['2024-02-01,Exchange,buy,1,ETH,2000,EUR,,,first', '2024-06-01,Exchange,sell,4500,EUR,1,ETH,,,gain', '2025-02-01,Exchange,buy,1,ETH,3000,EUR,,,second', '2025-06-01,Exchange,sell,2000,EUR,1,ETH,,,loss'],
           rules: ['DE.23.LOSSES', 'DE.23.LOSS_CARRYOVER'],
           taxable: { 2024: { sales: '1500' }, 2025: { sales: '0' } },
-          cases: ['loss-carried-back-and-forward', 'ruling-loss-carried-back-into-2017', 'ruling-sold-and-bought-back-the-same-day'],
+          cases: ['loss-carried-back-and-forward', 'losses-named-by-notices', 'ruling-loss-carried-back-into-2017', 'ruling-sold-and-bought-back-the-same-day'],
         },
         {
           id: 'loss-before-a-gain',

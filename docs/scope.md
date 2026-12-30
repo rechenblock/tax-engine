@@ -8,7 +8,7 @@ named at the top of [rules-de.md](rules-de.md).
 | Area | What happens | Rules, cases |
 | --- | --- | --- |
 | Buying, selling, swapping, paying | Private sales; first in, first out per wallet; the holding period to the day; fees on the side they belong to | `DE.23.DISPOSAL`, `DE.23.FIFO_PER_WALLET`, `DE.23.HOLDING_PERIOD`, [one queue per wallet](../cases/one-queue-per-wallet/explained.md) |
-| Limits and losses of a year | Exemption limits of every year, losses carried back and forward, a waiver, figures from a tax office's notice, other private sales | `DE.23.FREIGRENZE`, `DE.23.LOSS_CARRYOVER`, [a loss carried back](../cases/loss-carried-back-and-forward/explained.md) |
+| Limits and losses of a year | Exemption limits of every year, losses carried back and forward, a waiver, figures from the tax office's notices, other private sales | `DE.23.FREIGRENZE`, `DE.23.LOSS_CARRYOVER`, [a loss carried back](../cases/loss-carried-back-and-forward/explained.md) |
 | Rewards | Staking, lending, mining, masternodes, bounties as income at the value on arrival; costs; the coins count as bought that day | `DE.22.3.INCOME`, [rewards of every kind](../cases/rewards-of-every-kind/explained.md) |
 | Own wallets | Transfers found by hash, time and amount; purchase date and cost move along; a network fee is a sale of its own | `DE.TRANSFER`, [a transfer](../cases/transfer-keeps-purchase-dates/explained.md) |
 | Airdrops, hard forks, gifts, migrations, utility tokens redeemed, lost coins, cashback, pay | Each by its own rule | `DE.AIRDROP`, `DE.HARD_FORK`, `DE.GIFT`, `DE.UTILITY_TOKEN`, `DE.LOST` … |

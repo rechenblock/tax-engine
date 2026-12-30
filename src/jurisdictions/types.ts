@@ -13,6 +13,7 @@ import type {
   LotOrigin,
   NeutralEvent,
   PayKind,
+  SpouseInput,
   TaxInputs,
   TaxPot,
   TaxYearReport,
@@ -187,6 +188,7 @@ export interface YearReportInput {
   pay: NeutralEvent[];
   settings: EngineSettings;
   taxInputs: TaxInputs;
+  spouse?: SpouseInput;
 }
 
 /** What changing a pot's net result by some amount means for the taxable amount of a year. */

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { MANUAL_ENTRY, type Transaction } from '../../src/model/index.js';
 import { calculate } from '../../src/engine.js';
-import { confirmKey, manualPriceKey, priceChoiceKey } from '../../src/types.js';
+import { moneyTrades } from '../../src/checks/market.js';
+import { confirmKey, manualPriceKey, priceChoiceKey, type EngineInput, type PricePoint } from '../../src/types.js';
 import { funded, prices, textOf, ts, tx } from '../helpers.js';
 
 const p = prices([
@@ -154,5 +155,55 @@ describe('a swap from a file or a wallet whose two sides are worth very differen
     const after = run(t, { confirmed: { [confirmKey(t.id, 'unusual-trade-price')]: true } });
     expect(asked(after)).toEqual([]);
     expect(textOf(after.disposals[0]!.explanation)).toContain('You confirmed: the two sides are right');
+  });
+});
+
+/** The money paid is the price of a trade, so nothing is valued at the market: 1 BTC for 400 € and sold for 40,000 € is a gain of 39,600 €. Asked about all the same. */
+describe('coins bought or sold for money far from the market', () => {
+  const bought = tx('2024-02-01', 'W', 'trade', { out: '400 EUR', in: '1 BTC' });
+  const sold = tx('2024-03-01', 'W', 'trade', { out: '1 BTC', in: '40000 EUR' });
+  const point = (date: string, asset: string, eur: string): PricePoint => ({ asset, timestamp: ts(date), eur, source: { provider: 'Exchange', pair: `${asset}/EUR`, method: 'hourly-close', at: `${date}T12:00:00Z` } });
+  const market = [point('2024-02-01', 'BTC', '40000'), point('2024-03-01', 'BTC', '41000')];
+  const run = (transactions: Transaction[], more: Partial<EngineInput> = {}) => calculate({ transactions: [...funded('W'), ...transactions], prices: prices([]), marketPrices: market, ...more });
+  const asked = (r: ReturnType<typeof run>) => r.issues.filter((i) => i.code === 'unusual-trade-price');
+
+  it('is asked about, with the amounts and what may be wrong; the calculation keeps what was paid', () => {
+    const r = run([bought, sold]);
+    expect(Number(r.disposals[0]!.gainEur)).toBe(39600);
+    expect(asked(r)).toMatchObject([
+      { severity: 'warning', txIds: [bought.id], wallet: 'W', asset: 'BTC', amount: '39600', sides: { givenEur: '400', receivedEur: '40000' }, impact: { level: 'may-change', amountEur: '39600' } },
+    ]);
+    expect(textOf(asked(r)[0]!.explanation)).toContain('Bought in “W” on 2024-02-01: 1 BTC for €400.00, at the market €40,000.00 (Exchange BTC/EUR). One of the two amounts is 100 times the other');
+  });
+
+  it('a sale the other way round: 1 BTC for 400,000 €', () => {
+    const r = run([{ ...bought, outgoing: { asset: 'EUR', amount: '40000' } }, { ...sold, incoming: { asset: 'EUR', amount: '400000' } }]);
+    expect(asked(r)).toMatchObject([{ txIds: [sold.id], sides: { givenEur: '41000', receivedEur: '400000' } }]);
+  });
+
+  it('dollars count at their rate; without it nobody knows', () => {
+    const paid = { ...bought, outgoing: { asset: 'USD', amount: '400' } };
+    const rate = prices([{ asset: 'USD', date: '2024-02-01', eur: '0.9' }]);
+    expect(asked(run([paid], { prices: rate }))).toMatchObject([{ sides: { givenEur: '360', receivedEur: '40000' } }]);
+    expect(asked(run([paid]))).toEqual([]);
+  });
+
+  it('not for a usual price, a small value, without a market price, nor once the numbers were confirmed or corrected', () => {
+    expect(asked(run([{ ...bought, outgoing: { asset: 'EUR', amount: '20000' } }]))).toEqual([]);
+    expect(asked(run([{ ...bought, incoming: { asset: 'BTC', amount: '0.0002' }, outgoing: { asset: 'EUR', amount: '0.08' } }]))).toEqual([]);
+    expect(asked(run([bought], { marketPrices: [] }))).toEqual([]);
+    expect(asked(run([bought], { overrides: { confirmed: { [confirmKey(bought.id, 'unusual-trade-price')]: true } } }))).toEqual([]);
+    const right = byHand(tx('2024-02-01', 'W', 'trade', { out: '40000 EUR', in: '1 BTC' }));
+    expect(asked(run([bought, right], { overrides: { replacements: { [bought.id]: right.id } } }))).toEqual([]);
+  });
+
+  it('names the trades to look up, at the time they are calculated with', () => {
+    const entry = byHand(tx('2024-02-02', 'W', 'trade', { out: '500 EUR', in: '1 ETH' }));
+    const swap = tx('2024-02-03', 'W', 'trade', { out: '1 BTC', in: '15 ETH' });
+    const at = ts('2024-03-01');
+    expect(moneyTrades({ transactions: [bought, sold, entry, swap], overrides: { timestamps: { [bought.id]: at } } })).toEqual([
+      { txId: bought.id, timestamp: at, coin: bought.incoming, money: bought.outgoing },
+      { txId: sold.id, timestamp: sold.timestamp, coin: sold.outgoing, money: sold.incoming },
+    ]);
   });
 });

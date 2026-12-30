@@ -6,6 +6,12 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Added
+
+- **Coins bought or sold for money are held against the market** where the caller gives the market prices (`EngineInput.marketPrices`; the trades to look up:
+  `moneyTrades`): 1 BTC for 400 € from a file, at a market price of 40,000 €, is asked about as `unusual-trade-price`. No figure changes, and without
+  these prices nothing does.
+
 ## 0.17.0 – 2026-12-30
 
 ### Figures

@@ -726,6 +726,12 @@ export const en = {
   ) =>
     `Swapped in “${p.wallet}” on ${f.date(p.date)}: ${f.amount(p.out)}, at the market ${f.eur(p.outEur)}${p.outSource === null ? '' : ` (${p.outSource})`}, for ${f.amount(p.inn)}, at the market ${f.eur(p.innEur)}${p.innSource === null ? '' : ` (${p.innSource})`}. ` +
     `${p.times === null ? 'One side is worth next to nothing' : `One side is worth ${p.times} times the other`}, so one of the two prices is probably wrong: that of another coin with the same ticker, for example, or of a market with hardly any trading.`,
+  'issue.unusualMoneyPrice': (
+    p: { bought: boolean; coin: AssetAmount; money: AssetAmount; moneyEur: string; marketEur: string; source: string; wallet: string; date: LocalDate; times: number | null },
+    f: Formatter,
+  ) =>
+    `${p.bought ? 'Bought' : 'Sold'} in “${p.wallet}” on ${f.date(p.date)}: ${f.amount(p.coin)} for ${p.money.asset === 'EUR' ? f.eur(p.moneyEur) : `${f.amount(p.money)} (${f.eur(p.moneyEur)})`}, at the market ${f.eur(p.marketEur)} (${p.source}). ` +
+    `${p.times === null ? 'One of the two amounts is next to nothing' : `One of the two amounts is ${p.times} times the other`}. A misplaced decimal point, or the price of one coin in the place of the total, looks like this. The market price could also be that of another coin with the same ticker.`,
   'issue.fiatExchange': (p: { out: AssetAmount; inn: AssetAmount }, f: Formatter) =>
     `Currency exchange ${f.amount(p.out)} → ${f.amount(p.inn)} is not tracked (foreign-currency tracking is off).`,
   /** What the calculation took for granted while data is missing; part of every document. */
@@ -839,6 +845,7 @@ export const en = {
   'advice.moneyInterest': () => 'If no German tax was withheld, add it under “Other capital income” in the report of the year. If it is a reward for coins, set its type to staking.',
   'advice.ambiguousTransfer': () => 'Check which wallet really received the coins.',
   'advice.unusualTradePrice': () => 'If the numbers are right (a P2P or OTC price, for example), confirm the value of the trade.',
+  'advice.unusualMoneyPrice': () => 'Compare the amounts with the statement of the platform. If one is wrong, correct the trade. If they are right (a private sale, for example), confirm them.',
   'advice.unusualSwapPrices': () =>
     'State what the swap was worth: as a rule the value of the better-known coin of the two. If both prices are right (a coin with a wild price, a large order in a small market), confirm that.',
 

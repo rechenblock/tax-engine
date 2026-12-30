@@ -631,6 +631,11 @@ the numbers entered; at stake is the gap between the two sides (`may-change`). T
 confirms the price: the value of the trade is then the euros paid or received (else what arrived, at the market) as a
 `transactionValuesEur` correction (Rz. 90).
 
+**Coins bought or sold for money far from the market.** The money paid is the price, so no market price is needed and none is asked for. Whoever knows
+one gives it (`marketPrices`; which trades: `moneyTrades`), and a trade beyond the same bounds raises the same issue. The figures stay as they are in the
+data: 1 BTC for 400 € and sold for 40,000 € is a gain of 39,600 € until the user corrects the trade or confirms its numbers (`confirmed`,
+`unusual-trade-price`).
+
 **A swap of one stablecoin for another.** Two coins that stand for the same dollar have two market prices a little apart, and both
 count: what was given is sold for the market price of what came (Rz. 58 sentence 2), and what came costs the market price of what
 was given (Rz. 59). So such a swap gives a small gain or loss, and the difference of the two prices stays in the sum of this sale and
@@ -650,7 +655,7 @@ the cost (Rz. 59), also where it is the coin given whose price is doubtful. Wher
 price of one by hand, both prices stay. Either way the assumption is named. The user states what
 the swap was worth (`transactionValuesEur`, Rz. 90), or confirms that both prices are right (`confirmed`,
 `unusual-trade-price`), and then both count: a coin with a wild price within the hour, a large order in a small market. A swap with a side in
-money is not asked about: the money is its price. Where two exchanges disagree about one of the coins (`uncertain-price`), that is
+money is not among them: the money is its price (above). Where two exchanges disagree about one of the coins (`uncertain-price`), that is
 asked first.
 
 ## Anlage SO lines (verified against the official PDFs)

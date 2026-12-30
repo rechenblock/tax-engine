@@ -72,6 +72,7 @@ exports[`the public names > @rechenblock/tax-engine 1`] = `
   "messagesEn",
   "messagesRu",
   "messagesTr",
+  "moneyTrades",
   "monthOf",
   "movesOnly",
   "otherIncomeLimit",

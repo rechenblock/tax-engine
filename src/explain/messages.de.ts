@@ -560,6 +560,9 @@ export const de: Messages = {
   'issue.unusualSwapPrices': (p, f) =>
     `Tausch in „${p.wallet}“ am ${f.date(p.date)}: ${f.amount(p.out)}, zum Marktpreis ${f.eur(p.outEur)}${p.outSource === null ? '' : ` (${p.outSource})`}, gegen ${f.amount(p.inn)}, zum Marktpreis ${f.eur(p.innEur)}${p.innSource === null ? '' : ` (${p.innSource})`}. ` +
     `${p.times === null ? 'Eine Seite ist so gut wie nichts wert' : `Eine Seite ist ${p.times}-mal so viel wert wie die andere`}; wahrscheinlich ist einer der beiden Kurse falsch, etwa der eines anderen Coins mit demselben Kürzel oder der eines Marktes fast ohne Handel.`,
+  'issue.unusualMoneyPrice': (p, f) =>
+    `${p.bought ? 'Kauf' : 'Verkauf'} in „${p.wallet}“ am ${f.date(p.date)}: ${f.amount(p.coin)} für ${p.money.asset === 'EUR' ? f.eur(p.moneyEur) : `${f.amount(p.money)} (${f.eur(p.moneyEur)})`}, zum Marktpreis ${f.eur(p.marketEur)} (${p.source}). ` +
+    `${p.times === null ? 'Einer der beiden Beträge ist so gut wie nichts' : `Einer der beiden Beträge ist ${p.times}-mal so hoch wie der andere`}. So sieht ein verrutschtes Komma aus oder der Preis eines einzelnen Coins an der Stelle der Summe. Der Marktpreis könnte auch der eines anderen Coins mit demselben Kürzel sein.`,
   'issue.fiatExchange': (p, f) => `Währungstausch ${f.amount(p.out)} → ${f.amount(p.inn)} wird nicht erfasst (Fremdwährungen nicht als Wirtschaftsgut geführt).`,
   'issue.assumedOwnWallet': () => 'Annahme: Die Coins sind weiter im eigenen Besitz, übertragen auf eine nicht erfasste eigene Wallet; keine Veräußerung.',
   'issue.assumedMarketPurchase': (p, f) => `Annahme: Anschaffung zum Marktwert am Tag des Zugangs${p.value === null ? '' : ` (${f.eur(p.value)})`}.`,
@@ -670,6 +673,7 @@ export const de: Messages = {
   'advice.moneyInterest': () => 'Wurde keine deutsche Steuer einbehalten, tragen Sie sie im Bericht des Jahres unter „Weitere Kapitalerträge“ ein. Sind sie eine Belohnung für Coins, ändern Sie die Art auf Staking.',
   'advice.ambiguousTransfer': () => 'Prüfen Sie, welche Wallet die Coins tatsächlich erhalten hat.',
   'advice.unusualTradePrice': () => 'Stimmen die Zahlen (etwa ein P2P- oder OTC-Preis), bestätigen Sie den Wert des Tauschs.',
+  'advice.unusualMoneyPrice': () => 'Vergleichen Sie die Beträge mit der Abrechnung der Plattform. Ist einer falsch, korrigieren Sie den Handel. Stimmen sie (etwa bei einem Privatverkauf), bestätigen Sie das.',
   'advice.unusualSwapPrices': () =>
     'Geben Sie an, was der Tausch wert war: in der Regel den Wert des bekannteren der beiden Coins. Stimmen beide Kurse (ein Coin mit stark schwankendem Kurs, ein großer Auftrag in einem kleinen Markt), bestätigen Sie das.',
 

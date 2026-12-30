@@ -514,6 +514,11 @@ export interface EngineInput {
   spouse?: SpouseInput;
   /** Balances the imported files state, to compare with the calculated ones. */
   fileBalances?: FileBalance[];
+  /**
+   * What coins bought or sold for money were worth at the market in the hour of the trade, where the caller knows (the trades: `moneyTrades`).
+   * Nothing is valued with them, the money paid is the price: a trade far from them is asked about (`unusual-trade-price`). Without them nobody asks.
+   */
+  marketPrices?: PricePoint[];
   /** Only for looking for the reason why another calculation differs (compare/): never a result to report. */
   lotOrder?: LotOrder;
 }
@@ -888,8 +893,8 @@ export type IssueCode =
   /** Coins were paid back for a loan that is not in the data. */
   | 'unknown-loan'
   /**
-   * A trade whose two sides are worth very different amounts at the market: entered by hand probably a typo, else a price
-   * that is hardly that of these coins.
+   * A trade whose two sides are worth very different amounts at the market: entered by hand or paid in money probably a typo, else
+   * a price that is hardly that of these coins.
    */
   | 'unusual-trade-price'
   /** A coin known as a security in token form (a share or ETF certificate): counted as one until the user answers. */

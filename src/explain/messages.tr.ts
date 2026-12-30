@@ -526,6 +526,9 @@ export const tr: Messages = {
   'issue.unusualSwapPrices': (p, f) =>
     `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanında takas: piyasada ${f.eur(p.outEur)} eden ${f.amount(p.out)}${p.outSource === null ? '' : ` (${p.outSource})`} karşılığında piyasada ${f.eur(p.innEur)} eden ${f.amount(p.inn)}${p.innSource === null ? '' : ` (${p.innSource})`}. ` +
     `${p.times === null ? 'Bir tarafın neredeyse hiç değeri yok' : `Bir tarafın değeri diğerinin ${p.times} katı`}; bu yüzden iki fiyattan biri büyük olasılıkla yanlış: örneğin aynı sembolü taşıyan başka bir coinin ya da neredeyse hiç işlem görmeyen bir piyasanın fiyatı.`,
+  'issue.unusualMoneyPrice': (p, f) =>
+    `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanında ${p.bought ? 'alım' : 'satım'}: ${p.money.asset === 'EUR' ? f.eur(p.moneyEur) : `${f.amount(p.money)} (${f.eur(p.moneyEur)})`} karşılığında ${f.amount(p.coin)}, piyasada ${f.eur(p.marketEur)} (${p.source}). ` +
+    `${p.times === null ? 'İki tutardan biri neredeyse sıfır' : `İki tutardan biri diğerinin ${p.times} katı`}. Yanlış yere konmuş bir ondalık virgül veya toplam yerine yazılmış tek coin fiyatı böyle görünür. Piyasa fiyatı aynı sembolü taşıyan başka bir coine de ait olabilir.`,
   'issue.fiatExchange': (p, f) => `Döviz bozdurma ${f.amount(p.out)} → ${f.amount(p.inn)} izlenmiyor (yabancı para takibi kapalı).`,
   'issue.assumedOwnWallet': () => 'Varsayım: coinler hâlâ sizin, verilerde olmayan bir cüzdana taşındı; satış yok.',
   'issue.assumedMarketPurchase': (p, f) => `Varsayım: geldiği gün piyasa değerinden alındı${p.value === null ? '' : ` (${f.eur(p.value)})`}.`,
@@ -634,6 +637,7 @@ export const tr: Messages = {
   'advice.moneyInterest': () => 'Almanya’da vergi kesilmediyse bunu o yılın raporunda “Diğer sermaye geliri” altına ekleyin. Coinler için bir ödülse türünü staking yapın.',
   'advice.ambiguousTransfer': () => 'Coinlerin gerçekte hangi cüzdana geldiğine bakın.',
   'advice.unusualTradePrice': () => 'Rakamlar doğruysa (örneğin bir P2P veya OTC fiyatı) işlemin değerini onaylayın.',
+  'advice.unusualMoneyPrice': () => 'Tutarları platformun dökümüyle karşılaştırın. Biri yanlışsa işlemi düzeltin. Doğruysa (örneğin özel bir satışta) bunu onaylayın.',
   'advice.unusualSwapPrices': () =>
     'Takasın değerini belirtin: genellikle iki coinden daha tanınmış olanın değeridir. İki fiyat da doğruysa (fiyatı sert dalgalanan bir coin, küçük bir piyasada büyük bir emir) bunu onaylayın.',
 

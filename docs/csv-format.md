@@ -110,7 +110,7 @@ ETH,2024-03-01,3100.50
 ETH,2024-04-02T07:15:00Z,3050
 ```
 
-`at` is a German calendar day, or a moment, which wins over the day. `eur` is the price of one coin in euros. An empty price is
+`at` is a German calendar day, or a moment with its zone (`Z` or `+01:00`), which wins over the day. `eur` is the price of one coin in euros. An empty price is
 allowed and counts as missing: `tax-engine prices my.csv` writes such a list with exactly the prices a table needs, one per coin
 and day. Trades with euros on one side need none, their value is in the row. A day no calendar has and two different prices for one time
 are errors.

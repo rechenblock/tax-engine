@@ -56,7 +56,7 @@ const result = calculate({ ...input, prices });
   sentence or an address as its name. What it leaves out stays without a price and is listed (`missing-price`).
 - A price is euros for one coin, with its source (`provider`, `pair`, `method`, `at`). The explanation prints it, so fill it honestly.
 - Use one source and one time of day throughout; the ministry's letter (Rz. 91) asks for it.
-- Prices by day are enough: `createPriceTable({ ETH: { '2024-03-01': '3100' } })`.
+- Prices by day are enough: `createPriceTable({ ETH: { '2024-03-01': '3100' } })`. A moment needs its zone (`2024-03-01T12:00:00Z`); a time that is none is thrown.
 - A second source's price in `check` lets the engine ask when the two are far apart.
 - Instead of the dry run you can give a `PriceBook` that remembers what it could not answer, fetch that, and calculate again.
 

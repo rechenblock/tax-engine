@@ -19,6 +19,12 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **The figure of the tax office's notice** (`taxInputs.lossCarryForward`) is named in the first year with data after it. Where the year after the notice had no
   sales, the losses were calculated with it, but no explanation said where the amount comes from. No figure changes.
 
+### Changed
+
+- **A price table refuses a time without a zone** (`createPriceTable`): `2024-03-01T12:00:00` is another moment on every computer, so the same table gave a price on
+  one and none on the other. It has to be a day (`2024-03-01`) or a moment with `Z` or an offset (`+01:00`). What is neither, such as `1.3.2024`, was never
+  found and is refused, too. A price list as CSV or JSON takes an offset now as well.
+
 ### Added
 
 - **The decision tree**: from what happened to somebody's coins to what the engine decides, 78 outcomes, each calculated from a small invented history, with

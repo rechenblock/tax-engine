@@ -1,7 +1,7 @@
-import { isLocalDate, normalizeAsset, parseDecimal, type AssetSymbol, type Decimal, type DecimalString } from '../model/index.js';
+import { normalizeAsset, parseDecimal, type AssetSymbol, type Decimal, type DecimalString } from '../model/index.js';
 import { berlinDateOf } from '../model/dates.js';
 import type { PriceRequest } from '../types.js';
-import type { PriceTable } from '../valuation/price-table.js';
+import { isPriceTime, noPriceTime, type PriceTable } from '../valuation/price-table.js';
 import { formatRow, parseTable } from './table.js';
 import type { CsvProblem } from './transactions.js';
 
@@ -41,13 +41,10 @@ export function readPrices(text: string): CsvPrices {
 
 /** What is wrong with a price or its time, if something is. */
 export function priceProblem(at: string, eur: string): string | undefined {
-  if (!isPriceTime(at)) return `"${at}" is neither a day (2024-01-15) nor a moment (2024-01-15T09:30:00Z)`;
+  if (!isPriceTime(at)) return noPriceTime(at);
   const value = parseDecimal(eur);
   return !value || value.isNegative() ? `"${eur}" is no price in euros (decimal point: 1234.56)` : undefined;
 }
-
-/** A day of the calendar or a moment in UTC. */
-const isPriceTime = (at: string): boolean => isLocalDate(at.slice(0, 10)) && (at.length === 10 || (/^.{10}T.+Z$/.test(at) && !Number.isNaN(Date.parse(at))));
 
 /** The price list a calculation needs, one row per coin and German day, the euros left open ({@link collectPriceRequests}). */
 export function writePriceRequests(requests: readonly PriceRequest[]): string {

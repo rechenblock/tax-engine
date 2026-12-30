@@ -5,6 +5,7 @@ import type {
   CapitalIncomeRecord,
   ConfirmedAssumption,
   Disposal,
+  EngineResult,
   EngineSettings,
   IncomeCategory,
   IncomeRecord,
@@ -283,12 +284,14 @@ export interface SalePaidLater {
 
 /** The law behind the planner: how much gain a year can still take, and what a change means. */
 export interface PlanningRules {
-  /** Where `year` stands against the private-sales exemption limit; `report` is undefined for a year without data. */
-  headroom(year: number, report: TaxYearReport | undefined): ThresholdHeadroom;
+  /** Where `year` stands against the private-sales exemption limit; it need not have any data. */
+  headroom(year: number, result: Pick<EngineResult, 'years' | 'taxInputs'>): ThresholdHeadroom;
   /** Explains how a hypothetical sale moves the year against the limit. */
   explainChange(before: ThresholdHeadroom, after: ThresholdHeadroom): Explanation;
   /** The smallest realised loss (in whole cents) that changes what is taxable at the limit; null if there is no such amount. */
   lossTarget(headroom: ThresholdHeadroom): Decimal | null;
+  /** What of the year's net gain is still taxed once `loss` is realised as well. */
+  taxableAfterLoss(headroom: ThresholdHeadroom, loss: Decimal): Decimal;
   /** Explains what realising the losses found would do to the year (the loss-harvesting planner). */
   explainHarvest(facts: HarvestFacts): Explanation;
 }
@@ -302,6 +305,10 @@ export interface HarvestFacts {
   /** Number of FIFO queues (wallet × coin) whose sale would realise a loss that counts. */
   candidates: number;
   availableLoss: Decimal;
+  /** As returned by `taxableAfterLoss` for all of them. */
+  taxableAfter: Decimal;
+  /** Coins whose loss cannot be reached: older purchases with a larger gain are sold before it. */
+  behindGains: string[];
   /** As returned by `lossTarget`. */
   target: Decimal | null;
   /** Loss realised by the suggested sales for the target, if they exist. */

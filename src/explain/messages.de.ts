@@ -1065,6 +1065,8 @@ export const de: Messages = {
     `Bisher kein steuerpflichtiger Gewinn (${f.eur(p.amount)}). Verluste des Jahres werden zuerst verrechnet: weitere Nettogewinne unter ${f.eur(p.headroom)} lassen das Jahr steuerfrei.`,
   'planner.reached': (p, f) =>
     `${f.eur(p.amount)} erreicht die Freigrenze von ${f.eur(p.limit)} → der gesamte Betrag ist steuerpflichtig. Steuerfrei würde das Jahr erst wieder, wenn das Ergebnis um mehr als ${f.eur(p.excess)} sinkt (z. B. durch Verkauf höchstens ein Jahr gehaltener Coins mit Verlust).`,
+  'planner.lossesSetOff': (p, f) =>
+    `Dagegen werden Verluste anderer Jahre${p.spouse ? ' und des Ehepartners' : ''} verrechnet: Nach ${f.eur(p.used)} Verlusten sind ${f.eur(p.taxable)} zu versteuern. Verlustvortrag am Ende des Jahres: ${f.eur(p.left)}.`,
   'planner.cliff': (p, f) =>
     `Die ${f.eur(p.limit)} sind eine Freigrenze, kein Freibetrag: Erreicht der Nettogewinn sie, ist der gesamte Gewinn steuerpflichtig – nicht nur der übersteigende Teil. Ein Euro zu viel kann die Steuer auf den vollen Betrag kosten.`,
   'planner.longTermIgnored': () => 'Gewinne aus Coins, die länger als ein Jahr gehalten wurden, sind steuerfrei und zählen nicht zur Freigrenze.',
@@ -1094,6 +1096,10 @@ export const de: Messages = {
   'simulation.pooled': () => 'Gemeinsamer Bestand aller Wallets (Einstellung): Die ältesten Einheiten aller Wallets werden zuerst verkauft, egal aus welcher Wallet.',
   'simulation.year': (p, f) =>
     `Ergebnis privater Veräußerungsgeschäfte ${p.year}: ${f.eur(p.before)} ohne diesen Verkauf, ${f.eur(p.after)} mit ihm.`,
+  'simulation.lossesSetOff': (p, f) =>
+    `Verrechnete Verluste mindern den Gewinn des Jahres um ${f.eur(p.used)}: Zu versteuern sind ${f.eur(p.taxable)}.`,
+  'simulation.carryForward': (p, f) =>
+    `Verlustvortrag am Ende von ${p.year}: ${f.eur(p.before)} ohne diesen Verkauf, ${f.eur(p.after)} mit ihm.`,
   'simulation.waitUntil': (p, f) =>
     `${f.eur(p.taxableGain)} des Gewinns stammen aus Coins, die höchstens ein Jahr gehalten wurden. Ein Verkauf ab dem ${f.date(p.date)} wäre vollständig steuerfrei (wenn sich sonst nichts ändert).`,
   'simulation.lossExpires': (p, f) =>
@@ -1115,6 +1121,8 @@ export const de: Messages = {
     `Zu den Kursen vom ${f.date(p.date)} ist kein Coin, der höchstens ein Jahr gehalten wird, weniger wert als er gekostet hat: Es gibt keinen Verlust, der zählen würde.`,
   'harvest.available': (p, f) =>
     `Ein Verkauf zu den Kursen vom ${f.date(p.date)} könnte Verluste von bis zu ${f.eur(p.loss)} realisieren, die zählen – aus ${p.count} ${p.count === 1 ? 'Verkauf' : 'Verkäufen'} (Wallet und Coin).`,
+  'harvest.behindGains': (p, f) =>
+    `Zu den Kursen vom ${f.date(p.date)} gibt es Anschaffungen mit einem Verlust, der sich nicht allein realisieren lässt: ${p.assets}. Ein Verkauf nimmt zuerst die älteren Anschaffungen derselben Wallet, und deren Gewinn ist größer.`,
   'harvest.holdingPeriod': () =>
     'Nur Verluste aus Coins, die höchstens ein Jahr gehalten werden, zählen. Ein Verlust aus länger gehaltenen Coins ist ebenso steuerfrei, wie es ein Gewinn wäre – ihr Verkauf hilft nicht.',
   'harvest.fifo': (p) =>
@@ -1126,7 +1134,9 @@ export const de: Messages = {
   'harvest.targetSales': (p, f) =>
     `Der kleinste Verkauf dafür realisiert einen Verlust von ${f.eur(p.loss)}: Das Nettoergebnis sinkt auf ${f.eur(p.after)}, unter die Freigrenze von ${f.eur(p.limit)}.`,
   'harvest.notEnough': (p, f) =>
-    `Alle Verluste zusammen (${f.eur(p.loss)}) senken den Nettogewinn von ${f.eur(p.amount)} auf ${f.eur(p.after)} – weiterhin ab der Freigrenze von ${f.eur(p.limit)}: Das Jahr bleibt steuerpflichtig, aber um ${f.eur(p.loss)} weniger.`,
+    `Alle Verluste zusammen (${f.eur(p.loss)}) senken den Nettogewinn von ${f.eur(p.amount)} auf ${f.eur(p.after)} – die Freigrenze von ${f.eur(p.limit)} ist weiterhin erreicht${p.taxable === p.taxableAfter ? '.' : `: Zu versteuern sind ${f.eur(p.taxableAfter)} statt ${f.eur(p.taxable)}.`}`,
+  'harvest.lossesCover': (p, f) =>
+    `Verrechnete Verluste mindern den Gewinn bereits um ${f.eur(p.used)}: Zu versteuern sind ${f.eur(p.taxable)}. Nur bis zu diesem Betrag spart ein jetzt realisierter Verlust in diesem Jahr Steuern; darüber hinaus bleibt mehr vom Verlustvortrag für spätere Jahre.`,
   'harvest.below': (p, f) =>
     `Das Jahr ist bisher steuerfrei (${f.eur(p.amount)} liegt unter ${f.eur(p.limit)}). Ein Verlust bis ${f.eur(p.amount)} ändert in diesem Jahr nichts, außer mehr Spielraum für weitere Gewinne zu schaffen; erst ein darüber hinausgehender Verlust wird ein Verlust des Jahres.`,
   'harvest.noGain': (p, f) =>

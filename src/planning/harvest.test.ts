@@ -65,6 +65,37 @@ describe('planLossHarvest', () => {
     expect(plan.explanation.find((s) => s.message.key === 'harvest.rebuy')?.rule).toBe('DE.23.LOSS_REALISATION');
   });
 
+  it('says what of the gain is taxed, before and after, when losses of earlier years are set off', () => {
+    const buy = (day: string, asset: string, cost: number) => tx(day, 'Ex', 'trade', { out: `${cost} EUR`, in: `1 ${asset}` });
+    const sell = (day: string, asset: string, proceeds: number) => tx(day, 'Ex', 'trade', { out: `1 ${asset}`, in: `${proceeds} EUR` });
+    /** +5,000 € in 2026 and ETH that lost 800 €. */
+    const plan = (carried: string) =>
+      planLossHarvest(calculate({ transactions: [buy('2026-01-10', 'BTC', 30000), sell('2026-02-10', 'BTC', 35000), buy('2026-03-10', 'ETH', 2800)], prices: EMPTY_PRICE_BOOK, taxInputs: { lossCarryForward: { 2025: carried } } }), {
+        timestamp: ts('2026-06-01'),
+        pricesEur: { ETH: '2000' },
+      });
+    expect(plan('9000')).toMatchObject({ headroom: { taxableEur: '0', lossesUsedEur: '5000', lossesLeftEur: '4000' }, targetSales: null, taxableAfterEur: '0' });
+    expect(text(plan('9000'))).toContain('mindern den Gewinn bereits um 5.000,00');
+    expect(text(plan('9000'))).not.toMatch(/€ statt/);
+    expect(plan('4500')).toMatchObject({ headroom: { taxableEur: '500', lossesLeftEur: '0' }, taxableAfterEur: '0' });
+    expect(plan('1000')).toMatchObject({ headroom: { taxableEur: '4000' }, taxableAfterEur: '3200' });
+    expect(text(plan('1000'))).toMatch(/Zu versteuern sind 3\.200,00\s€ statt 4\.000,00\s€/);
+  });
+
+  it('names a loss that lies behind a larger gain: no sale realises it alone', () => {
+    const bought = [tx('2026-01-10', 'Ex', 'trade', { out: '30000 EUR', in: '1 BTC' }), tx('2026-02-10', 'Ex', 'trade', { out: '15000 EUR', in: '0.3 BTC' })];
+    const plan = planLossHarvest(calculate({ transactions: bought, prices: EMPTY_PRICE_BOOK }), june);
+    expect(plan).toMatchObject({ candidates: [], behindGains: [{ asset: 'BTC', wallet: 'Ex', lossEur: '3000', gainEur: '10000' }] });
+    expect(text(plan)).toContain('Anschaffungen mit einem Verlust, der sich nicht allein realisieren lässt: BTC');
+    expect(text(plan)).not.toContain('Es gibt keinen Verlust');
+    // coins that only gained: no loss at all
+    const gained = planLossHarvest(calculate({ transactions: bought.slice(0, 1), prices: EMPTY_PRICE_BOOK }), june);
+    expect(gained.behindGains).toEqual([]);
+    expect(text(gained)).toContain('Es gibt keinen Verlust');
+    // a wallet that offers its loss is not named as well
+    expect(planLossHarvest(calculate(input), june).behindGains).toEqual([]);
+  });
+
   it('stops before a lot whose gain would eat up more than the losses after it bring', () => {
     // Ex2: a loss lot (−5,000), then a big gain lot (+8,000), then a small loss lot (−1,000): stop after the first
     const r = calculate({

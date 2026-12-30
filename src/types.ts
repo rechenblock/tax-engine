@@ -1383,6 +1383,12 @@ export interface ThresholdHeadroom {
   headroomEur: DecimalString;
   /** "reached": the net result would have to drop by *more* than this (e.g. by realising losses) to be tax-free again; "below": 0. */
   excessEur: DecimalString;
+  /** What of `amountEur` is taxed once the losses of other years (and of a spouse assessed together) are set off; "below": 0. */
+  taxableEur: DecimalString;
+  /** Those losses, as far as they are set off against this year's gain. */
+  lossesUsedEur: DecimalString;
+  /** Loss carry-forward left at the end of the year. */
+  lossesLeftEur: DecimalString;
   explanation: Explanation;
 }
 
@@ -1390,7 +1396,7 @@ export interface ThresholdHeadroom {
 export interface SaleSimulationInput {
   asset: AssetSymbol;
   amount: DecimalString;
-  /** When the sale would happen (UTC ms). Must not be before the last imported transaction. */
+  /** When the sale would happen (UTC ms). Must not be before the last imported transaction; on the day of that one it is taken as right after it. */
   timestamp: number;
   /** Assumed price of one unit in EUR. */
   priceEur: DecimalString;
@@ -1406,10 +1412,7 @@ export interface SaleSimulationInput {
 }
 
 /** One state of the sale's tax year, before or after the hypothetical sale. */
-export interface SimulatedYear extends ThresholdHeadroom {
-  /** Taxable private-sale income of the year after the exemption limit and loss offsets. */
-  taxableEur: DecimalString;
-}
+export type SimulatedYear = ThresholdHeadroom;
 
 /** A lot (part) the hypothetical sale would use. */
 export interface SimulatedLot extends LotMatch {
@@ -1560,6 +1563,16 @@ export interface HarvestSale {
   lossEur: DecimalString;
 }
 
+/** A loss a sale cannot reach alone (first in, first out). */
+export interface LossBehindGain {
+  asset: AssetSymbol;
+  /** null with a pooled cost basis: one queue for all wallets. */
+  wallet: WalletId | null;
+  /** The losses of the purchases that lost (positive), and the gains of those sold before the last of them. */
+  lossEur: DecimalString;
+  gainEur: DecimalString;
+}
+
 export interface LossHarvestPlan {
   year: number;
   date: LocalDate;
@@ -1573,6 +1586,10 @@ export interface LossHarvestPlan {
   targetLossEur: DecimalString | null;
   /** The sales with the smallest proceeds whose loss reaches the target; null without a target or if all losses together do not reach it. */
   targetSales: HarvestSale[] | null;
+  /** What of the year's net gain would still be taxed after all these sales (`headroom.taxableEur`: without them). */
+  taxableAfterEur: DecimalString;
+  /** Coins with a loss that would count, in queues that offer no loss: older purchases with a larger gain are sold before it. */
+  behindGains: LossBehindGain[];
   /** Crypto held without a price for the day (not looked at). */
   unpriced: AssetSymbol[];
   explanation: Explanation;

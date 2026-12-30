@@ -10,7 +10,7 @@ import type { AssetTaxFreeSchedule, EngineResult, Lot, TaxFreeUnlock, ThresholdH
 
 /** Where `year` stands against the private-sales exemption limit (asks the jurisdiction). */
 export function thresholdHeadroom(result: EngineResult, year: number): ThresholdHeadroom {
-  return jurisdictionFor(result.settings).planning.headroom(year, result.years.find((y) => y.year === year));
+  return jurisdictionFor(result.settings).planning.headroom(year, result);
 }
 
 /**

@@ -127,6 +127,13 @@ describe('simulateSale', () => {
     expect(text(r.explanation)).toContain('the loss would no longer count');
   });
 
+  it('on the day of the last transaction the sale comes after it, whatever the time asked for', () => {
+    const buy = { ...tx('2025-01-10', 'Ex', 'trade', { out: '1000 EUR', in: '1 ETH' }), timestamp: Date.parse('2025-01-10T20:15:00Z') };
+    const at = (timestamp: number) => simulateSale({ transactions: [buy], prices: EMPTY_PRICE_BOOK }, { asset: 'ETH', amount: '1', priceEur: '3000', timestamp });
+    expect(ok(at(Date.parse('2025-01-10T11:00:00Z')))).toMatchObject({ date: '2025-01-10', taxableGainEur: '2000' });
+    expect(at(Date.parse('2025-01-09T11:00:00Z')).status).toBe('before-last-transaction');
+  });
+
   it('a corrected time counts for what the last transaction is', () => {
     const buy = tx('2025-01-10', 'Ex', 'trade', { out: '1000 EUR', in: '1 ETH' });
     const sale = { asset: 'ETH', amount: '1', priceEur: '3000' };
@@ -166,6 +173,45 @@ describe('thresholdHeadroom', () => {
   it('other private sales entered by the user count', () => {
     const r = calculate({ ...input, taxInputs: { years: { 2026: { otherPrivateSalesEur: '700' } } } });
     expect(thresholdHeadroom(r, 2026)).toMatchObject({ amountEur: '700', headroomEur: '300', status: 'below' });
+  });
+});
+
+describe('losses of earlier years', () => {
+  /** −5,000 € in 2025; 1 BTC of 2026 for 38,000 €. */
+  const carried: EngineInput = {
+    transactions: [
+      tx('2025-01-10', 'Ex', 'trade', { out: '6000 EUR', in: '1 ETH' }),
+      tx('2025-05-10', 'Ex', 'trade', { out: '1 ETH', in: '1000 EUR' }),
+      tx('2026-01-10', 'Ex', 'trade', { out: '38000 EUR', in: '1 BTC' }),
+    ],
+    prices: EMPTY_PRICE_BOOK,
+  };
+  const sell = (priceEur: string, extra: Partial<EngineInput> = {}) => ok(simulateSale({ ...carried, ...extra }, { asset: 'BTC', amount: '1', priceEur, timestamp: ts('2026-06-01') }));
+
+  it('a gain over the limit that they cover is not taxed; what it costs is the loss carry-forward', () => {
+    const { year, explanation } = sell('40000');
+    expect(year.before).toMatchObject({ status: 'below', taxableEur: '0', lossesUsedEur: '0', lossesLeftEur: '5000' });
+    expect(year.after).toMatchObject({ status: 'reached', amountEur: '2000', taxableEur: '0', lossesUsedEur: '2000', lossesLeftEur: '3000' });
+    expect(text(explanation)).toMatch(/Losses set off take 2\.000,00\s€ off the year’s gain: 0,00\s€ are taxed/);
+    expect(text(explanation)).toMatch(/at the end of 2026: 5\.000,00\s€ without this sale, 3\.000,00\s€ with it/);
+  });
+
+  it('below the limit nothing is used up, and a loss adds to them', () => {
+    expect(sell('38500').year.after).toMatchObject({ status: 'below', taxableEur: '0', lossesUsedEur: '0', lossesLeftEur: '5000' });
+    expect(sell('37000').year.after).toMatchObject({ status: 'below', amountEur: '-1000', lossesLeftEur: '6000' });
+  });
+
+  it('cover a part of a larger gain', () => {
+    expect(sell('45000').year.after).toMatchObject({ amountEur: '7000', taxableEur: '2000', lossesUsedEur: '5000', lossesLeftEur: '0' });
+  });
+
+  it('a year without data begins with the latest notice, or with what the last year left', () => {
+    const at = (year: number, lossCarryForward?: Record<number, string>) => thresholdHeadroom(calculate({ ...carried, ...(lossCarryForward ? { taxInputs: { lossCarryForward } } : {}) }), year).lossesLeftEur;
+    expect(at(2026)).toBe('5000');
+    expect(at(2028)).toBe('5000');
+    expect(at(2026, { 2025: '4800' })).toBe('4800');
+    expect(at(2026, { 2024: '700' })).toBe('5700');
+    expect(at(2024)).toBe('0');
   });
 });
 

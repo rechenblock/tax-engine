@@ -14,7 +14,6 @@ import {
   type SaleSimulationInput,
   type SaleSimulationRejected,
   type SimulatedLot,
-  type SimulatedYear,
   type TaxYearReport,
 } from '../types.js';
 
@@ -31,14 +30,16 @@ import {
  *
  * The sale must not lie before the last transaction: an earlier sale would
  * take lots that later real disposals used, and the "marginal" effect would
- * mix in changes to those disposals.
+ * mix in changes to those disposals. On the day of that transaction it comes after it.
  */
 
 /** Importer id of the hypothetical transactions (never persisted). */
 export const SIMULATION_SOURCE = 'simulation';
 
-export function simulateSale(input: EngineInput, sale: SaleSimulationInput, baseline: EngineResult = calculateOnce(input)): SaleSimulation {
+export function simulateSale(input: EngineInput, asked: SaleSimulationInput, baseline: EngineResult = calculateOnce(input)): SaleSimulation {
   const settings: EngineSettings = { ...DEFAULT_SETTINGS, ...input.settings };
+  const last = input.transactions.reduce((max, t) => Math.max(max, timeOf(t, input.overrides ?? {})), Number.NEGATIVE_INFINITY);
+  const sale: SaleSimulationInput = { ...asked, timestamp: afterLast(asked.timestamp, last) };
   const amount = parseDecimal(sale.amount);
   const price = parseDecimal(sale.priceEur);
   const pooled = settings.costBasisScope === 'universal';
@@ -56,7 +57,6 @@ export function simulateSale(input: EngineInput, sale: SaleSimulationInput, base
 
   if (!amount || amount.lessThanOrEqualTo(0)) return reject('invalid-amount', [step('warning', 'simulation.invalidAmount', {})]);
   if (!price || price.lessThan(0)) return reject('invalid-price', [step('warning', 'simulation.invalidPrice', {})]);
-  const last = input.transactions.reduce((max, t) => Math.max(max, timeOf(t, input.overrides ?? {})), Number.NEGATIVE_INFINITY);
   if (sale.timestamp < last) return reject('before-last-transaction', [step('warning', 'simulation.beforeLast', { date: berlinDateOf(last) })]);
   if (amount.greaterThan(available)) {
     return reject('insufficient-balance', [
@@ -112,12 +112,8 @@ export function simulateSale(input: EngineInput, sale: SaleSimulationInput, base
   const date = berlinDateOf(sale.timestamp);
   const taxYear = yearOf(date);
   const j = jurisdictionFor(settings);
-  const yearState = (r: EngineResult): SimulatedYear => {
-    const report = r.years.find((y) => y.year === taxYear);
-    return { ...j.planning.headroom(taxYear, report), taxableEur: taxableOf(report) };
-  };
-  const before = yearState(baseline);
-  const afterYear = yearState(after);
+  const before = j.planning.headroom(taxYear, baseline);
+  const afterYear = j.planning.headroom(taxYear, after);
   const capitalOf = (r: EngineResult) => r.years.find((y) => y.year === taxYear)?.capitalIncome;
   const capital = {
     taxableBeforeEur: capitalOf(baseline)?.taxableEur ?? '0',
@@ -200,6 +196,12 @@ export function simulateSale(input: EngineInput, sale: SaleSimulationInput, base
     disposals,
     explanation,
   };
+}
+
+/** Who plans a sale names its day, hardly its time: on the day of the last transaction it comes right after that one. */
+function afterLast(timestamp: number, last: number): number {
+  if (timestamp >= last || berlinDateOf(timestamp) !== berlinDateOf(last)) return timestamp;
+  return berlinDateOf(last + 1) === berlinDateOf(last) ? last + 1 : last;
 }
 
 function parseDecimal(v: string): Decimal | undefined {

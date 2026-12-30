@@ -145,9 +145,11 @@ No tax law. `traceFunds(input, target)` follows one outflow back to where its mo
 What if, without any effect on the calculation:
 
 - `simulateSale` adds a sale for euros, calculates again and returns the difference: the lots used, the taxable and the tax-free part, the
-  year against its limit, other years changed by losses. It rejects selling more than is held, or before the last transaction.
+  year against its limit, what of it is taxed after losses of other years and what is left of those, other years changed by losses. It rejects
+  selling more than is held, or before the day of the last transaction.
 - `taxFreeSchedule`: when the coins still held become tax-free. `thresholdHeadroom`: how much gain a year can still take.
 - `planLossHarvest` walks each queue, oldest first, and finds the cheapest sales whose loss reaches the jurisdiction's `lossTarget`.
+  A loss behind an older purchase with a larger gain cannot be realised alone; it is named in `behindGains`.
 
 ## Why another calculation says something else: `compare/`
 

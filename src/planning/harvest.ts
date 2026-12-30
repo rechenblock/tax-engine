@@ -1,7 +1,7 @@
 import { Decimal, ZERO, addDays, berlinDateOf, formatLocalDate, homeWallet, isFiat, yearOf, type AssetSymbol, type LocalDate, type WalletId } from '../model/index.js';
 import { byText } from '../model/order.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
-import type { EngineResult, HarvestCandidate, HarvestLot, HarvestSale, Lot, LossHarvestInput, LossHarvestPlan } from '../types.js';
+import type { EngineResult, HarvestCandidate, HarvestLot, HarvestSale, Lot, LossBehindGain, LossHarvestInput, LossHarvestPlan } from '../types.js';
 
 /**
  * Loss-harvesting planner: "which coins could I sell at a loss this year, and
@@ -26,12 +26,13 @@ export function planLossHarvest(result: EngineResult, input: LossHarvestInput): 
   const yearEnd = formatLocalDate(year, 12, 31);
   const planning = jurisdictionFor(result.settings).planning;
   const report = result.years.find((y) => y.year === year);
-  const headroom = planning.headroom(year, report);
+  const headroom = planning.headroom(year, result);
 
   const pooled = result.settings.costBasisScope === 'universal';
   const unpriced = new Set<AssetSymbol>();
   let hasCapitalLots = false;
   const best = new Map<string, HarvestCandidate>();
+  const behind = new Map<string, LossBehindGain>();
   for (const { asset, wallet, lots } of queues(result.openLots, pooled)) {
     const price = input.pricesEur[asset];
     if (price === undefined) {
@@ -41,9 +42,13 @@ export function planLossHarvest(result: EngineResult, input: LossHarvestInput): 
     const walked = lots.map((l) => harvestLot(l, new Decimal(price), date));
     if (walked.some((l) => l.status === 'capital')) hasCapitalLots = true;
     const candidate = bestSale(asset, wallet, walked, new Decimal(price), yearEnd);
-    if (!candidate) continue;
     // the free coins of a wallet and those with what a protocol holds: the same coins must not be counted twice
     const key = `${wallet === null ? '' : homeWallet(wallet)}\u0000${asset}`;
+    if (!candidate) {
+      const unreachable = lossBehindGain(walked);
+      if (unreachable && !behind.has(key)) behind.set(key, { asset, wallet: wallet === null ? null : homeWallet(wallet), ...unreachable });
+      continue;
+    }
     const other = best.get(key);
     if (!other || new Decimal(candidate.taxableResultEur).lessThan(other.taxableResultEur)) best.set(key, candidate);
   }
@@ -53,6 +58,8 @@ export function planLossHarvest(result: EngineResult, input: LossHarvestInput): 
   const availableLoss = candidates.reduce((sum, c) => sum.minus(c.taxableResultEur), ZERO);
   const target = planning.lossTarget(headroom);
   const targetSales = target && availableLoss.greaterThanOrEqualTo(target) ? salesForTarget(candidates, target, input.pricesEur) : null;
+  const taxableAfter = planning.taxableAfterLoss(headroom, availableLoss);
+  const behindGains = [...behind].filter(([key]) => !best.has(key)).map(([, b]) => b).sort((a, b) => new Decimal(b.lossEur).comparedTo(a.lossEur) || byText(a.asset, b.asset));
   const targetLoss = targetSales ? targetSales.reduce((sum, s) => sum.plus(s.lossEur), ZERO) : null;
 
   return {
@@ -63,6 +70,8 @@ export function planLossHarvest(result: EngineResult, input: LossHarvestInput): 
     availableLossEur: availableLoss.toString(),
     targetLossEur: target?.toString() ?? null,
     targetSales,
+    taxableAfterEur: taxableAfter.toString(),
+    behindGains,
     unpriced: [...unpriced].sort(),
     explanation: planning.explainHarvest({
       date,
@@ -70,6 +79,8 @@ export function planLossHarvest(result: EngineResult, input: LossHarvestInput): 
       report,
       candidates: candidates.length,
       availableLoss,
+      taxableAfter,
+      behindGains: [...new Set(behindGains.map((b) => b.asset))].sort(),
       target,
       targetLoss,
       sellsTaxFree: candidates.some((c) => new Decimal(c.taxFreeAmount).greaterThan(0)),
@@ -186,6 +197,15 @@ function bestSale(asset: AssetSymbol, wallet: WalletId | null, lots: HarvestLot[
     sellBy,
     lots: sold,
   };
+}
+
+/** Purchases that lost, all behind older ones whose gain is larger (`bestSale` found nothing); undefined without any. */
+function lossBehindGain(lots: HarvestLot[]): Pick<LossBehindGain, 'lossEur' | 'gainEur'> | undefined {
+  const counting = sales(lots).flatMap((sale) => countingGain(sale) ?? []);
+  const last = counting.map((gain) => gain.isNegative()).lastIndexOf(true);
+  if (last < 0) return undefined;
+  const sum = (gains: Decimal[]) => gains.reduce((a, g) => a.plus(g), ZERO);
+  return { lossEur: sum(counting.filter((g) => g.isNegative())).negated().toString(), gainEur: sum(counting.slice(0, last).filter((g) => !g.isNegative())).toString() };
 }
 
 /**

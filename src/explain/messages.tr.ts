@@ -1027,6 +1027,8 @@ export const tr: Messages = {
     `Şimdiye kadar vergiye tabi kazanç yok (${f.eur(p.amount)}). Önce yılın zararları mahsup edilir: ${f.eur(p.headroom)} altındaki yeni net kazançlarla yıl vergisiz kalır.`,
   'planner.reached': (p, f) =>
     `${f.eur(p.amount)}, muafiyet sınırına (${f.eur(p.limit)}) ulaşıyor → tutarın tamamı vergiye tabi. Yıl ancak net sonuç ${f.eur(p.excess)} tutarından fazla düşerse yeniden vergisiz olur (örneğin bir yıl veya daha kısa süre elde tutulan coinler zararına satılırsa).`,
+  'planner.lossesSetOff': (p, f) =>
+    `Bundan diğer yılların${p.spouse ? ' ve eşin' : ''} zararları mahsup edilir: ${f.eur(p.used)} zarardan sonra vergiye tabi kalan ${f.eur(p.taxable)}. Yıl sonunda kalan devreden zarar: ${f.eur(p.left)}.`,
   'planner.cliff': (p, f) =>
     `${f.eur(p.limit)} bir sınırdır, istisna tutarı değildir: net kazanç ona ulaştığında yalnızca üzerindeki kısım değil, kazancın tamamı vergilenir. Bir euro fazlası, tutarın tamamının vergisine mal olabilir.`,
   'planner.longTermIgnored': () => 'Bir yıldan uzun süre elde tutulan coinlerin kazancı vergisizdir ve sınıra sayılmaz.',
@@ -1053,6 +1055,10 @@ export const tr: Messages = {
   'simulation.walletsAuto': (p) => `Cüzdan seçilmedi: satış şu cüzdanlardan yapıldı: ${p.wallets}, önce en büyük varlıktan.`,
   'simulation.pooled': () => 'Ortak maliyet havuzu (ayar): hangi cüzdandan satarsanız satın, önce tüm cüzdanların en eski birimleri satılır.',
   'simulation.year': (p, f) => `Özel satışların net sonucu ${p.year}: bu satış olmadan ${f.eur(p.before)}, bu satışla ${f.eur(p.after)}.`,
+  'simulation.lossesSetOff': (p, f) =>
+    `Mahsup edilen zararlar yılın kazancını ${f.eur(p.used)} azaltır: vergiye tabi kalan ${f.eur(p.taxable)}.`,
+  'simulation.carryForward': (p, f) =>
+    `${p.year} sonunda kalan devreden zarar: bu satış olmadan ${f.eur(p.before)}, bu satışla ${f.eur(p.after)}.`,
   'simulation.waitUntil': (p, f) =>
     `Kazancın ${f.eur(p.taxableGain)} kadarı, bir yıl veya daha kısa süre elde tutulan coinlerden geliyor. ${f.date(p.date)} tarihinde veya sonrasında satılırsa satışın tamamı vergisiz olur (başka bir şey değişmezse).`,
   'simulation.lossExpires': (p, f) =>
@@ -1074,6 +1080,8 @@ export const tr: Messages = {
     `${f.date(p.date)} fiyatlarıyla, bir yıl veya daha kısa süre elde tutulan hiçbir coinin değeri maliyetinin altında değil: gerçekleştirilip sayılabilecek bir zarar yok.`,
   'harvest.available': (p, f) =>
     `${f.date(p.date)} fiyatlarıyla satış yapılırsa, ${p.count} satıştan (cüzdan ve coin başına) ${f.eur(p.loss)} tutarına kadar sayılan zarar gerçekleşebilir.`,
+  'harvest.behindGains': (p, f) =>
+    `${f.date(p.date)} fiyatlarıyla, zararı tek başına gerçekleştirilemeyen alımlar var: ${p.assets}. Satışta önce aynı cüzdanın daha eski alımları kullanılır ve onların kazancı daha büyüktür.`,
   'harvest.holdingPeriod': () =>
     'Yalnızca bir yıl veya daha kısa süre elde tutulan coinlerin zararı sayılır. Daha uzun süre elde tutulan coinlerde kazanç nasıl vergisizse zarar da öyle sayılmaz; onları satmak bir işe yaramaz.',
   'harvest.fifo': (p) =>
@@ -1085,7 +1093,9 @@ export const tr: Messages = {
   'harvest.targetSales': (p, f) =>
     `Bunun için en küçük satış ${f.eur(p.loss)} zarar gerçekleştirir: net sonuç ${f.eur(p.after)} olur, yani sınırın (${f.eur(p.limit)}) altına iner.`,
   'harvest.notEnough': (p, f) =>
-    `Tüm zararlar birlikte (${f.eur(p.loss)}) net kazancı ${f.eur(p.amount)} → ${f.eur(p.after)} düşürür; bu hâlâ sınırda (${f.eur(p.limit)}) veya üzerinde: yıl vergiye tabi kalır, ama ${f.eur(p.loss)} daha azı üzerinden.`,
+    `Tüm zararlar birlikte (${f.eur(p.loss)}) net kazancı ${f.eur(p.amount)} → ${f.eur(p.after)} düşürür; bu hâlâ sınırda (${f.eur(p.limit)}) veya üzerinde${p.taxable === p.taxableAfter ? '.' : `: vergiye tabi tutar ${f.eur(p.taxable)} yerine ${f.eur(p.taxableAfter)} olur.`}`,
+  'harvest.lossesCover': (p, f) =>
+    `Mahsup edilen zararlar kazancı zaten ${f.eur(p.used)} azaltıyor: vergiye tabi kalan ${f.eur(p.taxable)}. Şimdi gerçekleştirilen bir zarar bu yılın vergisini en çok bu tutar üzerinden azaltır; fazlası, devreden zararın daha büyük bir kısmını sonraki yıllara bırakır.`,
   'harvest.below': (p, f) =>
     `Yıl şimdilik vergisiz (${f.eur(p.amount)}, ${f.eur(p.limit)} sınırının altında). ${f.eur(p.amount)} tutarına kadar bir zarar, yeni kazançlara daha çok yer bırakmak dışında bu yıl hiçbir şeyi değiştirmez; ancak bunu aşan zarar yılın zararı olur.`,
   'harvest.noGain': (p, f) => `Şimdiye kadar net kazanç yok (${f.eur(p.amount)}): gerçekleşen ve sayılan her zarar, yılın zararını büyütür.`,

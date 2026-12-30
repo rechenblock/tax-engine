@@ -11,6 +11,14 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **Coins bought or sold for money are held against the market** where the caller gives the market prices (`EngineInput.marketPrices`; the trades to look up:
   `moneyTrades`): 1 BTC for 400 € from a file, at a market price of 40,000 €, is asked about as `unusual-trade-price`. No figure changes, and without
   these prices nothing does.
+- **The planner knows the losses of other years**: `ThresholdHeadroom.taxableEur`, `lossesUsedEur` and `lossesLeftEur` say what of a gain that reached the
+  exemption limit is taxed once they are set off, and what is left of the loss carry-forward, for the year as it stands and for `simulateSale` before and after
+  the sale (`SimulatedYear` is the same type now). A gain of 2,000 € with 5,000 € carried forward: 0 € taxed, 3,000 € left. The steps say so too; they called the
+  whole gain taxable and stopped there. The year's own calculation was right and stays.
+- `simulateSale` on the day of the last transaction: the sale comes right after it, whatever time was asked for. A sale at noon was refused with "choose a day on or
+  after" that very day when the last transaction was in the evening.
+- `LossHarvestPlan.taxableAfterEur`: what is still taxed after all suggested sales. `behindGains`: coins with a loss that no sale realises alone, because older
+  purchases with a larger gain are sold first; the explanation said that no coin was worth less than it cost.
 
 ## 0.17.0 – 2026-12-30
 

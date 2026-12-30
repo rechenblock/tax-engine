@@ -1277,6 +1277,8 @@ export const en = {
     `No taxable gain so far (${f.eur(p.amount)}). Losses of the year are offset first: further net gains below ${f.eur(p.headroom)} keep the year tax-free.`,
   'planner.reached': (p: { amount: string; limit: string; excess: string }, f: Formatter) =>
     `${f.eur(p.amount)} reaches the exemption limit of ${f.eur(p.limit)} → the whole amount is taxable. The year would only become tax-free again if the net result dropped by more than ${f.eur(p.excess)} (e.g. by selling coins held one year or less at a loss).`,
+  'planner.lossesSetOff': (p: { used: string; taxable: string; left: string; spouse: boolean }, f: Formatter) =>
+    `Losses of other years${p.spouse ? ' and of the spouse' : ''} are set off against it: after ${f.eur(p.used)} of losses ${f.eur(p.taxable)} are taxed. Loss carry-forward left at the end of the year: ${f.eur(p.left)}.`,
   'planner.cliff': (p: { limit: string }, f: Formatter) =>
     `The ${f.eur(p.limit)} is a limit, not an allowance: once the net gain reaches it, the whole gain is taxed — not just the part above it. One euro too much can cost the tax on the full amount.`,
   'planner.longTermIgnored': () => 'Gains on coins held longer than one year are tax-free and do not count towards the limit.',
@@ -1306,6 +1308,10 @@ export const en = {
   'simulation.pooled': () => 'Pooled cost basis (setting): the oldest units of all wallets are sold first, whichever wallet you sell from.',
   'simulation.year': (p: { year: number; before: string; after: string }, f: Formatter) =>
     `Net result of private sales ${p.year}: ${f.eur(p.before)} without this sale, ${f.eur(p.after)} with it.`,
+  'simulation.lossesSetOff': (p: { used: string; taxable: string }, f: Formatter) =>
+    `Losses set off take ${f.eur(p.used)} off the year’s gain: ${f.eur(p.taxable)} are taxed.`,
+  'simulation.carryForward': (p: { year: number; before: string; after: string }, f: Formatter) =>
+    `Loss carry-forward left at the end of ${p.year}: ${f.eur(p.before)} without this sale, ${f.eur(p.after)} with it.`,
   'simulation.waitUntil': (p: { date: LocalDate; taxableGain: string }, f: Formatter) =>
     `${f.eur(p.taxableGain)} of the gain comes from coins held one year or less. Selling on or after ${f.date(p.date)} would make the whole sale tax-free (if nothing else changes).`,
   'simulation.lossExpires': (p: { date: LocalDate; loss: string }, f: Formatter) =>
@@ -1328,6 +1334,8 @@ export const en = {
     `At the prices of ${f.date(p.date)} no coin held one year or less is worth less than it cost: there is no loss to realise that would count.`,
   'harvest.available': (p: { loss: string; count: number; date: LocalDate }, f: Formatter) =>
     `Selling at the prices of ${f.date(p.date)} could realise losses of up to ${f.eur(p.loss)} that count, from ${p.count} ${p.count === 1 ? 'sale' : 'sales'} (wallet and coin).`,
+  'harvest.behindGains': (p: { date: LocalDate; assets: string }, f: Formatter) =>
+    `At the prices of ${f.date(p.date)} there are purchases with a loss that cannot be realised alone: ${p.assets}. A sale takes the older purchases of the same wallet first, and their gain is larger.`,
   'harvest.holdingPeriod': () =>
     'Only losses on coins held one year or less count. A loss on coins held longer is as tax-free as a gain would be — selling them does not help.',
   'harvest.fifo': (p: { pooled: boolean }) =>
@@ -1338,8 +1346,10 @@ export const en = {
     `The net gain of ${f.eur(p.amount)} reaches the limit of ${f.eur(p.limit)}, so all of it is taxable. A realised loss of more than ${f.eur(p.target)} brings the year below the limit — then the whole net gain is tax-free, not just ${f.eur(p.target)} of it.`,
   'harvest.targetSales': (p: { loss: string; after: string; limit: string }, f: Formatter) =>
     `The smallest sale for this realises a loss of ${f.eur(p.loss)}: the net result drops to ${f.eur(p.after)}, below the limit of ${f.eur(p.limit)}.`,
-  'harvest.notEnough': (p: { amount: string; limit: string; loss: string; after: string }, f: Formatter) =>
-    `All losses together (${f.eur(p.loss)}) reduce the net gain from ${f.eur(p.amount)} to ${f.eur(p.after)} — still at or above the limit of ${f.eur(p.limit)}: the year stays taxable, but on ${f.eur(p.loss)} less.`,
+  'harvest.notEnough': (p: { amount: string; limit: string; loss: string; after: string; taxable: string; taxableAfter: string }, f: Formatter) =>
+    `All losses together (${f.eur(p.loss)}) reduce the net gain from ${f.eur(p.amount)} to ${f.eur(p.after)} — still at or above the limit of ${f.eur(p.limit)}${p.taxable === p.taxableAfter ? '.' : `: what is taxed drops from ${f.eur(p.taxable)} to ${f.eur(p.taxableAfter)}.`}`,
+  'harvest.lossesCover': (p: { used: string; taxable: string }, f: Formatter) =>
+    `Losses set off already take ${f.eur(p.used)} off the gain: ${f.eur(p.taxable)} are taxed. A loss realised now saves tax this year on no more than that; beyond it more of the loss carry-forward is left for later years.`,
   'harvest.below': (p: { amount: string; limit: string }, f: Formatter) =>
     `The year is tax-free so far (${f.eur(p.amount)} is below ${f.eur(p.limit)}). A loss of up to ${f.eur(p.amount)} changes nothing this year except leaving more room for further gains; only a loss beyond that becomes a loss of the year.`,
   'harvest.noGain': (p: { amount: string }, f: Formatter) =>

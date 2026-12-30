@@ -55,6 +55,8 @@ describe('other private sales the user entered, in Anlage SO', () => {
     expect(said).toContain('lines 52 to 56');
     expect(said).toContain('“Grundstücke und grundstücksgleiche Rechte”');
     expect(gain!.explanation.find((s) => s.kind === 'assumption')?.message.key).toBe('form.otherSalesLand');
+    // the sentence names its line: notes on the form stand together, away from the lines they came from
+    expect(gain!.explanation.find((s) => s.message.key === 'form.otherSales')?.message.params).toMatchObject({ line: gain!.line.replace('Zeile ', '') });
     expect(textOf(allocation!.explanation)).toContain('Same amount as line 57');
     expect(textOf(lines(eth(2025), 2025, { otherPrivateSalesEur: '700' }).at(-1)!.explanation)).toContain('Line 51 plus line 57');
   });

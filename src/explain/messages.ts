@@ -1243,8 +1243,8 @@ export const en = {
     `Not in the form: ${f.eur(p.value)} from coins sold on their platform only after more than one year. The form asks for line ${p.line} only together with entries in lines ${p.from} to ${p.to}. These sales are in the list you attach.`,
   'form.noGainLine': (p: { value: string }, f: Formatter) =>
     `The form has no line for the result of the crypto sales: the tax office calculates it from the entries. By this calculation it is ${f.eur(p.value)}, before rounding to whole euros.`,
-  'form.otherSales': (p: { name?: string; person?: 'a' | 'b'; value: string }, f: Formatter) =>
-    `This line contains ${p.name === undefined ? 'your' : `${p.name}’s`} own entry of other private sales, ${f.eur(p.value)}.`,
+  'form.otherSales': (p: { line: string; name?: string; person?: 'a' | 'b'; value: string }, f: Formatter) =>
+    `Line ${p.line} contains ${p.name === undefined ? 'your' : `${p.name}’s`} own entry of other private sales, ${f.eur(p.value)}.`,
   'form.otherSalesLines': (p: { from: string; to: string; withMoney: boolean }) =>
     `Only the result of these sales was entered. What was sold, the dates, the sale price, the cost and the expenses go into lines ${p.from} to ${p.to}, from your own papers: price less cost and expenses has to give this result.${p.withMoney ? ' Add the amounts to those of the foreign money in the same lines.' : ''}`,
   'form.otherSalesLand': () =>

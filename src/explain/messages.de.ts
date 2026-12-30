@@ -1035,7 +1035,7 @@ export const de: Messages = {
   'form.noGainLine': (p, f) =>
     `Für das Ergebnis der Veräußerungen von Kryptowerten hat das Formular keine Zeile: Das Finanzamt errechnet es aus den Einträgen. Nach dieser Berechnung beträgt es ${f.eur(p.value)}, vor der Rundung auf volle Euro.`,
   'form.otherSales': (p, f) =>
-    `In dieser Zeile enthalten: ${p.name === undefined ? 'die eigene Angabe' : `die eigene Angabe von ${p.name}`} zu weiteren privaten Veräußerungen, ${f.eur(p.value)}.`,
+    `In Zeile ${p.line} enthalten: ${p.name === undefined ? 'die eigene Angabe' : `die eigene Angabe von ${p.name}`} zu weiteren privaten Veräußerungen, ${f.eur(p.value)}.`,
   'form.otherSalesLines': (p) =>
     `Angegeben ist nur das Ergebnis dieser Veräußerungen. Art, Zeitpunkte, Veräußerungspreis, Anschaffungskosten und Werbungskosten gehören nach den eigenen Unterlagen in die Zeilen ${p.from} bis ${p.to}: Preis abzüglich Anschaffungs- und Werbungskosten muss dieses Ergebnis ergeben.${p.withMoney ? ' Die Beträge zu denen der Fremdwährungen in denselben Zeilen hinzurechnen.' : ''}`,
   'form.otherSalesLand': () =>

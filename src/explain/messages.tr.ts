@@ -997,8 +997,8 @@ export const tr: Messages = {
     `Formda kripto satışlarının sonucu için satır yoktur: vergi dairesi sonucu girilen tutarlardan hesaplar. Bu hesaplamaya göre, tam euroya yuvarlamadan önce ${f.eur(p.value)}.`,
   'form.otherSales': (p, f) =>
     p.name === undefined
-      ? `Bu satır, girdiğiniz diğer özel satışların sonucunu içerir: ${f.eur(p.value)}.`
-      : `Bu satır, ${p.name} için girilen diğer özel satışların sonucunu içerir: ${f.eur(p.value)}.`,
+      ? `${p.line}. satır, girdiğiniz diğer özel satışların sonucunu içerir: ${f.eur(p.value)}.`
+      : `${p.line}. satır, ${p.name} için girilen diğer özel satışların sonucunu içerir: ${f.eur(p.value)}.`,
   'form.otherSalesLines': (p) =>
     `Bu satışların yalnızca sonucu girildi. Neyin satıldığını, tarihleri, satış bedelini, maliyeti ve giderleri kendi belgelerinize göre ${p.from}–${p.to}. satırlara yazın: satış bedelinden maliyet ve giderler çıkınca bu sonuç kalmalıdır.${p.withMoney ? ' Tutarları aynı satırlardaki döviz tutarlarına ekleyin.' : ''}`,
   'form.otherSalesLand': () =>

@@ -167,7 +167,7 @@ function otherAssetsBlock(money: Disposal[], own: Decimal, layout: AnlageSoLayou
 
 /** Whose entries of other private sales the line holds (`name` in a joint return), and what the user has to add from their papers. */
 export const otherSalesSteps = (layout: AnlageSoLayout, own: { name?: string; person?: 'a' | 'b'; value: Decimal }[], withMoney: boolean): Explanation => [
-  ...own.map(({ value, ...who }) => step('fact', 'form.otherSales', { ...who, value: value.toString() }, 'DE.23.FREIGRENZE')),
+  ...own.map(({ value, ...who }) => step('fact', 'form.otherSales', { line: layout.otherAssetsGain, ...who, value: value.toString() }, 'DE.23.FREIGRENZE')),
   step('fact', 'form.otherSalesLines', { from: layout.otherAssetsDescription, to: layout.otherAssetsFees, withMoney }),
   step('assumption', 'form.otherSalesLand', {}),
 ];

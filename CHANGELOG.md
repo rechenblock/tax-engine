@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.19.0 – 2026-12-30
+
 ### Added
 
 - **How far the source of funds is known** (`FundsTrace.known`, `FundsOriginTotal.known`): `origin` (a bank deposit, a reward, a loan), `arrival` (coins from an

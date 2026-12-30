@@ -625,6 +625,8 @@ export const de: Messages = {
       'foreign-currency': 'Nach Ihrer Angabe ist dieser Währungstausch außerhalb dieser Berechnung berücksichtigt.',
       'reportable-trade': 'Nach Ihrer Angabe ist die Frage einer Meldung an die Bundesbank geklärt.',
       'unmatched-withdrawal': 'Nach Ihrer Angabe gingen diese Coins an eine eigene Wallet, die nicht in den Daten ist.',
+      'possible-cross-wallet-trade': 'Nach Ihrer Angabe sind das zwei verschiedene Transaktionen, kein Tausch.',
+      'possible-delisting-trade': 'Nach Ihrer Angabe galt die Zahlung nicht den beim Delisting eingezogenen Coins.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p, f) =>

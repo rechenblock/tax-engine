@@ -199,10 +199,11 @@ export interface AcceptedQuestion {
  * one is asked about again. "hard-fork-simplified": the coins stay acquired for 0 €. What is no part of the calculation and
  * looked after elsewhere: "money-interest" (taxed by the bank or entered in the return), "foreign-currency", "reportable-trade".
  * "unmatched-withdrawal": the coins went to a wallet of the user's own that is not in the data.
+ * "possible-cross-wallet-trade", "possible-delisting-trade": the two are no trade; confirmed for both of them.
  */
 export type ConfirmedAssumption = 'protocol-surplus' | 'transfer-loss' | 'transfer-rest' | 'came-back' | 'business-question' | 'same-coin-trade' | 'unusual-trade-price' | 'protocol-mix' | 'protocol-rest' | 'protocol-gone' | 'lost-coins'
   | 'forced-liquidation' | 'loan-view' | 'pool-view' | 'prediction-market' | 'hard-fork-simplified' | 'money-interest' | 'foreign-currency' | 'reportable-trade'
-  | 'unmatched-withdrawal';
+  | 'unmatched-withdrawal' | 'possible-cross-wallet-trade' | 'possible-delisting-trade';
 
 /** Key of `UserOverrides.confirmed`: one answer per transaction and assumption. */
 export const confirmKey = (txId: string, what: ConfirmedAssumption): string => `${txId}|${what}`;
@@ -978,9 +979,9 @@ export interface Issue {
   explanation: Explanation;
   /** What the issue means for the tax result. */
   impact: IssueImpact;
-}
   /** The user left it as calculated ({@link UserOverrides.accepted}): open no more. */
   accepted?: true;
+}
 
 /** Coins put into a protocol at one moment and not back yet. */
 export interface ProtocolDeposit {

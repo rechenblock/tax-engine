@@ -631,6 +631,8 @@ export const ru: Messages = {
       'foreign-currency': 'Вы указали: этот обмен валюты учтён вне этого расчёта.',
       'reportable-trade': 'Вы указали: вопрос о сообщении в Bundesbank решён.',
       'unmatched-withdrawal': 'Вы указали: эти монеты ушли на ваш собственный кошелёк, которого нет в данных.',
+      'possible-cross-wallet-trade': 'Вы указали: это две разные транзакции, а не сделка.',
+      'possible-delisting-trade': 'Вы указали: выплата была не за монеты, списанные при делистинге.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p, f) =>

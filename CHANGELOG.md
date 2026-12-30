@@ -11,6 +11,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **A question can be left as calculated** (`UserOverrides.accepted`; `acceptedQuestion` makes the entry of an issue, `acceptedKey` tells two apart): nobody knows
   better, or it does not matter. No figure changes. The question stays in the result (`Issue.accepted`), its explanation says that the user left it so, and it
   is no part of `ranges` any more. When it is about something else, such as more coins missing, it is open again.
+- **"Two different transactions" is an answer** to `possible-cross-wallet-trade` and `possible-delisting-trade` (`UserOverrides.confirmed`, for both of the two).
+  Until now such a question went only by linking them as a trade.
 
 ### Fixed
 

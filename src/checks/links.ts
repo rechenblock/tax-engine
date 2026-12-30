@@ -13,6 +13,9 @@ import type { TransferMatch, UserOverrides } from '../types.js';
 const linkedByHand = (byId: ReadonlyMap<string, Transaction>, overrides: UserOverrides): Set<string> =>
   new Set((overrides.manualTradeLinks ?? []).filter((l) => isPossibleTradeLink(byId.get(l.outgoingId), byId.get(l.incomingId))).flatMap((l) => [l.outgoingId, l.incomingId]));
 
+/** The user said of both that they are no trade. */
+const areTwo = (run: Checking, what: 'possible-cross-wallet-trade' | 'possible-delisting-trade', a: Transaction, b: Transaction) => run.confirmed(a.id, what) && run.confirmed(b.id, what);
+
 /** Money that left one wallet and coins that arrived in another at the same moment: perhaps one trade. */
 export function flagCrossWalletTrades(run: Checking, transactions: Transaction[], transfers: TransferMatch[], overrides: UserOverrides): void {
   const byId = new Map(transactions.map((t) => [t.id, t]));
@@ -21,6 +24,7 @@ export function flagCrossWalletTrades(run: Checking, transactions: Transaction[]
     if (linked.has(s.outgoingId) || linked.has(s.incomingId)) continue;
     const o = byId.get(s.outgoingId)!;
     const i = byId.get(s.incomingId)!;
+    if (areTwo(run, 'possible-cross-wallet-trade', o, i)) continue;
     run.issue('possible-cross-wallet-trade', 'warning', [o.id, i.id], o.timestamp, [
       step('warning', 'issue.crossWalletTrade', {
         out: o.outgoing!,
@@ -40,6 +44,7 @@ export function flagDelistingTrades(run: Checking, transactions: Transaction[], 
   for (const s of suggestDelistingLinks(transactions.filter((t) => !linked.has(t.id)))) {
     const o = byId.get(s.outgoingId)!;
     const i = byId.get(s.incomingId)!;
+    if (areTwo(run, 'possible-delisting-trade', o, i)) continue;
     run.issue('possible-delisting-trade', 'warning', [o.id, i.id], o.timestamp, [
       step('warning', 'issue.delistingTrade', { out: o.outgoing!, inn: i.incoming!, wallet: o.wallet, taken: berlinDateOf(o.timestamp), paid: berlinDateOf(i.timestamp) }),
       step('advice', 'advice.delistingTrade', { out: o.outgoing!.asset, inn: i.incoming!.asset }),

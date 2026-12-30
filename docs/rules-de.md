@@ -185,6 +185,8 @@ transfer to and from a third party (Rz. 54), and the coins belong to whoever can
   links them the withdrawal is still owned and the arrival bought at the market that day, as before.
 - **A wallet of the user's own that is not in the data** (`UserOverrides.confirmed`, `unmatched-withdrawal`): the figures stay, the
   withdrawal is asked about no more, and its record names it as the user's statement.
+- **Money out here and coins in there that are no trade** (`confirmed` for both, `possible-cross-wallet-trade`; a coin taken on delisting
+  and a payment for something else: `possible-delisting-trade`): the question is gone, each of the two is asked about by itself.
 - **On their way the coins are in no wallet:** the queue of the wallet goes on without them (Rz. 62), and what is sold there meanwhile
   are other coins. They come back with their dates and costs and take their old place in the queue.
 - **Less came back than a fee explains, linked by hand:** the rest is still outside, asked with `unmatched-withdrawal`; it is no fee and no

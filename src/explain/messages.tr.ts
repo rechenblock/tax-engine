@@ -587,6 +587,8 @@ export const tr: Messages = {
       'foreign-currency': 'Bu döviz işleminin bu hesaplamanın dışında dikkate alındığını belirttiniz.',
       'reportable-trade': 'Bundesbank’a bildirim konusunun çözüldüğünü belirttiniz.',
       'unmatched-withdrawal': 'Bu coinlerin verilerde yer almayan kendi cüzdanınıza gittiğini belirttiniz.',
+      'possible-cross-wallet-trade': 'Bunların bir takas değil, iki ayrı işlem olduğunu belirttiniz.',
+      'possible-delisting-trade': 'Ödemenin listeden çıkarmada alınan coinler için olmadığını belirttiniz.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p, f) =>

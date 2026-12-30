@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.17.0 – 2026-12-30
+
 ### Figures
 
 - **Other private sales the user entered stand in Anlage SO** (`TaxYearInput.otherPrivateSalesEur`): in the result of "Andere Wirtschaftsgüter" (2023, 2024: line 53;

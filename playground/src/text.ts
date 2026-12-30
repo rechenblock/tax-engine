@@ -41,9 +41,11 @@ const en = {
   more: 'Corrections and other figures',
   moreHint: 'As JSON: overrides (corrections, answers) and taxInputs (costs, other sales, losses of earlier years).',
   badJson: 'This is no valid JSON; the last valid one counts.',
+  badFigures: 'This cannot be used yet; what stood here before counts.',
 
   result: 'Result',
   nothing: 'There is nothing to calculate yet.',
+  refused: 'This cannot be calculated:',
   year: 'Tax year',
   privateSales: 'Private sales, § 23',
   otherIncome: 'Other income, § 22 Nr. 3',
@@ -147,9 +149,11 @@ const de: Words = {
   more: 'Korrekturen und weitere Zahlen',
   moreHint: 'Als JSON: overrides (Korrekturen, Antworten) und taxInputs (Werbungskosten, andere Verkäufe, Verluste früherer Jahre).',
   badJson: 'Das ist kein gültiges JSON; es zählt das letzte gültige.',
+  badFigures: 'Das lässt sich noch nicht verwenden; es zählt, was vorher hier stand.',
 
   result: 'Ergebnis',
   nothing: 'Es gibt noch nichts zu berechnen.',
+  refused: 'Das lässt sich nicht berechnen:',
   year: 'Steuerjahr',
   privateSales: 'Private Veräußerungen, § 23',
   otherIncome: 'Sonstige Einkünfte, § 22 Nr. 3',

@@ -84,6 +84,72 @@ test('a price that is missing is asked for, also where another moment of the day
   await expect(figure(page, 'Other income, § 22 Nr. 3')).toHaveText('€5,900.00');
 });
 
+test('a price typed while a file is still being read stays', async ({ page }) => {
+  await page.addInitScript(() => {
+    const read = File.prototype.text;
+    File.prototype.text = async function () {
+      await new Promise<void>((done) => ((window as unknown as { finishReading: () => void }).finishReading = done));
+      return read.call(this);
+    };
+  });
+  await page.goto('./');
+  await table(page).fill('time,wallet,type,in_amount,in_asset,out_amount,out_asset\n2024-03-01T08:00:00Z,A,staking,1,ETH,,\n2024-03-01T10:00:00Z,A,staking,1,ETH,,\n');
+  await load(page, 'Load prices (CSV)', 'asset,at,eur\nETH,2024-03-01T10:00:00Z,3000\n');
+  await page.getByLabel('Euros for 1 ETH on 2024-03-01').fill('2900');
+  await expect(figure(page, 'Other income, § 22 Nr. 3')).toHaveText('€5,800.00');
+  await page.evaluate(() => (window as unknown as { finishReading: () => void }).finishReading());
+  await expect(figure(page, 'Other income, § 22 Nr. 3')).toHaveText('€5,900.00');
+  await expect(page.getByLabel('Euros for 1 ETH on 2024-03-01')).toHaveValue('2900');
+});
+
+test('a price list loaded over another takes its place, also where a moment is written otherwise', async ({ page }) => {
+  await page.goto('./');
+  await table(page).fill('time,wallet,type,in_amount,in_asset,out_amount,out_asset\n2024-03-01T10:00:00Z,A,staking,1,ETH,,\n');
+  await load(page, 'Load prices (CSV)', 'asset,at,eur\nETH,2024-03-01T10:00:00Z,3000\n');
+  await expect(figure(page, 'Other income, § 22 Nr. 3')).toHaveText('€3,000.00');
+  await load(page, 'Load prices (CSV)', 'asset,at,eur\nETH,2024-03-01T10:00Z,3100\n');
+  await expect(figure(page, 'Other income, § 22 Nr. 3')).toHaveText('€3,100.00');
+});
+
+test('a table pasted over a case is one’s own, like one from a file; a change of the case leaves it a case', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./?case=moved-to-germany');
+  const csv = await table(page).inputValue();
+  await table(page).fill(csv.replace('2023', '2022'));
+  await expect(page.getByLabel('Resident in Germany since')).toHaveValue('2024-07-01');
+  await page.evaluate(() => navigator.clipboard.writeText('time,wallet,type,in_amount,in_asset,out_amount,out_asset\n2023-01-10,A,buy,1,ETH,1000,EUR\n2023-02-10,A,sell,3000,EUR,1,ETH\n'));
+  await table(page).press('ControlOrMeta+a');
+  await table(page).press('ControlOrMeta+v');
+  await expect(page.getByLabel('Start from a case')).toHaveValue('');
+  await expect(page.getByLabel('Resident in Germany since')).toHaveValue('');
+  await expect(figure(page, 'Private sales, § 23')).toHaveText('€2,000.00');
+});
+
+test('a figure the calculation refuses is named, and the page goes on when it is corrected', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('heading', { name: 'Corrections and other figures' }).click();
+  const more = page.getByRole('textbox', { name: 'Corrections and other figures' });
+  for (const [text, says] of [
+    ['{ "taxInputs": { "years": { "2024": { "servicesCostsEur": "-1" } } } }', 'taxInputs.years.2024.servicesCostsEur: "-1" is below 0 €'],
+    ['{ "overrides": null, "taxInputs": [] }', '"overrides": {}'],
+    ['{ "overrides": { "transactionValuesEur": { "row-1": "4.500,00" } } }', 'overrides.transactionValuesEur.row-1: "4.500,00"'],
+  ] as const) {
+    await more.fill(text);
+    await expect(page.locator('.box-bad')).toContainText(says);
+    await expect(more).toHaveValue(text);
+  }
+  await more.fill('{ "taxInputs": { "years": { "2024": { "servicesCostsEur": "1" } } } }');
+  await expect(page.locator('.box-bad')).toHaveCount(0);
+  await expect(figure(page, 'Private sales, § 23')).toHaveText('€23,000.00');
+});
+
+test('what is asked about is shown where no year has a figure', async ({ page }) => {
+  await page.goto('./');
+  await table(page).fill('time,wallet,type,in_amount,in_asset,out_amount,out_asset\n2024-03-01,Bank,interest,1300,EUR,,\n');
+  await expect(result(page)).toContainText('There is nothing to calculate yet.');
+  await expect(result(page)).toContainText('was paid on money, not on coins');
+});
+
 test('a result taken along names the rows that are missing in it', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('./');

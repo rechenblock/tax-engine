@@ -28,6 +28,9 @@ export interface PlaygroundInput {
   taxInputs: TaxInputs;
 }
 
+/** What becomes of the input: a function of what is there now, for a file is read, and a result drawn, while somebody goes on typing. */
+export type ChangeInput = (change: (now: PlaygroundInput) => Partial<PlaygroundInput>) => void;
+
 export interface NeededPrice {
   asset: string;
   /** German calendar day. */
@@ -75,6 +78,28 @@ export function calculateAll(input: PlaygroundInput): Outcome {
   // 3. the result, with every explanation in it
   const result = calculate({ ...question, prices });
   return { problems, transactions, valuesEur, needed: [...needed.values()].sort((a, b) => a.asset.localeCompare(b.asset) || a.day.localeCompare(b.day)), result };
+}
+
+/**
+ * The same for whatever somebody typed: what the engine refuses (a day no calendar has) comes back as its words, with only the
+ * table read, for the page to go on.
+ */
+export function tryAll(input: PlaygroundInput): { outcome: Outcome; refused?: string } {
+  try {
+    return { outcome: calculateAll(input) };
+  } catch (e) {
+    return { outcome: calculateAll({ csv: input.csv, prices: {}, settings: {}, overrides: {}, taxInputs: {} }), refused: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+/** A price list loaded over what is there: each price takes the place of the one of the same day or moment, however that is written. */
+export function withPrices(prices: PriceTable, loaded: PriceTable): PriceTable {
+  const time = (at: string) => (at.length > 10 ? Date.parse(at) : at);
+  const merged = Object.entries(loaded).map(([asset, list]) => {
+    const times = new Set(Object.keys(list).map(time));
+    return [asset, { ...Object.fromEntries(Object.entries(prices[asset] ?? {}).filter(([at]) => !times.has(time(at)))), ...list }] as const;
+  });
+  return { ...prices, ...Object.fromEntries(merged) };
 }
 
 /** The price table with one day's price changed; an empty one is taken out. */

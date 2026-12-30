@@ -1,10 +1,10 @@
-import { readPrices, writePriceRequests } from '@rechenblock/tax-engine/csv';
+import { inputProblems, readPrices, writePriceRequests } from '@rechenblock/tax-engine/csv';
 import { berlinTimestamp } from '@rechenblock/tax-engine/model';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { usePage } from '../context';
 import { download } from '../lib/browser';
-import { withPrice, type Outcome, type PlaygroundInput } from '../lib/calculate';
-import { CASES, inputOf, ownSettings, type SampleCase } from '../lib/cases';
+import { withPrice, withPrices, type ChangeInput, type Outcome, type PlaygroundInput } from '../lib/calculate';
+import { CASES, type SampleCase } from '../lib/cases';
 import { chosen, LAW_SETTING_NAMES, LAW_SETTINGS, withSetting } from '../lib/settings';
 import { RuleButton } from './Steps';
 
@@ -13,15 +13,17 @@ import { RuleButton } from './Steps';
 interface Props {
   input: PlaygroundInput;
   outcome: Outcome;
-  onChange: (input: PlaygroundInput) => void;
+  onChange: ChangeInput;
 }
 
 const FORMAT = 'https://github.com/rechenblock/tax-engine/blob/main/docs/csv-format.md';
 
-export function TransactionsCard({ input, outcome, onChange, sample, onSample }: Props & { sample: SampleCase | undefined; onSample: (sample: SampleCase) => void }) {
+export function TransactionsCard({ input, outcome, onChange, sample, onSample, onTable }: Props & { sample: SampleCase | undefined; onSample: (sample: SampleCase) => void; onTable: (csv: string) => void }) {
   const { words, language } = usePage();
   const [table, select] = [useId(), useId()];
   const { problems } = outcome;
+  /** Pasted over all there was: somebody's own table, as from a file, not a change of the case. */
+  const replacing = useRef(false);
   const unknownHeader = problems.some((p) => p.line === 1) && input.csv.trim() !== '';
   return (
     <section className="card">
@@ -43,11 +45,26 @@ export function TransactionsCard({ input, outcome, onChange, sample, onSample }:
         </p>
       )}
       <div className="row">
-        <FileButton onText={(csv) => onChange({ ...inputOf({ slug: '', csv, taxCase: { title: '', about: '', rules: [], expect: {} } }), settings: ownSettings(input.settings, sample) })}>{words.load}</FileButton>
+        <FileButton onText={onTable}>{words.load}</FileButton>
         <a href={FORMAT}>{words.format}</a>
       </div>
       <label htmlFor={table}>{words.table}</label>
-      <textarea id={table} className="table" spellCheck={false} wrap="off" rows={Math.min(16, input.csv.split('\n').length + 1)} value={input.csv} onChange={(e) => onChange({ ...input, csv: e.target.value })} />
+      <textarea
+        id={table}
+        className="table"
+        spellCheck={false}
+        wrap="off"
+        rows={Math.min(16, input.csv.split('\n').length + 1)}
+        value={input.csv}
+        onPaste={({ currentTarget: { selectionStart, selectionEnd, value } }) => {
+          replacing.current = selectionStart === 0 && selectionEnd === value.length;
+        }}
+        onChange={({ target: { value }, nativeEvent }) => {
+          if (replacing.current && (nativeEvent as InputEvent).inputType === 'insertFromPaste') onTable(value);
+          else onChange(() => ({ csv: value }));
+          replacing.current = false;
+        }}
+      />
       {problems.length > 0 && (
         <div className="box box-bad" role="status">
           <p>{words.problems(problems.length)}</p>
@@ -82,9 +99,7 @@ export function PricesCard({ input, outcome, onChange }: Props) {
   const load = (text: string) => {
     const { prices, problems } = readPrices(text);
     setProblem(problems.map((p) => `${words.line(p.line)}: ${p.message}`).join(' · '));
-    const merged = { ...input.prices };
-    for (const [asset, days] of Object.entries(prices)) merged[asset] = { ...merged[asset], ...days };
-    onChange({ ...input, prices: merged });
+    onChange((now) => ({ prices: withPrices(now.prices, prices) }));
   };
 
   return (
@@ -97,7 +112,7 @@ export function PricesCard({ input, outcome, onChange }: Props) {
             <span>
               1 {p.asset} · {format.date(p.day)}
             </span>
-            <input inputMode="decimal" aria-label={words.priceOf(p.asset, format.date(p.day))} placeholder="€" value={p.exact ? p.eur : (input.prices[p.asset]?.[p.day] ?? '')} readOnly={p.exact} onChange={(e) => onChange({ ...input, prices: withPrice(input.prices, p.asset, p.day, e.target.value) })} />
+            <input inputMode="decimal" aria-label={words.priceOf(p.asset, format.date(p.day))} placeholder="€" value={p.exact ? p.eur : (input.prices[p.asset]?.[p.day] ?? '')} readOnly={p.exact} onChange={({ target: { value } }) => onChange((now) => ({ prices: withPrice(now.prices, p.asset, p.day, value) }))} />
           </label>
         ))}
       </div>
@@ -131,7 +146,7 @@ export function LawCard({ input, onChange }: Omit<Props, 'outcome'>) {
           <div key={name} className="setting">
             <label>
               <span>{language === 'de' ? setting.de : setting.en}</span>
-              <select value={chosen(input.settings, name)} onChange={(e) => onChange({ ...input, settings: withSetting(input.settings, name, e.target.value) })}>
+              <select value={chosen(input.settings, name)} onChange={({ target: { value } }) => onChange((now) => ({ settings: withSetting(now.settings, name, value) }))}>
                 {Object.entries(setting.values).map(([value, pair]) => (
                   <option key={value} value={value}>
                     {word(pair)}
@@ -149,10 +164,9 @@ export function LawCard({ input, onChange }: Omit<Props, 'outcome'>) {
           <input
             type="date"
             value={input.settings.residentSince ?? ''}
-            onChange={(e) => {
-              const { residentSince: _, ...others } = input.settings;
-              onChange({ ...input, settings: e.target.value ? { ...others, residentSince: e.target.value } : others });
-            }}
+            onChange={({ target: { value } }) =>
+              onChange(({ settings: { residentSince: _, ...others } }) => ({ settings: value ? { ...others, residentSince: value } : others }))
+            }
           />
         </label>
         <RuleButton id="DE.RESIDENCE" />
@@ -165,17 +179,22 @@ const asJson = ({ overrides, taxInputs }: PlaygroundInput) => JSON.stringify({ o
 
 export function MoreCard({ input, onChange }: Omit<Props, 'outcome'>) {
   const { words } = usePage();
-  const [draft, setDraft] = useState<string>();
+  /** What is typed and cannot be used yet, with what is wrong with it. */
+  const [draft, setDraft] = useState<{ text: string; problems: string[] }>();
   const hint = useId();
   const change = (text: string) => {
-    setDraft(text);
+    let read: unknown;
     try {
-      const { overrides = {}, taxInputs = {} } = JSON.parse(text) as Partial<PlaygroundInput>;
-      onChange({ ...input, overrides, taxInputs });
-      setDraft(undefined);
+      read = JSON.parse(text);
     } catch {
-      // a half-typed text: it stays as it is, and the last valid one counts
+      // half-typed: it stays as it is, and the last valid one counts
+      return setDraft({ text, problems: [] });
     }
+    const problems = inputProblems(read);
+    if (problems.length > 0) return setDraft({ text, problems });
+    const { overrides = {}, taxInputs = {} } = read as Partial<PlaygroundInput>;
+    onChange(() => ({ overrides, taxInputs }));
+    setDraft(undefined);
   };
   const used = Object.keys(input.overrides).length + Object.keys(input.taxInputs).length > 0;
   return (
@@ -186,8 +205,19 @@ export function MoreCard({ input, onChange }: Omit<Props, 'outcome'>) {
       <p id={hint} className="muted">
         {words.moreHint} <a href={`${FORMAT}#settings-corrections-other-figures`}>{words.format}</a>
       </p>
-      <textarea className="table" spellCheck={false} rows={8} aria-label={words.more} aria-describedby={hint} value={draft ?? asJson(input)} onChange={(e) => change(e.target.value)} />
-      {draft !== undefined && <p className="box box-bad">{words.badJson}</p>}
+      <textarea className="table" spellCheck={false} rows={8} aria-label={words.more} aria-describedby={hint} value={draft?.text ?? asJson(input)} onChange={(e) => change(e.target.value)} />
+      {draft && (
+        <div className="box box-bad" role="status">
+          <p>{draft.problems.length === 0 ? words.badJson : words.badFigures}</p>
+          {draft.problems.length > 0 && (
+            <ul>
+              {draft.problems.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </details>
   );
 }

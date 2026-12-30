@@ -2,7 +2,7 @@ import { formLinesToEnter, formNotes, TX_LABEL_NAMES_DE, TX_LABEL_NAMES_EN, type
 import { compatibleLabels, Decimal, isFiat, type AssetAmount, type Transaction, type TxLabel } from '@rechenblock/tax-engine/model';
 import { useState, type ReactNode } from 'react';
 import { usePage } from '../context';
-import type { Outcome, PlaygroundInput } from '../lib/calculate';
+import type { ChangeInput, Outcome, PlaygroundInput } from '../lib/calculate';
 import { Steps } from './Steps';
 
 /** What the engine says: the year, what is open, every sale and every reward with its working, the lines of the return. */
@@ -45,7 +45,7 @@ function Figure({ title, eur, taxable, why }: { title: string; eur: string; taxa
 }
 
 /** Answering a question is a change of the input: the type of a deposit nobody sent, for example. */
-export function OpenPoints({ outcome, input, onChange }: { outcome: Outcome; input: PlaygroundInput; onChange: (input: PlaygroundInput) => void }) {
+export function OpenPoints({ outcome, input, onChange }: { outcome: Outcome; input: PlaygroundInput; onChange: ChangeInput }) {
   const { words } = usePage();
   const { issues } = outcome.result;
   if (issues.length === 0) return null;
@@ -66,7 +66,7 @@ export function OpenPoints({ outcome, input, onChange }: { outcome: Outcome; inp
               <span className={`tag tag-${issue.impact.level}`}>{words.impact[issue.impact.level]}</span>
             </summary>
             <Steps steps={issue.explanation} />
-            {tx && <TypeAnswer tx={tx} chosen={input.overrides.labels?.[tx.id]} onAnswer={(label) => onChange({ ...input, overrides: { ...input.overrides, labels: withAnswer(input.overrides.labels, tx.id, label) } })} />}
+            {tx && <TypeAnswer tx={tx} chosen={input.overrides.labels?.[tx.id]} onAnswer={(label) => onChange(({ overrides }) => ({ overrides: { ...overrides, labels: withAnswer(overrides.labels, tx.id, label) } }))} />}
           </details>
         );
       }} />

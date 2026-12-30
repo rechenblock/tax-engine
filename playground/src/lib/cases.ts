@@ -44,11 +44,14 @@ export function exampleOf(id: string | undefined, language: Language): SampleCas
  * The settings a person chose, without those that came with the case they started from: the move to Germany of an invented
  * person says nothing about somebody else's table.
  */
-export function ownSettings(settings: PlaygroundInput['settings'], sample: SampleCase | undefined): PlaygroundInput['settings'] {
+function ownSettings(settings: PlaygroundInput['settings'], sample: SampleCase | undefined): PlaygroundInput['settings'] {
   const ofCase = sample?.taxCase.settings ?? {};
   const same = (name: string, value: unknown) => JSON.stringify(ofCase[name as keyof typeof ofCase]) === JSON.stringify(value);
   return Object.fromEntries(Object.entries(settings).filter(([name, value]) => !same(name, value)));
 }
+
+/** Somebody's own table in the place of a case: nothing of the case stays with it. */
+export const ownTable = (csv: string, settings: PlaygroundInput['settings'], sample: SampleCase | undefined): PlaygroundInput => ({ csv, prices: {}, settings: ownSettings(settings, sample), overrides: {}, taxInputs: {} });
 
 export const inputOf = ({ taxCase, csv }: SampleCase): PlaygroundInput => ({
   csv,

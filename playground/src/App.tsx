@@ -3,9 +3,9 @@ import { differences, figuresOf } from '@rechenblock/tax-engine/cases';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { PageContext, pageFor, usePage } from './context';
 import { download, readAddress, writeAddress } from './lib/browser';
-import { calculateAll, type Outcome, type PlaygroundInput } from './lib/calculate';
+import { tryAll, type ChangeInput, type Outcome, type PlaygroundInput } from './lib/calculate';
 import { asJson, asMarkdown } from './lib/take';
-import { CASES, exampleOf, FIRST_CASE, inputOf, type SampleCase } from './lib/cases';
+import { CASES, exampleOf, FIRST_CASE, inputOf, ownTable, type SampleCase } from './lib/cases';
 import { LawCard, MoreCard, PricesCard, TransactionsCard } from './parts/Input';
 import { MakeCase } from './parts/MakeCase';
 import { FormLines, OpenPoints, Records, YearFigures } from './parts/Result';
@@ -18,16 +18,18 @@ const firstSample = (): SampleCase => CASES.find((c) => c.slug === start.case) ?
 
 export function App() {
   const [language, setLanguage] = useState(firstLanguage);
-  /** The case that was chosen, until another table is loaded. */
-  const [sample, setSample] = useState<SampleCase | undefined>(firstSample);
-  const [input, setInput] = useState<PlaygroundInput>(() => inputOf(firstSample()));
+  /** What is calculated, and the case that was chosen, until another table takes its place. */
+  const [{ input, sample }, setWork] = useState<{ input: PlaygroundInput; sample: SampleCase | undefined }>(() => {
+    const first = firstSample();
+    return { input: inputOf(first), sample: first };
+  });
   const [year, setYear] = useState(Number(start.year) || undefined);
   const [rule, setRule] = useState<string>();
   const page = useMemo(() => pageFor(language, setRule), [language]);
 
   // typing stays quick while a large table is calculated
   const calculated = useDeferredValue(input);
-  const outcome = useMemo(() => calculateAll(calculated), [calculated]);
+  const { outcome, refused } = useMemo(() => tryAll(calculated), [calculated]);
 
   useEffect(() => writeAddress({ [sample?.fromTree ? 'example' : 'case']: sample?.slug, lang: language, year: year?.toString() }), [sample, language, year]);
   useEffect(() => {
@@ -35,19 +37,15 @@ export function App() {
     document.title = `${page.words.title} · Rechenblock Tax Engine`;
   }, [language, page]);
 
-  const change = (next: PlaygroundInput) => {
-    // another table, not a changed one
-    if (next.overrides !== input.overrides && next.csv !== input.csv) setSample(undefined);
-    setInput(next);
-  };
+  const change: ChangeInput = (next) => setWork((now) => ({ ...now, input: { ...now.input, ...next(now.input) } }));
+  const loadTable = (csv: string) => setWork((now) => ({ input: ownTable(csv, now.input.settings, now.sample), sample: undefined }));
   const chooseLanguage = (next: Language) => {
     setLanguage(next);
     // the examples of the tree have words of their own in each language
-    if (sample?.fromTree) setSample(exampleOf(sample.slug, next));
+    setWork((now) => (now.sample?.fromTree ? { ...now, sample: exampleOf(now.sample.slug, next) } : now));
   };
   const choose = (next: SampleCase) => {
-    setSample(next);
-    setInput(inputOf(next));
+    setWork({ input: inputOf(next), sample: next });
     setYear(undefined);
   };
 
@@ -58,12 +56,20 @@ export function App() {
         <Promo />
         <div className="columns">
           <div className="column">
-            <TransactionsCard input={input} outcome={outcome} onChange={change} sample={sample} onSample={choose} />
+            <TransactionsCard input={input} outcome={outcome} onChange={change} sample={sample} onSample={choose} onTable={loadTable} />
             <PricesCard input={input} outcome={outcome} onChange={change} />
             <LawCard input={input} onChange={change} />
             <MoreCard key={sample?.slug} input={input} onChange={change} />
           </div>
-          <ResultColumn input={calculated} outcome={outcome} onChange={change} sample={sample} year={year} onYear={setYear} />
+          {refused === undefined ? (
+            <ResultColumn input={calculated} outcome={outcome} onChange={change} sample={sample} year={year} onYear={setYear} />
+          ) : (
+            <div className="column">
+              <p className="box box-bad" role="status">
+                {page.words.refused} {refused}
+              </p>
+            </div>
+          )}
         </div>
       </main>
       <Footer />
@@ -75,7 +81,7 @@ export function App() {
 interface ResultProps {
   input: PlaygroundInput;
   outcome: Outcome;
-  onChange: (input: PlaygroundInput) => void;
+  onChange: ChangeInput;
   sample: SampleCase | undefined;
   year: number | undefined;
   onYear: (year: number) => void;
@@ -89,8 +95,14 @@ function ResultColumn({ input, outcome, onChange, sample, year, onYear }: Result
   // the year asked for, else the last one with a sale or a reward
   const busy = (y: number) => result.disposals.some((d) => d.taxYear === y) || result.incomes.some((i) => i.taxYear === y) || result.capitalIncome.some((c) => c.taxYear === y);
   const shown = result.years.find((y) => y.year === year) ?? result.years.findLast((y) => busy(y.year)) ?? result.years.at(-1);
-  if (!shown) return <div className="column card">{words.nothing}</div>;
   const wrong = sample ? differences(sample.taxCase.expect, figuresOf(result)) : [];
+  if (!shown)
+    return (
+      <div className="column" aria-live="polite">
+        <p className="card">{words.nothing}</p>
+        <OpenPoints outcome={outcome} input={input} onChange={onChange} />
+      </div>
+    );
   return (
     <div className="column" aria-live="polite">
       <section className="card">

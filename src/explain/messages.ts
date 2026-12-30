@@ -1290,6 +1290,8 @@ export const en = {
   'simulation.priceMarket': (p: { provider: string; pair: string; method: string; at: string }) =>
     `Price: ${p.pair} ${PRICE_METHODS[p.method] ?? p.method} from ${p.provider} (${p.at}) — the latest known price; the price on the day of the sale will differ.`,
   'simulation.priceEntered': () => 'Price entered by you.',
+  'simulation.broughtBack': (p: { amount: AssetAmount; place: string; wallet: string }, f: Formatter) =>
+    `${f.amount(p.amount)} are in “${p.place}”. They have to come back to “${p.wallet}” before they can be sold; their purchase dates and costs stay. “${p.wallet}” then sells its oldest units first.`,
   'simulation.wallet': (p: { wallet: string }) => `Sold from “${p.wallet}”.`,
   'simulation.walletsAuto': (p: { wallets: string }) => `No wallet chosen: sold from ${p.wallets} — the largest holding first.`,
   'simulation.pooled': () => 'Pooled cost basis (setting): the oldest units of all wallets are sold first, whichever wallet you sell from.',

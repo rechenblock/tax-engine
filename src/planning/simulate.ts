@@ -1,9 +1,10 @@
-import { BASE_CURRENCY, Decimal, ZERO, berlinDateOf, yearOf, type Transaction, type WalletId } from '../model/index.js';
+import { BASE_CURRENCY, Decimal, ZERO, berlinDateOf, homeWallet, min, yearOf, type Transaction, type WalletId } from '../model/index.js';
 import { byText } from '../model/order.js';
 import { timeOf } from '../corrections.js';
 import { calculateOnce } from '../engine.js';
 import { step, type Explanation } from '../explain/explanation.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
+import { protocolNamed } from '../mechanics/protocols.js';
 import {
   DEFAULT_SETTINGS,
   type EngineInput,
@@ -25,6 +26,9 @@ import {
  * (FIFO per wallet, holding period, exemption limit, loss offsets). The result
  * is the difference to the baseline. Nothing is stored; the engine stays pure.
  *
+ * Coins in staking, lending or another protocol cannot be sold where they are: those the sale needs come back into their
+ * wallet first, which then sells its oldest coins, as in life.
+ *
  * The sale must not lie before the last transaction: an earlier sale would
  * take lots that later real disposals used, and the "marginal" effect would
  * mix in changes to those disposals.
@@ -41,7 +45,9 @@ export function simulateSale(input: EngineInput, sale: SaleSimulationInput, base
 
   const holdings = holdingsOf(baseline, sale.asset);
   const total = [...holdings.values()].reduce((a, v) => a.plus(v), ZERO);
-  const available = sale.wallet !== undefined && !pooled ? (holdings.get(sale.wallet) ?? ZERO) : total;
+  // a place's coins are sold by its wallet, together with what is free there
+  const from = sale.wallet === undefined ? [] : [...new Set([sale.wallet, homeWallet(sale.wallet)])];
+  const available = from.length > 0 && !pooled ? from.reduce((a, w) => a.plus(holdings.get(w) ?? ZERO), ZERO) : total;
   const reject = (status: SaleSimulationRejected['status'], explanation: Explanation): SaleSimulationRejected => ({
     status,
     availableAmount: available.toString(),
@@ -62,26 +68,28 @@ export function simulateSale(input: EngineInput, sale: SaleSimulationInput, base
     ]);
   }
 
-  // 1. Which wallets sell how much.
-  const legs = chooseLegs(sale, amount, holdings, pooled);
+  // 1. Which wallets sell how much, and what has to come back into them before.
+  const { legs, broughtBack } = chooseLegs(sale, amount, holdings, pooled);
 
   // 2. Recalculate with the hypothetical trades.
   const taken = new Set(input.transactions.map((t) => t.id));
-  const hypothetical: Transaction[] = legs.map((leg, i) => {
-    let id = `simulation-${i + 1}`;
+  const hypothetical = (name: string, wallet: WalletId, what: Pick<Transaction, 'label' | 'outgoing' | 'incoming' | 'protocol'>): Transaction => {
+    let id = `simulation-${name}`;
     while (taken.has(id)) id = `_${id}`;
-    return {
-      id,
-      timestamp: sale.timestamp,
-      wallet: leg.wallet,
+    return { id, timestamp: sale.timestamp, wallet, ...what, source: { importer: SIMULATION_SOURCE, fileName: '', line: 0, rawLabel: 'simulation' } };
+  };
+  const returns = broughtBack.map((b, i) =>
+    hypothetical(`back-${i + 1}`, homeWallet(b.wallet), { label: 'defi-withdrawal', incoming: { asset: sale.asset, amount: b.amount.toString() }, ...protocolIn(b.wallet, input, baseline) }),
+  );
+  const trades = legs.map((leg, i) =>
+    hypothetical(`${i + 1}`, leg.wallet, {
       label: 'trade',
       outgoing: { asset: sale.asset, amount: leg.amount.toString() },
       incoming: { asset: BASE_CURRENCY, amount: leg.amount.times(price).toString() },
-      source: { importer: SIMULATION_SOURCE, fileName: '', line: 0, rawLabel: 'simulation' },
-    };
-  });
-  const ids = new Set(hypothetical.map((t) => t.id));
-  const after = calculateOnce({ ...input, transactions: [...input.transactions, ...hypothetical] });
+    }),
+  );
+  const ids = new Set(trades.map((t) => t.id));
+  const after = calculateOnce({ ...input, transactions: [...input.transactions, ...returns, ...trades] });
   const disposals = after.disposals.filter((d) => ids.has(d.txId));
 
   // 3. Marginal effect.
@@ -136,8 +144,9 @@ export function simulateSale(input: EngineInput, sale: SaleSimulationInput, base
         }, j.mechanics.valuation)
       : step('assumption', 'simulation.priceEntered', {}),
   ];
+  for (const b of broughtBack) explanation.push(step('fact', 'simulation.broughtBack', { amount: { asset: sale.asset, amount: b.amount.toString() }, place: b.wallet, wallet: homeWallet(b.wallet) }, j.mechanics.protocol));
   if (pooled) explanation.push(step('fact', 'simulation.pooled', {}, j.mechanics.costBasisOrder));
-  else if (sale.wallet !== undefined) explanation.push(step('fact', 'simulation.wallet', { wallet: sale.wallet }));
+  else if (sale.wallet !== undefined) explanation.push(step('fact', 'simulation.wallet', { wallet: homeWallet(sale.wallet) }));
   else explanation.push(step('assumption', 'simulation.walletsAuto', { wallets: legs.map((l) => l.wallet).join(', ') }));
   for (const d of disposals) explanation.push(...d.explanation.filter((s) => s.message.key !== 'valuation.eur'));
   explanation.push(step('calculation', 'simulation.year', { year: taxYear, before: before.amountEur, after: afterYear.amountEur }));
@@ -173,6 +182,7 @@ export function simulateSale(input: EngineInput, sale: SaleSimulationInput, base
     taxYear,
     unitPriceEur: price.toString(),
     legs: legs.map((l) => ({ wallet: l.wallet, amount: l.amount.toString() })),
+    broughtBack: broughtBack.map((b) => ({ wallet: b.wallet, amount: b.amount.toString() })),
     proceedsEur: proceeds.toString(),
     costEur: cost.toString(),
     gainEur: gain.toString(),
@@ -211,23 +221,43 @@ function holdingsOf(result: EngineResult, asset: string): Map<WalletId, Decimal>
   return map;
 }
 
+interface Part {
+  wallet: WalletId;
+  amount: Decimal;
+}
+
 /**
- * The chosen wallet; otherwise the largest holdings first, as many wallets as
- * needed. With a pooled cost basis one leg suffices — the lot queue is shared.
+ * The chosen wallet; otherwise the largest holdings first, as many wallets as needed, and coins in a protocol only where
+ * the free ones are not enough. With a pooled cost basis one leg suffices: the lot queue is shared, whatever the place.
  */
-function chooseLegs(sale: SaleSimulationInput, amount: Decimal, holdings: Map<WalletId, Decimal>, pooled: boolean): { wallet: WalletId; amount: Decimal }[] {
+function chooseLegs(sale: SaleSimulationInput, amount: Decimal, holdings: Map<WalletId, Decimal>, pooled: boolean): { legs: Part[]; broughtBack: Part[] } {
   const largestFirst = [...holdings.entries()].sort(([wa, a], [wb, b]) => b.comparedTo(a) || byText(wa, wb));
-  if (sale.wallet !== undefined) return [{ wallet: sale.wallet, amount }];
-  if (pooled) return [{ wallet: largestFirst[0]![0], amount }];
-  const legs: { wallet: WalletId; amount: Decimal }[] = [];
+  if (pooled) return { legs: [{ wallet: homeWallet(sale.wallet ?? largestFirst[0]![0]), amount }], broughtBack: [] };
+  if (sale.wallet !== undefined) {
+    const wallet = homeWallet(sale.wallet);
+    return { legs: [{ wallet, amount }], broughtBack: wallet === sale.wallet ? [] : [{ wallet: sale.wallet, amount: min(amount, holdings.get(sale.wallet) ?? ZERO) }] };
+  }
+  const isFree = ([wallet]: [WalletId, Decimal]) => homeWallet(wallet) === wallet;
+  const legs = new Map<WalletId, Decimal>();
+  const broughtBack: Part[] = [];
   let rest = amount;
-  for (const [wallet, held] of largestFirst) {
-    if (rest.lessThanOrEqualTo(0)) break;
-    const take = Decimal.min(rest, held);
-    if (take.greaterThan(0)) legs.push({ wallet, amount: take });
+  for (const [wallet, held] of [...largestFirst.filter(isFree), ...largestFirst.filter((h) => !isFree(h))]) {
+    const take = min(rest, held);
+    if (!take.greaterThan(0)) continue;
+    const home = homeWallet(wallet);
+    legs.set(home, (legs.get(home) ?? ZERO).plus(take));
+    if (home !== wallet) broughtBack.push({ wallet, amount: take });
     rest = rest.minus(take);
   }
-  return legs;
+  return { legs: [...legs].map(([wallet, sold]) => ({ wallet, amount: sold })), broughtBack };
+}
+
+/** The protocol of a place as its deposits name it, so that the coins come back from there and from no other place. */
+function protocolIn(place: WalletId, { transactions, overrides }: EngineInput, { neutralEvents }: EngineResult): Pick<Transaction, 'protocol'> {
+  const deposit = neutralEvents.find((e) => e.kind === 'defi-deposit' && e.toWallet === place);
+  const tx = deposit && transactions.find((t) => deposit.txIds.includes(t.id));
+  const protocol = tx && protocolNamed(tx, overrides?.protocols?.[tx.id]);
+  return protocol === undefined ? {} : { protocol };
 }
 
 function taxableOf(report: TaxYearReport | undefined): string {

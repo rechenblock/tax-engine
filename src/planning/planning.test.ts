@@ -190,3 +190,54 @@ describe('taxFreeSchedule', () => {
     expect(taxFreeSchedule(r.openLots, '2027-06-01').every((a) => a.fullyTaxFreeFrom === null)).toBe(true);
   });
 });
+
+describe('coins in staking, lending or a protocol', () => {
+  const eth = (sale: Partial<Parameters<typeof simulateSale>[1]>) => ({ asset: 'ETH', amount: '4', priceEur: '2000', timestamp: ts('2026-12-01'), ...sale });
+  const bought = tx('2025-01-10', 'Ex', 'trade', { out: '6000 EUR', in: '4 ETH' });
+  const staked = (amount: string, protocol?: string) => ({ ...tx('2026-05-10', 'Ex', 'defi-deposit', { out: `${amount} ETH` }), ...(protocol ? { protocol } : {}) });
+  const back = (amount: string) => tx('2026-11-30', 'Ex', 'defi-withdrawal', { in: `${amount} ETH` });
+  const on = (...transactions: EngineInput['transactions']): EngineInput => ({ transactions, prices: EMPTY_PRICE_BOOK });
+
+  it('keep their purchase date and cost: 4 ETH of 2025, 3 of them staked, are tax-free', () => {
+    const r = ok(simulateSale(on(bought, staked('3')), eth({})));
+    expect(r).toMatchObject({ taxFreeGainEur: '2000', taxableGainEur: '0', costEur: '6000', fullyTaxFreeFrom: null });
+    // they come back first, the wallet sells
+    expect(r.legs).toEqual([{ wallet: 'Ex', amount: '4' }]);
+    expect(r.broughtBack).toEqual([{ wallet: 'Ex · DeFi', amount: '3' }]);
+    expect(text(r.explanation)).toContain('3 ETH are in “Ex · DeFi”');
+  });
+
+  it('give what the sale gives after they were taken back', () => {
+    const mixed = [bought, staked('3', 'Lido'), tx('2026-06-01', 'Ex', 'trade', { out: '3000 EUR', in: '1 ETH' })];
+    for (const amount of ['1', '2', '3.5', '5']) {
+      const locked = ok(simulateSale(on(...mixed), eth({ amount })));
+      // two are free: what the sale needs beyond them comes back
+      const needed = Number(amount) - 2;
+      const free = ok(simulateSale(on(...mixed, ...(needed > 0 ? [back(String(needed))] : [])), eth({ amount })));
+      expect([amount, locked.taxableGainEur, locked.taxFreeGainEur]).toEqual([amount, free.taxableGainEur, free.taxFreeGainEur]);
+    }
+  });
+
+  it('stay where they are as long as the free coins are enough', () => {
+    const r = ok(simulateSale(on(bought, staked('3')), eth({ amount: '1' })));
+    expect(r.legs).toEqual([{ wallet: 'Ex', amount: '1' }]);
+    expect(r.broughtBack).toEqual([]);
+    // the wallet alone has one, the place gives up to three
+    expect(simulateSale(on(bought, staked('3')), eth({ amount: '2', wallet: 'Ex' }))).toMatchObject({ status: 'insufficient-balance', availableAmount: '1' });
+    const place = ok(simulateSale(on(bought, staked('3')), eth({ amount: '3', wallet: 'Ex · DeFi' })));
+    expect(place).toMatchObject({ taxFreeGainEur: '1500', taxableGainEur: '0', legs: [{ wallet: 'Ex', amount: '3' }], broughtBack: [{ wallet: 'Ex · DeFi', amount: '3' }] });
+  });
+
+  it('come from the place of their protocol, each of several', () => {
+    const two = on(bought, staked('1', 'Aave'), staked('2', '0x3434343434343434343434343434343434343434'), tx('2026-06-01', 'Cold', 'trade', { out: '9000 EUR', in: '3 ETH' }));
+    expect(ok(simulateSale(two, eth({ amount: '7' }))).broughtBack).toEqual([
+      { wallet: 'Ex · DeFi: 0x3434…3434', amount: '2' },
+      { wallet: 'Ex · DeFi: Aave', amount: '1' },
+    ]);
+    const one = ok(simulateSale(two, eth({ amount: '1', wallet: 'Ex · DeFi: Aave' })));
+    expect(one).toMatchObject({ taxFreeGainEur: '500', broughtBack: [{ wallet: 'Ex · DeFi: Aave', amount: '1' }] });
+    // a pooled cost basis has one queue whatever the place
+    const pooled = ok(simulateSale({ ...two, settings: { costBasisScope: 'universal' } }, eth({ amount: '7' })));
+    expect(pooled).toMatchObject({ costEur: '15000', taxFreeGainEur: '2000' });
+  });
+});

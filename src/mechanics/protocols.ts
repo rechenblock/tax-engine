@@ -20,6 +20,12 @@ interface OpenDeposit {
   left: Decimal;
 }
 
+/** What the user or the data call the protocol; a single address on the other side is the contract itself. */
+export function protocolNamed(tx: Transaction, said?: string): string | undefined {
+  const name = said ?? tx.protocol ?? (tx.counterparties?.length === 1 ? tx.counterparties[0] : undefined);
+  return name?.trim() || undefined;
+}
+
 /** The last thing that happened to a coin of a place was a return. */
 interface LastReturn {
   tx: Transaction;
@@ -78,10 +84,8 @@ export class Protocols {
 
   /* Places ------------------------------------------------------------------ */
 
-  /** What the data call the protocol; a single address on the other side is the contract itself. */
   private protocolOf(tx: Transaction): string | undefined {
-    const name = this.said(tx.id) ?? tx.protocol ?? (tx.counterparties?.length === 1 ? tx.counterparties[0] : undefined);
-    return name?.trim() || undefined;
+    return protocolNamed(tx, this.said(tx.id));
   }
 
   private placeOf(wallet: WalletId, protocol?: string): WalletId {

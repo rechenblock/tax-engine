@@ -1,4 +1,4 @@
-import { Decimal, ZERO, addDays, berlinDateOf, formatLocalDate, isFiat, yearOf, type AssetSymbol, type LocalDate, type WalletId } from '../model/index.js';
+import { Decimal, ZERO, addDays, berlinDateOf, formatLocalDate, homeWallet, isFiat, yearOf, type AssetSymbol, type LocalDate, type WalletId } from '../model/index.js';
 import { byText } from '../model/order.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
 import type { EngineResult, HarvestCandidate, HarvestLot, HarvestSale, Lot, LossHarvestInput, LossHarvestPlan } from '../types.js';
@@ -15,7 +15,8 @@ import type { EngineResult, HarvestCandidate, HarvestLot, HarvestSale, Lot, Loss
  * ones and new holdings under the reform draft do not (`Lot.taxFreeFrom`, set by
  * the jurisdiction) — and suggests selling up to the point where that loss is
  * largest. Shares of a liquidity pool are sold by deposit: its lots go together, in
- * equal parts. What the loss means for the year (exemption limit, carry-back) is the
+ * equal parts. Coins in staking or another protocol are sold by their wallet once they are back, so its own coins stand in
+ * the same queue; a wallet is suggested once, with or without them. What the loss means for the year (exemption limit, carry-back) is the
  * jurisdiction's part (`PlanningRules.lossTarget`, `explainHarvest`).
  */
 
@@ -30,7 +31,7 @@ export function planLossHarvest(result: EngineResult, input: LossHarvestInput): 
   const pooled = result.settings.costBasisScope === 'universal';
   const unpriced = new Set<AssetSymbol>();
   let hasCapitalLots = false;
-  const candidates: HarvestCandidate[] = [];
+  const best = new Map<string, HarvestCandidate>();
   for (const { asset, wallet, lots } of queues(result.openLots, pooled)) {
     const price = input.pricesEur[asset];
     if (price === undefined) {
@@ -40,8 +41,13 @@ export function planLossHarvest(result: EngineResult, input: LossHarvestInput): 
     const walked = lots.map((l) => harvestLot(l, new Decimal(price), date));
     if (walked.some((l) => l.status === 'capital')) hasCapitalLots = true;
     const candidate = bestSale(asset, wallet, walked, new Decimal(price), yearEnd);
-    if (candidate) candidates.push(candidate);
+    if (!candidate) continue;
+    // the free coins of a wallet and those with what a protocol holds: the same coins must not be counted twice
+    const key = `${wallet === null ? '' : homeWallet(wallet)}\u0000${asset}`;
+    const other = best.get(key);
+    if (!other || new Decimal(candidate.taxableResultEur).lessThan(other.taxableResultEur)) best.set(key, candidate);
   }
+  const candidates = [...best.values()];
   candidates.sort((a, b) => new Decimal(a.taxableResultEur).comparedTo(b.taxableResultEur) || byText(a.asset, b.asset));
 
   const availableLoss = candidates.reduce((sum, c) => sum.minus(c.taxableResultEur), ZERO);
@@ -82,7 +88,10 @@ interface Queue {
   lots: Lot[];
 }
 
-/** Open crypto lots per FIFO queue: per wallet and asset, or per asset with a pooled cost basis. */
+/**
+ * Open crypto lots per FIFO queue: per wallet and asset, or per asset with a pooled cost basis. A place where a protocol
+ * holds coins has the queue its wallet will have once they are back; the wallets come before their places.
+ */
 function queues(openLots: Lot[], pooled: boolean): Queue[] {
   const out = new Map<string, Queue>();
   // openLots is sorted by acquisition time and stable within a pool, so each queue keeps the pool's order.
@@ -94,8 +103,13 @@ function queues(openLots: Lot[], pooled: boolean): Queue[] {
     queue.lots.push(lot);
     out.set(key, queue);
   }
+  const places = [...out.values()].filter((q) => q.wallet !== null && homeWallet(q.wallet) !== q.wallet);
+  for (const place of places) {
+    const free = out.get(`${homeWallet(place.wallet!)}\u0000${place.asset}`);
+    if (free) place.lots = [...free.lots, ...place.lots].sort((a, b) => a.acquiredAt - b.acquiredAt);
+  }
   for (const queue of out.values()) if (queue.lots.some((l) => l.pooledAt !== undefined)) queue.lots.sort((a, b) => (a.pooledAt ?? a.acquiredAt) - (b.pooledAt ?? b.acquiredAt));
-  return [...out.values()];
+  return [...out.values()].sort((a, b) => Number(places.includes(a)) - Number(places.includes(b)));
 }
 
 /** The lots of a queue as they are sold: one after the other, those of one deposit into a pool together. */
@@ -203,7 +217,9 @@ function salesForTarget(candidates: HarvestCandidate[], target: Decimal, prices:
 function partialSale(c: HarvestCandidate, target: Decimal, price: Decimal): HarvestSale {
   let amount = ZERO;
   let running = ZERO;
+  const sold: HarvestLot[] = [];
   for (const sale of sales(c.lots)) {
+    sold.push(...sale);
     const lotAmount = sale.reduce((sum, l) => sum.plus(l.amount), ZERO);
     const gain = countingGain(sale);
     if (gain?.isNegative() && running.plus(gain).lessThanOrEqualTo(target.negated())) {
@@ -217,5 +233,7 @@ function partialSale(c: HarvestCandidate, target: Decimal, price: Decimal): Harv
     amount = amount.plus(lotAmount);
     if (gain) running = running.plus(gain);
   }
-  return { asset: c.asset, wallet: c.wallet, amount: amount.toString(), proceedsEur: amount.times(price).toString(), lossEur: running.negated().toString() };
+  // nothing has to come back for coins that are all free
+  const wallet = c.wallet !== null && sold.every((l) => l.wallet === homeWallet(c.wallet!)) ? homeWallet(c.wallet) : c.wallet;
+  return { asset: c.asset, wallet, amount: amount.toString(), proceedsEur: amount.times(price).toString(), lossEur: running.negated().toString() };
 }

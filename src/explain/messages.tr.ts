@@ -1039,6 +1039,8 @@ export const tr: Messages = {
   'simulation.priceMarket': (p) =>
     `Fiyat: ${p.pair}, ${PRICE_METHODS[p.method] ?? p.method}, kaynak ${p.provider} (${priceMoment(p.at)}). Bilinen son fiyattır; satış günündeki fiyat farklı olur.`,
   'simulation.priceEntered': () => 'Fiyatı siz girdiniz.',
+  'simulation.broughtBack': (p, f) =>
+    `${f.amount(p.amount)} şu yerde duruyor: “${p.place}”. Satılmadan önce “${p.wallet}” cüzdanına geri dönmeleri gerekir; alış tarihleri ve maliyetleri değişmez. “${p.wallet}” daha sonra önce en eski birimlerini satar.`,
   'simulation.wallet': (p) => `Satışın yapıldığı cüzdan: “${p.wallet}”.`,
   'simulation.walletsAuto': (p) => `Cüzdan seçilmedi: satış şu cüzdanlardan yapıldı: ${p.wallets}, önce en büyük varlıktan.`,
   'simulation.pooled': () => 'Ortak maliyet havuzu (ayar): hangi cüzdandan satarsanız satın, önce tüm cüzdanların en eski birimleri satılır.',

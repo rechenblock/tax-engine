@@ -1092,6 +1092,8 @@ export const ru: Messages = {
   'simulation.priceMarket': (p) =>
     `Цена: ${p.pair}, ${METHOD[p.method] ?? p.method}, ${p.provider} (${priceMoment(p.at)}) — последняя известная цена; в день продажи цена будет другой.`,
   'simulation.priceEntered': () => 'Цена введена вами.',
+  'simulation.broughtBack': (p, f) =>
+    `${f.amount(p.amount)} лежат в «${p.place}». Перед продажей их нужно вернуть в «${p.wallet}»; даты и цена покупки сохраняются. Затем «${p.wallet}» продаёт сначала самые старые единицы.`,
   'simulation.wallet': (p) => `Продажа из «${p.wallet}».`,
   'simulation.walletsAuto': (p) => `Кошелёк не выбран: продажа из ${p.wallets} — сначала из кошелька с наибольшим остатком.`,
   'simulation.pooled': () => 'Общий пул всех кошельков (настройка): первыми продаются самые старые единицы всех кошельков, из какого бы кошелька вы ни продавали.',

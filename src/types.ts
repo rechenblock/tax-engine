@@ -1390,8 +1390,9 @@ export interface SaleSimulationInput {
   /** Assumed price of one unit in EUR. */
   priceEur: DecimalString;
   /**
-   * Wallet to sell from. Omitted: the wallets holding the asset, largest holding
-   * first, as many as needed (with a pooled cost basis the wallet does not
+   * Wallet to sell from. A place where a protocol holds coins ("Kraken · DeFi"): they come back into their wallet first,
+   * which sells them with what it has. Omitted: the wallets holding the asset, largest holding
+   * first, as many as needed, coins in a protocol last (with a pooled cost basis the wallet does not
    * change which lots are used).
    */
   wallet?: WalletId;
@@ -1420,6 +1421,8 @@ export interface SaleSimulationOk {
   unitPriceEur: DecimalString;
   /** Wallets sold from and how much from each. */
   legs: { wallet: WalletId; amount: DecimalString }[];
+  /** Coins that have to come back from staking, lending or another protocol first, by the place they are in. */
+  broughtBack: { wallet: WalletId; amount: DecimalString }[];
   proceedsEur: DecimalString;
   costEur: DecimalString;
   gainEur: DecimalString;
@@ -1521,7 +1524,10 @@ export interface HarvestLot {
  */
 export interface HarvestCandidate {
   asset: AssetSymbol;
-  /** Wallet to sell from; null with a pooled cost basis (one queue for all wallets). */
+  /**
+   * Wallet to sell from; null with a pooled cost basis (one queue for all wallets). A place where a protocol holds coins
+   * ("Kraken · DeFi"): its coins come back first and are sold with the free ones of the wallet, see `lots`.
+   */
   wallet: WalletId | null;
   amount: DecimalString;
   proceedsEur: DecimalString;

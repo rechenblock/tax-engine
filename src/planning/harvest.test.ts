@@ -5,6 +5,7 @@ import { EMPTY_PRICE_BOOK } from '../valuation/price-book.js';
 import { ts, tx } from '../../test/helpers.js';
 import type { EngineInput, LossHarvestPlan } from '../types.js';
 import { planLossHarvest } from './harvest.js';
+import { simulateSale } from './simulate.js';
 
 const fmt = createFormatter('de-DE');
 const text = (plan: LossHarvestPlan) => renderExplanation(plan.explanation, fmt, 'de').join('\n');
@@ -134,5 +135,49 @@ describe('planLossHarvest', () => {
     expect(plan.targetSales).toEqual([{ asset: 'LPX', wallet: 'A', amount: '2.0002', proceedsEur: '600.06', lossEur: '100.01' }]);
     const sold = calculate({ ...pool, transactions: [...pool.transactions, tx('2026-06-01', 'A', 'trade', { out: '2.0002 LPX', in: '600.06 EUR' })] });
     expect(sold.years.find((y) => y.year === 2026)!.privateSales).toMatchObject({ netEur: '999.99' });
+  });
+});
+
+describe('coins in staking, lending or a protocol', () => {
+  const eth = { timestamp: ts('2026-12-01'), pricesEur: { ETH: '2000' } };
+  const gain = [tx('2026-01-05', 'Ex', 'trade', { out: '1000 EUR', in: '1 SOL' }), tx('2026-03-10', 'Ex', 'trade', { out: '1 SOL', in: '3000 EUR' })];
+  const plan = (...transactions: EngineInput['transactions']) => {
+    const all: EngineInput = { transactions: [...gain, ...transactions], prices: EMPTY_PRICE_BOOK };
+    const p = planLossHarvest(calculate(all), eth);
+    // whatever is suggested, the simulated sale has to give the same
+    for (const s of [...p.candidates.map((c) => ({ ...c, lossEur: String(-Number(c.taxableResultEur)) })), ...(p.targetSales ?? [])]) {
+      const sale = simulateSale(all, { asset: s.asset, amount: s.amount, priceEur: '2000', timestamp: eth.timestamp, ...(s.wallet ? { wallet: s.wallet } : {}) });
+      expect(sale).toMatchObject({ status: 'ok', taxableGainEur: String(-Number(s.lossEur)) });
+    }
+    return p;
+  };
+
+  it('are suggested with what the wallet sells before them, and each coin once', () => {
+    // 4 ETH for 12,000 €, 3 of them staked: −1,000 € each
+    const p = plan(tx('2026-05-10', 'Ex', 'trade', { out: '12000 EUR', in: '4 ETH' }), tx('2026-06-10', 'Ex', 'defi-deposit', { out: '3 ETH' }));
+    expect(p).toMatchObject({ availableLossEur: '4000', targetLossEur: '1000.01' });
+    expect(p.candidates).toMatchObject([{ wallet: 'Ex · DeFi', amount: '4', taxableResultEur: '-4000' }]);
+    expect(p.targetSales).toMatchObject([{ wallet: 'Ex · DeFi', amount: '1.00001', lossEur: '1000.01' }]);
+  });
+
+  it('stay where they are when the free coins make the loss', () => {
+    const p = plan(
+      tx('2026-05-10', 'Ex', 'trade', { out: '8000 EUR', in: '2 ETH' }),
+      tx('2026-06-10', 'Ex', 'trade', { out: '9000 EUR', in: '3 ETH' }),
+      tx('2026-07-10', 'Ex', 'defi-deposit', { out: '1 ETH' }),
+    );
+    expect(p.candidates).toMatchObject([{ wallet: 'Ex · DeFi', amount: '5', taxableResultEur: '-7000' }]);
+    expect(p.targetSales).toMatchObject([{ wallet: 'Ex', lossEur: '1000.01' }]);
+  });
+
+  it('are no loss when the wallet has to sell a larger gain before them', () => {
+    const p = plan(
+      tx('2026-04-10', 'Cold', 'trade', { out: '100 EUR', in: '1 ETH' }),
+      tx('2026-05-10', 'Ex', 'trade', { out: '3000 EUR', in: '1 ETH' }),
+      tx('2026-06-10', 'Ex', 'defi-deposit', { out: '1 ETH' }),
+      tx('2026-07-10T10:00:00Z', 'Cold', 'withdrawal', { out: '1 ETH' }),
+      tx('2026-07-10T10:20:00Z', 'Ex', 'deposit', { in: '1 ETH' }),
+    );
+    expect(p.candidates).toEqual([]);
   });
 });

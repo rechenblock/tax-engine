@@ -1081,6 +1081,8 @@ export const de: Messages = {
   'simulation.priceMarket': (p) =>
     `Kurs: ${p.pair}, ${PRICE_METHODS_DE[p.method] ?? p.method}, ${p.provider} (${priceMoment(p.at)}) – der letzte bekannte Kurs; der Kurs am Verkaufstag wird abweichen.`,
   'simulation.priceEntered': () => 'Kurs von Ihnen eingegeben.',
+  'simulation.broughtBack': (p, f) =>
+    `${f.amount(p.amount)} liegen in „${p.place}“. Vor dem Verkauf müssen sie nach „${p.wallet}“ zurückkommen; Anschaffungsdatum und Anschaffungskosten bleiben. „${p.wallet}“ verkauft dann seine ältesten Einheiten zuerst.`,
   'simulation.wallet': (p) => `Verkauf aus „${p.wallet}“.`,
   'simulation.walletsAuto': (p) => `Keine Wallet gewählt: Verkauf aus ${p.wallets} – größter Bestand zuerst.`,
   'simulation.pooled': () => 'Gemeinsamer Bestand aller Wallets (Einstellung): Die ältesten Einheiten aller Wallets werden zuerst verkauft, egal aus welcher Wallet.',

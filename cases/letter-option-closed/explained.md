@@ -24,7 +24,7 @@ Further basis:
 - No other capital income is entered for this year. Interest, dividends and fund or share gains share the saver’s allowance and the loss offset; this estimate holds only what is entered here. `DE.20.ALLOWANCE`
 - Saver’s allowance (Sparer-Pauschbetrag) of €1,000.00: €1,000.00 of it is deducted, €27,850.00 remain. Actual expenses are not deductible. `DE.20.ALLOWANCE`
 - Taxable capital income: €27,850.00. `DE.20.ALLOWANCE`
-- Estimated flat tax: 25 % of €27,850.00 plus 5,5 % solidarity surcharge on it = €7,345.44 (without church tax). If your personal tax rate is lower, the tax office applies it on request (Günstigerprüfung). `DE.20.FLAT_TAX`
+- Estimated flat tax: 25 % of €27,850.00 plus 5,5 % solidarity surcharge on it = €7,345.43 (without church tax). If your personal tax rate is lower, the tax office applies it on request (Günstigerprüfung). `DE.20.FLAT_TAX`
 
 ### Lines of the tax return
 

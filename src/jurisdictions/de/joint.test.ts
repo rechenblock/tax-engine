@@ -134,7 +134,7 @@ describe('spouses assessed together: capital income (§ 20 Abs. 6, 9 EStG)', () 
       taxableEur: '3300',
       a: { allowanceEur: '1700' },
       b: { allowanceEur: '300', taxableEur: '0' },
-      estimatedTaxEur: '870.38',
+      estimatedTaxEur: '870.37', // 825 € and 45.37 € of 45.375 € (§ 4 Satz 3 SolzG)
     });
     expect(of(joint([y(2022, { capital: 5000 })], [y(2022)]), 2022).capital).toMatchObject({ allowanceEur: '1602', taxableEur: '3398' });
   });

@@ -100,8 +100,8 @@ describe('capital income per year (§ 20 EStG)', () => {
     const [y24, y25] = res.years.map((y) => y.capitalIncome);
     expect(y24).toMatchObject({ netEur: '-1500', taxableEur: '0', lossRemainingEur: '1500', allowanceUsedEur: '0' });
     expect(y25).toMatchObject({ lossBroughtForwardEur: '1500', lossUsedEur: '1500', allowanceUsedEur: '1000', taxableEur: '500', lossRemainingEur: '0' });
-    // 25 % + 5,5 % solidarity surcharge on it
-    expect(y25!.estimatedTaxEur).toBe('131.88');
+    // 25 % = 125 €, 5.5 % of it = 6.875 €, of which 6.87 € (§ 4 Satz 3 SolzG)
+    expect(y25!.estimatedTaxEur).toBe('131.87');
   });
 
   it('the allowance is 801 € up to 2022 and 1,000 € from 2023', () => {
@@ -169,8 +169,8 @@ describe('capital income per year (§ 20 EStG)', () => {
 
     it('only the rest of the allowance is deducted, and the form has the amount', () => {
       const income = futures(2025, '600.40');
-      // 3,000 − (1,000 − 600.40) = 2,600.40; 25 % + 5.5 % of it = 685.86
-      expect(income).toMatchObject({ allowanceEur: '1000', allowanceUsedElsewhereEur: '600.4', allowanceUsedEur: '399.6', taxableEur: '2600.4', estimatedTaxEur: '685.86' });
+      // 3,000 − (1,000 − 600.40) = 2,600.40; 25 % + 5.5 % of it = 685.85
+      expect(income).toMatchObject({ allowanceEur: '1000', allowanceUsedElsewhereEur: '600.4', allowanceUsedEur: '399.6', taxableEur: '2600.4', estimatedTaxEur: '685.85' });
       expect(income.explanation.map((s) => s.message.key)).toContain('capital.allowanceElsewhere');
       const [line] = income.formLines;
       expect([line!.line, line!.valueEur, line!.entryEur]).toEqual(['Zeile 17', '600.4', '600']);

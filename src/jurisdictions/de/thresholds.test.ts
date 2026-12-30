@@ -21,8 +21,9 @@ describe('values of the law that change with time', () => {
     expect(anlageKapLayout(VALUES_CHECKED_UNTIL + 1)?.provisional).toBe(true);
   });
 
-  it('flat tax: 25 % and 5.5 % of it, in cents', () => {
-    expect(flatTax(new Decimal(1000)).toString()).toBe('263.75');
+  it('flat tax: 25 % and 5.5 % of it, in cents; of the surcharge fractions of a cent are left out (§ 4 Satz 3 SolzG)', () => {
+    // 4 €: 1 € and 0.055 €; 8 €: 2 € and 0.11 €; 12 €: 3 € and 0.165 €; 3,300 €: 825 € and 45.375 €
+    for (const [taxable, tax] of [['1000', '263.75'], ['4', '1.05'], ['8', '2.11'], ['12', '3.16'], ['3300', '870.37'], ['0', '0']] as const) expect(flatTax(new Decimal(taxable)).toString(), taxable).toBe(tax);
   });
 });
 

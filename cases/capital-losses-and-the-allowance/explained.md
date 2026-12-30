@@ -46,7 +46,7 @@ Rules shown:
 - Capital loss carried forward from earlier years: €3,000.00. €3,000.00 of it is offset against this year’s income (before the saver’s allowance). `DE.20.LOSSES`
 - Saver’s allowance (Sparer-Pauschbetrag) of €1,000.00: €1,000.00 of it is deducted, €1,500.00 remain. Actual expenses are not deductible. `DE.20.ALLOWANCE`
 - Taxable capital income: €1,500.00. `DE.20.ALLOWANCE`
-- Estimated flat tax: 25 % of €1,500.00 plus 5,5 % solidarity surcharge on it = €395.63 (without church tax). If your personal tax rate is lower, the tax office applies it on request (Günstigerprüfung). `DE.20.FLAT_TAX`
+- Estimated flat tax: 25 % of €1,500.00 plus 5,5 % solidarity surcharge on it = €395.62 (without church tax). If your personal tax rate is lower, the tax office applies it on request (Günstigerprüfung). `DE.20.FLAT_TAX`
 - Loss offsets are estimated from the years calculated here and your entries. The tax office determines the official figures. `DE.20.LOSSES`
 
 ### Lines of the tax return

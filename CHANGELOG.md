@@ -6,6 +6,12 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+- **The estimated tax on capital income** (`estimatedTaxEur`, `DE.20.FLAT_TAX`, also of spouses together) is one cent lower in some years: of the solidarity
+  surcharge fractions of a cent are left out (§ 4 S. 3 SolzG). 500 € taxable are 125 € and 6.87 € of 6.875 €, together 131.87 €, not 131.88 €. No line of
+  the return changes.
+
 ### Fixed
 
 - **A transaction replaced with an entry that does not count either** (`UserOverrides.replacements`, issue `replacement-missing`) is asked about also where

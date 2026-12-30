@@ -49,8 +49,14 @@ export const jointSaverAllowance = (year: number): Decimal => saverAllowance(yea
 const FLAT_TAX_RATE = new Decimal('0.25');
 const SOLIDARITY_SURCHARGE_RATE = new Decimal('0.055');
 
-/** Flat tax with solidarity surcharge, without church tax: an estimate. */
-export const flatTax = (taxable: Decimal): Decimal => taxable.times(FLAT_TAX_RATE).times(SOLIDARITY_SURCHARGE_RATE.plus(1)).toDecimalPlaces(2);
+/**
+ * Flat tax with solidarity surcharge, without church tax: an estimate. The surcharge is a tax of its own, of which fractions of
+ * a cent are left out (§ 4 Satz 3 SolzG); no rule was found for the cents of the flat tax itself.
+ */
+export function flatTax(taxable: Decimal): Decimal {
+  const tax = taxable.times(FLAT_TAX_RATE).toDecimalPlaces(2);
+  return tax.plus(tax.times(SOLIDARITY_SURCHARGE_RATE).toDecimalPlaces(2, Decimal.ROUND_DOWN));
+}
 
 /** § 20 Abs. 6 Satz 3 Halbsatz 2 EStG (JStG 2022); before, no loss passed between spouses (BFH 23.11.2021, VIII R 22/18). */
 export const CAPITAL_LOSSES_SHARED_FROM = 2022;

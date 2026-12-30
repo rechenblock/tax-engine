@@ -1,5 +1,5 @@
 import { acceptedBy } from '../checks/accepted.js';
-import { Decimal, ZERO, berlinDateOf, isFiat, yearOf, type Transaction } from '../model/index.js';
+import { Decimal, ZERO, berlinDateOf, isFiat, yearOf, type AssetAmount, type Transaction } from '../model/index.js';
 import { step, type ExplanationStep } from '../explain/explanation.js';
 import { jurisdictionFor } from '../jurisdictions/registry.js';
 import type { Jurisdiction } from '../jurisdictions/types.js';
@@ -760,7 +760,8 @@ class IssueRating {
       return { level: 'unknown' as const, amount: value };
     }
     if (this.abroad()) return { level: 'none' as const, amount: value };
-    const pots = this.ifSold(event, value);
+    // a sale would have had its fee as costs; the fee of a transfer that arrived in part belongs to the transfer
+    const pots = this.ifSold(event, value.minus(tx.fee && !i.links ? this.feeValue(tx, tx.fee) : ZERO));
     if (pots.size === 0) {
       this.about.push(step('fact', 'impact.possibleSaleTaxFree', { value: value.toString() }));
       return { level: 'none' as const, amount: value };
@@ -937,6 +938,12 @@ class IssueRating {
     if (computed !== undefined && !new Decimal(computed).isZero()) return new Decimal(computed);
     const v = valueAmount(amount, timestamp ?? tx!.timestamp, this.ctx.prices, this.ctx.overrides.priceChoices?.[priceChoiceKey(txId, amount.asset)]);
     return isPriced(v) ? v.eur : undefined;
+  }
+
+  /** A fee at its own market price: a value the user gave the transaction is that of its coins. Without a price it costs nothing, as where it is paid. */
+  private feeValue(tx: Transaction, fee: AssetAmount): Decimal {
+    const v = valueAmount(fee, tx.timestamp, this.ctx.prices, this.ctx.overrides.priceChoices?.[priceChoiceKey(tx.id, fee.asset)]);
+    return isPriced(v) ? v.eur : ZERO;
   }
 
   /** Value of the side a not-calculated transaction moves (incoming first). */

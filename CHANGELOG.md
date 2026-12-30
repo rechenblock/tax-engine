@@ -6,6 +6,11 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Fixed
+
+- **A withdrawal to an unknown place is rated with its fee** (`Issue.impact`, `EngineResult.ranges`): had it been a sale, the fee would lower its result. Coins worth as much
+  as they had cost, with a fee of 2 €, were said to have no effect on the tax, and answering "I paid with them" lowered the taxable result by 2 €.
+
 ## 0.20.0 – 2026-12-30
 
 ### Added

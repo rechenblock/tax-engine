@@ -182,6 +182,18 @@ describe('unmatched withdrawal: counted as a move to an own wallet', () => {
     expect(impact.effects[0]).toMatchObject({ pot: 'private-sales', deltaEur: '10000', taxableAfterEur: '10000' });
   });
 
+  it('counts the fee as a sale would: it lowers the gain, also where there is none', () => {
+    const [bought, other, left] = [tx('2024-01-10', 'Kraken', 'trade', { out: '61000 EUR', in: '1.01 BTC' }), tx('2024-02-01', 'Kraken', 'trade', { out: '1000 EUR', in: '1 ETH' }), tx('2024-06-01', 'Kraken', 'withdrawal', { out: '1 BTC', fee: '0.001 BTC' })];
+    const sold = tx('2024-06-02', 'Kraken', 'trade', { out: '1 ETH', in: '4000 EUR' });
+    const run = (label: 'withdrawal' | 'payment') => calculate({ transactions: [bought, other, { ...left, label }, sold], prices: p });
+    const year = (r: EngineResult) => Number(r.years[0]!.privateSales.netEur);
+    const { impact } = issueOf(run('withdrawal').issues, 'unmatched-withdrawal');
+    expect(Number(impact.effects[0]!.deltaEur)).toBeCloseTo(year(run('payment')) - year(run('withdrawal')), 6);
+    // worth what they had cost: only the fee is left to count
+    const even = calculate({ transactions: [bought, other, left, sold], prices: prices([{ asset: 'BTC', date: '2024-06-01', eur: '60396.0396039604' }]) });
+    expect(issueOf(even.issues, 'unmatched-withdrawal').impact.level).toBe('may-change');
+  });
+
   it('changes nothing if every unit was held longer than a year', () => {
     const r = calculate({
       transactions: [tx('2022-01-10', 'Kraken', 'trade', { out: '40000 EUR', in: '1 BTC' }), tx('2024-06-01', 'Kraken', 'withdrawal', { out: '0.5 BTC' })],

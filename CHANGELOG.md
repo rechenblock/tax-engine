@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.16.0 – 2026-12-30
+
 ### Figures
 
 - **A loss the tax office's notice still names is no longer carried back as well** (`DE.23.LOSS_CARRYOVER`, `taxInputs.lossCarryForward`). What is left at the

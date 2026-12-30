@@ -16,6 +16,29 @@ interface Results {
 }
 
 /**
+ * Transactions replaced with an entry that does not count either: it is not in the data, the user left it out, or its own
+ * replacement leads back to it. The amounts of both are missing then, and somebody has to be told. Of a chain only the one at
+ * its end is named: with that settled, the others are.
+ */
+function replacedByNothing(all: readonly Transaction[], { replacements, ignoredTransactionIds = [] }: UserOverrides): Transaction[] {
+  if (!replacements) return [];
+  const ignored = new Set(ignoredTransactionIds);
+  const there = new Set(all.flatMap((t) => (ignored.has(t.id) ? [] : [t.id])));
+  const leadsBack = (id: string): boolean => {
+    const seen = new Set<string>();
+    for (let at = entryOf(replacements, id); at !== undefined && !seen.has(at); at = entryOf(replacements, at)) {
+      if (at === id) return true;
+      seen.add(at);
+    }
+    return false;
+  };
+  return all.filter(({ id }) => {
+    const entry = entryOf(replacements, id);
+    return entry !== undefined && !ignored.has(id) && (!there.has(entry) || leadsBack(id));
+  });
+}
+
+/**
  * The transactions as the calculation sees them: without what the user left out, with the user's corrections applied and
  * without the commissions kept back from rewards. What was changed is remembered: it is the first thing every result made
  * of such a transaction says ({@link explain}; BMF Rz. 90: own entries and corrections are visible).
@@ -34,7 +57,7 @@ export class PreparedInput {
 
   /** The user's own entries and the imported transactions each stands in for. */
   private readonly replaced = new Map<string, Transaction[]>();
-  /** Transactions left out for an entry of the user's that is not there. A reader of damaged data has to learn that both are missing. */
+  /** Transactions left out for an entry of the user's that does not count either ({@link replacedByNothing}). */
   readonly replacedByNothing: readonly Transaction[];
   /** What a transaction moved of coins the user called spam, where only its fee is left. */
   private readonly spamMoved = new Map<string, AssetAmount[]>();
@@ -55,8 +78,7 @@ export class PreparedInput {
   ) {
     const leftOut = leftOutIds(overrides);
     this.noteReplaced(all);
-    const ids = new Set(all.map((t) => t.id));
-    this.replacedByNothing = [...this.replaced].flatMap(([entry, txs]) => (ids.has(entry) ? [] : txs.filter((t) => !overrides.ignoredTransactionIds?.includes(t.id))));
+    this.replacedByNothing = replacedByNothing(all, overrides);
     const { usable, unusable } = usableAmounts(this.withoutSpam(this.withFees(all.filter((t) => !leftOut.has(t.id)))));
     this.unusable = unusable;
     const { transactions, kept } = withoutWithheldFees(this.withTimes(this.withoutUnfitting(this.withLabels(usable))));

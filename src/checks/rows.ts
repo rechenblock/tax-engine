@@ -19,7 +19,7 @@ export function flagUnusable(run: Checking, rows: readonly UnusableRow[]): void 
   }
 }
 
-/** Replaced with an entry that is not in the data: neither the transaction nor the entry counts. */
+/** Replaced with an entry that is not there, left out, or replaced itself: neither the transaction nor the entry counts. */
 export function flagMissingReplacements(run: Checking, rows: PreparedInput['replacedByNothing']): void {
   for (const tx of rows) {
     // an amount none can have may be why it was replaced

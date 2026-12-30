@@ -530,8 +530,8 @@ export const de: Messages = {
   'issue.unusableAmount': (p, f) =>
     `Die Zeile in „${p.wallet}“ vom ${f.date(p.date)} enthält einen Betrag, den es nicht geben kann (${p.value}): Sie wurde nicht berücksichtigt.`,
   'issue.replacementMissing': (p, f) =>
-    `Die Transaktion in „${p.wallet}“ vom ${f.date(p.date)} haben Sie durch einen eigenen Eintrag ersetzt, und dieser Eintrag fehlt in den Daten: Keiner von beiden zählt.`,
-  'advice.replacementMissing': () => 'Nehmen Sie die Ersetzung zurück, dann zählt die ursprüngliche Transaktion wieder; oder tragen Sie Ihre neu ein.',
+    `Die Transaktion in „${p.wallet}“ vom ${f.date(p.date)} haben Sie durch einen eigenen Eintrag ersetzt, der auch nicht zählt: Er fehlt in den Daten, ist ausgeschlossen oder selbst ersetzt.`,
+  'advice.replacementMissing': () => 'Nehmen Sie die Ersetzung zurück, dann zählt die ursprüngliche Transaktion wieder; oder tragen Sie Ihre neu ein. Soll keine von beiden zählen, schließen Sie auch die ursprüngliche aus.',
   'issue.incompleteTrade': (p, f) => `Handel in „${p.wallet}“ am ${f.date(p.date)} hat nur eine Seite und wurde nicht berücksichtigt.`,
   'issue.negativeFiat': (p, f) =>
     `${p.asset}-Bestand in „${p.wallet}“ wird am ${f.date(p.date)} negativ (${f.num(p.balance)} ${p.asset}). Vermutlich fehlen Fiat-Einzahlungen; ohne Auswirkung auf die Kryptobesteuerung.`,

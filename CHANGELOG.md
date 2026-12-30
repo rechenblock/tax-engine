@@ -6,6 +6,12 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Fixed
+
+- **A transaction replaced with an entry that does not count either** (`UserOverrides.replacements`, issue `replacement-missing`) is asked about also where
+  the entry is there but left out (`ignoredTransactionIds`), where it is the transaction itself, and where two entries replace each other. Neither
+  counted, and nothing said so: a sale could be missing without a word. An entry replaced with a better one is no gap, as before.
+
 ### Added
 
 - **The decision tree**: from what happened to somebody's coins to what the engine decides, 78 outcomes, each calculated from a small invented history, with

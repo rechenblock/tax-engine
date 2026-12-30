@@ -109,6 +109,25 @@ describe('an imported transaction replaced with an own entry', () => {
     expect(asked(overrides, [buy])).toEqual([]);
   });
 
+  it('an entry that does not count either: the user left it out, or its own replacement leads back to it', () => {
+    const second = byHand({ ...entry, id: `${entry.id}-2`, incoming: { asset: 'EUR', amount: '16000' } });
+    const asked = (o: UserOverrides) => {
+      const r = calculate({ transactions: [buy, wrong, entry, second], prices: EMPTY_PRICE_BOOK, overrides: o });
+      return [r.disposals.map((d) => d.txId), r.issues.filter((i) => i.code === 'replacement-missing').flatMap((i) => i.txIds)];
+    };
+    // itself, each other, in a ring of three
+    expect(asked({ replacements: { [wrong.id]: wrong.id } })).toEqual([[entry.id, second.id], [wrong.id]]);
+    expect(asked({ replacements: { [wrong.id]: entry.id, [entry.id]: wrong.id } })).toEqual([[second.id], [wrong.id, entry.id]]);
+    expect(asked({ replacements: { [wrong.id]: entry.id, [entry.id]: second.id, [second.id]: wrong.id } })).toEqual([[], [wrong.id, entry.id, second.id]]);
+    // the entry left out by the user, alone and together with what it replaces
+    expect(asked({ replacements: { [wrong.id]: entry.id }, ignoredTransactionIds: [entry.id] })).toEqual([[second.id], [wrong.id]]);
+    expect(asked({ replacements: { [wrong.id]: entry.id }, ignoredTransactionIds: [entry.id, wrong.id] })).toEqual([[second.id], []]);
+    // an entry replaced with a better one is no gap; where the last is left out, it is named once
+    const chain = { [wrong.id]: entry.id, [entry.id]: second.id };
+    expect(asked({ replacements: chain })).toEqual([[second.id], []]);
+    expect(asked({ replacements: chain, ignoredTransactionIds: [second.id] })).toEqual([[], [entry.id]]);
+  });
+
   it('corrections of the replaced one do not count, nor is it offered as a transfer', () => {
     const labelled = calculate({ transactions: [buy, wrong, entry], prices: EMPTY_PRICE_BOOK, overrides: { ...overrides, transactionValuesEur: { [wrong.id]: '1' }, fees: { [wrong.id]: { asset: 'EUR', amount: '9' } } } });
     expect(labelled.disposals[0]!.gainEur).toBe('5000');

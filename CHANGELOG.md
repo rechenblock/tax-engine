@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.15.0 – 2026-12-30
+
 ### Figures
 
 - **The estimated tax on capital income** (`estimatedTaxEur`, `DE.20.FLAT_TAX`, also of spouses together) is one cent lower in some years: of the solidarity

@@ -20,8 +20,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **The giver's cost of a gift** (`UserOverrides.giftOrigins`) has to be an amount. `Infinity` passed, and the gain of the year became `-Infinity`, also in
   the lines of the return; now such a gift counts with 0 €, and the question for the giver's purchase stays.
 - **The lines of the return as text** (`formLinesToEnter`: `describeResult`, the command line, the playground) include a line whose amount is 0 € and whose
-  entry is not, and one whose amount is below 1 € and is entered as 0: rounded to whole euros, a gain of 0 € can be 100 € − 101 € = −1 €. Without that
-  line the entries did not add up. The lines themselves (`TaxYearReport.formLines`) are the same.
+  entry is not: a fee of 0.001 € is entered as 1 €, and a gain of 0 € can be 100 € − 101 € = −1 € in whole euros. Without that line the entries did not
+  add up. The lines themselves (`TaxYearReport.formLines`) are the same.
 - **The figure of the tax office's notice** (`taxInputs.lossCarryForward`) is named in the first year with data after it. Where the year after the notice had no
   sales, the losses were calculated with it, but no explanation said where the amount comes from. No figure changes.
 

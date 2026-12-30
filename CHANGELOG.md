@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.21.0 – 2026-12-30
+
 ### Fixed
 
 - **A withdrawal to an unknown place is rated with its fee** (`Issue.impact`, `EngineResult.ranges`): had it been a sale, the fee would lower its result. Coins worth as much

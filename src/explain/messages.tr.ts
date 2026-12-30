@@ -661,6 +661,8 @@ export const tr: Messages = {
   'impact.protocolMixPool': () =>
     'Başka bir yatırma söz konusuysa havuz farklı miktarları takas etmiş olurdu: bu takasın kazancı ve yılı farklı olurdu.',
   'impact.noDisposal': () => 'Satış yok: coinler elden çıkarılmadan gitti (transfer, hediye, kayıp). Eksik alım hiçbir sonucu değiştirmez.',
+  'impact.missingMoney': (p) =>
+    `Eksik para için kazanç varsayılmaz. Önceki bir yıl içinde başka bir kurdan alındıysa aradaki fark ${p.year} yılının kazancı veya zararıdır.`,
   'impact.noGainAssumed': () => 'Eksik birimler için kazanç varsayılmaz, bu yüzden hiçbir vergi tutarı onlara bağlı değildir.',
   'impact.zeroCostSold': (p, f) =>
     `Bu coinler geldikleri gün 0 € karşılığında edinilmiş sayılır. Şimdiye kadar bir yıl içinde satılan birimlerde ${f.eur(p.gain)} kazanç bu varsayıma dayanıyor (${p.years}).`,

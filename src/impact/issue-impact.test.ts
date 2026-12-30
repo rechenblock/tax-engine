@@ -218,6 +218,17 @@ describe('units the wallet did not hold', () => {
   });
 });
 
+describe('foreign money whose purchase is missing', () => {
+  it('counts without a gain, and what it really cost may give one: nobody can say that no tax depends on it', () => {
+    const p = prices([{ asset: 'USD', date: '2024-06-01', eur: '0.92' }, { asset: 'BTC', date: '2024-06-01', eur: '60000' }]);
+    const spent = tx('2024-06-01', 'Kraken', 'trade', { out: '3000 USD', in: '0.046 BTC' });
+    const r = calculate({ transactions: [spent], prices: p });
+    expect(issueOf(r.issues, 'missing-history').impact).toMatchObject({ level: 'unknown', effects: [] });
+    const cheap = calculate({ transactions: [tx('2024-02-01', 'Kraken', 'trade', { out: '1500 EUR', in: '3000 USD' }), spent], prices: p });
+    expect(Number(cheap.years.at(-1)!.privateSales.netEur)).toBeGreaterThan(1000);
+  });
+});
+
 describe('several issues together', () => {
   it('52 small deposits stay below the income limit each, but not together', () => {
     const weekly = Array.from({ length: 52 }, (_, w) => {

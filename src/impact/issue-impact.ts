@@ -374,8 +374,10 @@ class IssueRating {
     const lost = gone(disposal, disposal.matches.filter((m) => m.origin === 'missing-history'));
     const gains = gainsOf(lost);
     if (gains.size === 0) {
-      this.about.push(step('fact', 'impact.noGainAssumed', {}));
-      return { level: 'none' as const };
+      // money counts without a gain; what it was bought for is not known, and the year before the rate was another one
+      const money = isFiat(i.asset!) && !this.abroad() && !new Decimal(disposal.proceedsEur).isZero();
+      this.about.push(money ? step('fact', 'impact.missingMoney', { year: disposal.taxYear }) : step('fact', 'impact.noGainAssumed', {}));
+      return { level: money ? ('unknown' as const) : ('none' as const) };
     }
     this.about.push(step('assumption', 'impact.missingHistory', { gain: sum(gains.values()).toString(), year: disposal.taxYear }));
     this.changes.push(...lost);

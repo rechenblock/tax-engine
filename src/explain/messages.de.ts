@@ -699,6 +699,8 @@ export const de: Messages = {
   'impact.protocolMixPool': () =>
     'Bei einer anderen Einzahlung hätte der Pool andere Mengen getauscht: Gewinn und Jahr dieses Tauschs wären anders.',
   'impact.noDisposal': () => 'Kein Verkauf: Die Coins gingen ohne Veräußerung ab (Übertragung, Schenkung, Verlust). Der fehlende Kauf ändert kein Ergebnis.',
+  'impact.missingMoney': (p) =>
+    `Für das fehlende Geld wird kein Gewinn angenommen. Wurde es im Jahr davor zu einem anderen Kurs gekauft, ist der Unterschied ein Gewinn oder Verlust ${p.year}.`,
   'impact.noGainAssumed': () => 'Für die fehlenden Einheiten wird kein Gewinn angenommen; kein Steuerbetrag hängt davon ab.',
   'impact.zeroCostSold': (p, f) =>
     `Diese Coins gelten als am Tag des Erhalts für 0 € angeschafft. Davon bisher innerhalb eines Jahres verkauft: ${f.eur(p.gain)} Gewinn beruhen auf dieser Annahme (${p.years}).`,

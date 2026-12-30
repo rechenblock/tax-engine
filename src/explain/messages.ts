@@ -871,6 +871,8 @@ export const en = {
   'impact.protocolMixPool': () =>
     'With another deposit the pool would have exchanged other amounts: the gain of this exchange, and its year, would differ.',
   'impact.noDisposal': () => 'No sale: the coins left without a disposal (transfer, gift, loss). As long as they count as bought before, the missing purchase changes no result.',
+  'impact.missingMoney': (p: { year: number }) =>
+    `No gain is assumed for the missing money. If it was bought within the year before at another exchange rate, the difference is a gain or a loss in ${p.year}.`,
   'impact.noGainAssumed': () => 'No gain is assumed for the missing units, so no tax amount depends on them.',
   'impact.zeroCostSold': (p: { gain: string; years: string }, f: Formatter) =>
     `These coins count as acquired for 0 € on the day of receipt. Of them, units sold within a year so far: ${f.eur(p.gain)} gain rests on that assumption (${p.years}).`,

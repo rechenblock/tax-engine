@@ -669,7 +669,7 @@ asked first.
 | Anschaffungskosten | Z. 45 | Z. 49 |
 | Werbungskosten | Z. 46 | Z. 50 |
 | Gewinn / Verlust | Z. 47 | Z. 51 |
-| Andere Wirtschaftsgüter (foreign money): Art / Zeitpunkte | Z. 48 / 49 | Z. 52 / 53 |
+| Andere Wirtschaftsgüter (foreign money, other sales entered): Art / Zeitpunkte | Z. 48 / 49 | Z. 52 / 53 |
 | … Veräußerungspreis / Anschaffungskosten / Werbungskosten | Z. 50 / 51 / 52 | Z. 54 / 55 / 56 |
 | … Gewinn / Verlust | Z. 53 | Z. 57 |
 | Zurechnung (Kz 114/115) = crypto + andere Wirtschaftsgüter | Z. 54 | Z. 58 |
@@ -684,6 +684,13 @@ no line mapping: the report says where the figures go, without line numbers.
 "Fremdwährungen" as its example), the attribution line adds both. Crypto sold before it was bought (short sales) stays in
 the crypto lines: the Anleitung sends sales before the purchase to the other section, but only of assets that are no
 virtual currency. The tax is the same either way: one exemption limit, one sum.
+
+**Other private sales the user entered** (`TaxYearInput.otherPrivateSalesEur`: gold, jewellery) are "Andere Wirtschaftsgüter", too: their
+result stands in the result line of that section (2023, 2024: 53; 2025: 57; 2026: 56), together with that of foreign money, and in the
+attribution (54; 58), which the form of 2025 calls "Zurechnung der Beträge aus den Zeilen 51 und 57". A year with nothing else has these
+lines alone. Only the result is known, so the lines before it (kind, dates, price, cost, expenses) are left to the user's papers, and a
+step says so. Land has a section of its own ("Grundstücke und grundstücksgleiche Rechte") with its own attribution; that the amount is no
+land is an assumption the line states. The amount is rounded like a loss or gain by itself, in the user's favour.
 
 Line 43 (2025: 47) holds one acquisition and one sale date (date fields, TT.MM.JJJJ). With several disposals the
 Anleitung asks for a separate list; the engine names the earliest acquisition and the last sale of the taxable
@@ -707,7 +714,7 @@ services, the dates of the crypto sales and the attribution ("Zurechnung") are g
 | Summe der Anschaffungskosten | Z. 47 | 192/193 |
 | Summe der Werbungskosten | Z. 48 | 194/195 |
 | Veräußerungspreise außerhalb der Veräußerungsfrist ("ggf. 0", only with entries in 44 to 48) | Z. 49 | 196/197 |
-| Andere Wirtschaftsgüter (foreign money): Art / Anschaffung / Veräußerung | Z. 50 / 51 / 52 | |
+| Andere Wirtschaftsgüter (foreign money, other sales entered): Art / Anschaffung / Veräußerung | Z. 50 / 51 / 52 | |
 | … Veräußerungspreis / Anschaffungskosten / Werbungskosten | Z. 53 / 54 / 55 | |
 | … Gewinn / Verlust | Z. 56 | 114/115 |
 | Weitere Veräußerungen laut gesonderter Aufstellung | Z. 57 | 116/117 |

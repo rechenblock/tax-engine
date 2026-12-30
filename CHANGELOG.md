@@ -6,6 +6,22 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Figures
+
+- **Other private sales the user entered stand in Anlage SO** (`TaxYearInput.otherPrivateSalesEur`): in the result of "Andere Wirtschaftsgüter" (2023, 2024: line 53;
+  2025: line 57; 2026: line 56) and in the attribution (line 54; 58), which is the sum of both sections by the form's own words. +450 € of crypto and
+  +700 € of gold in 2025: line 58 was 450 and is 1,150, the amount the calculation taxes. A year with nothing but such sales had no lines and has these.
+  The same in a joint return, a column for each. The taxable amounts do not change. The entry is taken as no land, which has a section of its own; a step says so.
+- **A simulated sale takes coins out of staking, lending or another protocol first** (`simulateSale`): it sold them as coins nobody had bought, with a cost of 0 € and
+  as held for no time. 4 ETH of 2025 for 6,000 €, 3 of them staked, sold in December 2026 for 8,000 €: tax-free 2,000 €, no longer 6,000 € taxable. The calculation of real
+  transactions was right and stays.
+- **A suggested loss is one the sale makes** (`planLossHarvest`): coins in a protocol are sold by their wallet together with what is free there, the oldest first. They
+  were a queue of their own, so a suggested loss could be a gain.
+
+### Added
+
+- `SaleSimulation.broughtBack`: the coins that have to come back from a protocol before the sale, by the place they are in. The wallets in `legs` are those that sell.
+
 ## 0.16.0 – 2026-12-30
 
 ### Figures

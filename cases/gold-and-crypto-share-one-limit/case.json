@@ -1,8 +1,9 @@
 {
   "$schema": "../case.schema.json",
   "title": "Gold and crypto share one exemption limit",
-  "about": "A crypto gain of 700 € would be tax-free alone. With 400 € from gold sold within a year the person’s private sales are 1,100 €: above the limit, everything is taxable.",
+  "about": "A crypto gain of 700 € would be tax-free alone. With 400 € from gold sold within a year the person’s private sales are 1,100 €: above the limit, everything is taxable. In Anlage SO the 400 € stand among the other assets, line 53, and line 54 adds both: 1,100 €.",
   "rules": ["DE.23.FREIGRENZE", "DE.23.LOSSES"],
+  "basis": ["Anlage SO 2024, lines 48 to 54, and its Anleitung"],
   "taxInputs": { "years": { "2024": { "otherPrivateSalesEur": "400" } } },
   "expect": {
     "years": { "2024": { "privateSalesEur": "1100", "privateSalesTaxableEur": "1100" } },

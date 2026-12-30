@@ -2,7 +2,7 @@
 
 # Gold and crypto share one exemption limit
 
-A crypto gain of 700 € would be tax-free alone. With 400 € from gold sold within a year the person’s private sales are 1,100 €: above the limit, everything is taxable.
+A crypto gain of 700 € would be tax-free alone. With 400 € from gold sold within a year the person’s private sales are 1,100 €: above the limit, everything is taxable. In Anlage SO the 400 € stand among the other assets, line 53, and line 54 adds both: 1,100 €.
 
 Transactions: [transactions.csv](transactions.csv). Prices, settings and expected figures: [case.json](case.json). To change something and see what happens: [playground](https://rechenblock.github.io/tax-engine/?case=gold-and-crypto-share-one-limit), or `npx @rechenblock/tax-engine case cases/gold-and-crypto-share-one-limit`.
 
@@ -10,6 +10,10 @@ Rules shown:
 
 - `DE.23.FREIGRENZE` Exemption limit for private sales (Freigrenze): [§ 23 Abs. 3 Satz 5 EStG](https://www.gesetze-im-internet.de/estg/__23.html), [BMF 06.03.2025, Rz. 53](https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-03-06-einzelfragen-kryptowerte-bmf-schreiben.pdf)
 - `DE.23.LOSSES` Losses from private sales: [§ 23 Abs. 3 Satz 7 EStG](https://www.gesetze-im-internet.de/estg/__23.html)
+
+Further basis:
+
+- Anlage SO 2024, lines 48 to 54, and its Anleitung
 
 ## Tax year 2024
 
@@ -27,7 +31,9 @@ Rules shown:
 - Anlage SO, Zeile 44: Veräußerungspreis – €2,800.00
 - Anlage SO, Zeile 45: Anschaffungskosten – €2,100.00
 - Anlage SO, Zeile 47: Gewinn / Verlust – €700.00
-- Anlage SO, Zeile 54: Zurechnung (Steuerpflichtige Person) – €700.00
+- Anlage SO, Zeile 53: Andere Wirtschaftsgüter: Gewinn / Verlust – €400.00
+- Anlage SO, Zeile 54: Zurechnung (Steuerpflichtige Person) – €1,100.00
+- Assumed: these were other assets such as gold or jewellery (“Andere Wirtschaftsgüter”). A house, a flat or land belongs in the section “Grundstücke und grundstücksgleiche Rechte” of the form instead, and its result then does not go into these lines.
 
 ### Sales, swaps and coins spent
 

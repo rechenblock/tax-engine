@@ -148,6 +148,41 @@ describe('what is taxable of every year, calculated twice', () => {
     expect(differences.slice(0, 5).join('\n')).toBe('');
   });
 
+  it('the result lines of the form hold every private sale of the year, those only entered too, alone and together', () => {
+    const differences: string[] = [];
+    const near = (entry: Decimal, exact: Decimal) => entry.lessThanOrEqualTo(exact) && exact.minus(entry).lessThan(6);
+    const seen = { onlyEntered: 0, joint: 0 };
+    for (const seed of SEEDS) {
+      const [a, b] = [calculated(person(seed)), calculated(person(seed + 1))];
+      const together = assessJointly({ name: 'Alex', figures: personFigures(a) }, { name: 'Kim', figures: personFigures(b) });
+      const totalOf = (r: EngineResult, year: number) => r.years.find((y) => y.year === year)?.privateSales;
+      // the sum of both blocks: until 2025 a line of its own, in 2026 the tax office adds the result of the coins
+      for (let year = 2023; year <= 2025; year++) {
+        const line = year === 2025 ? 'Zeile 58' : 'Zeile 54';
+        for (const r of [a, b]) {
+          const sales = totalOf(r, year);
+          const own = r.years.find((y) => y.year === year)?.formLines.find((l) => l.line === line);
+          const any = sales !== undefined && (sales.disposalIds.length > 0 || sales.otherNetEur !== '0');
+          if ((own !== undefined) !== any) differences.push(`seed ${seed}, ${year}: line ${own ? 'without' : 'missing for'} sales`);
+          if (own && (own.valueEur !== sales!.totalNetEur || !near(new Decimal(own.entryEur), new Decimal(sales!.totalNetEur)))) differences.push(`seed ${seed}, ${year}: ${own.entryEur} for ${sales!.totalNetEur}`);
+          if (own && sales!.disposalIds.length === 0) seen.onlyEntered++;
+        }
+        const form = together.find((y) => y.year === year)?.formLines ?? [];
+        const entry = form.find((l) => l.line === line)?.entry;
+        const single = [a, b].map((r) => r.years.find((y) => y.year === year)?.formLines.find((l) => l.line === line)?.entryEur);
+        const columns = entry && !('both' in entry) ? [entry.a, entry.b] : [undefined, undefined];
+        if (JSON.stringify(columns) !== JSON.stringify(single)) differences.push(`seed ${seed}, ${year}: joint ${columns.join(' | ')}, own ${single.join(' | ')}`);
+        // the two columns are the sum of the lines they come from
+        const results = form.filter((l) => l.label.endsWith('Gewinn / Verlust')).map((l) => ('both' in l.entry ? l.entry.both : '0'));
+        const sumOf = (xs: (string | undefined)[]) => xs.reduce((t, x) => t.plus(x ?? 0), new Decimal(0));
+        if (!sumOf(results).equals(sumOf(columns))) differences.push(`seed ${seed}, ${year}: ${results.join(' + ')} is not ${columns.join(' + ')}`);
+        if (columns.every(Boolean)) seen.joint++;
+      }
+    }
+    expect(differences.slice(0, 5).join('\n')).toBe('');
+    expect(Math.min(seen.onlyEntered, seen.joint), JSON.stringify(seen)).toBeGreaterThan(20);
+  });
+
   it('for one whose spouse joins later: single years and joint ones, in the own report as in the joint return', () => {
     const differences: string[] = [];
     const seen = { lastSingleYear: 0, bySpouse: 0, ofSpouse: 0 };

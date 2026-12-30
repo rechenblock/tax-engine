@@ -78,8 +78,9 @@ Further basis:
 
 - Anlage SO, Zeile 54: Andere Wirtschaftsgüter: Veräußerungspreis – €117,600,000.00
 - Anlage SO, Zeile 55: Andere Wirtschaftsgüter: Anschaffungskosten – €117,726,000.00
-- Anlage SO, Zeile 57: Andere Wirtschaftsgüter: Gewinn / Verlust – -€126,000.00
-- Anlage SO, Zeile 58: Zurechnung (Steuerpflichtige Person) – -€126,000.00
+- Anlage SO, Zeile 57: Andere Wirtschaftsgüter: Gewinn / Verlust – -€91,326.00
+- Anlage SO, Zeile 58: Zurechnung (Steuerpflichtige Person) – -€91,326.00
+- Assumed: these were other assets such as gold or jewellery (“Andere Wirtschaftsgüter”). A house, a flat or land belongs in the section “Grundstücke und grundstücksgleiche Rechte” of the form instead, and its result then does not go into these lines.
 
 ### Sales, swaps and coins spent
 

@@ -1243,16 +1243,18 @@ export const en = {
     `Not in the form: ${f.eur(p.value)} from coins sold on their platform only after more than one year. The form asks for line ${p.line} only together with entries in lines ${p.from} to ${p.to}. These sales are in the list you attach.`,
   'form.noGainLine': (p: { value: string }, f: Formatter) =>
     `The form has no line for the result of the crypto sales: the tax office calculates it from the entries. By this calculation it is ${f.eur(p.value)}, before rounding to whole euros.`,
-  'form.otherSales': (p: { line: string }) =>
-    `Your own entries of other private sales are not filled in here: other assets have their own lines, from line ${p.line} on.`,
+  'form.otherSales': (p: { name?: string; value: string }, f: Formatter) =>
+    `This line contains ${p.name === undefined ? 'your' : `${p.name}’s`} own entry of other private sales, ${f.eur(p.value)}.`,
+  'form.otherSalesLines': (p: { from: string; to: string; withMoney: boolean }) =>
+    `Only the result of these sales was entered. What was sold, the dates, the sale price, the cost and the expenses go into lines ${p.from} to ${p.to}, from your own papers: price less cost and expenses has to give this result.${p.withMoney ? ' Add the amounts to those of the foreign money in the same lines.' : ''}`,
+  'form.otherSalesLand': () =>
+    'Assumed: these were other assets such as gold or jewellery (“Andere Wirtschaftsgüter”). A house, a flat or land belongs in the section “Grundstücke und grundstücksgleiche Rechte” of the form instead, and its result then does not go into these lines.',
   'form.wholeEuros': () =>
     'The form takes whole euros. The amounts to enter are rounded in your favour, as the Anleitung asks: income down, costs and losses up; a gain or loss is the difference of the rounded amounts.',
   'form.separateList': () => 'Attach the itemised list of disposals (the form asks for a separate explanation of how the gain was calculated).',
   'form.allocation': (p: { gainLine: string }) => `Same amount as line ${p.gainLine}, assigned to you (person A).`,
   'form.allocationBoth': (p: { gainLine: string; otherLine: string }) =>
     `Line ${p.gainLine} plus line ${p.otherLine}, assigned to you (person A).`,
-  'form.allocationOther': (p: { otherLine: string }) =>
-    `This line also includes other assets (“andere Wirtschaftsgüter”, line ${p.otherLine}). Your own entries of other private sales are not filled in here: if they are of that kind, add their result in both lines.`,
   'form.lossCarryBackOption': (p: { line: string; toYear: number }) =>
     `The loss is carried back to ${p.toYear} automatically. To waive the carry-back instead (only completely), enter 1 in line ${p.line}.`,
   'form.lossCarryBackWaived': (p: { line: string; toYear: number }) =>

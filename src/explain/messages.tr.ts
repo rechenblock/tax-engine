@@ -995,16 +995,20 @@ export const tr: Messages = {
     `Formda yer almaz: bulundukları platformda yalnızca bir yıldan uzun süre sonra satılan coinlerden ${f.eur(p.value)}. Form ${p.line}. satırı yalnızca ${p.from}–${p.to}. satırlarda kayıt varsa ister. Bu satışlar eklediğiniz listededir.`,
   'form.noGainLine': (p, f) =>
     `Formda kripto satışlarının sonucu için satır yoktur: vergi dairesi sonucu girilen tutarlardan hesaplar. Bu hesaplamaya göre, tam euroya yuvarlamadan önce ${f.eur(p.value)}.`,
-  'form.otherSales': (p) =>
-    `Girdiğiniz diğer özel satışlar burada yer almaz: başka varlıkların ${p.line}. satırdan başlayan kendi satırları vardır.`,
+  'form.otherSales': (p, f) =>
+    p.name === undefined
+      ? `Bu satır, girdiğiniz diğer özel satışların sonucunu içerir: ${f.eur(p.value)}.`
+      : `Bu satır, ${p.name} için girilen diğer özel satışların sonucunu içerir: ${f.eur(p.value)}.`,
+  'form.otherSalesLines': (p) =>
+    `Bu satışların yalnızca sonucu girildi. Neyin satıldığını, tarihleri, satış bedelini, maliyeti ve giderleri kendi belgelerinize göre ${p.from}–${p.to}. satırlara yazın: satış bedelinden maliyet ve giderler çıkınca bu sonuç kalmalıdır.${p.withMoney ? ' Tutarları aynı satırlardaki döviz tutarlarına ekleyin.' : ''}`,
+  'form.otherSalesLand': () =>
+    'Varsayım: bunlar altın veya mücevher gibi başka varlıklardır (“Andere Wirtschaftsgüter”). Ev, daire veya arsa ise formun “Grundstücke und grundstücksgleiche Rechte” bölümüne aittir; sonucu o zaman bu satırlara yazılmaz.',
   'form.wholeEuros': () =>
     "Forma tam euro yazılır. Girilecek tutarlar, Anleitung’un istediği gibi lehinize yuvarlanmıştır: gelirler aşağı, maliyetler ve zararlar yukarı; kazanç veya zarar, yuvarlanmış tutarların farkıdır.",
   'form.separateList': () => 'Elden çıkarmaların tek tek listesini ekleyin (form, kazancın nasıl hesaplandığının ayrı bir açıklamasını ister).',
   'form.allocation': (p) => `${p.gainLine}. satırla aynı tutar, size (Person A) ait.`,
   'form.allocationBoth': (p) =>
     `${p.gainLine}. satır artı ${p.otherLine}. satır, size (Person A) ait.`,
-  'form.allocationOther': (p) =>
-    `Bu satır başka varlıkları da kapsar (“andere Wirtschaftsgüter”, ${p.otherLine}. satır). Girdiğiniz diğer özel satışlar burada yer almaz; bu türdense sonuçlarını iki satıra da ekleyin.`,
   'form.lossCarryBackOption': (p) => `Zarar otomatik olarak ${p.toYear} yılına geri taşınır. Bundan vazgeçmek için (yalnızca tamamen mümkündür) ${p.line}. satıra 1 yazın.`,
   'form.lossCarryBackWaived': (p) =>
     `Zararın geri taşınmasından vazgeçtiniz: ${p.line}. satıra 1 yazın (“… von einem Verlustrücktrag … in das Jahr ${p.toYear} abzusehen”).`,

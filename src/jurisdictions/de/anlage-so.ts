@@ -1,4 +1,4 @@
-import { Decimal, isFiat, sum } from '../../model/index.js';
+import { Decimal, ZERO, isFiat, sum } from '../../model/index.js';
 import type { Explanation, ExplanationStep } from '../../explain/explanation.js';
 import type { Disposal, FormLine, LossCarryover, ThresholdResult } from '../../types.js';
 import { anlageSoLayout, wholeEuros, type AnlageSoLayout, type AnlageSoPerCoin, type AnlageSoSummary } from './forms.js';
@@ -124,17 +124,20 @@ export const sharedCosts = (layout: AnlageSoPerCoin, withOther: boolean): Explan
 
 type Block = Record<'proceeds' | 'cost' | 'fees' | 'gain', string>;
 
-/** The lines of one block of sales (crypto, "Andere Wirtschaftsgüter") with its gain; returns the gain as entered. */
-function block(sales: Disposal[], no: Block, prefix: string, add: AddLine, gainSteps: Explanation): Decimal {
+/**
+ * The lines of one block of sales (crypto, "Andere Wirtschaftsgüter") with its gain; returns the gain as entered. `more`: a
+ * result of the same section without its sales.
+ */
+function block(sales: Disposal[], no: Block, prefix: string, add: AddLine, gainSteps: Explanation, more: Decimal = ZERO): Decimal {
   const p = salesTotals(sales);
   const gain = p.gains.minus(p.losses);
   const entry = { proceeds: wholeEuros(p.proceeds, 'income'), cost: wholeEuros(p.cost, 'cost'), fees: wholeEuros(p.fees, 'cost') };
-  const entryGain = entry.proceeds.minus(entry.cost).minus(entry.fees);
+  const entryGain = entry.proceeds.minus(entry.cost).minus(entry.fees).plus(wholeEuros(more, 'income'));
   const count = sales.length;
   add(no.proceeds, `${prefix}Veräußerungspreis`, p.proceeds, entry.proceeds, [total('form.proceeds', p.proceeds, count), step('fact', 'form.wholeEuros', {})]);
   add(no.cost, `${prefix}Anschaffungskosten`, p.cost, entry.cost, [total('form.cost', p.cost, count), ...openShorts(sales)]);
   add(no.fees, `${prefix}Werbungskosten`, p.fees, entry.fees, [total('form.fees', p.fees, count)]);
-  add(no.gain, `${prefix}Gewinn / Verlust`, gain, entryGain, [step('calculation', 'form.gain', { value: gain.toString() }, 'DE.23.GAIN'), ...gainSteps]);
+  add(no.gain, `${prefix}Gewinn / Verlust`, gain.plus(more), entryGain, [step('calculation', 'form.gain', { value: gain.toString() }, 'DE.23.GAIN'), ...gainSteps]);
   return entryGain;
 }
 
@@ -150,27 +153,46 @@ const kindsOfMoney = (money: Disposal[]) => [...new Set(money.map((d) => d.asset
 const separateList = step('fact', 'form.separateList', {});
 const otherAssets = (layout: AnlageSoLayout): Block => ({ proceeds: layout.otherAssetsProceeds, cost: layout.otherAssetsCost, fees: layout.otherAssetsFees, gain: layout.otherAssetsGain });
 
-/** Until 2025: all crypto sales in one block, foreign money in another, and a line that attributes the sum of both gains. */
+/**
+ * "Andere Wirtschaftsgüter": foreign money from the data, and the result of other sales the user entered (gold, jewellery).
+ * Of these only the result is known, so the gain is the one line they stand in. Returns it as entered.
+ */
+function otherAssetsBlock(money: Disposal[], own: Decimal, layout: AnlageSoLayout, add: AddLine, moneySteps: Explanation, closing: Explanation): Decimal {
+  const steps = [...moneySteps, ...(own.isZero() ? [] : otherSalesSteps(layout, [{ value: own }], money.length > 0)), ...closing];
+  if (money.length > 0) return block(money, otherAssets(layout), OTHER_ASSETS, add, steps, own);
+  const entry = wholeEuros(own, 'income');
+  add(layout.otherAssetsGain, `${OTHER_ASSETS}Gewinn / Verlust`, own, entry, steps);
+  return entry;
+}
+
+/** Whose entries of other private sales the line holds (`name` in a joint return), and what the user has to add from their papers. */
+export const otherSalesSteps = (layout: AnlageSoLayout, own: { name?: string; value: Decimal }[], withMoney: boolean): Explanation => [
+  ...own.map(({ name, value }) => step('fact', 'form.otherSales', { ...(name === undefined ? {} : { name }), value: value.toString() }, 'DE.23.FREIGRENZE')),
+  step('fact', 'form.otherSalesLines', { from: layout.otherAssetsDescription, to: layout.otherAssetsFees, withMoney }),
+  step('assumption', 'form.otherSalesLand', {}),
+];
+
+/** Until 2025: all crypto sales in one block, other assets in another, and a line that attributes the sum of both gains. */
 function salesInOneBlock(input: AnlageSoInput, layout: AnlageSoSummary, add: AddLine): void {
   const taxable = taxableSales(input.disposals);
-  if (taxable.length === 0) return;
+  if (taxable.length === 0 && input.otherSales.isZero()) return;
   const money = taxable.filter((d) => isFiat(d.asset));
+  const hasOther = money.length > 0 || !input.otherSales.isZero();
   const crypto = taxable.filter((d) => !isFiat(d.asset));
   const gains: Decimal[] = [];
   if (crypto.length > 0) {
     const howTo = step('fact', 'form.salesYes', { line: layout.salesYes, description: layout.salesDescription, dates: layout.salesDates, ...saleDates(crypto) });
     gains.push(block(crypto, { proceeds: layout.salesProceeds, cost: layout.salesCost, fees: layout.salesFees, gain: layout.salesGain }, '', add, [howTo, separateList]));
   }
-  if (money.length > 0) {
-    const howTo = step('fact', 'form.foreignMoney', { description: layout.otherAssetsDescription, dates: layout.otherAssetsDates, assets: kindsOfMoney(money), ...saleDates(money) }, 'DE.FOREIGN_CURRENCY');
-    gains.push(block(money, otherAssets(layout), OTHER_ASSETS, add, [howTo, separateList]));
+  if (hasOther) {
+    const howTo = () => step('fact', 'form.foreignMoney', { description: layout.otherAssetsDescription, dates: layout.otherAssetsDates, assets: kindsOfMoney(money), ...saleDates(money) }, 'DE.FOREIGN_CURRENCY');
+    gains.push(otherAssetsBlock(money, input.otherSales, layout, add, money.length > 0 ? [howTo(), separateList] : [], []));
   }
   const totals = salesTotals(taxable);
-  add(layout.salesAllocation, 'Zurechnung (Steuerpflichtige Person)', totals.gains.minus(totals.losses), sum(gains), [
-    crypto.length > 0 && money.length > 0
+  add(layout.salesAllocation, 'Zurechnung (Steuerpflichtige Person)', totals.gains.minus(totals.losses).plus(input.otherSales), sum(gains), [
+    crypto.length > 0 && hasOther
       ? step('fact', 'form.allocationBoth', { gainLine: layout.salesGain, otherLine: layout.otherAssetsGain })
       : step('fact', 'form.allocation', { gainLine: crypto.length > 0 ? layout.salesGain : layout.otherAssetsGain }),
-    ...(input.otherSales.isZero() ? [] : [step('fact', 'form.allocationOther', { otherLine: layout.otherAssetsGain })]),
     ...input.salesThreshold.explanation,
     ...carryBackSteps(input, layout),
   ]);
@@ -197,13 +219,13 @@ export const perCoinSteps = (layout: AnlageSoPerCoin): Explanation => [
 /** From 2026: an entry per coin and platform. What closes the section (limit, losses) stands with its last line. */
 function salesByCoin(input: AnlageSoInput, layout: AnlageSoPerCoin, adder: (about?: FormLine['about']) => AddLine): void {
   const taxable = taxableSales(input.disposals);
-  if (taxable.length === 0) return;
+  if (taxable.length === 0 && input.otherSales.isZero()) return;
   const money = taxable.filter((d) => isFiat(d.asset));
+  const hasOther = money.length > 0 || !input.otherSales.isZero();
   const { entries, otherTaxFreeProceedsEur } = salesPerCoin(input.disposals);
   const closing: Explanation = [
-    ...(input.otherSales.isZero() ? [] : [step('fact', 'form.otherSales', { line: layout.otherAssetsDescription })]),
     ...input.salesThreshold.explanation,
-    separateList,
+    ...(taxable.length > 0 ? [separateList] : []),
     ...carryBackSteps(input, layout),
   ];
   entries.forEach((e, i) => {
@@ -218,7 +240,7 @@ function salesByCoin(input: AnlageSoInput, layout: AnlageSoPerCoin, adder: (abou
         step('fact', 'form.afterHoldingPeriod', { value: e.taxFreeProceedsEur }, 'DE.23.HOLDING_PERIOD'),
         ...(neverBought.isZero() ? [] : [step('fact', 'form.neverBought', { value: neverBought.toString() }, 'DE.AIRDROP')]),
         ...onlyTaxFree(layout, otherTaxFreeProceedsEur),
-        ...(i === entries.length - 1 ? [noGainLine(taxable), ...(money.length > 0 ? [] : closing)] : []),
+        ...(i === entries.length - 1 ? [noGainLine(taxable), ...(hasOther ? [] : closing)] : []),
       ],
     };
     for (const f of COIN_FIELDS) {
@@ -226,15 +248,18 @@ function salesByCoin(input: AnlageSoInput, layout: AnlageSoPerCoin, adder: (abou
       adder({ asset, wallet })(layout[f.line], coinLabel(e, f.label), value, wholeEuros(value, f.side), steps[f.line]);
     }
   });
-  if (money.length === 0) return;
+  if (!hasOther) return;
+  otherAssetsBlock(money, input.otherSales, layout, adder(), money.length > 0 ? [moneyDates(money, layout)] : [], closing);
+}
+
+function moneyDates(money: Disposal[], layout: AnlageSoPerCoin): ExplanationStep {
   const { firstAcquired, lastSold, count } = saleDates(money);
-  const howTo = step(
+  return step(
     'fact',
     'form.foreignMoneyDates',
     { description: layout.otherAssetsDescription, acquired: layout.otherAssetsAcquired, sold: layout.otherAssetsSold, assets: kindsOfMoney(money), firstAcquired, lastSold, count },
     'DE.FOREIGN_CURRENCY',
   );
-  block(money, otherAssets(layout), OTHER_ASSETS, adder(), [howTo, ...closing]);
 }
 
 /** The form has no field for the result of the crypto sales: say what the tax office will arrive at. */

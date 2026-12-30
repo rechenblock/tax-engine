@@ -1034,16 +1034,18 @@ export const de: Messages = {
     `Nicht im Formular: ${f.eur(p.value)} aus Kryptowerten, die auf ihrer Plattform nur nach mehr als einem Jahr veräußert wurden. Zeile ${p.line} verlangt das Formular nur bei Eintragungen in den Zeilen ${p.from} bis ${p.to}. Diese Veräußerungen stehen in der Einzelaufstellung.`,
   'form.noGainLine': (p, f) =>
     `Für das Ergebnis der Veräußerungen von Kryptowerten hat das Formular keine Zeile: Das Finanzamt errechnet es aus den Einträgen. Nach dieser Berechnung beträgt es ${f.eur(p.value)}, vor der Rundung auf volle Euro.`,
-  'form.otherSales': (p) =>
-    `Ihre eigenen Angaben zu weiteren privaten Veräußerungen sind hier nicht eingetragen: Andere Wirtschaftsgüter haben eigene Zeilen, ab Zeile ${p.line}.`,
+  'form.otherSales': (p, f) =>
+    `In dieser Zeile enthalten: ${p.name === undefined ? 'die eigene Angabe' : `die eigene Angabe von ${p.name}`} zu weiteren privaten Veräußerungen, ${f.eur(p.value)}.`,
+  'form.otherSalesLines': (p) =>
+    `Angegeben ist nur das Ergebnis dieser Veräußerungen. Art, Zeitpunkte, Veräußerungspreis, Anschaffungskosten und Werbungskosten gehören nach den eigenen Unterlagen in die Zeilen ${p.from} bis ${p.to}: Preis abzüglich Anschaffungs- und Werbungskosten muss dieses Ergebnis ergeben.${p.withMoney ? ' Die Beträge zu denen der Fremdwährungen in denselben Zeilen hinzurechnen.' : ''}`,
+  'form.otherSalesLand': () =>
+    'Annahme: Es handelt sich um andere Wirtschaftsgüter wie Gold oder Schmuck. Ein Haus, eine Wohnung oder ein Grundstück gehört stattdessen in den Abschnitt „Grundstücke und grundstücksgleiche Rechte“ des Formulars; das Ergebnis steht dann nicht in diesen Zeilen.',
   'form.wholeEuros': () =>
     'Das Formular nimmt volle Euro. Die einzutragenden Beträge sind, wie die Anleitung es verlangt, zu Ihren Gunsten gerundet: Einnahmen ab-, Kosten und Verluste aufgerundet; ein Gewinn oder Verlust ist die Differenz der gerundeten Beträge.',
   'form.separateList': () => 'Die Einzelaufstellung beifügen (das Formular verlangt eine gesonderte Erläuterung der Gewinnermittlung).',
   'form.allocation': (p) => `Gleicher Betrag wie Zeile ${p.gainLine}, der steuerpflichtigen Person (A) zugerechnet.`,
   'form.allocationBoth': (p) =>
     `Zeile ${p.gainLine} zuzüglich Zeile ${p.otherLine}, der steuerpflichtigen Person (A) zugerechnet.`,
-  'form.allocationOther': (p) =>
-    `Diese Zeile umfasst auch andere Wirtschaftsgüter (Zeile ${p.otherLine}). Ihre eigenen Angaben zu weiteren Veräußerungen sind hier nicht eingetragen – handelt es sich um andere Wirtschaftsgüter, deren Ergebnis in beiden Zeilen hinzurechnen.`,
   'form.lossCarryBackOption': (p) =>
     `Der Verlust wird automatisch nach ${p.toYear} zurückgetragen. Soll darauf (insgesamt) verzichtet werden, in Zeile ${p.line} „1 = Ja“ eintragen.`,
   'form.lossCarryBackWaived': (p) =>

@@ -306,6 +306,8 @@ export interface SaleAmountFacts {
   headroom: ThresholdHeadroom;
   available: AssetAmount;
   taxFree: AssetAmount;
+  /** The wallet with more of it than the order of the sale reaches. */
+  taxFreeIn: { wallet: string; amount: AssetAmount } | null;
   belowLimit: AssetAmount | null;
   /** As asked for; null: none. */
   margin: Decimal | null;

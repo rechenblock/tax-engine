@@ -1105,6 +1105,8 @@ export const tr: Messages = {
     (Number(p.amount.amount) === 0
       ? `${f.date(p.date)} tarihinde bunların ilkleri henüz bir yıldan uzun süredir elde değil: kazanç ilk coinden itibaren hesaba katılır.`
       : `${f.date(p.date)} tarihinde ${p.all ? 'tamamı' : 'ilk kısmı'}, yani ${f.amount(p.amount)}, bir yıldan uzun süredir elde: bunların kazancı vergisizdir.`),
+  'amounts.taxFreeIn': (p, f) =>
+    `Cüzdan seçilmezse önce en çok coin olan cüzdan satılır. Yalnızca “${p.wallet}” cüzdanından, kazanç hesaba katılmaya başlamadan ${f.amount(p.amount)} satılabilir.`,
   'amounts.belowLimit': (p, f) =>
     `Yılın sonucu şu anda ${f.eur(p.before)}. Yılın ${f.eur(p.limit)} tutarındaki sınırın altında kalması için en fazla ${f.amount(p.amount)} satılabilir${p.margin === null ? '' : ` (satış anında fiyat ${shareOf(p.margin, f)} kadar yüksek olsa bile)`}. Ücret kazancı azaltır, ücretle bu haydi haydi geçerlidir.`,
   'amounts.reached': (p, f) =>

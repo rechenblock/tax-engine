@@ -112,6 +112,7 @@ function gainRoom(h: ThresholdHeadroom): Decimal | null {
 
 function explainAmounts(f: SaleAmountFacts): Explanation {
   const out: Explanation = [step('rule', 'amounts.taxFree', { amount: f.taxFree, all: f.taxFree.amount === f.available.amount, date: f.date, pooled: f.pooled }, 'DE.23.HOLDING_PERIOD')];
+  if (f.taxFreeIn !== null) out.push(step('fact', 'amounts.taxFreeIn', f.taxFreeIn, 'DE.23.FIFO_PER_WALLET'));
   if (f.belowLimit === null) out.push(step('rule', 'amounts.reached', { amount: f.headroom.amountEur, limit: f.headroom.limitEur }, FREIGRENZE));
   else out.push(step('rule', 'amounts.belowLimit', { amount: f.belowLimit, before: f.headroom.amountEur, limit: f.headroom.limitEur, margin: f.margin?.toString() ?? null }, FREIGRENZE));
   return out;

@@ -14,7 +14,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **Several sales at once** (`simulateSales`): each is calculated after those before it, so two that are fine alone and cross an exemption limit together
   show it. A sale can have a fee (`SaleSimulationInput.feeEur`).
 - **How much can be sold without tax** (`saleAmounts`): up to the first coin whose gain counts, and up to where the year would reach its exemption limit, in the
-  order a sale takes the coins; other planned sales are taken as made.
+  order a sale takes the coins; other planned sales are taken as made. Where no wallet is chosen and another one than the largest has more to sell tax-free, it is
+  named (`taxFreeIn`).
 - **Room for the price** (`priceMargin` of `saleAmounts` and `planLossHarvest`, `LossHarvestPlan.targetMargin`): the smallest sale at a loss that brings a year below the
   limit missed it as soon as the coins were a little dearer. With a margin it still suffices then.
 - **The tax office's notice stands in its own year, too** (`LossCarryover.noticeEur`): where it names another loss than the calculation, the year says so. Until now

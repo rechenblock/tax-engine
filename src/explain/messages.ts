@@ -1365,6 +1365,8 @@ export const en = {
     (Number(p.amount.amount) === 0
       ? `On ${f.date(p.date)} the first of them have not been held for more than a year yet: a gain counts from the first coin on.`
       : `On ${f.date(p.date)} ${p.all ? 'all' : 'the first'} ${f.amount(p.amount)} have been held for more than a year: their gain is tax-free.`),
+  'amounts.taxFreeIn': (p: { wallet: string; amount: AssetAmount }, f: Formatter) =>
+    `Without a chosen wallet the largest holding is sold first. From “${p.wallet}” alone ${f.amount(p.amount)} could be sold before a gain counts.`,
   'amounts.belowLimit': (p: { amount: AssetAmount; before: string; limit: string; margin: string | null }, f: Formatter) =>
     `The year stands at ${f.eur(p.before)}. The most that can be sold with it staying below the exemption limit of ${f.eur(p.limit)} is ${f.amount(p.amount)}${p.margin === null ? '' : `, also if the price is up to ${shareOf(p.margin, f)} higher by then`}. A fee lowers the gain, so with one it holds all the more.`,
   'amounts.reached': (p: { amount: string; limit: string }, f: Formatter) =>

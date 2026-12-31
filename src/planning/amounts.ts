@@ -21,18 +21,22 @@ export function saleAmounts(input: EngineInput, asked: SaleAmountsInput, baselin
   const margin = new Decimal(asked.priceMargin ?? 0);
   // gains grow with the price: what stays below the limit at the highest one does at every lower one
   const price = new Decimal(asked.priceEur).times(margin.plus(1));
-  const lots = inOrderOfSale(queues(result.openLots, pooled).filter((q) => q.asset === asked.asset), asked.wallet).map((l) => harvestLot(l, price, date));
+  const held = queues(result.openLots, pooled).filter((q) => q.asset === asked.asset);
+  const sold = (wallet: string | undefined) => inOrderOfSale(held, wallet).map((l) => harvestLot(l, price, date));
+  const lots = sold(asked.wallet);
 
   const available = lots.reduce((sum, l) => sum.plus(l.amount), ZERO);
   const taxFree = beforeFirstTaxable(lots);
+  const taxFreeIn = asked.wallet === undefined && !pooled ? mostTaxFree(held.map((q) => ({ wallet: q.wallet!, amount: beforeFirstTaxable(sold(q.wallet!)) })), taxFree) : null;
   const room = planning.gainRoom(headroom);
   const belowLimit = room && upTo(room, lots);
   const of = (amount: Decimal) => ({ asset: asked.asset, amount: amount.toString() });
   return {
     availableAmount: available.toString(),
     taxFreeAmount: taxFree.toString(),
+    taxFreeIn: taxFreeIn && { wallet: taxFreeIn.wallet, amount: taxFreeIn.amount.toString() },
     belowLimitAmount: belowLimit?.toString() ?? null,
-    explanation: planning.explainAmounts({ date, headroom, available: of(available), taxFree: of(taxFree), belowLimit: belowLimit && of(belowLimit), margin: margin.greaterThan(0) ? margin : null, pooled }),
+    explanation: planning.explainAmounts({ date, headroom, available: of(available), taxFree: of(taxFree), taxFreeIn: taxFreeIn && { wallet: taxFreeIn.wallet, amount: of(taxFreeIn.amount) }, belowLimit: belowLimit && of(belowLimit), margin: margin.greaterThan(0) ? margin : null, pooled }),
   };
 }
 
@@ -57,6 +61,12 @@ function beforeFirstTaxable(lots: readonly HarvestLot[]): Decimal {
     amount = amount.plus(amountOf(sale));
   }
   return amount;
+}
+
+/** The wallet with the most to sell before a gain counts, if that is more than `found`; of two alike the first by name. */
+function mostTaxFree(wallets: { wallet: string; amount: Decimal }[], found: Decimal): { wallet: string; amount: Decimal } | null {
+  const [most] = wallets.sort((a, b) => b.amount.comparedTo(a.amount) || byText(a.wallet, b.wallet));
+  return most?.amount.greaterThan(found) ? most : null;
 }
 
 /** The largest amount whose counting gain is no more than `room`, to 8 decimals where it ends within a purchase. */

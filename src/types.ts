@@ -1528,6 +1528,8 @@ export interface SaleAmounts {
   availableAmount: DecimalString;
   /** The most that can be sold before the first unit whose gain would count (first in, first out). */
   taxFreeAmount: DecimalString;
+  /** No wallet was chosen, and this one alone has more to sell before the first unit whose gain would count; null: none has. */
+  taxFreeIn: { wallet: WalletId; amount: DecimalString } | null;
   /** The most that can be sold with the year staying below its exemption limit; null where the year has reached it already. */
   belowLimitAmount: DecimalString | null;
   explanation: Explanation;

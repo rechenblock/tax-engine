@@ -61,10 +61,20 @@ describe('saleAmounts', () => {
     expect(amounts(eth, sale(), [{ ...other, priceEur: '3000' }]).belowLimitAmount).toBeNull();
   });
 
+  it('names the wallet whose coins are tax-free where the largest holding is not', () => {
+    const two = input(buy('2025-01-10', 'Small', '0.4 BTC', 8000), buy('2026-02-01', 'Big', '1 BTC', 30000));
+    const r = amounts(two);
+    expect(r).toMatchObject({ taxFreeAmount: '0', taxFreeIn: { wallet: 'Small', amount: '0.4' } });
+    expect(simulateSale(two, { ...sale({ wallet: 'Small' }), amount: '0.4' })).toMatchObject({ taxableAmount: '0' });
+    expect(renderExplanation(r.explanation, fmt).join('\n')).toContain('From “Small” alone 0,4 BTC could be sold before a gain counts');
+    expect(amounts(mixed).taxFreeIn).toBeNull();
+    expect(amounts({ ...two, settings: { costBasisScope: 'universal' } }).taxFreeIn).toBeNull();
+  });
+
   it('takes wallet after wallet as the simulator does, or only the one chosen', () => {
     const two = input(buy('2025-01-10', 'Small', '0.4 BTC', 8000), buy('2025-01-11', 'Big', '0.5 BTC', 9000), buy('2026-02-01', 'Big', '1 BTC', 30000));
     expect(amounts(two)).toMatchObject({ availableAmount: '1.9', taxFreeAmount: '0.5', belowLimitAmount: '0.599999' });
-    expect(amounts(two, sale({ wallet: 'Small' }))).toMatchObject({ availableAmount: '0.4', taxFreeAmount: '0.4', belowLimitAmount: '0.4' });
+    expect(amounts(two, sale({ wallet: 'Small' }))).toMatchObject({ availableAmount: '0.4', taxFreeAmount: '0.4', taxFreeIn: null, belowLimitAmount: '0.4' });
     expect(amounts({ ...two, settings: { costBasisScope: 'universal' } }, sale({ wallet: 'Small' }))).toMatchObject({ availableAmount: '1.9', taxFreeAmount: '0.9' });
     expect(amounts(two, sale({ asset: 'ETH' }))).toMatchObject({ availableAmount: '0', taxFreeAmount: '0', belowLimitAmount: '0' });
   });

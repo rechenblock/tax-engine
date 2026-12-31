@@ -1148,6 +1148,8 @@ export const de: Messages = {
     (Number(p.amount.amount) === 0
       ? `Am ${f.date(p.date)} sind die ersten davon noch nicht länger als ein Jahr gehalten: Ein Gewinn zählt ab dem ersten Coin.`
       : `Am ${f.date(p.date)} sind ${p.all ? 'alle' : 'die ersten'} ${f.amount(p.amount)} länger als ein Jahr gehalten: Der Gewinn darauf ist steuerfrei.`),
+  'amounts.taxFreeIn': (p, f) =>
+    `Ohne gewählte Wallet wird zuerst der größte Bestand verkauft. Allein aus „${p.wallet}“ ließen sich ${f.amount(p.amount)} verkaufen, bevor ein Gewinn zählt.`,
   'amounts.belowLimit': (p, f) =>
     `Das Jahr steht bei ${f.eur(p.before)}. Damit es unter der Freigrenze von ${f.eur(p.limit)} bleibt, können höchstens ${f.amount(p.amount)} verkauft werden${p.margin === null ? '' : `, auch bei einem bis zu ${shareOf(p.margin, f)} höheren Kurs`}. Eine Gebühr senkt den Gewinn, mit ihr gilt das erst recht.`,
   'amounts.reached': (p, f) =>

@@ -1,7 +1,7 @@
 import { Decimal, ZERO } from '../../model/index.js';
 import type { Explanation } from '../../explain/explanation.js';
 import type { EngineResult, TaxYearReport, ThresholdHeadroom } from '../../types.js';
-import type { HarvestFacts, PlanningRules } from '../types.js';
+import type { HarvestFacts, PlanningRules, SaleAmountFacts } from '../types.js';
 import { privateSalesLimit } from './thresholds.js';
 import { againstLimit } from './freigrenze.js';
 import { step } from './step.js';
@@ -105,6 +105,18 @@ function lossTarget(h: ThresholdHeadroom): Decimal | null {
   return h.status === 'reached' ? new Decimal(h.excessEur).plus('0.01') : null;
 }
 
+/** The gain must stay *below* the limit: in money, by at least one cent. */
+function gainRoom(h: ThresholdHeadroom): Decimal | null {
+  return h.status === 'below' ? new Decimal(h.headroomEur).minus('0.01') : null;
+}
+
+function explainAmounts(f: SaleAmountFacts): Explanation {
+  const out: Explanation = [step('rule', 'amounts.taxFree', { amount: f.taxFree, all: f.taxFree.amount === f.available.amount, date: f.date, pooled: f.pooled }, 'DE.23.HOLDING_PERIOD')];
+  if (f.belowLimit === null) out.push(step('rule', 'amounts.reached', { amount: f.headroom.amountEur, limit: f.headroom.limitEur }, FREIGRENZE));
+  else out.push(step('rule', 'amounts.belowLimit', { amount: f.belowLimit, before: f.headroom.amountEur, limit: f.headroom.limitEur, margin: f.margin?.toString() ?? null }, FREIGRENZE));
+  return out;
+}
+
 /** The losses of other years are only used up by a gain that reached the limit: below it nothing is taxed, and they are kept. */
 function taxableAfterLoss(h: ThresholdHeadroom, loss: Decimal): Decimal {
   return new Decimal(h.amountEur).minus(loss).lessThan(h.limitEur) ? ZERO : Decimal.max(ZERO, new Decimal(h.taxableEur).minus(loss));
@@ -133,6 +145,7 @@ function explainHarvest(f: HarvestFacts): Explanation {
     if (new Decimal(h.lossesUsedEur).greaterThan(0)) out.push(step('rule', 'harvest.lossesCover', { used: h.lossesUsedEur, taxable: h.taxableEur }, 'DE.23.LOSS_CARRYOVER'));
     if (f.targetLoss !== null) {
       out.push(step('calculation', 'harvest.targetSales', { loss: f.targetLoss.toString(), after: amount.minus(f.targetLoss).toString(), limit: h.limitEur }, FREIGRENZE));
+      if (f.targetMargin) out.push(step('assumption', 'harvest.margin', { margin: f.targetMargin.toString() }));
     } else if (f.candidates > 0) {
       const p = { amount: h.amountEur, limit: h.limitEur, loss: f.availableLoss.toString(), after: amount.minus(f.availableLoss).toString() };
       out.push(step('rule', 'harvest.notEnough', { ...p, taxable: h.taxableEur, taxableAfter: f.taxableAfter.toString() }, FREIGRENZE));
@@ -157,4 +170,4 @@ function explainHarvest(f: HarvestFacts): Explanation {
   return out;
 }
 
-export const germanPlanning: PlanningRules = { headroom, explainChange, lossTarget, taxableAfterLoss, explainHarvest };
+export const germanPlanning: PlanningRules = { headroom, explainChange, gainRoom, explainAmounts, lossTarget, taxableAfterLoss, explainHarvest };

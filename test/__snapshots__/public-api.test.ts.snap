@@ -93,6 +93,7 @@ exports[`the public names > @rechenblock/tax-engine 1`] = `
   "renderExplanation",
   "renderMessage",
   "roundingExcess",
+  "saleAmounts",
   "salesOfYear",
   "sameWithin",
   "saverAllowance",

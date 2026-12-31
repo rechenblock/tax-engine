@@ -26,6 +26,7 @@ export { simulateSale, simulateSales, SIMULATION_SOURCE } from './planning/simul
 export { taxFreeSchedule, thresholdHeadroom } from './planning/schedule.js';
 export { lotChanges, lotPositionsAt, lotsAt, type LotAt, type LotChange, type LotPosition } from './lots/positions.js';
 export { planLossHarvest } from './planning/harvest.js';
+export { saleAmounts } from './planning/amounts.js';
 export * from './types.js';
 export { correctedTransactions, correctionsByTransaction, correctionsOf, movesOnly, validGiftOrigins, type Correction, type TransactionCorrection } from './corrections.js';
 export { isSecurityToken, securityAnswer, unansweredSecurity } from './securities.js';

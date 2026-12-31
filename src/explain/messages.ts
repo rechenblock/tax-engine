@@ -1359,6 +1359,17 @@ export const en = {
   'simulation.beforeLast': (p: { date: LocalDate }, f: Formatter) =>
     `Choose a day on or after your last transaction (${f.date(p.date)}): an earlier sale would change the lots of the sales that followed.`,
 
+  /* how much can be sold without tax ------------------------------------------- */
+  'amounts.taxFree': (p: { amount: AssetAmount; all: boolean; date: LocalDate; pooled: boolean }, f: Formatter) =>
+    `A sale takes the oldest coins ${p.pooled ? 'of all wallets' : 'of the wallet'} first. ` +
+    (Number(p.amount.amount) === 0
+      ? `On ${f.date(p.date)} the first of them have not been held for more than a year yet: a gain counts from the first coin on.`
+      : `On ${f.date(p.date)} ${p.all ? 'all' : 'the first'} ${f.amount(p.amount)} have been held for more than a year: their gain is tax-free.`),
+  'amounts.belowLimit': (p: { amount: AssetAmount; before: string; limit: string; margin: string | null }, f: Formatter) =>
+    `The year stands at ${f.eur(p.before)}. The most that can be sold with it staying below the exemption limit of ${f.eur(p.limit)} is ${f.amount(p.amount)}${p.margin === null ? '' : `, also if the price is up to ${shareOf(p.margin, f)} higher by then`}. A fee lowers the gain, so with one it holds all the more.`,
+  'amounts.reached': (p: { amount: string; limit: string }, f: Formatter) =>
+    `The year has reached the exemption limit of ${f.eur(p.limit)} (${f.eur(p.amount)}): every further gain on coins held one year or less is taxed.`,
+
   /* loss harvesting ------------------------------------------------------------ */
   'harvest.none': (p: { date: LocalDate }, f: Formatter) =>
     `At the prices of ${f.date(p.date)} no coin held one year or less is worth less than it cost: there is no loss to realise that would count.`,
@@ -1376,6 +1387,8 @@ export const en = {
     `The net gain of ${f.eur(p.amount)} reaches the limit of ${f.eur(p.limit)}, so all of it is taxable. A realised loss of more than ${f.eur(p.target)} brings the year below the limit — then the whole net gain is tax-free, not just ${f.eur(p.target)} of it.`,
   'harvest.targetSales': (p: { loss: string; after: string; limit: string }, f: Formatter) =>
     `The smallest sale for this realises a loss of ${f.eur(p.loss)}: the net result drops to ${f.eur(p.after)}, below the limit of ${f.eur(p.limit)}.`,
+  'harvest.margin': (p: { margin: string }, f: Formatter) =>
+    `The amount leaves room for the price: it suffices even if the coins are up to ${shareOf(p.margin, f)} dearer when they are sold.`,
   'harvest.notEnough': (p: { amount: string; limit: string; loss: string; after: string; taxable: string; taxableAfter: string }, f: Formatter) =>
     `All losses together (${f.eur(p.loss)}) reduce the net gain from ${f.eur(p.amount)} to ${f.eur(p.after)} — still at or above the limit of ${f.eur(p.limit)}${p.taxable === p.taxableAfter ? '.' : `: what is taxed drops from ${f.eur(p.taxable)} to ${f.eur(p.taxableAfter)}.`}`,
   'harvest.lossesCover': (p: { used: string; taxable: string }, f: Formatter) =>

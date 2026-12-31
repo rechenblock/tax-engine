@@ -290,10 +290,26 @@ export interface PlanningRules {
   explainChange(before: ThresholdHeadroom, after: ThresholdHeadroom): Explanation;
   /** The smallest realised loss (in whole cents) that changes what is taxable at the limit; null if there is no such amount. */
   lossTarget(headroom: ThresholdHeadroom): Decimal | null;
+  /** The largest further gain (in whole cents) that keeps the year free of tax; null once the limit is reached. */
+  gainRoom(headroom: ThresholdHeadroom): Decimal | null;
+  /** Explains the amounts of a sale up to which nothing is taxed. */
+  explainAmounts(facts: SaleAmountFacts): Explanation;
   /** What of the year's net gain is still taxed once `loss` is realised as well. */
   taxableAfterLoss(headroom: ThresholdHeadroom, loss: Decimal): Decimal;
   /** Explains what realising the losses found would do to the year (the loss-harvesting planner). */
   explainHarvest(facts: HarvestFacts): Explanation;
+}
+
+/** Up to where a sale costs no tax, for the jurisdiction's explanation. */
+export interface SaleAmountFacts {
+  date: LocalDate;
+  headroom: ThresholdHeadroom;
+  available: AssetAmount;
+  taxFree: AssetAmount;
+  belowLimit: AssetAmount | null;
+  /** As asked for; null: none. */
+  margin: Decimal | null;
+  pooled: boolean;
 }
 
 /** What the loss-harvesting planner found, for the jurisdiction's explanation. */
@@ -313,6 +329,8 @@ export interface HarvestFacts {
   target: Decimal | null;
   /** Loss realised by the suggested sales for the target, if they exist. */
   targetLoss: Decimal | null;
+  /** How much higher the prices may be for that; null: not at all. */
+  targetMargin: Decimal | null;
   /** Some suggested sales sell tax-free coins first (FIFO). */
   sellsTaxFree: boolean;
   /** Coins held without a price for the day. */

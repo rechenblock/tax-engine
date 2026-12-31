@@ -1143,6 +1143,15 @@ export const de: Messages = {
   'simulation.beforeLast': (p, f) =>
     `Bitte einen Tag ab Ihrer letzten Transaktion (${f.date(p.date)}) wählen: Ein früherer Verkauf würde die Anschaffungen der späteren Verkäufe verändern.`,
   /* Verluste realisieren --------------------------------------------------------- */
+  'amounts.taxFree': (p, f) =>
+    `Ein Verkauf nimmt zuerst die ältesten Coins ${p.pooled ? 'aller Wallets' : 'der Wallet'}. ` +
+    (Number(p.amount.amount) === 0
+      ? `Am ${f.date(p.date)} sind die ersten davon noch nicht länger als ein Jahr gehalten: Ein Gewinn zählt ab dem ersten Coin.`
+      : `Am ${f.date(p.date)} sind ${p.all ? 'alle' : 'die ersten'} ${f.amount(p.amount)} länger als ein Jahr gehalten: Der Gewinn darauf ist steuerfrei.`),
+  'amounts.belowLimit': (p, f) =>
+    `Das Jahr steht bei ${f.eur(p.before)}. Damit es unter der Freigrenze von ${f.eur(p.limit)} bleibt, können höchstens ${f.amount(p.amount)} verkauft werden${p.margin === null ? '' : `, auch bei einem bis zu ${shareOf(p.margin, f)} höheren Kurs`}. Eine Gebühr senkt den Gewinn, mit ihr gilt das erst recht.`,
+  'amounts.reached': (p, f) =>
+    `Das Jahr hat die Freigrenze von ${f.eur(p.limit)} erreicht (${f.eur(p.amount)}): Jeder weitere Gewinn auf Coins, die höchstens ein Jahr gehalten wurden, wird versteuert.`,
   'harvest.none': (p, f) =>
     `Zu den Kursen vom ${f.date(p.date)} ist kein Coin, der höchstens ein Jahr gehalten wird, weniger wert als er gekostet hat: Es gibt keinen Verlust, der zählen würde.`,
   'harvest.available': (p, f) =>
@@ -1159,6 +1168,8 @@ export const de: Messages = {
     `Der Nettogewinn von ${f.eur(p.amount)} erreicht die Freigrenze von ${f.eur(p.limit)}, daher ist er vollständig steuerpflichtig. Ein realisierter Verlust von mehr als ${f.eur(p.target)} bringt das Jahr unter die Freigrenze – dann ist der gesamte Nettogewinn steuerfrei, nicht nur ${f.eur(p.target)} davon.`,
   'harvest.targetSales': (p, f) =>
     `Der kleinste Verkauf dafür realisiert einen Verlust von ${f.eur(p.loss)}: Das Nettoergebnis sinkt auf ${f.eur(p.after)}, unter die Freigrenze von ${f.eur(p.limit)}.`,
+  'harvest.margin': (p, f) =>
+    `Die Menge lässt Spielraum beim Kurs: Sie reicht auch dann, wenn die Coins beim Verkauf bis zu ${shareOf(p.margin, f)} teurer sind.`,
   'harvest.notEnough': (p, f) =>
     `Alle Verluste zusammen (${f.eur(p.loss)}) senken den Nettogewinn von ${f.eur(p.amount)} auf ${f.eur(p.after)} – die Freigrenze von ${f.eur(p.limit)} ist weiterhin erreicht${p.taxable === p.taxableAfter ? '.' : `: Zu versteuern sind ${f.eur(p.taxableAfter)} statt ${f.eur(p.taxable)}.`}`,
   'harvest.lossesCover': (p, f) =>

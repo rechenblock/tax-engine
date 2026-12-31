@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { Decimal, homeWallet, type Transaction } from '../../src/model/index.js';
 import { calculate } from '../../src/engine.js';
 import { planLossHarvest } from '../../src/planning/harvest.js';
-import { simulateSale } from '../../src/planning/simulate.js';
+import { simulateSale, simulateSales } from '../../src/planning/simulate.js';
+import { saleAmounts } from '../../src/planning/amounts.js';
 import { DAY, SCOPES, SEEDS, history, priceOf, run } from './random-history.js';
 import { createPriceBook } from '../../src/valuation/price-book.js';
 import { collectPriceRequests } from '../../src/price-requests.js';
@@ -69,6 +70,73 @@ describe('the planner, on random histories with coins in protocols', () => {
       }
     }
     expect(fromPlaces).toBeGreaterThan(20);
+  }, 60_000);
+
+  it('the amounts up to which nothing is taxed are those of the simulated sale', () => {
+    const seen = { free: 0, below: 0, reached: 0, margin: 0 };
+    for (const seed of SEEDS) {
+      for (const scope of SCOPES) {
+        const { input, end } = withDeposits(seed, scope);
+        const baseline = calculate(input);
+        const places = [undefined, ...new Set(baseline.openLots.filter((l) => l.asset !== 'EUR').map((l) => l.wallet))];
+        for (const asset of ['BTC', 'ETH'])
+          for (const wallet of scope === 'universal' ? [undefined] : places) {
+            const priceEur = priceOf(asset, end).times(1.1).toString();
+            const asked = { asset, timestamp: end, priceEur, ...(wallet ? { wallet } : {}) };
+            const at = (amount: string, price = priceEur) => {
+              const sale = simulateSale(input, { ...asked, amount, priceEur: price }, baseline);
+              if (sale.status !== 'ok') throw new Error(`seed ${seed} ${scope} ${asset} ${wallet}: ${sale.status} for ${amount}`);
+              return sale;
+            };
+            const name = `seed ${seed} ${scope} ${asset} ${wallet}`;
+            const r = saleAmounts(input, asked, baseline);
+            if (new Decimal(r.taxFreeAmount).greaterThan(0)) {
+              seen.free++;
+              expect(at(r.taxFreeAmount).taxableAmount, name).toBe('0');
+            }
+            if (r.belowLimitAmount === null) {
+              seen.reached++;
+              expect(baseline.years.find((y) => y.year === 2024 || y.year === new Date(end).getUTCFullYear()), name).toBeDefined();
+              continue;
+            }
+            if (new Decimal(r.belowLimitAmount).isZero()) continue;
+            seen.below++;
+            expect(at(r.belowLimitAmount).year.after.status, name).toBe('below');
+            const more = new Decimal(r.belowLimitAmount).times('1.01');
+            if (more.lessThan(r.availableAmount)) expect(at(more.toString()).year.after.status, name).toBe('reached');
+            const roomy = saleAmounts(input, { ...asked, priceMargin: '0.03' }, baseline).belowLimitAmount!;
+            if (new Decimal(roomy).greaterThan(0)) {
+              seen.margin++;
+              expect(at(roomy, new Decimal(priceEur).times('1.03').toString()).year.after.status, name).toBe('below');
+            }
+          }
+      }
+    }
+    expect(Math.min(...Object.values(seen)), JSON.stringify(seen)).toBeGreaterThan(10);
+  }, 60_000);
+
+  it('a loss suggested with room for the price suffices at the higher one', () => {
+    let seen = 0;
+    for (const seed of SEEDS) {
+      for (const scope of SCOPES) {
+        const { input, end } = withDeposits(seed, scope);
+        for (const otherPrivateSalesEur of ['1500', '4000', '9000']) {
+          const withGain = { ...input, taxInputs: { years: { [new Date(end).getUTCFullYear()]: { otherPrivateSalesEur } } } };
+          const baseline = calculate(withGain);
+          const pricesEur = { BTC: priceOf('BTC', end).times(0.6).toString(), ETH: priceOf('ETH', end).times(0.6).toString() };
+          const plan = planLossHarvest(baseline, { timestamp: end, pricesEur, priceMargin: '0.03' });
+          if (plan.targetMargin === null) continue;
+          seen++;
+          for (const rise of [1, 1.03]) {
+            const sales = plan.targetSales!.map((s) => ({ asset: s.asset, amount: s.amount, timestamp: end, priceEur: new Decimal(pricesEur[s.asset as 'BTC' | 'ETH']).times(rise).toString(), ...(s.wallet === null ? {} : { wallet: s.wallet }) }));
+            const together = simulateSales(withGain, sales, baseline);
+            expect(together.years[0]!.after.status, `seed ${seed} ${scope} × ${rise}`).toBe('below');
+            if (rise === 1) expect(near(together.taxableGainEur, plan.targetSales!.reduce((a, s) => a.minus(s.lossEur), new Decimal(0))), `seed ${seed} ${scope}`).toBe(true);
+          }
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(5);
   }, 60_000);
 
   it('a sale of everything has the result of taking the coins back and selling them', () => {

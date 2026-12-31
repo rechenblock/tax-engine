@@ -1100,6 +1100,15 @@ export const tr: Messages = {
     `Son işleminizin gününü (${f.date(p.date)}) veya sonrasını seçin: daha erken bir satış, ardından gelen satışların lotlarını değiştirirdi.`,
 
   /* loss harvesting ------------------------------------------------------------ */
+  'amounts.taxFree': (p, f) =>
+    `Bir satış önce ${p.pooled ? 'tüm cüzdanların' : 'cüzdanın'} en eski coinlerini alır. ` +
+    (Number(p.amount.amount) === 0
+      ? `${f.date(p.date)} tarihinde bunların ilkleri henüz bir yıldan uzun süredir elde değil: kazanç ilk coinden itibaren hesaba katılır.`
+      : `${f.date(p.date)} tarihinde ${p.all ? 'tamamı' : 'ilk kısmı'}, yani ${f.amount(p.amount)}, bir yıldan uzun süredir elde: bunların kazancı vergisizdir.`),
+  'amounts.belowLimit': (p, f) =>
+    `Yılın sonucu şu anda ${f.eur(p.before)}. Yılın ${f.eur(p.limit)} tutarındaki sınırın altında kalması için en fazla ${f.amount(p.amount)} satılabilir${p.margin === null ? '' : ` (satış anında fiyat ${shareOf(p.margin, f)} kadar yüksek olsa bile)`}. Ücret kazancı azaltır, ücretle bu haydi haydi geçerlidir.`,
+  'amounts.reached': (p, f) =>
+    `Yıl ${f.eur(p.limit)} tutarındaki sınıra ulaştı (${f.eur(p.amount)}): en fazla bir yıl elde tutulan coinlerden gelen her yeni kazanç vergilendirilir.`,
   'harvest.none': (p, f) =>
     `${f.date(p.date)} fiyatlarıyla, bir yıl veya daha kısa süre elde tutulan hiçbir coinin değeri maliyetinin altında değil: gerçekleştirilip sayılabilecek bir zarar yok.`,
   'harvest.available': (p, f) =>
@@ -1116,6 +1125,8 @@ export const tr: Messages = {
     `Net kazanç (${f.eur(p.amount)}) sınıra (${f.eur(p.limit)}) ulaşıyor, bu yüzden tamamı vergiye tabi. ${f.eur(p.target)} tutarından büyük bir gerçekleşmiş zarar yılı sınırın altına indirir; o zaman yalnızca ${f.eur(p.target)} değil, net kazancın tamamı vergisiz olur.`,
   'harvest.targetSales': (p, f) =>
     `Bunun için en küçük satış ${f.eur(p.loss)} zarar gerçekleştirir: net sonuç ${f.eur(p.after)} olur, yani sınırın (${f.eur(p.limit)}) altına iner.`,
+  'harvest.margin': (p, f) =>
+    `Miktar, fiyat için bir pay bırakır: satış anında coinler ${shareOf(p.margin, f)} kadar pahalı olsa bile yeterlidir.`,
   'harvest.notEnough': (p, f) =>
     `Tüm zararlar birlikte (${f.eur(p.loss)}) net kazancı ${f.eur(p.amount)} → ${f.eur(p.after)} düşürür; bu hâlâ sınırda (${f.eur(p.limit)}) veya üzerinde${p.taxable === p.taxableAfter ? '.' : `: vergiye tabi tutar ${f.eur(p.taxable)} yerine ${f.eur(p.taxableAfter)} olur.`}`,
   'harvest.lossesCover': (p, f) =>

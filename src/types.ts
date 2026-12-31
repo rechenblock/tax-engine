@@ -1516,6 +1516,23 @@ export interface SaleSimulationRejected {
 
 export type SaleSimulation = SaleSimulationOk | SaleSimulationRejected;
 
+/** A sale whose amount is still open: how much could it be? */
+export interface SaleAmountsInput extends Pick<SaleSimulationInput, 'asset' | 'timestamp' | 'priceEur' | 'wallet'> {
+  /** How much higher the price may be when it is sold, with the year still below the limit ("0.01": 1 %). Omitted: not at all. */
+  priceMargin?: DecimalString;
+}
+
+/** Amounts of a sale at which something changes. A fee is left out: it lowers the gain, so with one they hold all the more. */
+export interface SaleAmounts {
+  /** What there is to sell: in the wallet, or in all. */
+  availableAmount: DecimalString;
+  /** The most that can be sold before the first unit whose gain would count (first in, first out). */
+  taxFreeAmount: DecimalString;
+  /** The most that can be sold with the year staying below its exemption limit; null where the year has reached it already. */
+  belowLimitAmount: DecimalString | null;
+  explanation: Explanation;
+}
+
 /** Several hypothetical sales, one after the other. */
 export interface SalesSimulation {
   /** Each as it would be after those before it, by day; one that is not possible is left out of those that follow. */
@@ -1563,6 +1580,8 @@ export interface LossHarvestInput {
   timestamp: number;
   /** Price of one unit in EUR per asset on that day (e.g. the latest known price). Assets without one are skipped. */
   pricesEur: Record<AssetSymbol, DecimalString>;
+  /** How much higher the prices may be when it is sold, with `targetSales` still sufficient ("0.01": 1 %). Omitted: not at all. */
+  priceMargin?: DecimalString;
 }
 
 /** One open lot as a sale on the planned day would see it. */
@@ -1647,6 +1666,8 @@ export interface LossHarvestPlan {
   targetLossEur: DecimalString | null;
   /** The sales with the smallest proceeds whose loss reaches the target; null without a target or if all losses together do not reach it. */
   targetSales: HarvestSale[] | null;
+  /** The `priceMargin` they allow; null where none was asked for or the losses are not enough for it. */
+  targetMargin: DecimalString | null;
   /** What of the year's net gain would still be taxed after all these sales (`headroom.taxableEur`: without them). */
   taxableAfterEur: DecimalString;
   /** Coins with a loss that would count, in queues that offer no loss: older purchases with a larger gain are sold before it. */

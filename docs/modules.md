@@ -156,9 +156,13 @@ What if, without any effect on the calculation:
   year against its limit, what of it is taxed after losses of other years and what is left of those, other years changed by losses. It rejects
   selling more than is held, or before the day of the last transaction. A fee (`feeEur`) lowers the gain. `simulateSales` does it for several
   sales, each after those before it, with their years without any of them and with all.
+- `saleAmounts` answers "how much of it?" for a sale whose amount is open: up to the first unit whose gain counts, and up to where the
+  year's gain would reach its limit (`gainRoom`). It walks the open lots in the order `simulateSale` takes them (`queues.ts`), so nothing is
+  calculated again. Sales planned besides it are taken as made; `priceMargin` keeps the year below the limit at a higher price, too.
 - `taxFreeSchedule`: when the coins still held become tax-free. `thresholdHeadroom`: how much gain a year can still take.
 - `planLossHarvest` walks each queue, oldest first, and finds the cheapest sales whose loss reaches the jurisdiction's `lossTarget`.
-  A loss behind an older purchase with a larger gain cannot be realised alone; it is named in `behindGains`.
+  A loss behind an older purchase with a larger gain cannot be realised alone; it is named in `behindGains`. The smallest sale misses its
+  target once the price has risen a little: with `priceMargin` it still suffices then (`targetMargin`; without it where the losses are not enough).
 
 ## Why another calculation says something else: `compare/`
 

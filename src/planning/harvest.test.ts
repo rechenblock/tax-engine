@@ -65,6 +65,29 @@ describe('planLossHarvest', () => {
     expect(plan.explanation.find((s) => s.message.key === 'harvest.rebuy')?.rule).toBe('DE.23.LOSS_REALISATION');
   });
 
+  it('with room for the price the smallest sale still suffices when the coins are dearer by then', () => {
+    const plan = planLossHarvest(calculate(input), { ...june, priceMargin: '0.05' });
+    // at 42,000 € the second lot loses 18,000 €: 500.01 / 18,000 → 0.02777834 of it, which lose 555.57 € at 40,000 €
+    expect(plan.targetMargin).toBe('0.05');
+    expect(plan.targetSales).toEqual([{ asset: 'BTC', wallet: 'Ex', amount: '1.02777834', proceedsEur: '41111.1336', lossEur: '555.5668' }]);
+    expect(text(plan)).toContain('wenn die Coins beim Verkauf bis zu 5 % teurer sind');
+    for (const priceEur of ['40000', '42000'])
+      expect(simulateSale(input, { asset: 'BTC', amount: plan.targetSales![0]!.amount, priceEur, timestamp: june.timestamp })).toMatchObject({ year: { after: { status: 'below' } } });
+    // without: as before, and nothing said about it
+    expect(planLossHarvest(calculate(input), june)).toMatchObject({ targetMargin: null, targetSales: [{ amount: '1.0250005' }] });
+  });
+
+  it('losses that are not enough for the higher price are suggested without room for it', () => {
+    // 1,500 € of gain, ETH that lost 510 €: at a price 5 % higher only 412.50 €
+    const plan = planLossHarvest(calculate({ transactions: [...transactions.slice(1, 2), transactions[4]!, tx('2026-03-20', 'Ex', 'trade', { out: '2460 EUR', in: '1 ETH' })], prices: EMPTY_PRICE_BOOK }), {
+      timestamp: june.timestamp,
+      pricesEur: { ETH: '1950' },
+      priceMargin: '0.05',
+    });
+    expect(plan).toMatchObject({ targetMargin: null, targetSales: [{ asset: 'ETH', lossEur: expect.stringMatching(/^500\.01/) }] });
+    expect(text(plan)).not.toContain('teurer sind');
+  });
+
   it('says what of the gain is taxed, before and after, when losses of earlier years are set off', () => {
     const buy = (day: string, asset: string, cost: number) => tx(day, 'Ex', 'trade', { out: `${cost} EUR`, in: `1 ${asset}` });
     const sell = (day: string, asset: string, proceeds: number) => tx(day, 'Ex', 'trade', { out: `1 ${asset}`, in: `${proceeds} EUR` });

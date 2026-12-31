@@ -47,14 +47,7 @@ export function simulateSale(input: EngineInput, asked: SaleSimulationInput, bas
  * are fine alone and cross the exemption limit together show it.
  */
 export function simulateSales(input: EngineInput, asked: readonly SaleSimulationInput[], baseline: EngineResult = calculateOnce(input)): SalesSimulation {
-  let state = { input, result: baseline };
-  const sales = [...asked]
-    .sort((a, b) => a.timestamp - b.timestamp)
-    .map((sale) => {
-      const { simulation, next } = simulate(state.input, sale, state.result);
-      if (next) state = next;
-      return { input: sale, simulation };
-    });
+  const { sales, result } = oneAfterTheOther(input, asked, baseline);
   const made = sales.flatMap(({ simulation }) => (simulation.status === 'ok' ? [simulation] : []));
   const sum = (pick: (s: SaleSimulationOk) => string) => made.reduce((a, s) => a.plus(pick(s)), ZERO).toString();
   const { headroom } = jurisdictionFor({ ...DEFAULT_SETTINGS, ...input.settings }).planning;
@@ -64,8 +57,23 @@ export function simulateSales(input: EngineInput, asked: readonly SaleSimulation
     gainEur: sum((s) => s.gainEur),
     taxableGainEur: sum((s) => s.taxableGainEur),
     taxFreeGainEur: sum((s) => s.taxFreeGainEur),
-    years: [...new Set(made.map((s) => s.taxYear))].map((year) => ({ year, before: headroom(year, baseline), after: headroom(year, state.result) })),
+    years: [...new Set(made.map((s) => s.taxYear))].map((year) => ({ year, before: headroom(year, baseline), after: headroom(year, result) })),
   };
+}
+
+/** The calculation as if `sales` were made. */
+export const withSales = (input: EngineInput, sales: readonly SaleSimulationInput[], baseline: EngineResult): EngineResult => oneAfterTheOther(input, sales, baseline).result;
+
+function oneAfterTheOther(input: EngineInput, asked: readonly SaleSimulationInput[], baseline: EngineResult) {
+  let state = { input, result: baseline };
+  const sales = [...asked]
+    .sort((a, b) => a.timestamp - b.timestamp)
+    .map((sale) => {
+      const { simulation, next } = simulate(state.input, sale, state.result);
+      if (next) state = next;
+      return { input: sale, simulation };
+    });
+  return { sales, result: state.result };
 }
 
 /** One sale, and the calculation with it in the data (`next`), for the sale after it. */

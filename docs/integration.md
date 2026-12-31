@@ -119,6 +119,7 @@ const overrides: UserOverrides = {
 | Function | Answers |
 | --- | --- |
 | `simulateSale`, `simulateSales` | What would selling this today mean for the year? And several sales together? |
+| `saleAmounts` | How much of it can be sold without tax: before the first coin whose gain counts, and below the exemption limit? |
 | `taxFreeSchedule` | From when is which purchase tax-free? |
 | `planLossHarvest` | Which losses could still be realised? |
 | `lotPositionsAt` | What was held on a day, at which cost? |

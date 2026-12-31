@@ -1,0 +1,77 @@
+import { Decimal, ZERO, berlinDateOf, homeWallet, yearOf } from '../model/index.js';
+import { byText } from '../model/order.js';
+import { jurisdictionFor } from '../jurisdictions/registry.js';
+import type { EngineInput, EngineResult, HarvestLot, SaleAmounts, SaleAmountsInput, SaleSimulationInput } from '../types.js';
+import { countingGain, harvestLot, queues, sales, type Queue } from './queues.js';
+import { withSales } from './simulate.js';
+
+/**
+ * "How much of it can I sell without tax?" The sale takes the coins in the order `simulateSale` does: of the wallet chosen its oldest
+ * first, otherwise wallet after wallet, the largest holding first, and coins in a protocol last. Along this order two amounts are looked
+ * for: up to the first unit whose gain counts, and up to where the year's gain would reach its exemption limit.
+ *
+ * `others`: sales planned besides this one, taken as made.
+ */
+export function saleAmounts(input: EngineInput, asked: SaleAmountsInput, baseline: EngineResult, others: readonly SaleSimulationInput[] = []): SaleAmounts {
+  const result = others.length === 0 ? baseline : withSales(input, others, baseline);
+  const date = berlinDateOf(asked.timestamp);
+  const planning = jurisdictionFor(result.settings).planning;
+  const headroom = planning.headroom(yearOf(date), result);
+  const pooled = result.settings.costBasisScope === 'universal';
+  const margin = new Decimal(asked.priceMargin ?? 0);
+  // gains grow with the price: what stays below the limit at the highest one does at every lower one
+  const price = new Decimal(asked.priceEur).times(margin.plus(1));
+  const lots = inOrderOfSale(queues(result.openLots, pooled).filter((q) => q.asset === asked.asset), asked.wallet).map((l) => harvestLot(l, price, date));
+
+  const available = lots.reduce((sum, l) => sum.plus(l.amount), ZERO);
+  const taxFree = beforeFirstTaxable(lots);
+  const room = planning.gainRoom(headroom);
+  const belowLimit = room && upTo(room, lots);
+  const of = (amount: Decimal) => ({ asset: asked.asset, amount: amount.toString() });
+  return {
+    availableAmount: available.toString(),
+    taxFreeAmount: taxFree.toString(),
+    belowLimitAmount: belowLimit?.toString() ?? null,
+    explanation: planning.explainAmounts({ date, headroom, available: of(available), taxFree: of(taxFree), belowLimit: belowLimit && of(belowLimit), margin: margin.greaterThan(0) ? margin : null, pooled }),
+  };
+}
+
+/** The lots of one coin as a sale takes them. */
+function inOrderOfSale(held: Queue[], wallet: string | undefined): Queue['lots'] {
+  if (held.length <= 1 && wallet === undefined) return held[0]?.lots ?? [];
+  // a place's queue has the free coins of its wallet, too
+  if (wallet !== undefined && held[0]?.wallet !== null) return held.find((q) => q.wallet === wallet)?.lots ?? [];
+  if (held[0]?.wallet === null) return held[0].lots;
+  const own = held.map((q) => ({ wallet: q.wallet!, lots: q.lots.filter((l) => l.wallet === q.wallet) }));
+  const size = new Map(own.map((q) => [q.wallet, q.lots.reduce((sum, l) => sum.plus(l.remainingAmount), ZERO)]));
+  const inProtocol = (w: string) => Number(homeWallet(w) !== w);
+  return own.sort((a, b) => inProtocol(a.wallet) - inProtocol(b.wallet) || size.get(b.wallet)!.comparedTo(size.get(a.wallet)!) || byText(a.wallet, b.wallet)).flatMap((q) => q.lots);
+}
+
+const amountOf = (lots: readonly HarvestLot[]) => lots.reduce((sum, l) => sum.plus(l.amount), ZERO);
+
+function beforeFirstTaxable(lots: readonly HarvestLot[]): Decimal {
+  let amount = ZERO;
+  for (const sale of sales(lots)) {
+    if (sale.some((l) => l.status !== 'tax-free')) break;
+    amount = amount.plus(amountOf(sale));
+  }
+  return amount;
+}
+
+/** The largest amount whose counting gain is no more than `room`, to 8 decimals where it ends within a purchase. */
+function upTo(room: Decimal, lots: readonly HarvestLot[]): Decimal {
+  let sold = ZERO;
+  let gain = ZERO;
+  let most = ZERO;
+  for (const sale of sales(lots)) {
+    const units = amountOf(sale);
+    const more = countingGain(sale) ?? ZERO;
+    const after = gain.plus(more);
+    if (after.lessThanOrEqualTo(room)) most = sold.plus(units);
+    else if (gain.lessThanOrEqualTo(room)) most = sold.plus(units.times(room.minus(gain)).dividedBy(more).toDecimalPlaces(8, Decimal.ROUND_DOWN));
+    sold = sold.plus(units);
+    gain = after;
+  }
+  return most;
+}

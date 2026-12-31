@@ -120,6 +120,24 @@ describe('the engine and the reference calculation agree to the cent', () => {
     expect(histories.flatMap((h) => compare(h[0]!.id, h)).slice(0, 10)).toEqual([]);
   });
 
+  it('on transfers that take hours or days, with something leaving the receiving wallet meanwhile', () => {
+    const histories = SEEDS.map((seed) => history(seed, { slow: true, wide: seed % 2 === 0 }));
+    const results = histories.map((h) => run(h));
+    const meanwhile = results.flatMap((r, i) => {
+      const time = new Map(histories[i]!.map((t) => [t.id, t]));
+      return r.transfers.flatMap((m) => {
+        const [w, d] = [time.get(m.withdrawalId)!, time.get(m.depositId)!];
+        return r.disposals.filter((x) => x.wallet === d.wallet && x.asset === m.asset && x.timestamp > w.timestamp && x.timestamp < d.timestamp);
+      });
+    });
+    expect(meanwhile.length).toBeGreaterThan(300);
+    // … of coins the wallet had, and of those that were still on their way
+    const ahead = meanwhile.filter((d) => d.explanation.some((s) => s.message.key === 'transfer.stillUnderway'));
+    expect(ahead.length).toBeGreaterThan(100);
+    expect(meanwhile.length - ahead.length).toBeGreaterThan(150);
+    expect(histories.flatMap((h) => compare(h[0]!.id, h)).slice(0, 10)).toEqual([]);
+  });
+
   it('the histories of positions hold what they are made for', () => {
     const results = SEEDS.map((seed) => run(positions(seed)));
     const count = (f: (r: EngineResult) => number) => results.reduce((a, r) => a + f(r), 0);

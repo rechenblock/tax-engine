@@ -23,6 +23,9 @@ amounts none can have (`amounts.ts`). It remembers what it changed and puts it b
   one end are such a set too (`linkedByHand`), whatever their amounts: the last in time carries what is missing or on top.
 - A pair whose coins are away for a while (`isAway`: linked by hand, or back in the same wallet) is two events, a departure and an arrival;
   between them the coins are in no wallet.
+- Every other pair is one event, at the time of the withdrawal, and its lots know when they arrive (`LotHistory.since`). Until then they are last in the
+  queue of the receiving wallet (`LotBook.consume`): what leaves it meanwhile are its own coins. Only for what it lacks do they count as arrived
+  (`transfer.stillUnderway`), because two records' clocks differ more often than a purchase is missing.
 - Coins that arrive in a wallet shortly after it sold them are named in the issue (`issue.arrivedLater`), because two records' clocks
   may differ. What was recorded at different times is never put into another order by itself.
 - `findAmbiguousTransfers`: when another deposit of almost the same amount in a third wallet fits an automatic link just as well, the

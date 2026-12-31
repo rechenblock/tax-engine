@@ -384,6 +384,8 @@ export const en = {
       : '.'),
   'transfer.late': (p: { hours: number }, f: Formatter) =>
     `The coins arrived ${f.num(p.hours)} hours after they had left. Assumed to be the same: the amount fits, and no other movement in the data does.`,
+  'transfer.stillUnderway': (p: { amount: AssetAmount; wallet: string; seconds: number }, f: Formatter) =>
+    `${f.amount(p.amount)} of them were still on their way: by the records of the transfer they arrived in “${p.wallet}” ${after(p.seconds)} later. The wallet had no others, so they count as arrived.`,
   'transfer.cameBack': (p: { amount: AssetAmount; wallet: string; left: LocalDate; back: LocalDate }, f: Formatter) =>
     `${f.amount(p.amount)} left “${p.wallet}” on ${f.date(p.left)} and came back on ${f.date(p.back)}, with their purchase dates and prices. In between they were not in the wallet: nothing sold there was one of them.`,
   'transfer.restOutside': (p: { sent: AssetAmount; received: AssetAmount; rest: AssetAmount }, f: Formatter) =>

@@ -174,6 +174,11 @@ delivered in parts, the gain would be spread over the years (BFH IX R 18/16).
 Coins that leave a wallet for a place outside the data and come back are still the person's: a disposal and an acquisition need a
 transfer to and from a third party (Rz. 54), and the coins belong to whoever can dispose of them (Rz. 32).
 
+**What leaves a wallet while other coins are on their way to it** is taken from the coins that are there: what is sold first is the oldest of a wallet
+(`DE.23.FIFO_PER_WALLET`), and coins that arrive at 13:30 are not in it at 12:45, however old they are. By the records of an automatic pair (the same hash,
+or within two hours) the coins on their way count as arrived only for what the wallet lacks otherwise. The two records may come from two clocks, and that is
+likelier than a purchase nobody knows of; the calculation says so as an assumption. Coins that were away for longer (below) are in no wallet meanwhile.
+
 - **In another wallet 2 to 48 hours later, 99–100 % of it:** linked by itself (an exchange that checks a withdrawal first, a slow
   blockchain), and the transfer says so as an assumption. Not if a movement left over fits one of the two as well, in another wallet or
   back in the same one within a week: then it is only proposed. A rejected pair undoes it.

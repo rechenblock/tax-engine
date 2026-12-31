@@ -70,6 +70,11 @@ export interface Variant {
   wide?: boolean;
   /** Coins that leave a wallet and come back to it within a week, less a fee or rounded differently; no two of one coin at a time. */
   returns?: boolean;
+  /**
+   * Transfers that take their time: up to two hours, with something leaving the receiving wallet meanwhile, or up to three days,
+   * known by the hash of their blockchain transaction. The deposit still follows its withdrawal in the list.
+   */
+  slow?: boolean;
 }
 
 export function history(seed: number, variant: Variant = {}): Transaction[] {
@@ -90,7 +95,7 @@ export function history(seed: number, variant: Variant = {}): Transaction[] {
       change(back.wallet, coin, back.amount);
     }
   };
-  const add = (at: number, wallet: string, label: TxLabel, sides: { out?: [Decimal, string]; in?: [Decimal, string]; fee?: [Decimal, string] }) => {
+  const add = (at: number, wallet: string, label: TxLabel, sides: { out?: [Decimal, string]; in?: [Decimal, string]; fee?: [Decimal, string]; hash?: string | undefined }) => {
     // in order of time; the two rows of a transfer stay together
     if (label !== 'deposit') comeBack(at);
     const n = txs.length + 1;
@@ -104,6 +109,7 @@ export function history(seed: number, variant: Variant = {}): Transaction[] {
       ...(sides.out ? { outgoing: side(sides.out) } : {}),
       ...(sides.in ? { incoming: side(sides.in) } : {}),
       ...(sides.fee ? { fee: side(sides.fee) } : {}),
+      ...(sides.hash ? { externalId: sides.hash } : {}),
     });
   };
   const holders = (wallets: string[]) => wallets.flatMap((w) => COINS.filter((c) => holding(w, c).greaterThan('0.0001')).map((c) => [w, c] as const));
@@ -279,10 +285,22 @@ export function history(seed: number, variant: Variant = {}): Transaction[] {
       const amount = part(holding(from, coin).minus(fee ?? 0));
       if (!amount.greaterThan(0)) continue;
       const received = kind < 0.3 ? amount : kind < 0.6 ? amount.minus(amount.times('0.0005').toDecimalPlaces(8)) : kind < 0.75 ? amount.plus('0.000000001234') : amount;
-      add(at, from, 'withdrawal', { out: [amount, coin], ...(fee ? { fee: [fee, coin] } : {}) });
-      add(at + (1 + Math.floor(rnd() * 30)) * MINUTE, to, 'deposit', { in: [received, coin] });
+      const own = holding(to, coin);
+      const hash = variant.slow && rnd() < 0.5 ? `0x${(seed * 1000 + txs.length).toString(16).padStart(64, '0')}` : undefined;
+      const takes = hash ? Math.floor(rnd() * 3 * DAY) : variant.slow ? (30 + Math.floor(rnd() * 85)) * MINUTE : (1 + Math.floor(rnd() * 30)) * MINUTE;
+      add(at, from, 'withdrawal', { out: [amount, coin], ...(fee ? { fee: [fee, coin] } : {}), hash });
+      add(at + takes, to, 'deposit', { in: [received, coin], hash });
       change(from, coin, amount.plus(fee ?? 0).negated());
       change(to, coin, received);
+      if (variant.slow && !hash && rnd() < 0.8) {
+        // mostly no more than the wallet has of its own, sometimes also of the coins that are coming
+        const leaves = rnd() < 0.7 ? part(own) : own.plus(part(received));
+        const then = at + 20 * MINUTE;
+        if (!leaves.greaterThan(0)) continue;
+        if (to === 'Ledger' || rnd() < 0.3) add(then, to, pick(['payment', 'gift-out'] as const), { out: [leaves, coin] });
+        else add(then, to, 'trade', { out: [leaves, coin], in: [leaves.times(market(coin, then)).toDecimalPlaces(2), 'EUR'] });
+        change(to, coin, leaves.negated());
+      }
     } else if (op < 0.93) {
       // a staking reward
       const amount = new Decimal(0.001 + rnd() * 0.05).toDecimalPlaces(8);

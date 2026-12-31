@@ -1,0 +1,15 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Sold while another coin is on its way to the wallet",
+  "about": "An old bitcoin leaves exchange A at 12:00 and arrives on exchange B at 13:30. At 12:45 a bitcoin is sold on B. The old one is not there yet, so it is the young one bought on B: 42,000 − 40,000 = 2,000 € are taxable. What is sold at 14:00 is half of the old one: 21,000 − 10,000 = 11,000 €, tax-free after more than a year.",
+  "rules": ["DE.23.FIFO_PER_WALLET", "DE.TRANSFER"],
+  "expect": {
+    "years": { "2025": { "privateSalesEur": "2000", "privateSalesTaxableEur": "2000", "taxFreeGainEur": "11000" } },
+    "sales": {
+      "sell": { "gainEur": "2000", "taxableGainEur": "2000", "lots": [{ "amount": "1", "acquired": "2025-01-15" }] },
+      "later": { "gainEur": "11000", "taxableGainEur": "0", "lots": [{ "amount": "0.5", "acquired": "2022-01-10" }] }
+    },
+    "balances": { "Exchange B": { "BTC": "0.5", "EUR": "63000" } },
+    "issues": []
+  }
+}

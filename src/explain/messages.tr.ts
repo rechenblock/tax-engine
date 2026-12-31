@@ -249,6 +249,8 @@ export const tr: Messages = {
       : '.'),
   'transfer.late': (p, f) =>
     `Coinler çıkıştan ${f.num(p.hours)} saat sonra geldi. Varsayım: bunlar aynı coinler; miktar uyuyor ve verilerde uyan başka bir hareket yok.`,
+  'transfer.stillUnderway': (p, f) =>
+    `Bunların ${f.amount(p.amount)} kadarı hâlâ yoldaydı: transfer kayıtlarına göre “${p.wallet}” cüzdanına ancak ${after(p.seconds)} sonra ulaştılar. Cüzdanda başka coin olmadığından ulaşmış sayılırlar.`,
   'transfer.cameBack': (p, f) =>
     `${f.amount(p.amount)}, ${f.date(p.left)} tarihinde “${p.wallet}” cüzdanından çıktı ve ${f.date(p.back)} tarihinde alış tarihleri ve fiyatlarıyla geri geldi. Bu arada cüzdanda değildi: orada satılan hiçbir şey bunlardan değildi.`,
   'transfer.restOutside': (p, f) =>

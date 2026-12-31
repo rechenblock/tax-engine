@@ -1,6 +1,6 @@
 import { Decimal, ZERO, isFiat, type AssetAmount, type AssetSymbol, type Transaction, type WalletId } from '../model/index.js';
 import { step, type ExplanationStep } from '../explain/explanation.js';
-import type { LotSelection, LotSlice } from '../lots/lot-book.js';
+import type { ConsumeResult, LotSelection, LotSlice } from '../lots/lot-book.js';
 import { onlyRounding } from '../prepare/transfers.js';
 import type { Protocols } from './protocols.js';
 import { amt, type Coins, type Law, type Questions, type TakenNeutrally } from './run.js';
@@ -24,13 +24,19 @@ export class Outflows {
     const rest = amount.minus(sumOfSlices(pledged.slices));
     const own = run.lots.consume(wallet, asset, rest, how.select);
     const slices = [...pledged.slices, ...own.slices];
-    if (!own.shortfall.greaterThan(0)) return { slices, shortfall: own.shortfall, steps: pledged.steps };
+    const steps = [...pledged.steps, ...this.stillUnderway(wallet, asset, own)];
+    if (!own.shortfall.greaterThan(0)) return { slices, shortfall: own.shortfall, steps };
     const more = this.protocols.takeFrom(wallet, asset, own.shortfall, txId);
     return {
       slices: [...slices, ...more.slices],
       shortfall: own.shortfall.minus(sumOfSlices(more.slices)),
-      steps: [...pledged.steps, ...more.steps],
+      steps: [...steps, ...more.steps],
     };
+  }
+
+  /** The wallet had to give coins that by their record come later: said, because the times of the two records decide it. */
+  private stillUnderway(wallet: WalletId, asset: AssetSymbol, { ahead }: Pick<ConsumeResult, 'ahead'>): ExplanationStep[] {
+    return ahead ? [step('assumption', 'transfer.stillUnderway', { amount: amt(asset, ahead.amount), wallet, seconds: Math.round(ahead.by / 1000) }, this.run.m.transfer)] : [];
   }
 
   /** Coins leave without a disposal (gift, lost, transfer out of scope, neutral fee, conversion). */
@@ -49,11 +55,12 @@ export class Outflows {
   toMove(w: Transaction, amount: Decimal): TakenNeutrally {
     const { run } = this;
     const asset = w.outgoing!.asset;
-    const taken = run.settings.costBasisScope === 'universal' ? { slices: [], shortfall: run.lots.missing(w.wallet, asset, amount) } : run.lots.consume(w.wallet, asset, amount);
-    if (!taken.shortfall.greaterThan(0)) return { ...taken, steps: [] };
+    const taken: ConsumeResult = run.settings.costBasisScope === 'universal' ? { slices: [], shortfall: run.lots.missing(w.wallet, asset, amount) } : run.lots.consume(w.wallet, asset, amount);
+    const steps = this.stillUnderway(w.wallet, asset, taken);
+    if (!taken.shortfall.greaterThan(0)) return { ...taken, steps };
     const more = this.protocols.takeFrom(w.wallet, asset, taken.shortfall, w.id);
     const rest = more.slices.reduce((left, s) => left.minus(s.amount), taken.shortfall);
-    return { slices: [...taken.slices, ...more.slices], shortfall: rest, steps: more.steps };
+    return { slices: [...taken.slices, ...more.slices], shortfall: rest, steps: [...steps, ...more.steps] };
   }
 
   /** More was moved than the wallet held: asked about, unless it is a difference of rounding; the step for the move's own explanation. */

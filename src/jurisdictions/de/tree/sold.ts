@@ -162,7 +162,7 @@ export const sold: Branch = {
           if: { en: 'Yes: an old one in the wallet, a new one on the exchange, and the new one was sold', de: 'Ja: ein alter in der Wallet, ein neuer auf der Börse, und der neue wurde verkauft' },
           rows: ['2023-05-01,Wallet,buy,1,ETH,1700,EUR,,,old', '2025-01-10,Exchange,buy,1,ETH,2000,EUR,,,new', '2025-06-10,Exchange,sell,3500,EUR,1,ETH,,,sale'],
           rules: ['DE.23.FIFO_PER_WALLET'],
-          cases: ['one-queue-per-wallet'],
+          cases: ['one-queue-per-wallet', 'sold-while-another-coin-is-on-its-way'],
           views: [
             { id: 'one-queue-per-wallet', if: { en: 'Each wallet has a queue of its own', de: 'Jede Wallet hat ihre eigene Reihenfolge' }, settings: { costBasisScope: 'per-wallet' }, taxable: { 2025: { sales: '1500' } } },
             { id: 'one-queue-for-all-wallets', if: { en: 'One queue for all wallets', de: 'Eine Reihenfolge für alle Wallets' }, settings: { costBasisScope: 'universal' }, taxable: { 2025: { sales: '0' } } },

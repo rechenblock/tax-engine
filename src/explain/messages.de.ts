@@ -262,6 +262,8 @@ export const de: Messages = {
       : '.'),
   'transfer.late': (p, f) =>
     `Die Coins kamen ${f.num(p.hours)} Stunden nach dem Abgang an. Annahme: Es sind dieselben, denn der Betrag passt, und keine andere Bewegung in den Daten passt dazu.`,
+  'transfer.stillUnderway': (p, f) =>
+    `${f.amount(p.amount)} davon waren noch unterwegs: Nach den Einträgen der Übertragung kamen sie erst ${nach(p.seconds)} später in „${p.wallet}“ an. Andere hatte die Wallet nicht, deshalb gelten sie als schon angekommen.`,
   'transfer.cameBack': (p, f) =>
     `${f.amount(p.amount)} verließen „${p.wallet}“ am ${f.date(p.left)} und kamen am ${f.date(p.back)} zurück, mit ihren Kaufdaten und Kaufpreisen. Dazwischen waren sie nicht in der Wallet: Nichts, was dort veräußert wurde, gehörte zu ihnen.`,
   'transfer.restOutside': (p, f) =>

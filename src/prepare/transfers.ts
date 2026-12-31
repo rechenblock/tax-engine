@@ -104,7 +104,9 @@ const cameBack = (w: Transaction, d: Transaction): boolean => w.wallet === d.wal
 /**
  * The coins of a pair are in neither wallet between its two records: they leave with the one and arrive with the other. So
  * for coins that came back or arrived late, and for links by hand, which may lie months apart. A pair found by its hash, or by
- * time within two hours, is one moment: there the clocks of two records say less than the pair itself.
+ * time within two hours, is moved in one step, when the withdrawal says. What is sold in between is not one of these coins either
+ * as long as the wallet has others (`LotBook.consume`); where it has none, the clocks of two records say less than the sale, and
+ * they count as arrived.
  */
 export const isAway = (m: TransferMatch, w: Transaction, d: Transaction): boolean => (m.how === 'manual' || m.cameBack === true || m.late === true) && d.timestamp > w.timestamp;
 

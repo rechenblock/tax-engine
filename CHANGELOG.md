@@ -11,9 +11,14 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **A value entered for a transaction counts once** (`transactionValuesEur`, `value_eur`): for coins that came back from a protocol with a yield it was taken as
   that of the yield alone, and once more as that of the network fee. What it stands for is written down now ([csv-format.md](docs/csv-format.md#values)).
   The explanation names the value entered and the share that counts, and the rating of a question (`Issue.impact`, `EngineResult.ranges`) reads it the same way.
+- **What is sold while other coins are on their way to the wallet** are the coins that are there. A transfer found by its hash or within two hours counted as arrived when it
+  was sent. Now its coins are last in the queue until they arrive; where the wallet has no others, they are used as before, and the explanation says it.
 
 ### Figures
 
+- **Sales between a withdrawal and its deposit**, in the receiving wallet, if it had coins of its own: bought at another time and price than those on their way, the sale has another gain,
+  and may be taxable where it was not, or the other way round. An old bitcoin sent at 12:00 and there at 13:30, a young one sold there at 12:45: the young one is sold.
+  § 23 EStG; BMF Rz. 61, 62. Nothing changes where nothing leaves the wallet in between.
 - **Income and fees where a value was entered** for coins back from a protocol, a token or a pool given back, a loan received or repaid with interest, coins that count
   as lost, two fees on one row: the income has its share of the value, and the fee counts at its own price. 11 ETH back of 10, entered with 22,000 €: income of
   2,000 € and not 22,000 €, and no gain from a fee "sold" for 22,000 €. § 22 Nr. 3, § 23 EStG; BMF Rz. 43, 90. Without entered values nothing changes.

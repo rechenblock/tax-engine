@@ -50,6 +50,8 @@ interface Lot {
   came?: number;
   /** Bought for a margin position that is still open: the wallet of it. */
   margin?: string | undefined;
+  /** On its way from another wallet: when it arrives. */
+  here?: number | undefined;
   /** A receipt token: the coins given for it. */
   standsFor?: { coin: string; amount: Decimal; since: number };
 }
@@ -113,11 +115,13 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
     return held.get(key)!;
   };
   let arrivals = 0;
-  /** Coins come in; the queue stays in the order they were bought in, wherever they were meanwhile. */
-  const put = (wallet: string, coin: string, lot: Lot) => {
+  /** The moment of the transaction that is calculated. */
+  let now = 0;
+  /** Coins come in, now or when they arrive (`here`); the queue stays in the order they were bought in, wherever they were meanwhile. */
+  const put = (wallet: string, coin: string, lot: Lot, here?: number) => {
     if (coin === 'EUR' || !lot.amount.greaterThan(0)) return;
     const queue = queueOf(wallet, coin);
-    queue.push({ ...lot, came: ++arrivals, ...(settings.costBasisScope === 'per-wallet' && lot.margin !== wallet ? { margin: undefined } : {}) });
+    queue.push({ ...lot, here, came: ++arrivals, ...(settings.costBasisScope === 'per-wallet' && lot.margin !== wallet ? { margin: undefined } : {}) });
     queue.sort((a, b) => a.bought - b.bought);
   };
   const part = (lot: Lot, amount: Decimal): Lot => ({
@@ -126,11 +130,16 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
     cost: lot.cost.times(amount).dividedBy(lot.amount),
     ...(lot.standsFor ? { standsFor: { ...lot.standsFor, amount: lot.standsFor.amount.times(amount).dividedBy(lot.amount) } } : {}),
   });
-  /** Coins go out in the order of the queue (`first`: these before the others); fewer than asked for where there are no more. */
+  /**
+   * Coins go out in the order of the queue (`first`: these before the others); fewer than asked for where there are no more.
+   * What is still on its way is not in the wallet: only what the others do not cover is taken from it.
+   */
   const take = (wallet: string, coin: string, amount: Decimal, only: (l: Lot) => boolean = () => true, first?: (l: Lot) => boolean): Lot[] => {
     const queue = queueOf(wallet, coin);
     const candidates = queue.filter(only);
-    const order = first ? [...candidates.filter(first), ...candidates.filter((l) => !first(l))] : candidates;
+    const inOrder = first ? [...candidates.filter(first), ...candidates.filter((l) => !first(l))] : candidates;
+    const coming = (l: Lot) => l.here !== undefined && l.here > now;
+    const order = [...inOrder.filter((l) => !coming(l)), ...inOrder.filter(coming)];
     const taken: Lot[] = [];
     let missing = amount;
     for (const lot of order) {
@@ -267,12 +276,12 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
   };
 
   /** Coins change their place, with date and cost; with one queue for all wallets nothing changes at all. */
-  const carry = (from: string, to: string, coin: string, amount: Decimal): Lot[] => {
+  const carry = (from: string, to: string, coin: string, amount: Decimal, here?: number): Lot[] => {
     const queue = queueOf(from, coin);
     const before = [...queue];
     const lots = take(from, coin, amount);
     if (settings.costBasisScope === 'universal') queue.splice(0, queue.length, ...before);
-    else for (const lot of lots) put(to, coin, lot);
+    else for (const lot of lots) put(to, coin, lot, here);
     return lots;
   };
 
@@ -281,10 +290,10 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
     const coin = out.outgoing!.asset;
     const sent = new Decimal(out.outgoing!.amount);
     const received = new Decimal(into.incoming!.amount);
-    const lots = carry(out.wallet, into.wallet, coin, Decimal.min(sent, received));
+    const lots = carry(out.wallet, into.wallet, coin, Decimal.min(sent, received), into.timestamp);
     // a last digit more than was sent comes from rounding: coins without a cost
     const last = lots[lots.length - 1];
-    if (last && received.greaterThan(sent)) put(into.wallet, coin, { ...last, amount: received.minus(sent), cost: NONE });
+    if (last && received.greaterThan(sent)) put(into.wallet, coin, { ...last, amount: received.minus(sent), cost: NONE }, into.timestamp);
     if (sent.greaterThan(received)) payFee(out, { asset: coin, amount: sent.minus(received).toFixed() });
     payFee(out, out.fee);
   };
@@ -525,6 +534,7 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
 
   transactions.forEach((t, i) => {
     if (done.has(t.id)) return;
+    now = t.timestamp;
     const { outgoing, incoming } = t;
     const out = outgoing && new Decimal(outgoing.amount);
     switch (t.label) {

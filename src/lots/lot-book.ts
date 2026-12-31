@@ -121,6 +121,8 @@ export interface ConsumeResult {
   slices: LotSlice[];
   /** Units requested but not covered by any lot (missing purchase history). */
   shortfall: Decimal;
+  /** Units taken although by their record they arrive only later ({@link LotBook.consume}): how many, and how many milliseconds later. */
+  ahead?: { amount: Decimal; by: number };
 }
 
 export interface NewLot {
@@ -157,6 +159,8 @@ export class LotBook {
   private readonly all: InternalLot[] = [];
   /** Assets that are shares of a pool, or tokens for such shares. */
   private readonly shares = new Set<AssetSymbol>();
+  /** When the last of the coins on their way into a queue arrives; only queues that had some. */
+  private readonly expected = new Map<string, number>();
   private seq = 0;
   private context: LotContext | undefined;
 
@@ -231,17 +235,39 @@ export class LotBook {
     };
     if (pooledAt(input.wraps) !== undefined) this.shares.add(input.asset);
     this.insert(this.pool(input.wallet, input.asset), lot);
+    if (this.context && lot.since > this.context.timestamp) {
+      const key = this.key(input.wallet, input.asset);
+      this.expected.set(key, Math.max(lot.since, this.expected.get(key) ?? 0));
+    }
     this.all.push(lot);
     return lot;
   }
 
   /**
-   * Take `amount` units out of the pool: oldest first, unless `selection` says otherwise. Shares of a liquidity pool leave
-   * by deposit, see {@link consumeShares}.
+   * Take `amount` units out of the pool: oldest first, unless `selection` says otherwise. Coins of a transfer that are still on
+   * their way are not in the wallet: they come last, for what it lacks otherwise. Shares of a liquidity pool leave by deposit, see
+   * {@link consumeShares}.
    */
   consume(wallet: WalletId, asset: AssetSymbol, amount: Decimal, selection: LotSelection = {}): ConsumeResult {
     const pool = this.pool(wallet, asset);
     if (this.order === 'average') this.levelCost(pool);
+    const now = this.context?.timestamp;
+    const key = this.key(wallet, asset);
+    const expected = this.expected.get(key);
+    if (expected === undefined || now === undefined) return this.takeOut(pool, asset, amount, selection);
+    if (expected <= now) {
+      this.expected.delete(key);
+      return this.takeOut(pool, asset, amount, selection);
+    }
+    const { only = () => true } = selection;
+    const here = this.takeOut(pool, asset, amount, { ...selection, only: (l) => l.since <= now && only(l) });
+    if (!here.shortfall.greaterThan(0)) return here;
+    const { slices, shortfall } = this.takeOut(pool, asset, here.shortfall, selection);
+    const ahead = slices.length > 0 ? { ahead: { amount: here.shortfall.minus(shortfall), by: Math.max(...slices.map((s) => s.lot.since)) - now } } : {};
+    return { slices: [...here.slices, ...slices], shortfall, ...ahead };
+  }
+
+  private takeOut(pool: InternalLot[], asset: AssetSymbol, amount: Decimal, selection: LotSelection): ConsumeResult {
     if (this.shares.has(asset) && !selection.rank) return this.consumeShares(pool, amount, selection.only);
     const slices: LotSlice[] = [];
     let open = amount;

@@ -2,7 +2,7 @@ import { Decimal, ZERO, type Transaction, type TxLabel } from '../../src/model/i
 import { calculate } from '../../src/engine.js';
 import { collectPriceRequests } from '../../src/price-requests.js';
 import { createPriceBook } from '../../src/valuation/price-book.js';
-import type { CostBasisScope, EngineResult, EngineSettings, PricePoint } from '../../src/types.js';
+import type { CostBasisScope, EngineResult, EngineSettings, PricePoint, UserOverrides } from '../../src/types.js';
 
 /*
  * Test-only: random histories (seeded, so that a failure repeats with its seed) of purchases, sales, swaps, transfers
@@ -325,8 +325,8 @@ function nearMidnight(at: number, rnd: () => number): number {
 }
 
 /** The engine with the prices it asks for, from the same curve. */
-export function run(transactions: Transaction[], costBasisScope: CostBasisScope = 'per-wallet', settings: Partial<EngineSettings> = {}): EngineResult {
-  const input = { transactions, settings: { ...settings, costBasisScope } };
+export function run(transactions: Transaction[], costBasisScope: CostBasisScope = 'per-wallet', settings: Partial<EngineSettings> = {}, overrides: UserOverrides = {}): EngineResult {
+  const input = { transactions, settings: { ...settings, costBasisScope }, overrides };
   const points: PricePoint[] = collectPriceRequests(input).map((r) => ({
     asset: r.asset,
     timestamp: r.timestamp,

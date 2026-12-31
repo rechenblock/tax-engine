@@ -951,6 +951,24 @@ export const en = {
   'impact.foreignMoney': () => 'This exchange is in no tax amount. If foreign currencies are counted (a setting), all exchanges and payments in them count together:',
   'impact.possibleRewardMissing': (p: { value: string; year: number }, f: Formatter) =>
     `If the missing coins were a reward (staking, interest), ${f.eur(p.value)} would be other income in ${p.year}.`,
+  'impact.olderFirst': (p: { year: number; now: string; then: string }, f: Formatter) =>
+    `The oldest coins in a wallet are sold first. If these had been bought before the others, the sales of ${p.year} would have taken them first and add ${f.eur(p.then)} to the taxable result instead of ${f.eur(p.now)}.`,
+  'impact.loanLater': (p: { year: number; now: string; then: string }, f: Formatter) =>
+    `With the loan in the data, your own coins would still have been there, and the later sales of ${p.year} would have taken them: they add ${f.eur(p.then)} to the taxable result then instead of ${f.eur(p.now)}.`,
+  'impact.costOpen': (p: { sold: string }, f: Formatter) =>
+    `Of what was sold within a year, ${f.eur(p.sold)} may be coins whose purchase price is not known. If they were bought for more, that is a loss you can offset.`,
+  'impact.asTwo': (p: { income: string; incomeYear: number; gain: string | null; gainYear: number }, f: Formatter) =>
+    `Each end is then a question of its own. What arrived would be income of ${f.eur(p.income)} in ${p.incomeYear} if it was a reward.` +
+    (p.gain === null ? '' : ` What left would give a taxable result of ${f.eur(p.gain)} in ${p.gainYear} if it was sold.`),
+  'impact.noTransfer': () => 'What left and what arrived may also be two movements that have nothing to do with each other.',
+  'impact.notTaxedAsFee': () => 'As the fee of the transfer these coins would be sold, and tax-free: all of them were held longer than one year.',
+  'impact.protocolRest': () =>
+    'As long as these coins are still there, they change no tax amount. If they will not come back, they count as lost, and whether that loss is deducted is a question of its own.',
+  'impact.missingMoneyIn': () => 'A missing payment into this account changes no tax. A missing sale of coins would: its gain may be taxable.',
+  'impact.missingMoneySpent': (p: { asset: string }) =>
+    `${p.asset} from this account was spent or exchanged, and what the missing part had been bought for is not known. At another exchange rate the difference is a gain or a loss.`,
+  'impact.otherSalePrice': () =>
+    'That is at the market price of the day. If you sold the coins for another amount, or lost them and want the loss to count, the result is another one: then answer this question.',
   'impact.noTaxEffect': () => 'Does not change any tax amount.',
   'impact.openShort': (p: { proceeds: string }, f: Formatter) =>
     `The gain or loss of this sale (sale price ${f.eur(p.proceeds)}) is not known until the coins are replaced; it counts as 0 €.`,

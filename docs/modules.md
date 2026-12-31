@@ -134,6 +134,11 @@ other answer is a setting (`foreign-currency`) is rated by a second calculation,
 (`shared`). Whether an amount moves what is taxable is asked from the jurisdiction (`taxEffect`), which knows the limits. A rating only
 names the parts of the result its answer changes (`PartChange`); the effects are their sums and are never written down a second time.
 
+**`replay.ts`** answers what the coins asked about do to other sales. The oldest coins of a wallet are sold first, so another purchase
+date gives them another place in the queue. `Replay` runs the lots of one coin through its wallets a second time with the other answer
+and names the sales that change. It knows order, sales and moves, no law: which units count is asked from the jurisdiction. It is used
+where the coins asked about show no effect themselves. `test/properties/replay.test.ts` compares it with the whole calculation.
+
 **`result-range.ts`** brings the open issues of a year together: the lowest and the highest result other answers could give, and what
 each question adds to either end. It is made of the same parts. Each end takes the answers that move the result that way, the
 weightiest first, and a part two questions share counts once, so both ends are results that answers really give. Issues without an

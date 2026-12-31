@@ -735,6 +735,24 @@ export const tr: Messages = {
   'impact.together': (p) => `Tek başına bu, vergiyi değiştirmez. ${p.year} yılının diğer açık sorularıyla birlikte değiştirebilir: Sınırlar yılın toplamı için geçerlidir.`,
   'impact.foreignMoney': () => 'Bu döviz işlemi hiçbir vergi tutarına girmiyor. Yabancı paralar izlenirse (bir ayar) bu paralarla yapılan tüm bozdurma ve ödemeler birlikte sayılır:',
   'impact.possibleRewardMissing': (p, f) => `Eksik coinler bir ödül (staking, faiz) olsaydı, ${p.year} yılında ${f.eur(p.value)} diğer gelir eklenirdi.`,
+  'impact.olderFirst': (p, f) =>
+    `Bir cüzdanda önce en eski coinler satılır. Bunlar diğerlerinden önce alınmış olsaydı ${p.year} yılındaki satışlar önce bunları kullanır ve vergiye tabi sonuca ${f.eur(p.now)} yerine ${f.eur(p.then)} eklerdi.`,
+  'impact.loanLater': (p, f) =>
+    `Kredi verilerde olsaydı kendi coinleriniz hâlâ orada olurdu ve ${p.year} yılındaki sonraki satışlar onları kullanırdı: o zaman vergiye tabi sonuca ${f.eur(p.now)} yerine ${f.eur(p.then)} eklerdi.`,
+  'impact.costOpen': (p, f) =>
+    `Bir yıl içinde satılanların ${f.eur(p.sold)} tutarındaki kısmı, alış fiyatı bilinmeyen coinlerden olabilir. Daha pahalıya alındılarsa bu, mahsup edebileceğiniz bir zarardır.`,
+  'impact.asTwo': (p, f) =>
+    `O zaman iki taraf için ayrı ayrı soru sorulur. Gelen coinler ödülse ${p.incomeYear} yılında ${f.eur(p.income)} gelirdir.` +
+    (p.gain === null ? '' : ` Çıkan coinler satıldıysa ${p.gainYear} yılında ${f.eur(p.gain)} vergiye tabi sonuç doğurur.`),
+  'impact.noTransfer': () => 'Çıkan ve gelen coinler, birbiriyle ilgisi olmayan iki ayrı hareket de olabilir.',
+  'impact.notTaxedAsFee': () => 'Transferin ücreti sayılırsa bu coinler satılmış olur, ama vergisiz: hepsi bir yıldan uzun süre elde tutuldu.',
+  'impact.protocolRest': () =>
+    'Bu coinler orada durduğu sürece hiçbir vergi tutarını değiştirmez. Geri gelmeyeceklerse kayıp sayılırlar; bu zararın düşülüp düşülmeyeceği ayrı bir sorudur.',
+  'impact.missingMoneyIn': () => 'Bu hesaba yapılmış eksik bir ödeme vergiyi değiştirmez. Eksik bir coin satışı ise değiştirir: kazancı vergiye tabi olabilir.',
+  'impact.missingMoneySpent': (p) =>
+    `Bu hesaptaki ${p.asset} harcandı veya bozduruldu; eksik kısmın kaça alındığı bilinmiyor. Kur farklıysa aradaki fark kazanç veya zarardır.`,
+  'impact.otherSalePrice': () =>
+    'Bu, o günkü piyasa fiyatıyla geçerlidir. Coinleri başka bir tutara sattıysanız ya da kaybettiyseniz ve zararın sayılmasını istiyorsanız sonuç farklı olur: o zaman bu soruyu yanıtlayın.',
   'impact.noTaxEffect': () => 'Hiçbir vergi tutarını değiştirmez.',
   'impact.openShort': (p, f) => `Bu satışın (satış bedeli ${f.eur(p.proceeds)}) kazancı veya zararı, coinler yerine konana kadar belli değildir; 0 € sayılır.`,
   'impact.unknownLoan': (p, f) => `Bu varsayım nedeniyle hesapta ${f.eur(p.gain)} vergiye tabi sonuç var; kredi geri ödemek ise satış değildir.`,

@@ -772,6 +772,24 @@ export const de: Messages = {
   'impact.together': (p) => `Für sich allein ändert das keine Steuer. Zusammen mit den anderen offenen Fragen des Jahres ${p.year} kann es das: Freigrenzen gelten für die Summe eines Jahres.`,
   'impact.foreignMoney': () => 'Dieser Tausch steht in keinem Steuerbetrag. Werden Fremdwährungen erfasst (eine Einstellung), zählen alle Tauschvorgänge und Zahlungen in ihnen zusammen:',
   'impact.possibleRewardMissing': (p, f) => `Waren die fehlenden Coins eine Belohnung (Staking, Zinsen), wären ${f.eur(p.value)} sonstige Einkünfte im Jahr ${p.year}.`,
+  'impact.olderFirst': (p, f) =>
+    `In einer Wallet werden die ältesten Coins zuerst verkauft. Wären diese vor den anderen gekauft worden, hätten die Verkäufe des Jahres ${p.year} sie zuerst verbraucht und brächten ${f.eur(p.then)} steuerpflichtiges Ergebnis statt ${f.eur(p.now)}.`,
+  'impact.loanLater': (p, f) =>
+    `Mit dem Darlehen in den Daten wären Ihre eigenen Coins noch da gewesen, und spätere Verkäufe des Jahres ${p.year} hätten sie verbraucht: Sie brächten dann ${f.eur(p.then)} steuerpflichtiges Ergebnis statt ${f.eur(p.now)}.`,
+  'impact.costOpen': (p, f) =>
+    `Von dem, was innerhalb eines Jahres verkauft wurde, können ${f.eur(p.sold)} auf Coins entfallen, deren Kaufpreis nicht bekannt ist. Waren sie teurer gekauft, ist das ein Verlust, den Sie verrechnen können.`,
+  'impact.asTwo': (p, f) =>
+    `Dann ist jede Seite eine eigene Frage. Was ankam, wären ${f.eur(p.income)} Einkünfte im Jahr ${p.incomeYear}, wenn es eine Belohnung war.` +
+    (p.gain === null ? '' : ` Was abging, ergäbe im Jahr ${p.gainYear} ein steuerpflichtiges Ergebnis von ${f.eur(p.gain)}, wenn es verkauft wurde.`),
+  'impact.noTransfer': () => 'Abgang und Eingang können auch zwei Bewegungen sein, die nichts miteinander zu tun haben.',
+  'impact.notTaxedAsFee': () => 'Als Gebühr der Übertragung wären diese Coins veräußert, und zwar steuerfrei: Alle wurden länger als ein Jahr gehalten.',
+  'impact.protocolRest': () =>
+    'Solange diese Coins noch dort liegen, ändern sie keinen Steuerbetrag. Kommen sie nicht zurück, gelten sie als verloren, und ob dieser Verlust abgezogen wird, ist eine eigene Frage.',
+  'impact.missingMoneyIn': () => 'Eine fehlende Einzahlung auf dieses Konto ändert keine Steuer. Ein fehlender Verkauf von Coins schon: Sein Gewinn kann steuerpflichtig sein.',
+  'impact.missingMoneySpent': (p) =>
+    `${p.asset} von diesem Konto wurden ausgegeben oder getauscht, und wofür der fehlende Teil gekauft wurde, ist nicht bekannt. Bei einem anderen Wechselkurs ist die Differenz ein Gewinn oder ein Verlust.`,
+  'impact.otherSalePrice': () =>
+    'Das gilt zum Marktpreis des Tages. Haben Sie die Coins für einen anderen Betrag verkauft, oder sind sie verloren und der Verlust soll zählen, ist das Ergebnis ein anderes: Dann beantworten Sie diese Frage.',
   'impact.noTaxEffect': () => 'Ändert keinen Steuerbetrag.',
   'impact.openShort': (p, f) => `Gewinn oder Verlust dieser Veräußerung (Preis ${f.eur(p.proceeds)}) steht erst fest, wenn die Coins ersetzt sind; bis dahin zählen 0 €.`,
   'impact.unknownLoan': (p, f) => `Wegen der Annahme sind ${f.eur(p.gain)} steuerpflichtiges Ergebnis enthalten; die Rückzahlung eines Darlehens ist keine Veräußerung.`,

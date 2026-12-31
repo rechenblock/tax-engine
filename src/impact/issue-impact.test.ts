@@ -30,11 +30,16 @@ describe('missing history: coins counted as bought for 0 €', () => {
     ]);
   });
 
-  it('changes nothing when the year stays below the exemption limit either way', () => {
-    const r = calculate({ transactions: [tx('2024-02-01', 'Kraken', 'trade', { out: '0.005 BTC', in: '200 EUR' })], prices: EMPTY_PRICE_BOOK });
+  it('below the exemption limit the assumed gain changes nothing, but nobody knows what the coins had cost: bought for more, they give a loss', () => {
+    const sold = tx('2024-02-01', 'Kraken', 'trade', { out: '0.005 BTC', in: '200 EUR' });
+    const r = calculate({ transactions: [sold], prices: EMPTY_PRICE_BOOK });
     const { impact } = issueOf(r.issues, 'missing-history');
-    expect(impact.level).toBe('none');
+    expect(impact.level).toBe('unknown');
     expect(impact.effects[0]).toMatchObject({ level: 'none', taxableBeforeEur: '0', taxableAfterEur: '0' });
+    expect(impact.explanation.map((s) => s.message.key)).toContain('impact.costOpen');
+    // § 23 Abs. 3 S. 7, 8 EStG: a loss is offset in its year or carried to another one, however small it is
+    const bought = calculate({ transactions: [tx('2024-01-10', 'Kraken', 'trade', { out: '350 EUR', in: '0.005 BTC' }), sold], prices: EMPTY_PRICE_BOOK });
+    expect(bought.years[0]!.privateSales.netEur).toBe('-150');
   });
 
   it('changes the tax when the assumed gain pushes the year over the limit', () => {

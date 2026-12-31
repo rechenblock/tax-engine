@@ -6,6 +6,19 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Fixed
+
+- **A question "without effect" on the tax** (`Issue.impact`, level `none`) looks at the other sales as well. The oldest coins of a wallet are sold first, so another purchase date changes what
+  later sales took. That was missed for a gift that is still there, for coins that left and came back, for coins that were missing in a wallet and for a loan paid back; they are `may-change` now where
+  such a sale changes a taxable amount, and the explanation says by how much. No figure of a year changes, only the ratings and the ranges of a year.
+- **Coins that came back, if they were others**: each end is then a question of its own, so what arrived may be an income and what left a sale. The rating counts both.
+- **Sold with an unknown purchase, below the exemption limit**: `unknown` instead of `none`. Bought for more than they brought, the coins give a loss, and a loss counts without a limit
+  (§ 23 Abs. 3 S. 7, 8 EStG).
+- **Foreign money below zero** is `unknown` where the missing money was spent or exchanged later: what it had cost is not known. For euros the explanation says that a missing payment changes no
+  tax and a missing sale of coins would.
+- **Several questions taken together** (`combineImpacts`): one whose amount nobody knows, and two whose amounts cancel each other out, no longer vanish among the others.
+- **A withdrawal whose sale at the market price would change nothing** says that this rests on that price.
+
 ## 0.23.0 – 2026-12-31
 
 ### Fixed

@@ -44,7 +44,11 @@ describe('coins back in their wallet within a week', () => {
     const r = calc([left, back, sold]);
     // 60,000 less the price of 03.02. instead of a tax-free sale
     expect(gains(r)).toEqual([[0, 30000]]);
-    expect(r.issues[0]!.impact!.effects).toEqual([expect.objectContaining({ year: 2024, pot: 'private-sales' })]);
+    // and each end may be what every movement without a counterpart may be: here what arrived, an income
+    expect(r.issues[0]!.impact!.effects).toEqual([
+      expect.objectContaining({ year: 2024, pot: 'private-sales', deltaEur: '19000' }),
+      expect.objectContaining({ year: 2024, pot: 'other-income', deltaEur: '41000' }),
+    ]);
     expect(textOf(r.issues[0]!.impact!.explanation)).toContain('count as bought on 2024-02-03 for €41,000.00');
     expect(gains(calc([left, back, sold], { rejectedTransferLinks: [link(left, back)] }))).toEqual([[19000, 0]]);
   });

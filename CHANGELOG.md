@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.23.0 – 2026-12-31
+
 ### Fixed
 
 - **A value entered for a transaction counts once** (`transactionValuesEur`, `value_eur`): for coins that came back from a protocol with a yield it was taken as

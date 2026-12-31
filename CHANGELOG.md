@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.24.0 – 2026-12-31
+
 ### Fixed
 
 - **A question "without effect" on the tax** (`Issue.impact`, level `none`) looks at the other sales as well. The oldest coins of a wallet are sold first, so another purchase date changes what

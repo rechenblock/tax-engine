@@ -106,6 +106,14 @@ describe('foreign money received as a gift', () => {
     expect([calc({}, []), calc({}, [change('2026-01-10')])].map((r) => r.issues.map((i) => i.impact.level))).toEqual([['none'], ['none']]);
   });
 
+  it('given away is a gift, too: no gain, with the purchase that whoever receives it takes over', () => {
+    const r = calculate({ transactions: [tx('2022-01-10', 'Bank', 'trade', { out: '16000 EUR', in: '20000 USD' }), tx('2024-12-01', 'Bank', 'gift-out', { out: '20000 USD' })], prices: prices([]) });
+    expect(r.disposals).toEqual([]);
+    const [given] = r.neutralEvents;
+    expect(given).toMatchObject({ kind: 'gift-out', asset: 'USD', lots: [{ acquiredDate: '2022-01-10', amount: '20000', costEur: '16000' }] });
+    expect(given!.explanation[0]).toMatchObject({ message: { key: 'neutral.giftOut' }, rule: 'DE.GIFT' });
+  });
+
   it('a fee on the row leaves the balance and changes no cost', () => {
     const withFee = { ...dollars, fee: { asset: 'USD', amount: '20' } };
     const r = calculate({ transactions: [withFee], prices: rate, overrides: giver('2022-01-01') });

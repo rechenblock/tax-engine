@@ -24,6 +24,7 @@ section: **Figures** says which results change, for whom and by which rule. What
   is given away without a currency gain, an assumption; until now all of it was a gain. New: `hasReferenceRate` (model).
 - **Foreign money received as a gift** (`gift-in`) goes on with the giver's purchase entered for it (`UserOverrides.giftOrigins`), as coins do; it was read and left unused. Where none is entered, the
   money counts as bought for its value that day, as before, and is asked about now (`gift-received`). In the trail of funds it is a gift and no bank deposit.
+  Money given away (`gift-out`) is named a gift as well, with the purchases it came from; its figures stay.
 - **The planner and borrowed coins** (`planLossHarvest`, `saleAmounts`): they were left out of the queue, though a sale takes them in their turn. A loss was suggested that the sale did not make, and
   an amount called tax-free that took borrowed coins first. Now the suggested sale goes through them, and says that their result is open until they are given back; the amounts without tax end
   before them. New: `HarvestLot.status` "borrowed", `HarvestCandidate.borrowedAmount`; `SaleAmounts.availableAmount` counts them as `simulateSale` does. Reports are not affected.

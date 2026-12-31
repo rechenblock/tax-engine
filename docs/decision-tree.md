@@ -2,7 +2,7 @@
 
 # Decision tree
 
-What the engine decides in which case: 78 outcomes, each calculated from a small invented history. With the histories, the working and the sources, in English and German: <https://rechenblock.github.io/tax-engine/decision-tree/>. How the tree is kept complete: [testing.md](testing.md#the-decision-tree).
+What the engine decides in which case: 79 outcomes, each calculated from a small invented history. With the histories, the working and the sources, in English and German: <https://rechenblock.github.io/tax-engine/decision-tree/>. How the tree is kept complete: [testing.md](testing.md#the-decision-tree).
 
 Behind → what is decided about the transaction, behind ⇒ what is taxed that year in the end, after limits, allowance and losses. ⚠: disputed; where there are several readings, the first is the default and the others are [settings](settings.md).
 
@@ -159,6 +159,7 @@ Behind → what is decided about the transaction, behind ⇒ what is taxed that 
 - Bought and sold in dollars, and the dollar fell
   - ⚠ Dollars are assets, too → § 23 · 30,000.00 USD: -€300.00; § 23 · 0.3 BTC: +€2,880.00; § 23 · 36,000.00 USD: -€1,080.00 ⇒ 2025 § 23 €1,500.00 (`DE.FOREIGN_CURRENCY`)
   - ⚠ Only the coin counts → § 23 · 0.3 BTC: +€2,880.00; a hint ⇒ 2025 § 23 €2,880.00 (`DE.FOREIGN_CURRENCY`)
+- Sold for money of which no rate is published (roubles) → § 23 · 1 BTC: +€5,000.00 ⇒ 2025 § 23 €5,000.00 (`DE.FOREIGN_CURRENCY`, `DE.VALUATION`)
 - A trade above €50,000 on a platform abroad → bought for €82,000.00, nothing to tax; a hint (`DE.AWV`)
 - Bought in January 2027, sold 14 months later (a reform is planned, not enacted)
   - ⚠ The law as it is → tax-free · 1 ETH: +€1,500.00 ⇒ 2028 § 23 €0.00 (`DE.REFORM_2027`)

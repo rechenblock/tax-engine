@@ -192,6 +192,8 @@ export const de: Messages = {
     `${f.amount(p.amount)} dieser Veräußerung wurden laut Daten in „${p.wallet}“ nie angeschafft oder empfangen. Annahme: Anschaffung am Veräußerungstag zu 0 € (steuerpflichtig).`,
   'disposal.heldLess': (p, f) =>
     `In „${p.wallet}“ waren ${f.amount(p.amount)} weniger als veräußert. Das ist weniger als einen Cent wert und kommt vor, wenn Einträge Beträge verschieden runden: Der Unterschied gehört zu den zuletzt verwendeten Coins, ohne Kosten.`,
+  'disposal.noRate': (p, f) =>
+    `Für ${f.amount(p.amount)} ist am Tag des Zugangs kein Kurs bekannt. Annahme: kein Währungsgewinn auf diesen Teil.`,
   'disposal.missingHistoryFiat': (p, f) =>
     `${f.amount(p.amount)} wurden in den Daten von „${p.wallet}“ nicht gefunden. Annahme: kein Währungsgewinn auf diesen Teil.`,
   'disposal.fifo': (p) =>
@@ -501,6 +503,7 @@ export const de: Messages = {
   'trade.linkedAcrossDays': (p, f) =>
     `${f.amount(p.out)} haben „${p.outWallet}“ am ${f.date(p.given)} verlassen, ${f.amount(p.inn)} sind am ${f.date(p.received)} in „${p.inWallet}“ eingegangen. ` +
     `Der Tausch gilt als vollzogen, als die hingegebenen Coins abgingen – ab da waren die erhaltenen geschuldet –, und beide Seiten werden an diesem Tag bewertet.`,
+  'trade.noRate': (p) => `Für ${p.money} gibt es an diesem Tag keinen Kurs: Der Handel zählt mit dem Marktpreis des Coins.`,
   'trade.nft': (p) => `Für ${p.asset} gibt es keinen Marktpreis; der Wert entspricht dem der Gegenleistung.`,
   'disposal.nft': (p) => `${p.asset} ist einzigartig: Es zählen die eigenen Anschaffungskosten und das eigene Datum, keine FIFO-Reihenfolge.`,
 

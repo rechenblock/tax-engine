@@ -34,7 +34,7 @@ unknown column, a column that is there twice, a cell beyond the last column, a q
 
 - **Numbers** have a decimal point and no thousands separators: `1234.56`. They are never negative; the column says the
   direction. A 0 counts as an empty cell; only the euros of a trade may be 0 (coins sold for nothing: `sell`, 0 EUR for 1 BTC).
-- **Coins** by their usual ticker, currencies by their code (`EUR`, `USD`). Two coins of the same ticker need two names.
+- **Coins** by their usual ticker, currencies by their code (`EUR`, `USD`, `CNY`, `UAH`). A code that is a coin's ticker as well is the coin (`MNT`, `GEL`, `BOB`). Two coins of the same ticker need two names.
 - **Separator:** comma, semicolon or tab, recognised by the header. Cells with one in them stand in double quotes. UTF-8.
 
 ### Values

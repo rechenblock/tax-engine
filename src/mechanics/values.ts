@@ -9,6 +9,8 @@ import type { Law, Questions, Values } from './run.js';
 export class EuroValues implements Values {
   /** "uncertain-price" and "old-price" issues by transaction and coin (one per pair, its uses collected). */
   private readonly doubts = new Map<string, PendingIssue>();
+  /** Transactions and assets that were valued at 0 € because nobody knows a price. */
+  private readonly unknown = new Set<string>();
 
   constructor(
     private readonly run: Law & Questions,
@@ -26,6 +28,7 @@ export class EuroValues implements Values {
     const { run } = this;
     const v = this.market(amount, timestamp, txId);
     if (!isPriced(v)) {
+      this.unknown.add(priceChoiceKey(txId, amount.asset));
       run.issue('missing-price', 'error', [txId], timestamp, [
         step('warning', 'issue.missingPrice', { amount, date: berlinDateOf(timestamp) }, run.m.valuation),
         step('advice', 'advice.missingPrice', {}),
@@ -98,6 +101,11 @@ export class EuroValues implements Values {
       { asset: v.amount.asset, amount: v.amount.amount, price: { point: { ...point, check }, valueEur: v.eur.toString(), checkValueEur: other.toString(), uses: [...uses] } },
     );
     this.doubts.set(key, issue);
+  }
+
+  /** What came with this transaction has no known value: its cost of 0 € says nothing. */
+  isUnknown(txId: string, asset: string): boolean {
+    return this.unknown.has(priceChoiceKey(txId, asset));
   }
 
   /** The price of this coin in this transaction is asked about: two exchanges disagree, or it is an old one. */

@@ -1,0 +1,19 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A bitcoin bought with roubles, of which no rate is published",
+  "about": "6,000,000 roubles from the bank buy a bitcoin on 10 April 2024. The ECB has published no rate of the rouble since 1 March 2022, so the bitcoin's own price that day says what the trade was worth: 60,000 €. It is sold for 65,000 €: 5,000 €. What the roubles cost in euros nobody knows; money without a rate counts without a currency gain, as an assumption, and the calculation asks for their value.",
+  "rules": ["DE.FOREIGN_CURRENCY", "DE.VALUATION"],
+  "prices": { "BTC": { "2024-04-10": "60000" } },
+  "expect": {
+    "years": { "2024": { "privateSalesEur": "5000", "privateSalesTaxableEur": "5000" } },
+    "sales": { "buy": { "gainEur": "0" }, "sell": { "gainEur": "5000", "taxableGainEur": "5000" } },
+    "issues": ["missing-price"]
+  },
+  "views": [
+    {
+      "title": "The user says what the roubles were worth when they came: 60,600 €. The 600 € they lost until the purchase count, too",
+      "overrides": { "transactionValuesEur": { "bank": "60600" } },
+      "expect": { "years": { "2024": { "privateSalesEur": "4400" } }, "sales": { "buy": { "gainEur": "-600" } }, "issues": [] }
+    }
+  ]
+}

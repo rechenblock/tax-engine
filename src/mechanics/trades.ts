@@ -1,4 +1,4 @@
-import { BASE_CURRENCY, Decimal, ZERO, berlinDateOf, isFiat, isManualEntry, isNft, type AssetAmount, type Transaction, type WalletId } from '../model/index.js';
+import { BASE_CURRENCY, Decimal, ZERO, berlinDateOf, hasReferenceRate, isFiat, isManualEntry, isNft, type AssetAmount, type Transaction, type WalletId } from '../model/index.js';
 import { step, type Explanation, type ExplanationStep } from '../explain/explanation.js';
 import type { ExchangeSide, Treatment } from '../jurisdictions/types.js';
 import type { PriceUse } from '../types.js';
@@ -165,11 +165,16 @@ export class Trades {
     const { run } = this;
     const euros = [out, inn].find((a) => a.asset === BASE_CURRENCY);
     if (euros) return { ...run.market(euros, timestamp, primaryId), method: 'trade-eur-leg' };
-    // both are looked at: a missing rate of either is asked about
-    return [out, inn].filter((a) => isFiat(a.asset)).map((a) => ({ ...run.value(a, timestamp, primaryId) }))[0];
+    const money = [out, inn].filter((a) => isFiat(a.asset));
+    const priced = money.map((a) => run.market(a, timestamp, primaryId)).find(isPriced);
+    // no rate is published of it: the other side says what it was worth (atMarket)
+    if (!priced && money.some((a) => !hasReferenceRate(a.asset))) return undefined;
+    // all are looked at: a missing rate that could be there is asked about
+    const looked = money.filter((a) => !priced || hasReferenceRate(a.asset)).map((a) => run.value(a, timestamp, primaryId));
+    return priced ?? looked[0];
   }
 
-  /** No side is money: whose market value counts for which side is a question of law (`exchangeValues`). */
+  /** No side is money, or none whose rate is known: whose market value counts for which side is a question of law (`exchangeValues`). */
   private atMarket(p: TradeInput, sides: Sides): { proceeds: Valuation; cost: Valuation; looked: ExplanationStep[] } {
     const { run } = this;
     const { out, inn, timestamp, primaryId } = p;
@@ -182,7 +187,9 @@ export class Trades {
     const counts = run.jurisdiction.exchangeValues(p.forced ? { settledIn: isQuote(out.asset) && !isQuote(inn.asset) ? 'given' : 'received' } : {});
     const proceeds = valueOf(counts.proceeds);
     const cost = valueOf(counts.cost);
-    if (!isPriced(proceeds)) run.value(inn, timestamp, primaryId); // records the missing-price issue
+    if (!isPriced(proceeds)) run.value(isFiat(inn.asset) ? out : inn, timestamp, primaryId); // records the missing-price issue
+    const money = [out, inn].find((a) => isFiat(a.asset));
+    if (money) return { proceeds, cost, looked: isPriced(proceeds) ? [step('assumption', 'trade.noRate', { money: money.asset }, run.m.foreignCurrency)] : [] };
     for (const v of new Set([proceeds, cost])) {
       const uses: PriceUse[] = [];
       if (v === proceeds && sides.sold) uses.push({ kind: 'proceeds', asset: out.asset });

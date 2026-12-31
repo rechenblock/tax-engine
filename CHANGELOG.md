@@ -18,9 +18,15 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **Anlage KAP, the line for the allowance banks already used, in a joint return**: where the spouse has no capital income to declare it takes the amounts of both, as the form's help
   asks, and says so. With a joint exemption order the banks of one can have used more than 1,000 €: the line was cut there. The joint return names line and amount as well, and the hint to the
   Günstigerprüfung says that the line then stays empty. New: `SpouseFigures.years[].capital`, which `personFigures` has filled all along.
+- **Yuan, roubles, hryvnia, dirhams and 46 other currencies are money** and no longer coins: interest on them is asked about as interest on euros is and no income of § 22 Nr. 3, their
+  gain stands in the lines of foreign money, and money from the bank is no deposit of unknown origin. Codes that are the ticker of a coin with a market as well stay coins (MNT, BOB, GEL …).
+- **Money without a published rate**: a trade with it counts at the market price of the coin instead of 0 €, two currencies at the one that has a rate. Money that came when nobody knew its rate
+  is given away without a currency gain, an assumption; until now all of it was a gain. New: `hasReferenceRate` (model).
 
 ### Figures
 
+- **Sales, income and form lines with one of the 50 new currencies**, as above. A bitcoin bought with roubles in 2024 and no value entered: no gain of the roubles over their whole amount.
+  § 23 Abs. 1 S. 1 Nr. 2, § 20 Abs. 1 Nr. 7 EStG; H 23 EStH.
 - **The form line of the allowance (Kz 218) for a couple where only one files an Anlage KAP**: 800 € and 700 € are 1,500 € and no longer 800 €. The estimated tax, alone and joint, is the same.
 - **Losses of spouses where a later notice of the tax office is entered**: less goes back into the year before the loss, if the spouse's gain used some of it up to the notice, and more if the
   spouse's loss took an own gain. Loss of 5,000 € in 2024, 3,000 € left at the end of 2025, the spouse's gain of 2025 is 2,000 €: nothing went back into 2023.

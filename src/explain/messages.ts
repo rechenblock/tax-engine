@@ -306,6 +306,8 @@ export const en = {
     `${f.amount(p.amount)} of this sale were never bought or received in “${p.wallet}” according to your data. Assumption: acquired on the day of the sale for 0 € (taxable). Import the missing history to correct this.`,
   'disposal.heldLess': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `“${p.wallet}” held ${f.amount(p.amount)} less than was sold. That is worth less than a cent, as happens when records round amounts differently: it belongs to the last coins used, at no cost.`,
+  'disposal.noRate': (p: { amount: AssetAmount }, f: Formatter) =>
+    `No rate is known for ${f.amount(p.amount)} on the day they came. Assumption: no currency gain on this part.`,
   'disposal.missingHistoryFiat': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `${f.amount(p.amount)} were not found in your data for “${p.wallet}”. Assumption: no currency gain on this part.`,
   'disposal.fifo': (p: { lots: number; wallet: string | null }) =>
@@ -652,6 +654,7 @@ export const en = {
   ) =>
     `${f.amount(p.out)} left “${p.outWallet}” on ${f.date(p.given)}, ${f.amount(p.inn)} arrived in “${p.inWallet}” on ${f.date(p.received)}. ` +
     `The exchange counts as made when the coins given left — from then on the coins received were owed — and both are valued on that day.`,
+  'trade.noRate': (p: { money: string }) => `There is no rate of ${p.money} for this day: the trade counts at the market price of the coin.`,
   'trade.nft': (p: { asset: string }) => `There is no market price for ${p.asset}; its value is that of what was given or received for it.`,
   'disposal.nft': (p: { asset: string }) => `${p.asset} is unique: its own purchase price and date count, not a first-in-first-out order.`,
 

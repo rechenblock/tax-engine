@@ -182,6 +182,8 @@ export const tr: Messages = {
     `Verilerinize göre bu satıştaki ${f.amount(p.amount)} “${p.wallet}” cüzdanında hiç alınmamış, oraya hiç gelmemiş. Varsayım: satış günü 0 € karşılığında edinildi (vergiye tabi). Düzeltmek için eksik geçmişi içe aktarın.`,
   'disposal.heldLess': (p, f) =>
     `“${p.wallet}” cüzdanında satılandan ${f.amount(p.amount)} az vardı. Bunun değeri bir sentten düşük; kayıtlar tutarları farklı yuvarlayınca böyle olur: fark, en son kullanılan coinlere maliyetsiz olarak eklenir.`,
+  'disposal.noRate': (p, f) =>
+    `${f.amount(p.amount)} için geldiği günün kuru bilinmiyor. Varsayım: bu kısımda kur kazancı yok.`,
   'disposal.missingHistoryFiat': (p, f) => `“${p.wallet}” için verilerinizde ${f.amount(p.amount)} bulunamadı. Varsayım: bu kısımda kur kazancı yok.`,
   'disposal.fifo': (p) =>
     `Satılan birimler, ${p.wallet ? `“${p.wallet}” cüzdanında` : 'tüm cüzdanlarda (ortak havuz)'} hâlâ duran ${p.lots === 1 ? 'en eski alımdan' : `en eski ${p.lots} alımdan`} gelir (ilk giren ilk çıkar).`,
@@ -471,6 +473,7 @@ export const tr: Messages = {
   'trade.linkedAcrossDays': (p, f) =>
     `${f.date(p.given)} tarihinde “${p.outWallet}” cüzdanından ${f.amount(p.out)} çıktı, ${f.date(p.received)} tarihinde “${p.inWallet}” cüzdanına ${f.amount(p.inn)} geldi. ` +
     `Takas, verilen coinler çıktığı anda yapılmış sayılır (karşılığı o andan itibaren borçtur); ikisi de o günkü değerle hesaplanır.`,
+  'trade.noRate': (p) => `${p.money} için bu günün kuru yok: işlem, coinin piyasa fiyatıyla hesaplanır.`,
   'trade.nft': (p) => `${p.asset} için piyasa fiyatı yok; değeri, karşılığında verilenin veya alınanın değeridir.`,
   'disposal.nft': (p) => `${p.asset} eşsizdir: ilk giren ilk çıkar sırası değil, kendi alış fiyatı ve tarihi geçerlidir.`,
 

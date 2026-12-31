@@ -7,17 +7,34 @@ export const BASE_CURRENCY: AssetSymbol = 'EUR';
 /** What a position known only by its result is called where it is sold (a prediction market's, closed). */
 export const MARKET_POSITION: AssetSymbol = 'Position';
 
-/**
- * Fiat currencies we recognise. Fiat is not lot-tracked for § 23 purposes in the
- * current engine version (see docs/rules-de.md, "Foreign currency").
- */
-const FIAT = new Set([
-  'EUR', 'USD', 'GBP', 'CHF', 'JPY', 'CAD', 'AUD', 'PLN', 'CZK', 'SEK', 'NOK', 'DKK',
-  'HUF', 'TRY', 'NZD', 'SGD', 'HKD', 'BRL', 'MXN', 'ZAR', 'KRW', 'INR', 'RON', 'BGN',
+/** Money the ECB publishes a rate of, by its ISO 4217 code. */
+const WITH_RATE = new Set([
+  'EUR', 'USD', 'GBP', 'CHF', 'JPY', 'CAD', 'AUD', 'PLN', 'CZK', 'SEK', 'NOK', 'DKK', 'HUF', 'TRY', 'NZD', 'SGD',
+  'HKD', 'BRL', 'MXN', 'ZAR', 'KRW', 'INR', 'RON', 'BGN', 'CNY', 'IDR', 'ILS', 'ISK', 'MYR', 'PHP', 'THB',
 ]);
 
+/**
+ * Money it publishes none of: no more since the country joined the euro or the rate was stopped (HRK, RUB), or never, but exchanges and
+ * cards pay in it.
+ *
+ * Left out are codes that are the ticker of a coin with a market, or of a share in token form, as well: AMD, AZN, BOB, EGP, ERN, GEL,
+ * LKR, MAD, MNT, PEN, PKR, SBD, SCR, SOS, TOP. A coin taken for money would vanish from the questions; money taken for a coin is asked about.
+ */
+const WITHOUT_RATE = new Set([
+  'HRK', 'RUB',
+  'AED', 'ARS', 'BAM', 'BDT', 'BHD', 'BYN', 'CLP', 'CNH', 'COP', 'CRC', 'DOP', 'DZD', 'GHS', 'GTQ', 'JOD', 'KES',
+  'KGS', 'KWD', 'KZT', 'LBP', 'MDL', 'MKD', 'NGN', 'NPR', 'OMR', 'PYG', 'QAR', 'RSD', 'SAR', 'TND', 'TWD', 'TZS',
+  'UAH', 'UGX', 'UYU', 'UZS', 'VES', 'VND', 'XAF', 'XOF', 'ZMW',
+]);
+
+/** Money of a state. Everything else is a coin. */
 export function isFiat(asset: AssetSymbol): boolean {
-  return FIAT.has(asset.toUpperCase());
+  return hasReferenceRate(asset) || WITHOUT_RATE.has(asset.toUpperCase());
+}
+
+/** Money whose value on a day can be looked up; that of other money is mostly known only from what it was changed into. */
+export function hasReferenceRate(asset: AssetSymbol): boolean {
+  return WITH_RATE.has(asset.toUpperCase());
 }
 
 export function normalizeAsset(raw: string): AssetSymbol {

@@ -162,6 +162,7 @@ exports[`the public names > @rechenblock/tax-engine/model 1`] = `
   "forkParentOf",
   "formatLocalDate",
   "groupBy",
+  "hasReferenceRate",
   "homeWallet",
   "isFiat",
   "isLocalDate",

@@ -143,7 +143,7 @@ class CalculationRun implements EngineRun {
 
     const arrivals = new Arrivals(this, transactions);
     this.outflows = new Outflows(this, this.protocols, arrivals);
-    this.disposals = new Disposals(this, this.outflows, arrivals, this.loans);
+    this.disposals = new Disposals(this, this.values, this.outflows, arrivals, this.loans);
     this.fees = new Fees(this);
     this.income = new Income(this, this.fees);
     this.settled = new SettledResults(this);

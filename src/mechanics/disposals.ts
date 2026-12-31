@@ -1,4 +1,4 @@
-import { Decimal, ZERO, berlinDateOf, isFiat, isNft, yearOf, type AssetSymbol, type LocalDate } from '../model/index.js';
+import { Decimal, ZERO, berlinDateOf, isFiat, isNft, sum, yearOf, type AssetSymbol, type LocalDate } from '../model/index.js';
 import { divideEuros } from '../model/euros.js';
 import { step, type Explanation, type ExplanationStep } from '../explain/explanation.js';
 import type { LotSlice } from '../lots/lot-book.js';
@@ -9,6 +9,7 @@ import type { Loans } from './loans.js';
 import type { Outflows } from './outflows.js';
 import { amt, type Coins, type DisposalInput, type Law, type Questions, type Results } from './run.js';
 import type { Arrivals } from './shortfall.js';
+import type { EuroValues } from './values.js';
 
 /** Coins are sold, swapped, paid with or lost: the lots that leave, what each of them cost, and the gain of each part. */
 export class Disposals {
@@ -16,6 +17,7 @@ export class Disposals {
 
   constructor(
     private readonly run: Law & Questions & Pick<Coins, 'lots'> & Pick<Results, 'nextId'>,
+    private readonly values: Pick<EuroValues, 'isUnknown'>,
     private readonly outflows: Outflows,
     private readonly arrivals: Arrivals,
     private readonly loans: Loans,
@@ -56,7 +58,11 @@ export class Disposals {
     if (p.fees.greaterThan(0)) explanation.push(step('calculation', 'disposal.fees', { fees: p.fees.toString() }, run.m.fees));
     explanation.push(...source);
 
-    const parts: LotSlice[] = [...slices];
+    // Money nobody knows the rate of when it came: a cost of 0 € would make all of it a gain.
+    const noRate = (s: LotSlice) => isFiat(asset) && this.values.isUnknown(s.lot.originTxId, asset);
+    const parts: LotSlice[] = slices.map((s) => (noRate(s) ? { ...s, cost: p.proceeds.times(s.amount).dividedBy(qty) } : s));
+    const unrated = sum(slices.filter(noRate).map((s) => s.amount));
+    if (unrated.greaterThan(0)) explanation.push(step('assumption', 'disposal.noRate', { amount: amt(asset, unrated) }, run.m.foreignCurrency));
     // A difference of rounding belongs to the last coins sold; with none there at all it stays an assumption, but no error.
     const rounding = lacking.greaterThan(0) && onlyRounding(lacking, p.proceeds.times(lacking).dividedBy(qty));
     const last = rounding ? parts.pop() : undefined;

@@ -58,6 +58,15 @@ export const circumstances: Branch = {
           ],
         },
         {
+          id: 'money-without-a-rate',
+          if: { en: 'Sold for money of which no rate is published (roubles)', de: 'Gegen Geld verkauft, für das kein Kurs veröffentlicht wird (Rubel)' },
+          rows: ['2025-01-10,Exchange,buy,1,BTC,55000,EUR,,,bought', '2025-04-10,Exchange,sell,6000000,RUB,1,BTC,,,sale'],
+          prices: { BTC: { '2025-04-10': '60000' } },
+          rules: ['DE.FOREIGN_CURRENCY', 'DE.VALUATION'],
+          taxable: { 2025: { sales: '5000' } },
+          cases: ['bitcoin-bought-with-roubles'],
+        },
+        {
           id: 'large-trade-abroad',
           if: { en: 'A trade above €50,000 on a platform abroad', de: 'Ein Handel über 50.000 € auf einer Plattform im Ausland' },
           rows: ['2025-03-03,Binance,buy,1,BTC,82000,EUR,,,bought'],

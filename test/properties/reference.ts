@@ -72,6 +72,8 @@ interface Sale {
   /** After the costs of selling. */
   eur: Decimal;
   pieces: Piece[];
+  /** Coins paid as a fee: no position, even where the exchange lent them. */
+  fee?: true;
 }
 
 const NONE = new Decimal(0);
@@ -180,7 +182,10 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
     if (!fee) return NONE;
     const eur = worth(fee, tx.timestamp);
     if (settings.cryptoFeeTreatment === 'neutral' && !isMoney(fee.asset)) take(tx.wallet, fee.asset, new Decimal(fee.amount));
-    else sell(tx, fee.asset, new Decimal(fee.amount), eur, margin);
+    else {
+      const sale = sell(tx, fee.asset, new Decimal(fee.amount), eur, margin);
+      if (sale) sale.fee = true;
+    }
     return eur;
   };
   const openIn = (sale: Sale, kind: Piece['open']) => sum(sale.pieces.filter((p) => p.open === kind && p.amount.greaterThan(REST)).map((p) => p.amount));
@@ -549,7 +554,7 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
       case 'margin-fee': {
         const eur = payFee(t, outgoing, true).plus(payFee(t, t.fee, true));
         const p = positionOf(t.wallet);
-        const short = allSales.filter((s) => s.wallet === t.wallet && !isQuote(s.coin) && openIn(s, 'margin').greaterThan(0)).at(-1);
+        const short = allSales.filter((s) => !s.fee && s.wallet === t.wallet && !isQuote(s.coin) && openIn(s, 'margin').greaterThan(0)).at(-1);
         if (short) short.eur = short.eur.minus(eur);
         else if (isOpen(t.wallet) || !p.last) p.waiting = p.waiting.plus(eur);
         else p.last.eur = p.last.eur.minus(eur);

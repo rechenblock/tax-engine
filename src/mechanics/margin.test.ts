@@ -74,6 +74,16 @@ describe('long positions with real coins (LabMargin1, LabMargin4)', () => {
       expect(r.years.at(-1)!.privateSales.losses.taxableEur).toBe('0');
     });
 
+    it('in coins that are not there: owed to the exchange, but no position, so this charge and the next stay with the one that is', () => {
+      const r = calculate({
+        transactions: [open, tx('2025-02-10', 'Kraken', 'margin-fee', { out: '50 EUR', fee: '1 ETH' }), tx('2025-02-11', 'Kraken', 'margin-fee', { out: '20 EUR' }), close],
+        prices: prices([{ asset: 'ETH', date: '2025-02-10', eur: '1700' }]),
+      });
+      expect(r.disposals.map((d) => [d.asset, d.feesEur, d.gainEur])).toEqual([['ETH', '0', '0'], ['BTC', '1770', '230']]);
+      const alone = calculate({ transactions: [open, tx('2025-02-10', 'Kraken', 'margin-fee', { out: '1 ETH' }), close], prices: prices([{ asset: 'ETH', date: '2025-02-10', eur: '1700' }]) });
+      expect(alone.disposals.map((d) => [d.asset, d.feesEur])).toEqual([['ETH', '0'], ['BTC', '1700']]);
+    });
+
     it('in one coin: a value entered for the row is that of both', () => {
       const eth = [tx('2025-01-01', 'Kraken', 'trade', { out: '3000 EUR', in: '3 ETH' })];
       const both = tx('2025-02-10', 'Kraken', 'margin-fee', { out: '0.3 ETH', fee: '0.1 ETH' });

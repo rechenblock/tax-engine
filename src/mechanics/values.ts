@@ -1,4 +1,4 @@
-import { Decimal, berlinDateOf, type AssetAmount } from '../model/index.js';
+import { berlinDateOf, type AssetAmount } from '../model/index.js';
 import { step } from '../explain/explanation.js';
 import type { PendingIssue } from '../impact/issue-impact.js';
 import { priceChoiceKey, reasonText, type PriceBook, type PriceUse, type UserOverrides } from '../types.js';
@@ -105,11 +105,10 @@ export class EuroValues implements Values {
     return this.doubts.has(priceChoiceKey(txId, asset));
   }
 
-  manual(txId: string, amount: AssetAmount): Valuation | undefined {
+  manual(txId: string, amount: AssetAmount, whole: AssetAmount = amount): Valuation | undefined {
     const eur = this.overrides.transactionValuesEur?.[txId];
     if (eur === undefined) return undefined;
-    // the value was given for all the platform credited, a part of which it kept back
-    const credited = this.credited(txId);
-    return manualValuation(amount, credited ? new Decimal(eur).times(amount.amount).dividedBy(credited.amount).toString() : eur, reasonText(this.overrides, txId, 'value'));
+    // … and for all the platform credited, a part of which it kept back
+    return manualValuation(amount, eur, reasonText(this.overrides, txId, 'value'), this.credited(txId) ?? whole);
   }
 }

@@ -390,8 +390,8 @@ class CalculationRun implements EngineRun {
     return this.values.value(amount, timestamp, txId, uses);
   }
 
-  manual(txId: string, amount: AssetAmount) {
-    return this.values.manual(txId, amount);
+  manual(txId: string, amount: AssetAmount, whole?: AssetAmount) {
+    return this.values.manual(txId, amount, whole);
   }
 
   tracked(asset: AssetSymbol): boolean {

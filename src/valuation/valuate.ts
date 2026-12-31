@@ -33,6 +33,8 @@ export interface Valuation {
   choice?: PriceChoice;
   /** Why the user entered this value (method "manual"), if they said so. */
   reason?: string;
+  /** What it was entered for, where `amount` is only a part of that. */
+  share?: { of: AssetAmount; eur: string };
 }
 
 /**
@@ -121,7 +123,7 @@ export function valuationStep(v: Valuation, rule: string): ExplanationStep {
     case 'trade-eur-leg':
       return step('fact', 'valuation.eur', { amount: v.amount, eur: v.eur.toString() }, rule);
     case 'manual':
-      return step('fact', 'valuation.manual', { amount: v.amount, eur: v.eur.toString(), reason: v.reason ?? '' }, rule);
+      return step('fact', 'valuation.manual', { amount: v.amount, eur: v.eur.toString(), reason: v.reason ?? '', ...(v.share ? { whole: v.share.of, wholeEur: v.share.eur } : {}) }, rule);
     case 'market':
       if (isManualPrice(v.price)) {
         const p = v.price!;
@@ -151,6 +153,14 @@ export function valuationStep(v: Valuation, rule: string): ExplanationStep {
   }
 }
 
-export function manualValuation(amount: AssetAmount, eur: string, reason = ''): Valuation {
-  return { eur: new Decimal(eur), method: 'manual', amount, ...(reason ? { reason } : {}) };
+/** The value the user entered; `whole`: it was entered for that, and `amount` has its share of it. */
+export function manualValuation(amount: AssetAmount, eur: string, reason = '', whole: AssetAmount = amount): Valuation {
+  const all = new Decimal(whole.amount).equals(amount.amount);
+  return {
+    eur: all ? new Decimal(eur) : new Decimal(eur).times(amount.amount).dividedBy(whole.amount),
+    method: 'manual',
+    amount,
+    ...(reason ? { reason } : {}),
+    ...(all ? {} : { share: { of: whole, eur } }),
+  };
 }

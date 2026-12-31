@@ -207,7 +207,7 @@ export class Protocols {
       }
       const more = this.bringBack(row, place).toDecimalPlaces(18);
       if (!isDust(more, new Decimal(row.incoming!.amount))) surplus.push({ tx: row, place, amount: amt(row.incoming!.asset, more) });
-      if (row.fee) run.feePaid({ ...rowOf(row), fee: row.fee, paidFor: 'network' });
+      if (row.fee) run.feePaid({ ...rowOf(row), fee: row.fee, paidFor: 'network', ...(surplus.at(-1)?.tx === row ? { valueIsOf: 'coins' } : {}) });
     }
     for (const place of new Set(known.map((r) => r.place))) {
       const rows = known.filter((r) => r.place === place);
@@ -235,7 +235,7 @@ export class Protocols {
       if (!asked) this.askWhichPool(rows, surplus, kept, before);
       exchangeInPool(run, {
         missing: kept.map((amount) => ({ amount, wallet: place })),
-        surplus: surplus.map((s) => ({ amount: s.amount, txId: s.tx.id })),
+        surplus: surplus.map((s) => ({ amount: s.amount, txId: s.tx.id, of: s.tx.incoming! })),
         txId: surplus[0]!.tx.id,
         timestamp: tx.timestamp,
         wallet: tx.wallet,
@@ -244,7 +244,7 @@ export class Protocols {
       for (const k of kept) this.change(tx.id, place, k.asset, new Decimal(k.amount).negated());
       return;
     }
-    const valued = surplus.map((s) => ({ ...s, valuation: run.manual(s.tx.id, s.amount) ?? run.value(s.amount, tx.timestamp, s.tx.id, [{ kind: 'income' }]) }));
+    const valued = surplus.map((s) => ({ ...s, valuation: run.manual(s.tx.id, s.amount, s.tx.incoming!) ?? run.value(s.amount, tx.timestamp, s.tx.id, [{ kind: 'income' }]) }));
     for (const s of valued) {
       const sameCoin = valued.filter((v) => v.amount.asset === s.amount.asset);
       const confirmed = sameCoin.some((v) => run.confirmed(v.tx.id, 'protocol-surplus'));

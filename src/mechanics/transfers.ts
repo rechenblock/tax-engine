@@ -8,7 +8,7 @@ import { isPriced } from '../valuation/valuate.js';
 import type { Acquisitions } from './acquisitions.js';
 import type { Departures } from './departures.js';
 import type { Outflows } from './outflows.js';
-import { amt, rowOf, type EngineRun } from './run.js';
+import { amt, feesTogether, rowOf, type EngineRun } from './run.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 /** Between a withdrawal and its deposit a network fee takes little: more than this part of the coins… */
@@ -64,13 +64,15 @@ export class Transfers {
     if (assumed && !confirmed) this.askAboutReturn(w, dep, amt(asset, sent), amt(asset, received));
 
     // What did not arrive: the network fee, or with far more missing coins that are still where they went; plus an explicit fee.
-    const missing = sent.minus(received);
-    if (missing.greaterThan(0)) {
-      if (match.restOutside) this.departures.leftForUnknown(w, amt(asset, missing), [step('fact', 'transfer.restOutside', { sent: amt(asset, sent), received: amt(asset, received), rest: amt(asset, missing) })]);
-      else this.lostOnTheWay(w, dep, amt(asset, sent), amt(asset, missing));
+    const missing = amt(asset, sent.minus(received));
+    const fee = carriesFees(match).withdrawal ? w.fee : undefined;
+    const together = feesTogether(missing, fee);
+    let lost = false;
+    if (sent.greaterThan(received)) {
+      if (match.restOutside) this.departures.leftForUnknown(w, missing, [step('fact', 'transfer.restOutside', { sent: amt(asset, sent), received: amt(asset, received), rest: missing })]);
+      else lost = this.lostOnTheWay(w, dep, amt(asset, sent), missing, together);
     }
-    const fees = carriesFees(match);
-    if (w.fee && fees.withdrawal) run.feePaid({ ...rowOf(w), fee: w.fee, paidFor: 'network' });
+    if (fee) run.feePaid({ ...rowOf(w), fee, paidFor: 'network', ...(lost ? { valueIsOf: together } : {}) });
     if (!away) this.feeOfArrival(dep, match);
   }
 
@@ -82,7 +84,10 @@ export class Transfers {
 
   private feeOfArrival(dep: Transaction, match: TransferMatch): void {
     const { run } = this;
-    if (dep.fee && carriesFees(match).deposit) run.feePaid({ ...rowOf(dep), fee: dep.fee, paidFor: 'network' });
+    if (!dep.fee || !carriesFees(match).deposit) return;
+    // coins that came on top are worth something themselves (`putIn`)
+    const more = !new Decimal(match.received).minus(match.sent).lessThan(ROUNDING_EXCESS);
+    run.feePaid({ ...rowOf(dep), fee: dep.fee, paidFor: 'network', ...(more ? { valueIsOf: 'coins' } : {}) });
   }
 
   /** How the coins moved: between two wallets, inside one, or out of it and back. */
@@ -121,21 +126,27 @@ export class Transfers {
 
   /**
    * What did not arrive counts as the network fee, which is a sale of these coins. Far more than a fee takes is no sale until
-   * the user says that it was the fee: nothing in the data shows that anybody got the coins for something.
+   * the user says that it was the fee: nothing in the data shows that anybody got the coins for something. `fees`: it and the
+   * withdrawal's own fee, which share a value entered for the row. Returns whether it counts as a fee.
    */
-  private lostOnTheWay(w: Transaction, dep: Transaction, sent: AssetAmount, missing: AssetAmount): void {
+  private lostOnTheWay(w: Transaction, dep: Transaction, sent: AssetAmount, missing: AssetAmount, fees: AssetAmount): boolean {
     const { run } = this;
+    const asFee = (more: ExplanationStep[] = []): true => {
+      run.feePaid({ ...rowOf(w), fee: missing, paidFor: 'network', more, valueIsOf: fees });
+      return true;
+    };
     const large = new Decimal(missing.amount).greaterThan(new Decimal(sent.amount).times(TRANSFER_LOSS_RATIO));
-    if (!large) return void run.feePaid({ ...rowOf(w), fee: missing, paidFor: 'network' });
+    if (!large) return asFee();
     const said = (['transfer-loss', 'transfer-rest'] as const).find((what) => run.confirmed(w.id, what));
     const answer = said ? [step('fact', 'issue.confirmed', { what: said })] : [];
-    if (said === 'transfer-loss') return void run.feePaid({ ...rowOf(w), fee: missing, paidFor: 'network', more: answer });
-    const v = run.manual(w.id, missing) ?? run.market(missing, w.timestamp, w.id);
+    if (said === 'transfer-loss') return asFee(answer);
+    const v = run.manual(w.id, missing, fees) ?? run.market(missing, w.timestamp, w.id);
     const value = isPriced(v) ? v.eur : null;
-    if (!said && value?.lessThanOrEqualTo(TRANSFER_LOSS_MIN_EUR)) return void run.feePaid({ ...rowOf(w), fee: missing, paidFor: 'network' });
+    if (!said && value?.lessThanOrEqualTo(TRANSFER_LOSS_MIN_EUR)) return asFee();
     const received = amt(missing.asset, new Decimal(sent.amount).minus(missing.amount));
     this.departures.staysOutside(w, missing, [step('fact', 'transfer.restOutside', { sent, received, rest: missing }), ...answer]);
     if (!said) this.askAboutTransferLoss(w, dep, sent, missing, value);
+    return false;
   }
 
   /** Far more than a network fee was lost on the way: a fee, or coins that are somewhere else. */

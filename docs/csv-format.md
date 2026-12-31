@@ -26,7 +26,7 @@ unknown column, a column that is there twice, a cell beyond the last column, a q
 | `in_amount`, `in_asset` | What arrived in this wallet |
 | `out_amount`, `out_asset` | What left it |
 | `fee_amount`, `fee_asset` | The fee, on top of what left or beside what arrived: balance = in − out − fee |
-| `value_eur` | The euro value of the event, if it is known better than by a price: the total, not per coin |
+| `value_eur` | The euro value of the event, if it is known better than by a price: the total, not per coin. [What it is the value of](#values) |
 | `tx_hash` | The hash of the blockchain transaction. A withdrawal and a deposit with the same hash are one transfer. |
 | `protocol` | For coins locked in a protocol: its name, so that what comes back is found |
 | `note` | Anything; shown nowhere in the calculation |
@@ -36,6 +36,13 @@ unknown column, a column that is there twice, a cell beyond the last column, a q
   direction. A 0 counts as an empty cell; only the euros of a trade may be 0 (coins sold for nothing: `sell`, 0 EUR for 1 BTC).
 - **Coins** by their usual ticker, currencies by their code (`EUR`, `USD`). Two coins of the same ticker need two names.
 - **Separator:** comma, semicolon or tab, recognised by the header. Cells with one in them stand in double quotes. UTF-8.
+
+### Values
+
+- **What came, or what left where nothing came:** all of it, without the fee, which has its own price. Of 12 ETH that came back from a protocol, 2 of them
+  as its yield, the value is that of the 12; the yield has its share.
+- **The fee**, where nothing else on the row is worth anything for the tax: coins that are moved, given away, put into a protocol, taken out as they went in.
+  The value of the coins moved does not belong there. Two fees of one coin share it; one in another coin has its own price.
 
 ### Times
 

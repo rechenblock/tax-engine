@@ -131,7 +131,8 @@ export const ru: Messages = {
   'correction.transferRejected': (p, f) =>
     `Вы отменили автоматическую связь с ${f.amount(p.amount)} в «${p.wallet}» от ${f.date(p.date)}: это не считается одним переводом.`,
   'valuation.eur': (p, f) => `Стоимость ${f.eur(p.eur)} взята напрямую из суммы в евро в транзакции (${f.amount(p.amount)}).`,
-  'valuation.manual': (p, f) => `Стоимость ${f.eur(p.eur)} для ${f.amount(p.amount)} введена вручную${p.reason ? `; причина: «${p.reason}»` : ''}.`,
+  'valuation.manual': (p, f) => 
+    `Стоимость ${f.eur(p.wholeEur ?? p.eur)} для ${f.amount(p.whole ?? p.amount)} введена вручную${p.reason ? `; причина: «${p.reason}»` : ''}${p.whole ? `; на ${f.amount(p.amount)} приходится ${f.eur(p.eur)}` : ''}.`,
   'valuation.market': (p, f) =>
     `${f.amount(p.amount)} × ${f.price(p.unitPrice)} = ${f.eur(p.eur)} — курс: ${p.pair}, ${METHOD[p.method] ?? p.method}, ${p.provider} (${priceMoment(p.at)})${p.note ? `; ${p.note}` : ''}${p.quietSince ? `; с ${priceMoment(p.quietSince)} там никто не торговал` : ''}` +
     (!p.check

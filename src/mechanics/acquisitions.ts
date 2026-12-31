@@ -154,8 +154,7 @@ export class Acquisitions {
    */
   arrivedFromNowhere(tx: Transaction, inn: AssetAmount, about: ExplanationStep[] = []): void {
     const { run } = this;
-    const whole = run.manual(tx.id, tx.incoming!);
-    const v = whole ? { ...whole, amount: inn, eur: whole.eur.times(inn.amount).dividedBy(tx.incoming!.amount) } : run.value(inn, tx.timestamp, tx.id, [{ kind: 'cost', asset: inn.asset }]);
+    const v = run.manual(tx.id, inn, tx.incoming!) ?? run.value(inn, tx.timestamp, tx.id, [{ kind: 'cost', asset: inn.asset }]);
     run.acquire({ ...rowOf(tx), amount: inn, cost: v.eur, origin: 'deposit-unknown' });
     run.neutralEvent({
       ...eventOf(tx),

@@ -12,7 +12,7 @@ export class Fees {
    * A fee paid separately, in euros or another asset. Coins are sold with it or leave neutrally (`Jurisdiction.feeIsSale`).
    * Returns the fee's euro value.
    */
-  paid({ txId, timestamp, wallet, fee, paidFor, margin = false, more = [] }: FeeInput): Decimal {
+  paid({ txId, timestamp, wallet, fee, paidFor, margin = false, more = [], valueIsOf = paidFor === 'network' ? fee : 'coins' }: FeeInput): Decimal {
     const { run } = this;
     if (fee.asset === BASE_CURRENCY) {
       // Euros paid for moving coins: no sale and no cost of one, but the user should not have to wonder where they went.
@@ -21,9 +21,9 @@ export class Fees {
       }
       return new Decimal(fee.amount);
     }
-    // A manual value on a transfer/withdrawal can only mean its fee; on trades and receipts it means the trade or the coins received.
     const sold = run.tracked(fee.asset) && run.jurisdiction.feeIsSale({ asset: fee.asset, paidFor }, run.settings);
-    const v = (paidFor === 'network' ? run.manual(txId, fee) : undefined) ?? run.value(fee, timestamp, txId, sold ? [{ kind: 'proceeds', asset: fee.asset }] : []);
+    const entered = valueIsOf !== 'coins' && valueIsOf.asset === fee.asset ? run.manual(txId, fee, valueIsOf) : undefined;
+    const v = entered ?? run.value(fee, timestamp, txId, sold ? [{ kind: 'proceeds', asset: fee.asset }] : []);
     if (!run.tracked(fee.asset)) return v.eur;
     if (sold) {
       run.dispose({

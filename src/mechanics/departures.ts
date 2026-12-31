@@ -4,7 +4,7 @@ import type { Treatment } from '../jurisdictions/types.js';
 import { valuationStep } from '../valuation/valuate.js';
 import type { MarginCosts } from './margin.js';
 import type { Outflows } from './outflows.js';
-import { eventOf, rowOf, type EngineRun } from './run.js';
+import { eventOf, feesTogether, rowOf, type EngineRun } from './run.js';
 
 type NeutralKind = Extract<Treatment, { kind: 'neutral-outflow' }>['neutralKind'];
 
@@ -25,15 +25,17 @@ export class Departures {
     const out = tx.outgoing ?? tx.fee;
     if (!out) return;
     if (kind === 'fee' || !tx.outgoing) {
-      run.feePaid({ ...rowOf(tx), fee: out, paidFor: 'network' });
       // a fee beside what is a fee itself: both were paid
-      if (tx.outgoing && tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'network' });
+      const beside = tx.outgoing && tx.fee;
+      const valueIsOf = feesTogether(out, beside);
+      run.feePaid({ ...rowOf(tx), fee: out, paidFor: 'network', valueIsOf });
+      if (beside) run.feePaid({ ...rowOf(tx), fee: beside, paidFor: 'network', valueIsOf });
       return;
     }
     if (kind === 'lost') {
       // nothing came back for them: proceeds 0 €, whatever the coins were worth; a fee is a network fee, as when neutral
       run.dispose({ ...rowOf(tx), amount: out, kind: 'lost', proceeds: ZERO, fees: ZERO, steps: [] });
-      if (tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'network' });
+      if (tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'network', valueIsOf: 'coins' });
       return;
     }
     const v = run.manual(tx.id, out) ?? run.value(out, tx.timestamp, tx.id, [{ kind: 'proceeds', asset: out.asset }]);

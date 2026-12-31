@@ -33,7 +33,7 @@ export const protocols: Branch = {
                   prices: { SOL: { '2025-06-01': '150' } },
                   rules: ['DE.22.3.PROTOCOL', 'DE.PROTOCOL'],
                   taxable: { 2025: { income: '300' } },
-                  cases: ['stake-returned-with-its-yield', 'two-protocols-by-name', 'protocol-returns-another-mix'],
+                  cases: ['stake-returned-with-its-yield', 'two-protocols-by-name', 'protocol-returns-another-mix', 'a-value-for-all-that-came-back'],
                   note: { en: 'Only what came on top is income.', de: 'Einkünfte sind nur, was obendrauf kam.' },
                 },
               ],

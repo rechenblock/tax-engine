@@ -1,0 +1,6 @@
+time,wallet,type,in_amount,in_asset,out_amount,out_asset,fee_amount,fee_asset,value_eur,id
+2024-12-31 13:00,Wallet,non-taxable-in,10000,EUR,,,,,,bank
+2025-01-10 13:00,Wallet,buy,10000,TKN,2000,EUR,,,,tokens
+2025-01-10 14:00,Wallet,buy,1,ETH,2000,EUR,,,,ether
+2025-02-01 13:00,Wallet,defi-deposit,,,10000,TKN,,,,locked
+2025-06-01 14:00,Wallet,defi-withdrawal,12000,TKN,,,0.01,ETH,3600,returned

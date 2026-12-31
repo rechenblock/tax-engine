@@ -31,8 +31,11 @@ export interface Values {
   market(amount: AssetAmount, timestamp: number, txId: string): Valuation;
   /** Market value that must exist: a missing or doubtful price is an issue. `uses`: what the value counts for. */
   value(amount: AssetAmount, timestamp: number, txId: string, uses?: PriceUse[]): Valuation;
-  /** The value the user entered for a transaction. */
-  manual(txId: string, amount: AssetAmount): Valuation | undefined;
+  /**
+   * The value the user entered for a transaction. It is that of `whole`, what the row moved; `amount` has its share where it is
+   * only a part of that (what came back on top, one of two fees).
+   */
+  manual(txId: string, amount: AssetAmount, whole?: AssetAmount): Valuation | undefined;
 }
 
 /** The coins, lot by lot. */
@@ -110,6 +113,13 @@ export interface FeeInput {
   margin?: boolean;
   /** What else is to say about it. */
   more?: ExplanationStep[];
+  /**
+   * What a value entered for the row is that of, where `paidFor` does not say it. A row that only moves coins has nothing but its
+   * fee that is worth anything for the tax, so the value is the fee's; on a trade or a receipt it is that of the coins, and the
+   * fee has its own price. `coins`: they are worth something here, too. An amount: all that was paid as a fee on the row, this
+   * one a part of it.
+   */
+  valueIsOf?: 'coins' | AssetAmount;
 }
 
 export interface TakenNeutrally {
@@ -167,6 +177,10 @@ export function feeAtPriceOf(side: { eur: Decimal; amount: string }, fee: AssetA
   const amount = new Decimal(side.amount);
   return amount.isZero() ? atMarket().eur : side.eur.times(fee.amount).dividedBy(amount);
 }
+
+/** All that was paid as a fee on one row, for a value entered for it: the second fee as well, if it is of the same coin. */
+export const feesTogether = (first: AssetAmount, second: AssetAmount | undefined): AssetAmount =>
+  second?.asset === first.asset ? amt(first.asset, new Decimal(first.amount).plus(second.amount)) : first;
 
 /** A fee in the coin that arrives: what it takes from the arrival, what is left of that, and what coins held before pay. */
 export function feeOnArrival(arriving: Decimal, fee: Decimal): { taken: Decimal; left: Decimal; rest: Decimal } {

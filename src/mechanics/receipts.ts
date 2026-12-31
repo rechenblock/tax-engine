@@ -181,13 +181,13 @@ export class Receipts {
       exchangeLots.set(c.asset, ids);
       if (gone) steps.push(step('rule', 'receipt.lost', { amount: amt(c.asset, c.difference.abs()) }, pool ? run.m.liquidityPool : run.m.receiptToken));
     }
-    this.record(rows, pool, given, taken, steps);
+    this.record(rows, pool, given, taken, steps, new Set([...surplus.map((c) => c.row.id), ...(exchanged ? [first.id] : [])]));
     if (!pool) this.rated(given, first.incoming!, timestamp);
 
     if (exchanged) {
       exchangeInPool(run, {
         missing: missing.map((c) => ({ amount: amt(c.asset, c.difference.abs()), wallet, select: { only: (l) => exchangeLots.get(c.asset)!.has(l.id) } })),
-        surplus: surplus.map((c) => ({ amount: amt(c.asset, c.difference), txId: c.row.id })),
+        surplus: surplus.map((c) => ({ amount: amt(c.asset, c.difference), txId: c.row.id, of: c.row.incoming! })),
         txId: first.id,
         timestamp,
         wallet,
@@ -205,7 +205,7 @@ export class Receipts {
           regime,
           fact: step('fact', 'receipt.surplus', { amount, token: given.asset }),
           rule: run.m.protocolIncome,
-          valuation: run.value(amount, timestamp, c.row.id, [{ kind: 'income' }]),
+          valuation: run.manual(c.row.id, amount, c.row.incoming!) ?? run.value(amount, timestamp, c.row.id, [{ kind: 'income' }]),
         });
       }
     }
@@ -257,7 +257,8 @@ export class Receipts {
     return parts;
   }
 
-  private record(rows: Transaction[], pool: boolean, amount: AssetAmount, slices: LotSlice[], steps: ExplanationStep[]): void {
+  /** `worth`: rows whose coins are worth something for the tax themselves: income, or a part of an exchange. */
+  private record(rows: Transaction[], pool: boolean, amount: AssetAmount, slices: LotSlice[], steps: ExplanationStep[], worth: ReadonlySet<string> = new Set()): void {
     const { run } = this;
     const tx = rows[0]!;
     run.neutralEvent({
@@ -272,7 +273,7 @@ export class Receipts {
     for (const row of rows) {
       if (!row.fee) continue;
       run.lots.setContext({ txId: row.id, timestamp: row.timestamp });
-      run.feePaid({ ...rowOf(row), fee: row.fee, paidFor: 'network' });
+      run.feePaid({ ...rowOf(row), fee: row.fee, paidFor: 'network', ...(worth.has(row.id) ? { valueIsOf: 'coins' } : {}) });
     }
     run.lots.setContext({ txId: tx.id, timestamp: tx.timestamp });
   }

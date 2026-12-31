@@ -210,8 +210,9 @@ export const en = {
     `You rejected the automatic link with ${f.amount(p.amount)} in “${p.wallet}” on ${f.date(p.date)}: they are not treated as one transfer.`,
   'valuation.eur': (p: { amount: AssetAmount; eur: string }, f: Formatter) =>
     `Euro value ${f.eur(p.eur)} taken directly from the euro amount of the transaction (${f.amount(p.amount)}).`,
-  'valuation.manual': (p: { amount: AssetAmount; eur: string; reason: string }, f: Formatter) =>
-    `Euro value ${f.eur(p.eur)} for ${f.amount(p.amount)} was entered manually${p.reason ? `; reason: “${p.reason}”` : ''}.`,
+  /** `whole`, `wholeEur`: what the value was entered for, where `amount` is only a part of it. */
+  'valuation.manual': (p: { amount: AssetAmount; eur: string; reason: string; whole?: AssetAmount; wholeEur?: string }, f: Formatter) =>
+    `Euro value ${f.eur(p.wholeEur ?? p.eur)} for ${f.amount(p.whole ?? p.amount)} was entered manually${p.reason ? `; reason: “${p.reason}”` : ''}${p.whole ? `; the share of ${f.amount(p.amount)} is ${f.eur(p.eur)}` : ''}.`,
   'valuation.market': (
     p: {
       amount: AssetAmount;

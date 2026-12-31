@@ -75,7 +75,11 @@ export interface PriceBook {
 
 /** Decisions the user made on top of the imported data. Imported data itself is never mutated. */
 export interface UserOverrides {
-  /** Manual total EUR value for a transaction (trade value, income value, …). */
+  /**
+   * What a transaction was worth in euros, all of it: what came, or what left where nothing came, without the fee. Income that is
+   * only a part of what came has its share. Where nothing but the fee is worth anything for the tax (coins moved, given away, put
+   * into a protocol), it is what the fee was worth.
+   */
   transactionValuesEur?: Record<string, DecimalString>;
   /** Transactions to leave out of the calculation (e.g. duplicates). */
   ignoredTransactionIds?: string[];

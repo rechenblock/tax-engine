@@ -90,8 +90,9 @@ export function assessIssues(issues: PendingIssue[], ctx: ImpactContext): { issu
   const years = new Map(ctx.years.map((y) => [y.year, y]));
   // Deposits that probably are the coins of a purchase paid from another wallet (cross-wallet trade suggestion).
   const purchased = new Set(issues.filter((i) => i.code === 'possible-cross-wallet-trade').map((i) => i.txIds[1]!));
+  const worth = worthSomething(ctx);
   const questions = issues.map((pending): OpenQuestion => {
-    const { impact, changes } = new IssueRating(pending, ctx, years, purchased).rate();
+    const { impact, changes } = new IssueRating(pending, ctx, years, purchased, worth).rate();
     const { yieldEur: _, ...issue } = pending;
     return { issue: { ...issue, impact }, changes };
   });
@@ -107,6 +108,17 @@ export function assessIssues(issues: PendingIssue[], ctx: ImpactContext): { issu
     ),
     ranges,
   };
+}
+
+/** Transactions whose coins are worth something for the tax. On the others only the fee is, and a value entered for them is that of the fee. */
+function worthSomething(ctx: ImpactContext): ReadonlySet<string> {
+  return new Set([
+    ...ctx.disposals.filter((d) => d.kind !== 'fee').map((d) => d.txId),
+    ...ctx.incomes.map((i) => i.txId),
+    ...ctx.capital.map((c) => c.txId),
+    ...ctx.lots.filter((l) => !l.movedFrom).map((l) => l.originTxId),
+    ...[...ctx.transactions.values()].filter((t) => t.label === 'unsupported').map((t) => t.id),
+  ]);
 }
 
 /** The effects that move nothing alone, but do together with the year's other open questions. */
@@ -245,6 +257,7 @@ class IssueRating {
     private readonly ctx: ImpactContext,
     private readonly years: Map<number, TaxYearReport>,
     private readonly purchased: ReadonlySet<string>,
+    private readonly worth: ReadonlySet<string>,
   ) {}
 
   rate(): { impact: IssueImpact; changes: PartChange[] } {
@@ -964,13 +977,17 @@ class IssueRating {
     if (!amount.isZero()) this.changes.push({ year, pot, part: this.issue.id, now: ZERO, change: amount });
   }
 
-  /** Euro value of a transaction side: the user's manual value, a value already computed, or the market price. */
+  /**
+   * Euro value of a transaction side, or of a part of it: its share of the value the user entered, a value already computed, or
+   * the market price.
+   */
   private knownValue(txId: string, computed?: string, side?: { asset: string; amount: string }, timestamp?: number): Decimal | undefined {
     const tx = this.ctx.transactions.get(txId);
     const amount = side ?? tx?.incoming ?? tx?.outgoing;
     if (!amount) return undefined;
     const manual = this.ctx.overrides.transactionValuesEur?.[txId];
-    if (manual !== undefined) return manualValuation(amount, manual).eur;
+    const whole = [tx?.incoming, tx?.outgoing].find((s) => s?.asset === amount.asset);
+    if (manual !== undefined && (!tx || (this.worth.has(txId) && (whole || tx.fee?.asset !== amount.asset)))) return manualValuation(amount, manual, '', whole).eur;
     if (computed !== undefined && !new Decimal(computed).isZero()) return new Decimal(computed);
     const v = valueAmount(amount, timestamp ?? tx!.timestamp, this.ctx.prices, this.ctx.overrides.priceChoices?.[priceChoiceKey(txId, amount.asset)]);
     return isPriced(v) ? v.eur : undefined;

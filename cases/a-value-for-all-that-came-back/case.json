@@ -1,0 +1,14 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A value entered for all that came back",
+  "about": "10,000 TKN went into a protocol, 12,000 came back, and no source has a price for them. The owner says what all of it was worth: 3,600 €, so 0.30 € each. Income is what came on top, 2,000 TKN or 600 €. The value says nothing about the network fee: 0.01 ETH at 2,400 € are sold for 24 €, they cost 20 €.",
+  "rules": ["DE.22.3.PROTOCOL", "DE.PROTOCOL", "DE.VALUATION"],
+  "prices": { "ETH": { "2025-06-01": "2400" } },
+  "expect": {
+    "years": { "2025": { "otherIncomeEur": "600", "otherIncomeTaxableEur": "600", "privateSalesEur": "4", "privateSalesTaxableEur": "0" } },
+    "income": { "returned": { "valueEur": "600" } },
+    "sales": { "returned": { "proceedsEur": "24", "gainEur": "4" } },
+    "balances": { "Wallet": { "TKN": "12000", "ETH": "0.99", "EUR": "6000" } },
+    "issues": []
+  }
+}

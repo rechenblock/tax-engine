@@ -634,6 +634,10 @@ valuation step says it was set by the user and why.
 Rz. 90 allows changes by hand when they are marked and reasoned; Rz. 91 still asks for one consistent method, so this
 is for gaps and documented exceptions, not for picking the convenient price.
 
+**A value entered for a transaction** (`transactionValuesEur`) is that of all that came, or of what left where nothing came. What came back from a protocol
+or for a token is worth something for the tax only as far as it is more than went in, so the yield has its share of the value. The fee is no part of it: it is
+a sale of its own coins at their own price. Only where nothing but the fee is worth anything (coins moved, given away, put into a protocol) is the value the fee's.
+
 **A price entered by hand far from the market.** A trade entered by hand whose two sides are worth very different amounts
 at the market — one at least 3 times the other, the larger at least 10 € (`UNUSUAL_PRICE_RATIO`, `UNUSUAL_PRICE_MIN_EUR` in `checks/rows.ts` — generic, not law) → issue
 `unusual-trade-price`; a misplaced decimal point or a coin on the wrong side looks like this. The calculation keeps

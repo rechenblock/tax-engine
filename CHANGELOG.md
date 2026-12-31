@@ -6,6 +6,18 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Fixed
+
+- **A value entered for a transaction counts once** (`transactionValuesEur`, `value_eur`): for coins that came back from a protocol with a yield it was taken as
+  that of the yield alone, and once more as that of the network fee. What it stands for is written down now ([csv-format.md](docs/csv-format.md#values)).
+  The explanation names the value entered and the share that counts, and the rating of a question (`Issue.impact`, `EngineResult.ranges`) reads it the same way.
+
+### Figures
+
+- **Income and fees where a value was entered** for coins back from a protocol, a token or a pool given back, a loan received or repaid with interest, coins that count
+  as lost, two fees on one row: the income has its share of the value, and the fee counts at its own price. 11 ETH back of 10, entered with 22,000 €: income of
+  2,000 € and not 22,000 €, and no gain from a fee "sold" for 22,000 €. § 22 Nr. 3, § 23 EStG; BMF Rz. 43, 90. Without entered values nothing changes.
+
 ## 0.22.0 – 2026-12-31
 
 ### Added

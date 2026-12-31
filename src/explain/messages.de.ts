@@ -122,7 +122,8 @@ export const de: Messages = {
   'correction.transferRejected': (p, f) =>
     `Automatische Verknüpfung mit ${f.amount(p.amount)} in „${p.wallet}“ vom ${f.date(p.date)} von Ihnen aufgehoben: keine gemeinsame Übertragung.`,
   'valuation.eur': (p, f) => `Euro-Wert ${f.eur(p.eur)} direkt aus dem Euro-Betrag der Transaktion (${f.amount(p.amount)}).`,
-  'valuation.manual': (p, f) => `Euro-Wert ${f.eur(p.eur)} für ${f.amount(p.amount)} manuell erfasst${p.reason ? `; Begründung: „${p.reason}“` : ''}.`,
+  'valuation.manual': (p, f) => 
+    `Euro-Wert ${f.eur(p.wholeEur ?? p.eur)} für ${f.amount(p.whole ?? p.amount)} manuell erfasst${p.reason ? `; Begründung: „${p.reason}“` : ''}${p.whole ? `; auf ${f.amount(p.amount)} entfallen ${f.eur(p.eur)}` : ''}.`,
   'valuation.market': (p, f) =>
     `${f.amount(p.amount)} × ${f.price(p.unitPrice)} = ${f.eur(p.eur)} – Kurs: ${p.pair}, ${PRICE_METHODS_DE[p.method] ?? p.method}, ${p.provider} (${priceMoment(p.at)})${p.note ? `; ${p.note}` : ''}${p.quietSince ? `; dort seit dem ${priceMoment(p.quietSince)} kein Handel` : ''}` +
     (!p.check

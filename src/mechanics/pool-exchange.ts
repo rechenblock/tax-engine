@@ -11,7 +11,8 @@ import { amt, type Coins, type Law, type Results, type Values } from './run.js';
  */
 export interface PoolExchange {
   missing: { amount: AssetAmount; wallet: WalletId; select?: LotSelection }[];
-  surplus: { amount: AssetAmount; txId: string }[];
+  /** `of`: all of the coin that came on that row, for a value entered for it. */
+  surplus: { amount: AssetAmount; txId: string; of: AssetAmount }[];
   txId: string;
   timestamp: number;
   wallet: WalletId;
@@ -21,7 +22,7 @@ export interface PoolExchange {
 
 export function exchangeInPool(run: Law & Values & Coins & Results, p: PoolExchange): void {
   const { m } = run;
-  const received = p.surplus.map((s) => ({ ...s, v: run.value(s.amount, p.timestamp, s.txId, [{ kind: 'cost', asset: s.amount.asset }, ...p.missing.map((x) => ({ kind: 'proceeds' as const, asset: x.amount.asset }))]) }));
+  const received = p.surplus.map((s) => ({ ...s, v: run.manual(s.txId, s.amount, s.of) ?? run.value(s.amount, p.timestamp, s.txId, [{ kind: 'cost', asset: s.amount.asset }, ...p.missing.map((x) => ({ kind: 'proceeds' as const, asset: x.amount.asset }))]) }));
   const total = received.reduce((sum, r) => sum.plus(r.v.eur), ZERO);
 
   // Several missing coins share the value by what they were worth themselves.

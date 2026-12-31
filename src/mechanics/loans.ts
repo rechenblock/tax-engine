@@ -51,7 +51,7 @@ export class Loans {
       ],
       valueEur: isPriced(v) ? v.eur : undefined,
     });
-    if (tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'network' });
+    if (tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'network', valueIsOf: 'coins' });
   }
 
   repaid(tx: Transaction): void {
@@ -61,8 +61,9 @@ export class Loans {
     const debt = this.book.payable(out.asset, tx.wallet, paid);
     if (debt.greaterThan(0)) this.payBack(tx, amt(out.asset, debt));
     const extra = paid.minus(debt);
-    if (extra.greaterThan(0) && run.tracked(out.asset)) this.payExtra(tx, amt(out.asset, extra), debt.isZero());
-    if (tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'network' });
+    const interest = extra.greaterThan(0) && run.tracked(out.asset);
+    if (interest) this.payExtra(tx, amt(out.asset, extra), debt.isZero());
+    if (tx.fee) run.feePaid({ ...rowOf(tx), fee: tx.fee, paidFor: 'network', ...(interest ? { valueIsOf: 'coins' } : {}) });
   }
 
   private payBack(tx: Transaction, debt: AssetAmount): void {
@@ -129,10 +130,7 @@ export class Loans {
   /** More than was borrowed: interest — or, without any loan in the data, a repayment nothing is known about. */
   private payExtra(tx: Transaction, extra: AssetAmount, unknownLoan: boolean): void {
     const { run } = this;
-    const out = tx.outgoing!;
-    const total = run.manual(tx.id, out);
-    const part = new Decimal(extra.amount).dividedBy(out.amount);
-    const v = total ? { ...total, amount: extra, eur: total.eur.times(part) } : run.value(extra, tx.timestamp, tx.id, [{ kind: 'proceeds', asset: extra.asset }]);
+    const v = run.manual(tx.id, extra, tx.outgoing!) ?? run.value(extra, tx.timestamp, tx.id, [{ kind: 'proceeds', asset: extra.asset }]);
     run.dispose({
       ...rowOf(tx),
       amount: extra,

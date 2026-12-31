@@ -1108,7 +1108,7 @@ export const tr: Messages = {
   'amounts.taxFreeIn': (p, f) =>
     `Cüzdan seçilmezse önce en çok coin olan cüzdan satılır. Yalnızca “${p.wallet}” cüzdanından, kazanç hesaba katılmaya başlamadan ${f.amount(p.amount)} satılabilir.`,
   'amounts.belowLimit': (p, f) =>
-    `Yılın sonucu şu anda ${f.eur(p.before)}. Yılın ${f.eur(p.limit)} tutarındaki sınırın altında kalması için en fazla ${f.amount(p.amount)} satılabilir${p.margin === null ? '' : ` (satış anında fiyat ${shareOf(p.margin, f)} kadar yüksek olsa bile)`}. Ücret kazancı azaltır, ücretle bu haydi haydi geçerlidir.`,
+    `Yılın sonucu şu anda ${f.eur(p.before)}. Yılın ${f.eur(p.limit)} tutarındaki sınırın altında kalması için en fazla ${f.amount(p.amount)} satılabilir${p.margin === null ? '' : ` (satış anında fiyat ${shareOf(p.margin, f)} kadar yüksek olsa bile)`}. Ücret kazancı azaltır, bu yüzden aynı miktar ücretle de sınırın altında kalır.`,
   'amounts.reached': (p, f) =>
     `Yıl ${f.eur(p.limit)} tutarındaki sınıra ulaştı (${f.eur(p.amount)}): en fazla bir yıl elde tutulan coinlerden gelen her yeni kazanç vergilendirilir.`,
   'harvest.none': (p, f) =>

@@ -1389,6 +1389,9 @@ export const en = {
       : `On ${f.date(p.date)} ${p.all ? 'all' : 'the first'} ${f.amount(p.amount)} have been held for more than a year: their gain is tax-free.`),
   'amounts.taxFreeIn': (p: { wallet: string; amount: AssetAmount }, f: Formatter) =>
     `Without a chosen wallet the largest holding is sold first. From “${p.wallet}” alone ${f.amount(p.amount)} could be sold before a gain counts.`,
+  'amounts.borrowed': (p: { amount: AssetAmount; after: AssetAmount; pooled: boolean }, f: Formatter) =>
+    `A sale takes the oldest coins ${p.pooled ? 'of all wallets' : 'of the wallet'} first. Borrowed coins stand in this order as well, here ${f.amount(p.amount)} ${Number(p.after.amount) === 0 ? 'at its very beginning' : `after the first ${f.amount(p.after)}`}. ` +
+    'What their sale brings is known, and counts, only once they are given back, however long ago they were borrowed. So no amount is named that takes them.',
   'amounts.belowLimit': (p: { amount: AssetAmount; before: string; limit: string; margin: string | null }, f: Formatter) =>
     `The year stands at ${f.eur(p.before)}. The most that can be sold with it staying below the exemption limit of ${f.eur(p.limit)} is ${f.amount(p.amount)}${p.margin === null ? '' : `, also if the price is up to ${shareOf(p.margin, f)} higher by then`}. A fee lowers the gain, so with one it holds all the more.`,
   'amounts.reached': (p: { amount: string; limit: string }, f: Formatter) =>
@@ -1407,6 +1410,8 @@ export const en = {
     `A sale cannot pick its coins: it takes the oldest coins ${p.pooled ? 'of all wallets (pooled cost basis)' : 'of the wallet'} first. Each suggestion therefore sells everything up to the last purchase whose loss still pays off — older coins in front included.`,
   'harvest.sellsTaxFree': () =>
     'Some suggestions sell older, already tax-free coins first. Bought back, they get a new purchase date: a later gain on them would be taxable again for a year.',
+  'harvest.sellsBorrowed': () =>
+    'Some suggestions sell borrowed coins first. What that brings is known, and counts, only once they are given back: in that year it can be a gain or a loss.',
   'harvest.target': (p: { amount: string; limit: string; target: string }, f: Formatter) =>
     `The net gain of ${f.eur(p.amount)} reaches the limit of ${f.eur(p.limit)}, so all of it is taxable. A realised loss of more than ${f.eur(p.target)} brings the year below the limit — then the whole net gain is tax-free, not just ${f.eur(p.target)} of it.`,
   'harvest.targetSales': (p: { loss: string; after: string; limit: string }, f: Formatter) =>

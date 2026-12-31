@@ -14,7 +14,7 @@ import { countingGain, harvestLot, queues, sales, type Queue } from './queues.js
  * So for each queue the planner walks the lots oldest first and keeps the
  * running result that counts — lots still in the holding period count, tax-free
  * ones and new holdings under the reform draft do not (`Lot.taxFreeFrom`, set by
- * the jurisdiction) — and suggests selling up to the point where that loss is
+ * the jurisdiction), borrowed ones not yet — and suggests selling up to the point where that loss is
  * largest. Shares of a liquidity pool are sold by deposit: its lots go together, in
  * equal parts. Coins in staking or another protocol are sold by their wallet once they are back, so its own coins stand in
  * the same queue; a wallet is suggested once, with or without them. What the loss means for the year (exemption limit, carry-back) is the
@@ -68,6 +68,7 @@ export function planLossHarvest(result: EngineResult, input: LossHarvestInput): 
       targetLoss,
       targetMargin: withMargin ? margin : null,
       sellsTaxFree: candidates.some((c) => new Decimal(c.taxFreeAmount).greaterThan(0)),
+      sellsBorrowed: candidates.some((c) => new Decimal(c.borrowedAmount).greaterThan(0)),
       unpriced,
       hasCapitalLots,
       pooled,
@@ -82,6 +83,7 @@ function lookThrough(held: readonly Queue[], pricesEur: Record<AssetSymbol, stri
   const best = new Map<string, HarvestCandidate>();
   const behind = new Map<string, LossBehindGain>();
   for (const { asset, wallet, lots } of held) {
+    if (lots.every((l) => l.origin === 'loan')) continue; // no loss of one's own to look for
     const price = pricesEur[asset];
     if (price === undefined) {
       unpriced.add(asset);
@@ -143,6 +145,7 @@ function bestSale(asset: AssetSymbol, wallet: WalletId | null, lots: HarvestLot[
     taxableResultEur: best.toString(),
     taxFreeAmount: sum((l) => l.amount, taxFree).toString(),
     taxFreeGainEur: sum((l) => l.gainEur, taxFree).toString(),
+    borrowedAmount: sum((l) => l.amount, (l) => l.status === 'borrowed').toString(),
     taxableGainAmount: sum((l) => l.amount, (l) => l.status === 'taxable' && !new Decimal(l.gainEur).isNegative()).toString(),
     sellBy,
     lots: sold,

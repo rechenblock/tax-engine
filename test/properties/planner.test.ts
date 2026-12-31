@@ -16,9 +16,19 @@ import type { EngineInput } from '../../src/types.js';
 
 const PROTOCOLS = [undefined, 'Aave', 'Lido'];
 
-/** Some of what each wallet holds at the end goes into protocols, a part of it into one without a name. */
+/** In two histories of three a lender's coins come into some wallets, in the middle or later, and are not given back. */
+function borrowed(seed: number, transactions: readonly Transaction[]): Transaction[] {
+  if (seed % 3 === 0) return [];
+  return ['BTC', 'ETH', 'BTC', 'ETH'].map((asset, i): Transaction => {
+    const at = transactions[Math.floor((transactions.length * (3 + ((seed + i) % 5))) / 8)]!;
+    return { id: `loan-${i}`, timestamp: at.timestamp + 1, wallet: at.wallet, label: 'loan-received', incoming: { asset, amount: '0.25' }, source: { importer: 'test', fileName: 'random.csv', line: 0, rawLabel: 'loan' } };
+  });
+}
+
+/** Some of what each wallet holds at the end, borrowed coins with it, goes into protocols, a part of it into one without a name. */
 function withDeposits(seed: number, scope: (typeof SCOPES)[number]): { input: EngineInput; end: number } {
-  const transactions = history(seed);
+  const bought = history(seed);
+  const transactions = [...bought, ...borrowed(seed, bought)];
   const end = Math.max(...transactions.map((t) => t.timestamp)) + DAY;
   const held = new Map<string, { wallet: string; asset: string; amount: Decimal }>();
   for (const l of run(transactions, 'per-wallet').openLots) {
@@ -47,9 +57,10 @@ function withDeposits(seed: number, scope: (typeof SCOPES)[number]): { input: En
 
 const near = (a: string | Decimal, b: string | Decimal) => new Decimal(a).minus(b).abs().lessThan('1e-9');
 
-describe('the planner, on random histories with coins in protocols', () => {
+describe('the planner, on random histories with borrowed coins and coins in protocols', () => {
   it('a suggested loss is what the simulated sale makes, and no coin is counted twice', () => {
     let fromPlaces = 0;
+    let withBorrowed = 0;
     for (const seed of SEEDS) {
       for (const scope of SCOPES) {
         const { input, end } = withDeposits(seed, scope);
@@ -66,14 +77,16 @@ describe('the planner, on random histories with coins in protocols', () => {
           if (sale.status !== 'ok') continue;
           expect(near(sale.taxableGainEur, s.result), `seed ${seed} ${scope} ${s.asset} ${s.wallet}: ${sale.taxableGainEur} instead of ${s.result}`).toBe(true);
           if (sale.broughtBack.length > 0) fromPlaces++;
+          if (sale.lots.some((l) => l.short === 'open')) withBorrowed++;
         }
       }
     }
     expect(fromPlaces).toBeGreaterThan(20);
+    expect(withBorrowed).toBeGreaterThan(20);
   }, 60_000);
 
   it('the amounts up to which nothing is taxed are those of the simulated sale', () => {
-    const seen = { free: 0, below: 0, reached: 0, margin: 0 };
+    const seen = { free: 0, below: 0, reached: 0, margin: 0, borrowed: 0 };
     for (const seed of SEEDS) {
       for (const scope of SCOPES) {
         const { input, end } = withDeposits(seed, scope);
@@ -94,6 +107,12 @@ describe('the planner, on random histories with coins in protocols', () => {
               seen.free++;
               expect(at(r.taxFreeAmount).taxableAmount, name).toBe('0');
             }
+            // no amount is named that takes borrowed coins: what they bring is open
+            const takesBorrowed = (amount: Decimal) => at(amount.toString()).lots.some((l) => l.short === 'open');
+            if (r.explanation.some((s) => s.message.key === 'amounts.borrowed')) {
+              seen.borrowed++;
+              expect([r.taxFreeAmount, r.belowLimitAmount ?? '0'].some((a) => takesBorrowed(new Decimal(a).plus('1e-8'))), name).toBe(true);
+            }
             if (r.belowLimitAmount === null) {
               seen.reached++;
               expect(baseline.years.find((y) => y.year === 2024 || y.year === new Date(end).getUTCFullYear()), name).toBeDefined();
@@ -101,9 +120,10 @@ describe('the planner, on random histories with coins in protocols', () => {
             }
             if (new Decimal(r.belowLimitAmount).isZero()) continue;
             seen.below++;
+            expect(takesBorrowed(new Decimal(r.belowLimitAmount)), name).toBe(false);
             expect(at(r.belowLimitAmount).year.after.status, name).toBe('below');
             const more = new Decimal(r.belowLimitAmount).times('1.01');
-            if (more.lessThan(r.availableAmount)) expect(at(more.toString()).year.after.status, name).toBe('reached');
+            if (more.lessThan(r.availableAmount) && !takesBorrowed(more)) expect(at(more.toString()).year.after.status, name).toBe('reached');
             const roomy = saleAmounts(input, { ...asked, priceMargin: '0.03' }, baseline).belowLimitAmount!;
             if (new Decimal(roomy).greaterThan(0)) {
               seen.margin++;
@@ -150,10 +170,10 @@ describe('the planner, on random histories with coins in protocols', () => {
         const price = priceOf(asset, end).toString();
         const sale = simulateSale(input, { asset, amount: amount.toString(), priceEur: price, timestamp: end }, baseline);
         if (sale.status !== 'ok') throw new Error(`seed ${seed}: ${sale.status}`);
-        // every coin at its own cost and date, wherever it is
+        // every coin at its own cost and date, wherever it is; a borrowed one has no result yet
         const day = sale.date;
         const gain = (taxFree: boolean) =>
-          lots.filter((l) => l.taxFreeFrom! <= day === taxFree).reduce((sum, l) => sum.plus(new Decimal(l.remainingAmount).times(price)).minus(l.remainingCostEur), new Decimal(0));
+          lots.filter((l) => l.origin !== 'loan' && l.taxFreeFrom! <= day === taxFree).reduce((sum, l) => sum.plus(new Decimal(l.remainingAmount).times(price)).minus(l.remainingCostEur), new Decimal(0));
         expect(near(sale.taxableGainEur, gain(false)) && near(sale.taxFreeGainEur, gain(true)), `seed ${seed} ${asset}`).toBe(true);
         expect(sale.legs.every((l) => homeWallet(l.wallet) === l.wallet)).toBe(true);
       }

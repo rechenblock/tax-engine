@@ -51,6 +51,33 @@ describe('saleAmounts', () => {
     expect(amounts(input(buy('2026-01-10', 'Ex', '1 BTC', 30000), buy('2026-02-10', 'Ex', '1 BTC', 49500))).belowLimitAmount).toBe('2');
   });
 
+  describe('borrowed coins', () => {
+    const borrow = (day: string, wallet = 'Ex') => tx(day, wallet, 'loan-received', { in: '1 BTC' });
+    const texts = (r: ReturnType<typeof amounts>) => renderExplanation(r.explanation, fmt).join('\n');
+
+    it('in front of the own ones are sold first: no amount is tax-free, and the reason is named', () => {
+      const data = input(borrow('2025-01-02'), buy('2025-01-03', 'Ex', '1 BTC', 8000));
+      const r = amounts(data);
+      expect(r).toMatchObject({ availableAmount: '2', taxFreeAmount: '0', belowLimitAmount: '0' });
+      expect(simulateSale(data, { ...sale(), amount: '1' })).toMatchObject({ taxFreeAmount: '0', lots: [{ origin: 'loan', short: 'open' }] });
+      expect(texts(r)).toContain('Borrowed coins stand in this order as well, here 1 BTC at its very beginning.');
+      expect(texts(r)).not.toContain('have not been held for more than a year');
+    });
+
+    it('behind them end the amounts', () => {
+      const r = amounts(input(buy('2025-01-02', 'Ex', '1 BTC', 8000), borrow('2025-01-03'), buy('2025-01-04', 'Ex', '1 BTC', 8000)));
+      expect(r).toMatchObject({ availableAmount: '3', taxFreeAmount: '1', belowLimitAmount: '1' });
+      expect(texts(r)).toContain('here 1 BTC after the first 1 BTC.');
+    });
+
+    it('do not hold up another wallet, and are not named where the amounts end before them', () => {
+      expect(amounts(input(borrow('2025-01-02'), buy('2025-01-03', 'Ex', '1 BTC', 8000), buy('2025-01-03', 'Own', '1 BTC', 8000))).taxFreeIn).toEqual({ wallet: 'Own', amount: '1' });
+      const early = amounts(input(buy('2026-02-01', 'Ex', '1 BTC', 30000), tx('2026-02-02', 'Ex', 'loan-received', { in: '1 BTC' })));
+      expect(early).toMatchObject({ taxFreeAmount: '0', belowLimitAmount: '0.099999' });
+      expect(texts(early)).not.toContain('orrowed');
+    });
+  });
+
   it('none where the year has reached the limit, or another planned sale does', () => {
     const reached = input(...mixed.transactions, buy('2026-03-01', 'Ex', '1 ETH', 1000), tx('2026-04-01', 'Ex', 'trade', { out: '1 ETH', in: '3000 EUR' }));
     expect(amounts(reached)).toMatchObject({ taxFreeAmount: '0.4', belowLimitAmount: null });

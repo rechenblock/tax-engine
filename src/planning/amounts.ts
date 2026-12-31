@@ -8,7 +8,8 @@ import { withSales } from './simulate.js';
 /**
  * "How much of it can I sell without tax?" The sale takes the coins in the order `simulateSale` does: of the wallet chosen its oldest
  * first, otherwise wallet after wallet, the largest holding first, and coins in a protocol last. Along this order two amounts are looked
- * for: up to the first unit whose gain counts, and up to where the year's gain would reach its exemption limit.
+ * for: up to the first unit whose gain counts, and up to where the year's gain would reach its exemption limit. Both end before the first
+ * borrowed coins: what their sale brings is known, and counts, only once they are given back.
  *
  * `others`: sales planned besides this one, taken as made.
  */
@@ -29,14 +30,18 @@ export function saleAmounts(input: EngineInput, asked: SaleAmountsInput, baselin
   const taxFree = beforeFirstTaxable(lots);
   const taxFreeIn = asked.wallet === undefined && !pooled ? mostTaxFree(held.map((q) => ({ wallet: q.wallet!, amount: beforeFirstTaxable(sold(q.wallet!)) })), taxFree) : null;
   const room = planning.gainRoom(headroom);
-  const belowLimit = room && upTo(room, lots);
+  const own = beforeBorrowed(lots);
+  const belowLimit = room && upTo(room, own);
+  const lent = amountOf(lots.filter((l) => l.status === 'borrowed'));
+  // named where they are what ends one of the amounts
+  const reached = lent.greaterThan(0) && [taxFree, belowLimit].some((amount) => amount?.equals(amountOf(own)));
   const of = (amount: Decimal) => ({ asset: asked.asset, amount: amount.toString() });
   return {
     availableAmount: available.toString(),
     taxFreeAmount: taxFree.toString(),
     taxFreeIn: taxFreeIn && { wallet: taxFreeIn.wallet, amount: taxFreeIn.amount.toString() },
     belowLimitAmount: belowLimit?.toString() ?? null,
-    explanation: planning.explainAmounts({ date, headroom, available: of(available), taxFree: of(taxFree), taxFreeIn: taxFreeIn && { wallet: taxFreeIn.wallet, amount: of(taxFreeIn.amount) }, belowLimit: belowLimit && of(belowLimit), margin: margin.greaterThan(0) ? margin : null, pooled }),
+    explanation: planning.explainAmounts({ date, headroom, available: of(available), taxFree: of(taxFree), taxFreeIn: taxFreeIn && { wallet: taxFreeIn.wallet, amount: of(taxFreeIn.amount) }, belowLimit: belowLimit && of(belowLimit), borrowed: reached ? { amount: of(lent), after: of(amountOf(own)) } : null, margin: margin.greaterThan(0) ? margin : null, pooled }),
   };
 }
 
@@ -53,6 +58,13 @@ function inOrderOfSale(held: Queue[], wallet: string | undefined): Queue['lots']
 }
 
 const amountOf = (lots: readonly HarvestLot[]) => lots.reduce((sum, l) => sum.plus(l.amount), ZERO);
+
+/** What a sale takes before it comes to borrowed coins; a deposit into a pool with some of them is sold as one. */
+function beforeBorrowed(lots: readonly HarvestLot[]): HarvestLot[] {
+  const all = sales(lots);
+  const end = all.findIndex((sale) => sale.some((l) => l.status === 'borrowed'));
+  return (end < 0 ? all : all.slice(0, end)).flat();
+}
 
 function beforeFirstTaxable(lots: readonly HarvestLot[]): Decimal {
   let amount = ZERO;

@@ -309,6 +309,8 @@ export interface SaleAmountFacts {
   /** The wallet with more of it than the order of the sale reaches. */
   taxFreeIn: { wallet: string; amount: AssetAmount } | null;
   belowLimit: AssetAmount | null;
+  /** Borrowed coins at which one of these amounts ends, and what is sold before them; null: none. */
+  borrowed: { amount: AssetAmount; after: AssetAmount } | null;
   /** As asked for; null: none. */
   margin: Decimal | null;
   pooled: boolean;
@@ -335,6 +337,8 @@ export interface HarvestFacts {
   targetMargin: Decimal | null;
   /** Some suggested sales sell tax-free coins first (FIFO). */
   sellsTaxFree: boolean;
+  /** Some sell borrowed coins first: their result is open until they are given back. */
+  sellsBorrowed: boolean;
   /** Coins held without a price for the day. */
   unpriced: string[];
   /** New holdings under the 2027 reform draft are held (not part of the plan). */

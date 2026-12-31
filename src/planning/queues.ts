@@ -12,15 +12,15 @@ export interface Queue {
 }
 
 /**
- * Open crypto lots per FIFO queue: per wallet and asset, or per asset with a pooled cost basis. A place where a protocol
+ * Open crypto lots per FIFO queue: per wallet and asset, or per asset with a pooled cost basis. Borrowed coins stand in it as well: a sale
+ * takes them in their turn, and what it brings is open until they are given back. A place where a protocol
  * holds coins has the queue its wallet will have once they are back; the wallets come before their places.
  */
 export function queues(openLots: Lot[], pooled: boolean): Queue[] {
   const out = new Map<string, Queue>();
   // openLots is sorted by acquisition time and stable within a pool, so each queue keeps the pool's order.
   for (const lot of openLots) {
-    // borrowed coins are not the user's: selling them realises nothing until they are replaced
-    if (isFiat(lot.asset) || lot.origin === 'loan' || new Decimal(lot.remainingAmount).lessThanOrEqualTo(0)) continue;
+    if (isFiat(lot.asset) || new Decimal(lot.remainingAmount).lessThanOrEqualTo(0)) continue;
     const key = pooled ? lot.asset : `${lot.wallet}\u0000${lot.asset}`;
     const queue = out.get(key) ?? { asset: lot.asset, wallet: pooled ? null : lot.wallet, lots: [] };
     queue.lots.push(lot);
@@ -55,15 +55,17 @@ export function countingGain(lots: readonly HarvestLot[]): Decimal | undefined {
 export function harvestLot(lot: Lot, price: Decimal, date: LocalDate): HarvestLot {
   const amount = new Decimal(lot.remainingAmount);
   const value = amount.times(price);
-  const status: HarvestLot['status'] = lot.taxFreeFrom === null ? 'capital' : lot.taxFreeFrom <= date ? 'tax-free' : 'taxable';
+  const borrowed = lot.origin === 'loan';
+  const cost = borrowed ? value : lot.remainingCostEur;
+  const status: HarvestLot['status'] = borrowed ? 'borrowed' : lot.taxFreeFrom === null ? 'capital' : lot.taxFreeFrom <= date ? 'tax-free' : 'taxable';
   return {
     lotId: lot.id,
     wallet: lot.wallet,
     acquiredDate: lot.acquiredDate,
     amount: amount.toString(),
-    costEur: lot.remainingCostEur,
+    costEur: cost.toString(),
     valueEur: value.toString(),
-    gainEur: value.minus(lot.remainingCostEur).toString(),
+    gainEur: value.minus(cost).toString(),
     status,
     taxFreeFrom: lot.taxFreeFrom,
     ...(lot.pooledAt === undefined ? {} : { pooledAt: lot.pooledAt }),

@@ -1536,13 +1536,13 @@ export interface SaleAmountsInput extends Pick<SaleSimulationInput, 'asset' | 't
 
 /** Amounts of a sale at which something changes. A fee is left out: it lowers the gain, so with one they hold all the more. */
 export interface SaleAmounts {
-  /** What there is to sell: in the wallet, or in all. */
+  /** What there is to sell: in the wallet, or in all, borrowed coins included. */
   availableAmount: DecimalString;
-  /** The most that can be sold before the first unit whose gain would count (first in, first out). */
+  /** The most that can be sold before the first unit whose gain would count or that is borrowed (first in, first out). */
   taxFreeAmount: DecimalString;
   /** No wallet was chosen, and this one alone has more to sell before the first unit whose gain would count; null: none has. */
   taxFreeIn: { wallet: WalletId; amount: DecimalString } | null;
-  /** The most that can be sold with the year staying below its exemption limit; null where the year has reached it already. */
+  /** The most that can be sold with the year staying below its exemption limit, and before the first borrowed unit; null where the year has reached it already. */
   belowLimitAmount: DecimalString | null;
   explanation: Explanation;
 }
@@ -1612,8 +1612,9 @@ export interface HarvestLot {
    * - "taxable": held one year or less on the day — its gain or loss counts for private sales
    * - "tax-free": held longer — neither a gain nor a loss counts
    * - "capital": a new holding under the 2027 reform draft (capital income, not part of this plan)
+   * - "borrowed": a lender's — a short sale, whose result is known and counts once they are given back (cost = value until then)
    */
-  status: 'taxable' | 'tax-free' | 'capital';
+  status: 'taxable' | 'tax-free' | 'capital' | 'borrowed';
   taxFreeFrom: LocalDate | null;
   /** Lots of one deposit into a liquidity pool, which are sold together ({@link Lot.pooledAt}). */
   pooledAt?: number;
@@ -1639,6 +1640,8 @@ export interface HarvestCandidate {
   /** Older units sold first (FIFO) whose result does not count because they are tax-free. */
   taxFreeAmount: DecimalString;
   taxFreeGainEur: DecimalString;
+  /** Borrowed units sold first (FIFO), whose result is open until they are given back. */
+  borrowedAmount: DecimalString;
   /** Units still in the holding period sold with a gain (FIFO): their gain reduces the loss. */
   taxableGainAmount: DecimalString;
   /** Last day on which the sale realises this loss in the planned year (31.12., or earlier when a loss lot becomes tax-free). */

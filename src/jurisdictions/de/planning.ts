@@ -111,7 +111,10 @@ function gainRoom(h: ThresholdHeadroom): Decimal | null {
 }
 
 function explainAmounts(f: SaleAmountFacts): Explanation {
-  const out: Explanation = [step('rule', 'amounts.taxFree', { amount: f.taxFree, all: f.taxFree.amount === f.available.amount, date: f.date, pooled: f.pooled }, 'DE.23.HOLDING_PERIOD')];
+  const out: Explanation = [];
+  // borrowed coins at the very beginning are the reason, whatever was bought when
+  if (f.borrowed?.after.amount !== '0') out.push(step('rule', 'amounts.taxFree', { amount: f.taxFree, all: f.taxFree.amount === f.available.amount, date: f.date, pooled: f.pooled }, 'DE.23.HOLDING_PERIOD'));
+  if (f.borrowed) out.push(step('warning', 'amounts.borrowed', { ...f.borrowed, pooled: f.pooled }, 'DE.23.SHORT_SALE'));
   if (f.taxFreeIn !== null) out.push(step('fact', 'amounts.taxFreeIn', f.taxFreeIn, 'DE.23.FIFO_PER_WALLET'));
   if (f.belowLimit === null) out.push(step('rule', 'amounts.reached', { amount: f.headroom.amountEur, limit: f.headroom.limitEur }, FREIGRENZE));
   else out.push(step('rule', 'amounts.belowLimit', { amount: f.belowLimit, before: f.headroom.amountEur, limit: f.headroom.limitEur, margin: f.margin?.toString() ?? null }, FREIGRENZE));
@@ -162,6 +165,7 @@ function explainHarvest(f: HarvestFacts): Explanation {
   if (f.candidates > 0) {
     out.push(step('rule', 'harvest.deadline', { year }, 'DE.23.HOLDING_PERIOD'));
     if (f.sellsTaxFree) out.push(step('warning', 'harvest.sellsTaxFree', {}, 'DE.23.HOLDING_PERIOD'));
+    if (f.sellsBorrowed) out.push(step('warning', 'harvest.sellsBorrowed', {}, 'DE.23.SHORT_SALE'));
     out.push(step('rule', 'harvest.rebuy', {}, 'DE.23.LOSS_REALISATION'));
   }
   if (f.unpriced.length > 0) out.push(step('warning', 'harvest.unpriced', { assets: f.unpriced.join(', ') }));

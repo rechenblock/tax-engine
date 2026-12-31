@@ -1129,6 +1129,9 @@ export const tr: Messages = {
       : `${f.date(p.date)} tarihinde ${p.all ? 'tamamı' : 'ilk kısmı'}, yani ${f.amount(p.amount)}, bir yıldan uzun süredir elde: bunların kazancı vergisizdir.`),
   'amounts.taxFreeIn': (p, f) =>
     `Cüzdan seçilmezse önce en çok coin olan cüzdan satılır. Yalnızca “${p.wallet}” cüzdanından, kazanç hesaba katılmaya başlamadan ${f.amount(p.amount)} satılabilir.`,
+  'amounts.borrowed': (p, f) =>
+    `Bir satış önce ${p.pooled ? 'tüm cüzdanlardaki' : 'cüzdandaki'} en eski coinleri alır. Ödünç alınan coinler de bu sırada yer alır; burada ${f.amount(p.amount)} ${Number(p.after.amount) === 0 ? 'sıranın en başında' : `ilk ${f.amount(p.after)} biriminden sonra`} duruyor. ` +
+    'Satışlarının sonucu, ne kadar önce ödünç alınmış olurlarsa olsunlar, ancak geri verildiklerinde belli olur ve o zaman sayılır. Bu yüzden onlara uzanan bir miktar gösterilmez.',
   'amounts.belowLimit': (p, f) =>
     `Yılın sonucu şu anda ${f.eur(p.before)}. Yılın ${f.eur(p.limit)} tutarındaki sınırın altında kalması için en fazla ${f.amount(p.amount)} satılabilir${p.margin === null ? '' : ` (satış anında fiyat ${shareOf(p.margin, f)} kadar yüksek olsa bile)`}. Ücret kazancı azaltır, bu yüzden aynı miktar ücretle de sınırın altında kalır.`,
   'amounts.reached': (p, f) =>
@@ -1145,6 +1148,8 @@ export const tr: Messages = {
     `Bir satış coinlerini seçemez: önce ${p.pooled ? 'tüm cüzdanların (ortak maliyet havuzu)' : 'cüzdanın'} en eski coinlerini alır. Bu yüzden her öneri, zararı hâlâ işe yarayan son alıma kadar her şeyi, öndeki daha eski coinler dahil, satar.`,
   'harvest.sellsTaxFree': () =>
     'Bazı öneriler önce daha eski, artık vergisiz olan coinleri satar. Geri alındıklarında yeni bir alış tarihi alırlar: sonradan doğacak kazanç bir yıl boyunca yeniden vergiye tabi olur.',
+  'harvest.sellsBorrowed': () =>
+    'Bazı öneriler önce ödünç alınan coinleri satar. Bunun sonucu ancak geri verildiklerinde belli olur ve o zaman sayılır: o yıl bir kazanç ya da zarar olabilir.',
   'harvest.target': (p, f) =>
     `Net kazanç (${f.eur(p.amount)}) sınıra (${f.eur(p.limit)}) ulaşıyor, bu yüzden tamamı vergiye tabi. ${f.eur(p.target)} tutarından büyük bir gerçekleşmiş zarar yılı sınırın altına indirir; o zaman yalnızca ${f.eur(p.target)} değil, net kazancın tamamı vergisiz olur.`,
   'harvest.targetSales': (p, f) =>

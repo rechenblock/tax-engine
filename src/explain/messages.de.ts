@@ -1172,6 +1172,9 @@ export const de: Messages = {
       : `Am ${f.date(p.date)} sind ${p.all ? 'alle' : 'die ersten'} ${f.amount(p.amount)} länger als ein Jahr gehalten: Der Gewinn darauf ist steuerfrei.`),
   'amounts.taxFreeIn': (p, f) =>
     `Ohne gewählte Wallet wird zuerst der größte Bestand verkauft. Allein aus „${p.wallet}“ ließen sich ${f.amount(p.amount)} verkaufen, bevor ein Gewinn zählt.`,
+  'amounts.borrowed': (p, f) =>
+    `Ein Verkauf nimmt zuerst die ältesten Coins ${p.pooled ? 'aller Wallets' : 'der Wallet'}. Auch geliehene Coins stehen in dieser Reihenfolge, hier ${f.amount(p.amount)} ${Number(p.after.amount) === 0 ? 'ganz am Anfang' : `nach den ersten ${f.amount(p.after)}`}. ` +
+    'Was ihr Verkauf bringt, steht erst fest und zählt erst, wenn sie zurückgegeben sind, egal wie lange die Leihe her ist. Deshalb wird keine Menge genannt, die auf sie zugreift.',
   'amounts.belowLimit': (p, f) =>
     `Das Jahr steht bei ${f.eur(p.before)}. Damit es unter der Freigrenze von ${f.eur(p.limit)} bleibt, können höchstens ${f.amount(p.amount)} verkauft werden${p.margin === null ? '' : `, auch bei einem bis zu ${shareOf(p.margin, f)} höheren Kurs`}. Eine Gebühr senkt den Gewinn, mit ihr gilt das erst recht.`,
   'amounts.reached': (p, f) =>
@@ -1188,6 +1191,8 @@ export const de: Messages = {
     `Ein Verkauf kann seine Coins nicht auswählen: Er nimmt zuerst die ältesten Coins ${p.pooled ? 'aller Wallets (walletübergreifendes FIFO)' : 'der Wallet'}. Jeder Vorschlag verkauft daher alles bis zur letzten Anschaffung, deren Verlust sich noch lohnt – ältere Coins davor eingeschlossen.`,
   'harvest.sellsTaxFree': () =>
     'Einige Vorschläge verkaufen zuerst ältere, schon steuerfreie Coins. Zurückgekauft erhalten sie ein neues Anschaffungsdatum: Ein späterer Gewinn darauf wäre wieder ein Jahr lang steuerpflichtig.',
+  'harvest.sellsBorrowed': () =>
+    'Einige Vorschläge verkaufen zuerst geliehene Coins. Was das bringt, steht erst fest und zählt erst, wenn sie zurückgegeben sind: In diesem Jahr kann es ein Gewinn oder ein Verlust sein.',
   'harvest.target': (p, f) =>
     `Der Nettogewinn von ${f.eur(p.amount)} erreicht die Freigrenze von ${f.eur(p.limit)}, daher ist er vollständig steuerpflichtig. Ein realisierter Verlust von mehr als ${f.eur(p.target)} bringt das Jahr unter die Freigrenze – dann ist der gesamte Nettogewinn steuerfrei, nicht nur ${f.eur(p.target)} davon.`,
   'harvest.targetSales': (p, f) =>

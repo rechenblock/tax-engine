@@ -162,6 +162,8 @@ What if, without any effect on the calculation:
 - `saleAmounts` answers "how much of it?" for a sale whose amount is open: up to the first unit whose gain counts, and up to where the
   year's gain would reach its limit (`gainRoom`). It walks the open lots in the order `simulateSale` takes them (`queues.ts`), so nothing is
   calculated again. Sales planned besides it are taken as made; `priceMargin` keeps the year below the limit at a higher price, too.
+- Borrowed coins stand in the queues of the planner as they do in the lot book: a sale takes them in their turn. Their result is open until they are
+  given back (`HarvestLot.status` "borrowed"), so `saleAmounts` ends before them, and a loss behind them is reached only by selling them, which is said.
 - `taxFreeSchedule`: when the coins still held become tax-free. `thresholdHeadroom`: how much gain a year can still take.
 - `planLossHarvest` walks each queue, oldest first, and finds the cheapest sales whose loss reaches the jurisdiction's `lossTarget`.
   A loss behind an older purchase with a larger gain cannot be realised alone; it is named in `behindGains`. The smallest sale misses its

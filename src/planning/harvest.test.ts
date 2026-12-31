@@ -65,6 +65,30 @@ describe('planLossHarvest', () => {
     expect(plan.explanation.find((s) => s.message.key === 'harvest.rebuy')?.rule).toBe('DE.23.LOSS_REALISATION');
   });
 
+  it('sells borrowed coins in their turn, and says that their result is open', () => {
+    // borrowed the day before 1 ETH was bought at 3,000 €; the BTC sold with 1,500 € of gain make the year taxable
+    const lent = [
+      tx('2026-01-05', 'Ex', 'trade', { out: '1000 EUR', in: '0.1 BTC' }),
+      tx('2026-02-10', 'Ex', 'trade', { out: '0.1 BTC', in: '2500 EUR' }),
+      tx('2026-03-01', 'Ex', 'loan-received', { in: '1 ETH' }),
+      tx('2026-03-02', 'Ex', 'trade', { out: '3000 EUR', in: '1 ETH' }),
+    ];
+    const data: EngineInput = { transactions: lent, prices: EMPTY_PRICE_BOOK };
+    const plan = planLossHarvest(calculate(data), { ...june, pricesEur: { ETH: '1000' } });
+    expect(plan.candidates).toMatchObject([{ amount: '2', borrowedAmount: '1', taxFreeAmount: '0', taxableResultEur: '-2000' }]);
+    expect(plan.candidates[0]!.lots.map((l) => [l.status, l.gainEur])).toEqual([['borrowed', '0'], ['taxable', '-2000']]);
+    // 500.01 / 2,000 of the own coin, behind the borrowed one
+    expect(plan.targetSales).toMatchObject([{ amount: '1.250005', lossEur: '500.01' }]);
+    const sale = simulateSale(data, { asset: 'ETH', amount: '1.250005', priceEur: '1000', timestamp: june.timestamp });
+    expect(sale).toMatchObject({ status: 'ok', taxableGainEur: '-500.01', year: { after: { status: 'below' } } });
+    expect(text(plan)).toContain('verkaufen zuerst geliehene Coins');
+  });
+
+  it('looks for nothing where only borrowed coins are held, not even for a price', () => {
+    const plan = planLossHarvest(calculate({ transactions: [tx('2026-03-01', 'Ex', 'loan-received', { in: '1 ETH' })], prices: EMPTY_PRICE_BOOK }), june);
+    expect([plan.candidates, plan.unpriced]).toEqual([[], []]);
+  });
+
   it('with room for the price the smallest sale still suffices when the coins are dearer by then', () => {
     const plan = planLossHarvest(calculate(input), { ...june, priceMargin: '0.05' });
     // at 42,000 € the second lot loses 18,000 €: 500.01 / 18,000 → 0.02777834 of it, which lose 555.57 € at 40,000 €

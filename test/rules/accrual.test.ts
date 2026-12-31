@@ -40,8 +40,8 @@ describe('rewards claimed later than earned', () => {
   });
 
   it('a value entered for the whole says what it was worth, not when it was received: the parts share it', () => {
-    // from the end of 30 December to the end of 1 January: a day in each year
-    const [start, turn, end] = ['2025-12-30T22:59:59.999Z', '2025-12-31T22:59:59.999Z', '2026-01-01T22:59:59.999Z'];
+    // from noon to noon in Germany: half a day in each year
+    const [start, turn, end] = ['2025-12-31T11:00:00.000Z', '2025-12-31T22:59:59.999Z', '2026-01-01T11:00:00.000Z'];
     const reward = { ...tx(end, 'W', 'staking', { in: '1 ETH' }), accruedSince: ts(start) };
     const eth = (...days: [string, string][]) => prices(days.map(([date, eur]) => ({ asset: 'ETH', date, eur })));
     const both = eth([turn, '1000'], [end, '1200']);
@@ -100,6 +100,43 @@ describe('rewards claimed later than earned', () => {
     expect(r.incomes.map((i) => [i.date, i.amount])).toEqual([['2023-12-31', '10']]);
     // the coins can be sold tax-free a year after they counted as received
     expect(r.openLots.map((l) => l.acquiredDate)).toEqual(['2023-12-31']);
+  });
+
+  describe('grow until midnight, to the millisecond', () => {
+    const MIDNIGHT = (year: number) => new Date(Date.UTC(year - 1, 11, 31, 23)).toISOString();
+    const lastMoment = (year: number) => new Date(Date.UTC(year, 11, 31, 23) - 1).toISOString();
+    const eth = prices([2023, 2024, 2025].flatMap((y) => [lastMoment(y), MIDNIGHT(y + 1)]).concat('2025-01-01T23:00:00.000Z').map((date) => ({ asset: 'ETH', date, eur: '2560' })));
+    const parts = (amount: string, since: string, claimed: string, accruedOn?: { from: number; stake: string }[]) =>
+      calculate({ transactions: [{ ...tx(claimed, 'W', 'staking', { in: `${amount} ETH` }), accruedSince: ts(since), ...(accruedOn ? { accruedOn } : {}) }], prices: eth });
+    const incomes = (r: ReturnType<typeof parts>) => r.incomes.map((i) => [i.date, i.amount]);
+
+    it('a day in each year is half in each, and reaches the limit of 256 € in both', () => {
+      // 31 December 0:00 to 2 January 0:00 in Germany: 0.1 ETH × 2,560 € = 256 €, § 22 Nr. 3 S. 2 EStG frees less than that
+      const r = parts('0.2', '2024-12-30T23:00:00.000Z', '2025-01-01T23:00:00.000Z');
+      expect(incomes(r)).toEqual([['2024-12-31', '0.1'], ['2025-01-02', '0.1']]);
+      expect(r.years.map((y) => [y.year, y.otherIncome.freigrenze.taxableEur])).toEqual([[2024, '256'], [2025, '256']]);
+    });
+
+    it('over whole years by their days', () => {
+      // 365 days of 2023, 366 of 2024, 365 of 2025, claimed as 2026 begins: nothing grew in it
+      expect(incomes(parts('10.96', MIDNIGHT(2023), MIDNIGHT(2026)))).toEqual([['2023-12-31', '3.65'], ['2024-12-31', '3.66'], ['2025-12-31', '3.65']]);
+    });
+
+    it('a stake changed at midnight counts from the new year on, and for no part of the old one', () => {
+      const steps = [{ from: ts(MIDNIGHT(2025)), stake: '32' }];
+      expect(incomes(parts('0.2', '2024-12-30T23:00:00.000Z', '2025-01-01T23:00:00.000Z', steps))).toEqual([['2025-01-02', '0.2']]);
+      const more = [{ from: ts('2024-12-30T23:00:00.000Z'), stake: '10' }, { from: ts(MIDNIGHT(2025)), stake: '30' }];
+      expect(incomes(parts('0.4', '2024-12-30T23:00:00.000Z', '2025-01-01T23:00:00.000Z', more))).toEqual([['2024-12-31', '0.1'], ['2025-01-02', '0.3']]);
+    });
+
+    it('with all the places the coin has', () => {
+      expect(incomes(parts('0.000000000000000002', '2024-12-30T23:00:00.000Z', '2025-01-01T23:00:00.000Z'))).toEqual([['2024-12-31', '0.000000000000000001'], ['2025-01-02', '0.000000000000000001']]);
+    });
+
+    it('and the next part begins with the new year', () => {
+      const [first, second] = parts('0.2', '2024-12-30T23:00:00.000Z', '2025-01-01T23:00:00.000Z').incomes.map((i) => i.explanation.find((s) => s.message.key === 'income.accruedPart')!.message.params);
+      expect([first, second]).toMatchObject([{ from: '2024-12-31', to: '2024-12-31' }, { from: '2025-01-01', to: '2025-01-02' }]);
+    });
   });
 
   it('cut at the end of 31 December in Germany', () => {

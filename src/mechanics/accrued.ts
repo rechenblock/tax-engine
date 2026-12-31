@@ -8,7 +8,7 @@ import { Decimal, ZERO, type Transaction } from '../model/index.js';
 
 export interface AccruedPart {
   from: number;
-  /** The cut-off, or the claim. */
+  /** When it counts as received: the cut-off, the last moment of a day, or the claim. */
   to: number;
   amount: Decimal;
   /** Of the whole reward, 0…1. */
@@ -27,11 +27,13 @@ export function accruedParts(tx: Transaction, cuts: readonly number[]): AccruedP
   const parts: AccruedPart[] = [];
   let from = since;
   for (const to of [...cuts, tx.timestamp]) {
-    const share = whole.greaterThan(0) ? grown(steps, from, to).dividedBy(whole) : ZERO;
+    // a day ends with the millisecond that is its last: what grows in it still belongs to the day, and the next part begins at midnight
+    const end = to === tx.timestamp ? to : to + 1;
+    const share = whole.greaterThan(0) ? grown(steps, from, end).dividedBy(whole) : ZERO;
     const amount = total.times(share).toDecimalPlaces(places, Decimal.ROUND_DOWN);
     // nothing grew in this stretch (no stake, or the stake taken out before): nothing was received at its end
     if (amount.greaterThan(0)) parts.push({ from, to, amount, share });
-    from = to;
+    from = end;
   }
   const last = parts.at(-1);
   if (!last) return [{ from: since, to: tx.timestamp, amount: total, share: new Decimal(1) }];

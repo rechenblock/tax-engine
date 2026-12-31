@@ -262,7 +262,7 @@ export interface Jurisdiction {
   reportableTrade?(tx: Transaction, valueEur: Decimal): { threshold: string; rule: string } | undefined;
   /**
    * A reward that grew from `since` and was claimed at `claimed`: the moments in between by which the part earned so far
-   * counts as received anyway (oldest first; empty if none).
+   * counts as received anyway, each the last millisecond of a day (oldest first; empty if none).
    */
   accrualCuts?(since: number, claimed: number): number[];
   /**

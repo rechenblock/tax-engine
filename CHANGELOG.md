@@ -29,9 +29,12 @@ section: **Figures** says which results change, for whom and by which rule. What
   before them. New: `HarvestLot.status` "borrowed", `HarvestCandidate.borrowedAmount`; `SaleAmounts.availableAmount` counts them as `simulateSale` does. Reports are not affected.
 - **A margin charge (`margin-fee`) with a fee beside it on the row**: only the charge was a cost of the position, and coins paid as the fee stayed in the wallet. Both count now, as they did where
   positions are settled in cash.
+- **A reward claimed later than earned** (`accruedSince`) is divided at midnight of 1 January. The last millisecond of the old year counted for the new one, so of two equal halves the
+  first was a hundred-millionth smaller, and an income of exactly 256 € could fall below the limit of § 22 Nr. 3 S. 2 EStG.
 
 ### Figures
 
+- **Staking rewards that grew over a turn of the year** (Sui, NEAR, Tron): the parts of the years change by about a hundred-millionth of a coin; the whole stays the same.
 - **Margin positions with a charge and a fee on one row**: 50 € and 30 € are costs of 80 €; coins paid as the fee are sold and a cost of the position. § 23 Abs. 3 S. 1 EStG. Readings of
   exchanges' files put one amount on a row; it takes a row entered by hand or an own CSV file.
 - **Foreign money received as a gift with the giver's purchase entered**: 20,000 dollars bought by the giver in January 2022 for 16,000 € and changed into 20,000 € in February 2025 are tax-free, and no

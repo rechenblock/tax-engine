@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.22.0 – 2026-12-31
+
 ### Added
 
 - **An old price is asked about** (new issue `old-price`, `Issue.oldPrice`): an exchange repeats its last price while nobody trades. A price source that knows since when

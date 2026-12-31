@@ -326,6 +326,8 @@ export const de: Messages = {
     `${f.amount(p.amount)} in „${p.wallet}“ für eine Leistung oder unentgeltlich erhalten. Nach der geplanten Reform (Entwurf) keine Einkünfte: Anschaffungskosten 0 €, der volle Wert wird bei der Veräußerung besteuert.`,
   'neutral.giftIn': (p, f) =>
     `${f.amount(p.amount)} als Schenkung in „${p.wallet}“ erhalten. Keine Einkünfte; Daten des Schenkers unbekannt, daher 0 € und Zuflusstag angesetzt.`,
+  'neutral.giftOfMoney': (p, f) =>
+    `${f.amount(p.amount)} als Schenkung in „${p.wallet}“ erhalten. Keine Einkünfte; Daten des Schenkers unbekannt, daher der Wert am Zuflusstag angesetzt (${f.eur(p.value)}).`,
   'neutral.giftInFromGiver': (p, f) =>
     `${f.amount(p.amount)} als Geschenk in „${p.wallet}“ erhalten. Keine Einkünfte: ${p.parts > 1 ? 'Die Anschaffungen' : 'Die Anschaffung'} des Schenkers ${p.parts > 1 ? 'werden' : 'wird'} übernommen, wie von Ihnen erfasst.`,
   'neutral.giftPart': (p, f) =>
@@ -593,6 +595,7 @@ export const de: Messages = {
   'issue.assumedNoCurrencyGain': () => 'Annahme: kein Währungsgewinn auf diesen Teil.',
   'issue.giftOriginNotApplied': () =>
     'Die dazu erfassten Anschaffungen des Schenkers werden nicht verwendet: Ihre Mengen ergeben zusammen nicht das Geschenk, oder eine liegt nach dem Zugang.',
+  'issue.assumedGiftOfMoney': () => 'Annahme: am Tag des Zugangs zum Wert dieses Tages angeschafft.',
   'issue.assumedGift': () => 'Annahme: Anschaffungskosten 0 €, Anschaffung am Tag des Zugangs.',
 
   /* was der Nutzer tun kann: für den Bildschirm, nicht für Dokumente ---------------- */
@@ -720,6 +723,10 @@ export const de: Messages = {
     `Diese Coins gelten als am Tag des Erhalts für 0 € angeschafft. Davon bisher innerhalb eines Jahres verkauft: ${f.eur(p.gain)} Gewinn beruhen auf dieser Annahme (${p.years}).`,
   'impact.zeroCostNotSold': () =>
     'Diese Coins gelten als am Tag des Erhalts für 0 € angeschafft. Bisher wurde nichts davon innerhalb eines Jahres verkauft – noch hängt kein Steuerbetrag davon ab.',
+  'impact.givenMoneySpent': (p, f) =>
+    `Dieses Geld gilt als am Tag des Erhalts zum Wert dieses Tages angeschafft. Davon bisher innerhalb eines Jahres ausgegeben: Ein Ergebnis von ${f.eur(p.gain)} beruht auf dieser Annahme (${p.years}).`,
+  'impact.givenMoneyNotSpent': () =>
+    'Dieses Geld gilt als am Tag des Erhalts zum Wert dieses Tages angeschafft. Bisher wurde nichts davon innerhalb eines Jahres ausgegeben – noch hängt kein Steuerbetrag davon ab.',
   'impact.possibleIncome': (p, f) =>
     `Als Kauf zum Marktwert gezählt (${f.eur(p.value)}) – keine Steuer. War es eine Belohnung, ein Bonus oder Airdrop, sind es ${f.eur(p.value)} Einkünfte in ${p.year}.`,
   'impact.purchasedElsewhere': (p, f) =>

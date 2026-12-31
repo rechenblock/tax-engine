@@ -282,6 +282,18 @@ describe('traceFunds', () => {
     expect(renderExplanation([free], fmt, 'de')[0]).toContain('unentgeltlich');
   });
 
+  it('foreign money given is a gift as coins are: its value that day, whatever the giver had paid', () => {
+    const gift = tx('2025-02-01', 'Bank', 'gift-in', { in: '20000 USD' });
+    const change = tx('2025-03-01', 'Bank', 'trade', { out: '20000 USD', in: '19000 EUR' });
+    const txs = [gift, change, tx('2025-03-05', 'Bank', 'non-taxable-out', { out: '19000 EUR' })];
+    const p = priceBook([{ asset: 'USD', date: '2025-02-01', eur: '0.9' }]);
+    const overrides = { giftOrigins: { [gift.id]: [{ amount: '20000', acquiredDate: '2022-01-01', costEur: '16000' }] } };
+    for (const o of [{}, overrides]) {
+      const t = ok(traceFunds({ result: calculate({ transactions: txs, prices: p, overrides: o }), transactions: txs, prices: p, overrides: o }, { kind: 'transaction', txId: txs[2]!.id }));
+      expect([origins(t), t.changeEur]).toEqual([{ gift: '18000' }, '1000']);
+    }
+  });
+
   it('coins without a price on the day they came: their value is unknown, and so is what was gained on the way', () => {
     const drop = tx('2025-02-01', 'Ex', 'airdrop', { in: '1000 NEWTOKEN' });
     const reward = tx('2025-02-02', 'Ex', 'staking', { in: '1000 NEWTOKEN' });

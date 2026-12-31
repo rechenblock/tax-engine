@@ -310,6 +310,8 @@ export const tr: Messages = {
     `“${p.wallet}” cüzdanına bir hizmet karşılığında veya karşılıksız olarak ${f.amount(p.amount)} geldi. Planlanan reforma göre (tasarı) bu gelir değildir: coinler 0 € karşılığında edinilmiş sayılır ve satıldıklarında tüm değer vergilenir.`,
   'neutral.giftIn': (p, f) =>
     `“${p.wallet}” cüzdanına hediye olarak ${f.amount(p.amount)} geldi. Gelir değildir; hediye edenin alış tarihi ve maliyeti geçerli olurdu, ama bilinmediği için 0 € ve geldiği gün kullanıldı.`,
+  'neutral.giftOfMoney': (p, f) =>
+    `“${p.wallet}” cüzdanına hediye olarak ${f.amount(p.amount)} geldi. Gelir değildir; hediye edenin alış tarihi ve maliyeti geçerli olurdu, ama bilinmediği için geldiği günün değeri kullanıldı (${f.eur(p.value)}).`,
   'neutral.giftInFromGiver': (p, f) => `“${p.wallet}” cüzdanına hediye olarak ${f.amount(p.amount)} geldi. Gelir değildir: hediye edenin sizin girdiğiniz alış bilgileri aynen devam eder.`,
   'neutral.giftPart': (p, f) =>
     `Hediye eden ${f.date(p.date)} tarihinde ${f.amount(p.amount)} aldı, ödediği tutar ${f.eur(p.cost)}` + (p.taxFreeFrom ? `; ${f.date(p.taxFreeFrom)} tarihinden itibaren vergisiz.` : '.'),
@@ -556,6 +558,7 @@ export const tr: Messages = {
   'issue.assumedZeroCost': () => 'Varsayım: satış günü 0 € karşılığında edinildi; satış bedelinin tamamı vergiye tabi.',
   'issue.assumedNoCurrencyGain': () => 'Varsayım: bu kısımda kur kazancı yok.',
   'issue.assumedGift': () => 'Varsayım: maliyet 0 €, alış günü olarak geldiği gün.',
+  'issue.assumedGiftOfMoney': () => 'Varsayım: geldiği gün, o günkü değerinden alındı.',
   'issue.giftOriginNotApplied': () => 'Bunun için girilen hediye eden alımları kullanılmadı: miktarların toplamı hediyeyi tutmuyor ya da biri hediyenin gelişinden sonraki bir tarihi taşıyor.',
 
   /* What the user can do about a notice: shown in the app, left out of documents -------- */
@@ -682,6 +685,10 @@ export const tr: Messages = {
     `Bu coinler geldikleri gün 0 € karşılığında edinilmiş sayılır. Şimdiye kadar bir yıl içinde satılan birimlerde ${f.eur(p.gain)} kazanç bu varsayıma dayanıyor (${p.years}).`,
   'impact.zeroCostNotSold': () =>
     'Bu coinler geldikleri gün 0 € karşılığında edinilmiş sayılır. Şimdiye kadar hiçbiri bir yıl içinde satılmadı; henüz hiçbir vergi tutarı buna bağlı değil.',
+  'impact.givenMoneySpent': (p, f) =>
+    `Bu para geldiği gün, o günkü değerinden edinilmiş sayılır. Şimdiye kadar bir yıl içinde harcanan kısımda ${f.eur(p.gain)} tutarındaki sonuç bu varsayıma dayanıyor (${p.years}).`,
+  'impact.givenMoneyNotSpent': () =>
+    'Bu para geldiği gün, o günkü değerinden edinilmiş sayılır. Şimdiye kadar hiçbir kısmı bir yıl içinde harcanmadı; henüz hiçbir vergi tutarı buna bağlı değil.',
   'impact.possibleIncome': (p, f) =>
     `Piyasa değerinden (${f.eur(p.value)}) alım sayıldı: vergi yok. Bir ödül, bonus veya airdrop idiyse ${p.year} yılında ${f.eur(p.value)} tutarında gelirdir.`,
   'impact.purchasedElsewhere': (p, f) =>

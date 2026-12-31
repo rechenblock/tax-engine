@@ -75,3 +75,46 @@ describe('more given away than is there', () => {
     expect(r.disposals).toEqual([]);
   });
 });
+
+describe('foreign money received as a gift', () => {
+  // 20,000 USD worth 18,000 € that day, changed two months later into 20,000 €; the giver had paid 16,000 €
+  const dollars = tx('2024-12-01', 'Bank', 'gift-in', { in: '20000 USD' });
+  const change = (date = '2025-02-01') => tx(date, 'Bank', 'trade', { out: '20000 USD', in: '20000 EUR' });
+  const rate = prices([{ asset: 'USD', date: '2024-12-01', eur: '0.9' }]);
+  const giver = (acquiredDate: string) => ({ giftOrigins: { [dollars.id]: [{ amount: '20000', acquiredDate, costEur: '16000' }] } });
+  const calc = (overrides: UserOverrides = {}, more = [change()], gift = dollars) => calculate({ transactions: [gift, ...more], prices: rate, overrides });
+
+  it('goes on with the purchase of the giver: tax-free once it is more than a year ago', () => {
+    const r = calc(giver('2022-01-01'));
+    expect(r.issues).toEqual([]);
+    expect(r.disposals[0]!.matches).toMatchObject([{ acquiredDate: '2022-01-01', costEur: '16000', gainEur: '4000', taxable: false, origin: 'gift' }]);
+    expect(r.neutralEvents.map((e) => [e.kind, ...e.explanation.map((s) => s.message.key)])).toEqual([['gift-in', 'neutral.giftInFromGiver', 'neutral.giftPart']]);
+  });
+
+  it('and with what the giver paid within the year', () => {
+    expect(calc(giver('2024-06-01')).disposals[0]!.taxableGainEur).toBe('4000');
+  });
+
+  it('without it the money cost what it was worth on arrival, never nothing, and the purchase is asked for', () => {
+    const r = calc();
+    expect(r.disposals[0]!.matches).toMatchObject([{ acquiredDate: '2024-12-01', costEur: '18000', gainEur: '2000', taxable: true }]);
+    expect(r.issues.map((i) => [i.code, i.asset, i.impact.level, i.impact.amountEur])).toEqual([['gift-received', 'USD', 'changes-tax', '2000']]);
+    expect(r.issues[0]!.explanation.map((s) => s.message.key)).toContain('issue.assumedGiftOfMoney');
+  });
+
+  it('no tax hangs on the question while the money is there or was kept for a year', () => {
+    expect([calc({}, []), calc({}, [change('2026-01-10')])].map((r) => r.issues.map((i) => i.impact.level))).toEqual([['none'], ['none']]);
+  });
+
+  it('a fee on the row leaves the balance and changes no cost', () => {
+    const withFee = { ...dollars, fee: { asset: 'USD', amount: '20' } };
+    const r = calculate({ transactions: [withFee], prices: rate, overrides: giver('2022-01-01') });
+    expect(r.openLots).toMatchObject([{ remainingAmount: '19980', remainingCostEur: '15984' }]);
+  });
+
+  it('means nothing where foreign money is not followed, and euros are never asked about', () => {
+    const off = calculate({ transactions: [dollars, change()], prices: rate, overrides: giver('2022-01-01'), settings: { trackForeignFiat: false } });
+    expect([off.disposals, off.issues.filter((i) => i.code === 'gift-received')]).toEqual([[], []]);
+    expect(calculate({ transactions: [tx('2024-12-01', 'Bank', 'gift-in', { in: '500 EUR' })], prices: rate }).issues).toEqual([]);
+  });
+});

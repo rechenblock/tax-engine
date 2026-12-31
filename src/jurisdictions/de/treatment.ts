@@ -105,6 +105,8 @@ export function germanTreatment(tx: Transaction, settings: EngineSettings): Trea
   if (asset === BASE_CURRENCY) return { kind: 'ignore' };
   if (asset && isFiat(asset)) {
     if (!settings.trackForeignFiat) return { kind: 'ignore' };
+    // § 23 Abs. 1 S. 3 EStG knows no difference between assets: the giver's purchase of money goes on as that of coins does
+    if (base.kind === 'free-acquisition' && base.origin === 'gift') return base;
     if (tx.incoming) return { kind: 'acquire-at-market', origin: 'non-taxable-in' };
     if (base.kind === 'disposal') return base;
     return { kind: 'neutral-outflow', neutralKind: 'non-taxable-out' };

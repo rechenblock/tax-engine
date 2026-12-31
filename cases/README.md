@@ -2,7 +2,7 @@
 
 # Cases
 
-96 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
+97 histories with the figures they must give. They are invented; `ruling-…` and `letter-…` take their figures from a court ruling or an official letter. Each folder holds the transactions, the prices with the expected figures, and `explained.md`: what the engine says about every figure. They are run by `npm test` and are the easiest way to check the engine, to question it and to add to it: [docs/cases.md](../docs/cases.md).
 
 | Case | Shows |
 | --- | --- |
@@ -28,6 +28,7 @@
 | [form-of-2026-per-coin-and-platform](form-of-2026-per-coin-and-platform/explained.md) | The form of 2026 asks per coin and platform |
 | [futures-in-stablecoins-and-coins](futures-in-stablecoins-and-coins/explained.md) | Futures: results, funding, fees, a rebate, collateral in BTC |
 | [gain-below-the-limit-uses-no-loss](gain-below-the-limit-uses-no-loss/explained.md) | A gain below the limit uses up no loss |
+| [gift-of-dollars](gift-of-dollars/explained.md) | Dollars given by somebody who bought them long ago |
 | [gift-sent-and-coins-lost](gift-sent-and-coins-lost/explained.md) | A gift sent and coins lost are no sales |
 | [gift-with-the-givers-purchase](gift-with-the-givers-purchase/explained.md) | A gift takes over the giver’s purchase |
 | [gift-without-its-history](gift-without-its-history/explained.md) | A gift received, the giver’s purchase not stated |
@@ -129,10 +130,10 @@
 | `DE.22.3.ACQUISITION` | Rewards count as a purchase | [airdrop-for-a-service](airdrop-for-a-service/explained.md), [interest-in-tokens-returned-first](interest-in-tokens-returned-first/explained.md), [rewards-of-every-kind](rewards-of-every-kind/explained.md), [stake-returned-with-its-yield](stake-returned-with-its-yield/explained.md) |
 | `DE.TRANSFER` | Transfers between your own wallets | [arrives-thirty-hours-later](arrives-thirty-hours-later/explained.md), [back-in-the-wallet-after-two-days](back-in-the-wallet-after-two-days/explained.md), [bought-and-moved-in-the-same-minute](bought-and-moved-in-the-same-minute/explained.md), [deposit-of-unknown-origin](deposit-of-unknown-origin/explained.md), [less-and-more-come-back-after-months](less-and-more-come-back-after-months/explained.md), [one-withdrawal-arrives-in-two-parts](one-withdrawal-arrives-in-two-parts/explained.md), [pool-tokens-moved-in-part](pool-tokens-moved-in-part/explained.md), [sold-while-another-coin-is-on-its-way](sold-while-another-coin-is-on-its-way/explained.md), [transfer-keeps-purchase-dates](transfer-keeps-purchase-dates/explained.md), [transfer-that-lost-five-percent](transfer-that-lost-five-percent/explained.md) |
 | `DE.VALUATION` | Euro values and price sources | [a-price-nobody-has](a-price-nobody-has/explained.md), [a-value-for-all-that-came-back](a-value-for-all-that-came-back/explained.md), [bitcoin-bought-with-roubles](bitcoin-bought-with-roubles/explained.md), [nft-for-an-nft](nft-for-an-nft/explained.md), [swap-with-the-price-of-another-coin](swap-with-the-price-of-another-coin/explained.md), [trading-in-dollars](trading-in-dollars/explained.md) |
-| `DE.FOREIGN_CURRENCY` | Foreign currency (USD, …) | [bitcoin-bought-with-roubles](bitcoin-bought-with-roubles/explained.md), [dollars-moved-between-two-accounts](dollars-moved-between-two-accounts/explained.md), [ruling-dollars-spent-and-earned-again](ruling-dollars-spent-and-earned-again/explained.md), [trading-in-dollars](trading-in-dollars/explained.md) |
+| `DE.FOREIGN_CURRENCY` | Foreign currency (USD, …) | [bitcoin-bought-with-roubles](bitcoin-bought-with-roubles/explained.md), [dollars-moved-between-two-accounts](dollars-moved-between-two-accounts/explained.md), [gift-of-dollars](gift-of-dollars/explained.md), [ruling-dollars-spent-and-earned-again](ruling-dollars-spent-and-earned-again/explained.md), [trading-in-dollars](trading-in-dollars/explained.md) |
 | `DE.AIRDROP` | Airdrops | [airdrop-for-a-service](airdrop-for-a-service/explained.md), [airdrop-without-a-service](airdrop-without-a-service/explained.md), [network-fee-of-a-reward](network-fee-of-a-reward/explained.md) |
 | `DE.HARD_FORK` | Hard forks | [hard-fork-divides-the-cost](hard-fork-divides-the-cost/explained.md) |
-| `DE.GIFT` | Gifts | [gift-sent-and-coins-lost](gift-sent-and-coins-lost/explained.md), [gift-with-the-givers-purchase](gift-with-the-givers-purchase/explained.md), [gift-without-its-history](gift-without-its-history/explained.md) |
+| `DE.GIFT` | Gifts | [gift-of-dollars](gift-of-dollars/explained.md), [gift-sent-and-coins-lost](gift-sent-and-coins-lost/explained.md), [gift-with-the-givers-purchase](gift-with-the-givers-purchase/explained.md), [gift-without-its-history](gift-without-its-history/explained.md) |
 | `DE.RESIDENCE` | Moving to Germany | [moved-to-germany](moved-to-germany/explained.md), [short-sale-before-the-move](short-sale-before-the-move/explained.md) |
 | `DE.23.LIQUIDATION` | Forced liquidation of collateral | [forced-liquidation](forced-liquidation/explained.md) |
 | `DE.UTILITY_TOKEN` | Utility tokens redeemed | [utility-token-redeemed](utility-token-redeemed/explained.md) |

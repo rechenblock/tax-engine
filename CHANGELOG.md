@@ -22,9 +22,13 @@ section: **Figures** says which results change, for whom and by which rule. What
   gain stands in the lines of foreign money, and money from the bank is no deposit of unknown origin. Codes that are the ticker of a coin with a market as well stay coins (MNT, BOB, GEL …).
 - **Money without a published rate**: a trade with it counts at the market price of the coin instead of 0 €, two currencies at the one that has a rate. Money that came when nobody knew its rate
   is given away without a currency gain, an assumption; until now all of it was a gain. New: `hasReferenceRate` (model).
+- **Foreign money received as a gift** (`gift-in`) goes on with the giver's purchase entered for it (`UserOverrides.giftOrigins`), as coins do; it was read and left unused. Where none is entered, the
+  money counts as bought for its value that day, as before, and is asked about now (`gift-received`). In the trail of funds it is a gift and no bank deposit.
 
 ### Figures
 
+- **Foreign money received as a gift with the giver's purchase entered**: 20,000 dollars bought by the giver in January 2022 for 16,000 € and changed into 20,000 € in February 2025 are tax-free, and no
+  gain of 2,000 € since the gift. § 23 Abs. 1 S. 3 EStG. Without the giver's purchase no figure changes.
 - **Sales, income and form lines with one of the 50 new currencies**, as above. A bitcoin bought with roubles in 2024 and no value entered: no gain of the roubles over their whole amount.
   § 23 Abs. 1 S. 1 Nr. 2, § 20 Abs. 1 Nr. 7 EStG; H 23 EStH.
 - **The form line of the allowance (Kz 218) for a couple where only one files an Anlage KAP**: 800 € and 700 € are 1,500 € and no longer 800 €. The estimated tax, alone and joint, is the same.

@@ -191,7 +191,7 @@ export const arrived: Branch = {
                   overrides: { giftOrigins: { gift: [{ amount: '1', acquiredDate: '2023-05-01', costEur: '1700' }] } },
                   rules: ['DE.GIFT'],
                   taxable: { 2025: { sales: '0' } },
-                  cases: ['gift-with-the-givers-purchase'],
+                  cases: ['gift-with-the-givers-purchase', 'gift-of-dollars'],
                   note: { en: 'You go on with the holding period of the giver.', de: 'Sie führen die Haltefrist der schenkenden Person fort.' },
                 },
                 {

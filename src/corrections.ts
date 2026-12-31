@@ -1,4 +1,4 @@
-import { Decimal, berlinDateOf, compatibleLabels, isLocalDate, pushTo, type AssetAmount, type AssetSymbol, type DecimalString, type LocalDate, type Transaction, type TxLabel } from './model/index.js';
+import { BASE_CURRENCY, Decimal, berlinDateOf, compatibleLabels, isLocalDate, pushTo, type AssetAmount, type AssetSymbol, type DecimalString, type LocalDate, type Transaction, type TxLabel } from './model/index.js';
 import { entryOf } from './model/records.js';
 import {
   manualPriceKey,
@@ -232,7 +232,7 @@ const FACTS: { [K in keyof Required<UserOverrides>]: (value: NonNullable<UserOve
   },
   giftOrigins: (origins, data) =>
     perTx(origins, data, (tx, parts) =>
-      labelOf(tx, data) === 'gift-in' && tx.incoming && validGiftOrigins(parts, tx.incoming.amount, berlinDateOf(timeOf(tx, data.overrides))) ? { kind: 'gift-origin', tx, parts } : undefined,
+      labelOf(tx, data) === 'gift-in' && tx.incoming && tx.incoming.asset !== BASE_CURRENCY && validGiftOrigins(parts, tx.incoming.amount, berlinDateOf(timeOf(tx, data.overrides))) ? { kind: 'gift-origin', tx, parts } : undefined,
     ),
   airdropAnswers: (answers, data) => perTx(answers, data, (tx, answer) => (labelOf(tx, data) === 'airdrop' ? { kind: 'airdrop-answer', tx, answer } : undefined)),
   confirmed: (confirmed, { counted }) =>

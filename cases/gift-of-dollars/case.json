@@ -1,0 +1,20 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Dollars given by somebody who bought them long ago",
+  "about": "Foreign money is an asset like a coin, so § 23 Abs. 1 Satz 3 EStG gives the recipient the purchase of the giver: 20,000 dollars bought on 1 January 2022 for 16,000 €. Changed into 20,000 € two months after the gift, they are tax-free: more than a year after the giver's purchase.",
+  "rules": ["DE.GIFT", "DE.FOREIGN_CURRENCY"],
+  "prices": { "USD": { "2024-12-01": "0.9" } },
+  "overrides": { "giftOrigins": { "gift": [{ "amount": "20000", "acquiredDate": "2022-01-01", "costEur": "16000" }] } },
+  "expect": {
+    "years": { "2025": { "privateSalesEur": "0", "taxFreeGainEur": "4000" } },
+    "sales": { "change": { "gainEur": "4000", "taxableGainEur": "0", "lots": [{ "amount": "20000", "acquired": "2022-01-01" }] } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "The giver's purchase is not known: the value on the day of the gift counts, 18,000 €, and the calculation asks",
+      "overrides": {},
+      "expect": { "years": { "2025": { "privateSalesEur": "2000", "taxFreeGainEur": "0" } }, "sales": { "change": { "gainEur": "2000" } }, "issues": ["gift-received"] }
+    }
+  ]
+}

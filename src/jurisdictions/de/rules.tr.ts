@@ -134,7 +134,7 @@ export const DE_RULE_TEXTS_TR: Record<DeRuleId, { title: string; summary: string
   'DE.GIFT': {
     title: 'Hediyeler',
     summary:
-      'Hediye vermek veya almak satış değildir. Alan kişi, hediye edenin alış tarihini ve maliyetini devralır; bunları alan kişi girer, farklı zamanlarda alınmış birkaç parça halinde de girilebilir. Girilmezse bu hesaplama 0 € ve geldiği günü kullanır (ihtiyatlı).',
+      'Hediye vermek veya almak satış değildir. Alan kişi, hediye edenin alış tarihini ve maliyetini devralır; bunları alan kişi girer, farklı zamanlarda alınmış birkaç parça halinde de girilebilir. Girilmezse bu hesaplama 0 € ve geldiği günü kullanır (ihtiyatlı); yabancı parada ise o günkü değerini.',
   },
   'DE.RESIDENCE': {
     title: 'Almanya’ya taşınmak',

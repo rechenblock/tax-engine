@@ -246,7 +246,7 @@ export const DE_RULES = {
     id: 'DE.GIFT',
     title: 'Gifts',
     summary:
-      'Giving or receiving a gift is not a sale. The recipient takes over the giver’s purchase date and cost — entered by the recipient, also in several parts bought at different times. If they are not entered, this calculation uses 0 € and the day of receipt (conservative).',
+      'Giving or receiving a gift is not a sale. The recipient takes over the giver’s purchase date and cost — entered by the recipient, also in several parts bought at different times. If they are not entered, this calculation uses 0 € and the day of receipt (conservative); for foreign money, its value on that day.',
     refs: [{ label: '§ 23 Abs. 1 Satz 3 EStG', url: ESTG_23.url }, bmf('75')],
   },
   'DE.RESIDENCE': {

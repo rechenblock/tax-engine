@@ -134,7 +134,7 @@ export const DE_RULE_TEXTS_DE: Record<DeRuleId, { title: string; summary: string
   'DE.GIFT': {
     title: 'Schenkungen',
     summary:
-      'Schenken und Beschenktwerden ist keine Veräußerung bzw. Anschaffung. Der Beschenkte übernimmt Anschaffungszeitpunkt und -kosten des Schenkers – vom Beschenkten angegeben, auch in mehreren zu verschiedenen Zeiten angeschafften Teilen. Ohne Angabe werden konservativ 0 € und der Zuflusstag angesetzt.',
+      'Schenken und Beschenktwerden ist keine Veräußerung bzw. Anschaffung. Der Beschenkte übernimmt Anschaffungszeitpunkt und -kosten des Schenkers – vom Beschenkten angegeben, auch in mehreren zu verschiedenen Zeiten angeschafften Teilen. Ohne Angabe werden konservativ 0 € und der Zuflusstag angesetzt, bei Fremdwährung der Wert an diesem Tag.',
   },
   'DE.RESIDENCE': {
     title: 'Zuzug nach Deutschland',

@@ -471,10 +471,16 @@ class IssueRating {
     return { level: 'none' as const, amount: value };
   }
 
-  /** Gift or hard fork without the original data: 0 € cost, acquired on the day of receipt. Matters only once sold. */
+  /** Gift or hard fork without the original data: 0 € cost, acquired on the day of receipt; given money at its value that day. Matters only once sold. */
   private zeroCostLots(origin: Extract<LotOrigin, 'gift' | 'hard-fork'>) {
     const lost = this.soldLots(this.issue.txIds[0]!, origin);
     const gains = gainsOf(lost);
+    if (isFiat(this.issue.asset!)) {
+      this.changes.push(...lost);
+      this.about.push(lost.length === 0 ? step('fact', 'impact.givenMoneyNotSpent', {}) : step('assumption', 'impact.givenMoneySpent', { gain: sum(gains.values()).toString(), years: [...gains.keys()].join(', ') }));
+      // spent at the rate of its arrival it shows no gain; with the giver's cost there can be one
+      return { level: lost.length === 0 ? ('none' as const) : ('unknown' as const) };
+    }
     if (gains.size === 0) {
       this.about.push(step('fact', 'impact.zeroCostNotSold', {}));
       return { level: 'none' as const };

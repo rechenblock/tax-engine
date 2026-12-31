@@ -455,6 +455,8 @@ export const en = {
     `Received ${f.amount(p.amount)} in “${p.wallet}” for a service or for free. Under the planned reform (draft) this is not income: the coins count as acquired for 0 € and the whole value is taxed when they are sold.`,
   'neutral.giftIn': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `Received ${f.amount(p.amount)} as a gift in “${p.wallet}”. Not income; the giver’s purchase date and cost would apply — unknown here, so 0 € and the day of receipt are used.`,
+  'neutral.giftOfMoney': (p: { amount: AssetAmount; wallet: string; value: string }, f: Formatter) =>
+    `Received ${f.amount(p.amount)} as a gift in “${p.wallet}”. Not income; the giver’s purchase date and cost would apply — unknown here, so the value on the day of receipt is used (${f.eur(p.value)}).`,
   'neutral.giftInFromGiver': (p: { amount: AssetAmount; wallet: string; parts: number }, f: Formatter) =>
     `Received ${f.amount(p.amount)} as a gift in “${p.wallet}”. Not income: the giver’s purchase${p.parts > 1 ? 's' : ''} carr${p.parts > 1 ? 'y' : 'ies'} over, as entered by you.`,
   'neutral.giftPart': (p: { amount: AssetAmount; date: LocalDate; cost: string; taxFreeFrom: LocalDate | null }, f: Formatter) =>
@@ -768,6 +770,7 @@ export const en = {
   'issue.assumedZeroCost': () => 'Assumed: acquired on the day of the sale for 0 €; the whole proceeds are taxable.',
   'issue.assumedNoCurrencyGain': () => 'Assumed: no currency gain on this part.',
   'issue.assumedGift': () => 'Assumed: cost 0 € and the day of arrival as the day of purchase.',
+  'issue.assumedGiftOfMoney': () => 'Assumed: bought on the day of arrival for its value on that day.',
   'issue.giftOriginNotApplied': () => 'The giver’s purchases entered for it are not used: their amounts do not add up to the gift, or one is dated after it arrived.',
 
   /* What the user can do about a notice: for the screen, left out of documents ----------- */
@@ -895,6 +898,10 @@ export const en = {
     `These coins count as acquired for 0 € on the day of receipt. Of them, units sold within a year so far: ${f.eur(p.gain)} gain rests on that assumption (${p.years}).`,
   'impact.zeroCostNotSold': () =>
     'These coins count as acquired for 0 € on the day of receipt. None of them was sold within a year so far — no tax amount depends on it yet.',
+  'impact.givenMoneySpent': (p: { gain: string; years: string }, f: Formatter) =>
+    `This money counts as acquired on the day of receipt for its value on that day. Of it, amounts spent within a year so far: a result of ${f.eur(p.gain)} rests on that assumption (${p.years}).`,
+  'impact.givenMoneyNotSpent': () =>
+    'This money counts as acquired on the day of receipt for its value on that day. None of it was spent within a year so far — no tax amount depends on it yet.',
   'impact.possibleIncome': (p: { value: string; year: number }, f: Formatter) =>
     `Counted as a purchase at market value (${f.eur(p.value)}) — no tax. If it was a reward, bonus or airdrop, it is income of ${f.eur(p.value)} in ${p.year}.`,
   'impact.purchasedElsewhere': (p: { value: string }, f: Formatter) =>

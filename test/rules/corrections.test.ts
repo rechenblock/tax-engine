@@ -96,6 +96,9 @@ describe('the user’s corrections as facts', () => {
     expect(listed({ giftOrigins: { gift: parts, in: parts }, airdropAnswers: { drop: 'nothing', in: 'service' } })).toEqual(['gift-origin gift', 'airdrop-answer drop']);
     expect(listed({ giftOrigins: { gift: [{ ...parts[0]!, amount: '2' }] } })).toEqual([]);
     expect(listed({ giftOrigins: { gift: parts }, labels: { gift: 'deposit' } })).toEqual(['label gift']);
+    // euros have no date and no cost of their own; dollars have
+    const given = (asset: string) => correctionsOf([{ ...into, label: 'gift-in', incoming: { asset, amount: '1' } }], { giftOrigins: { in: parts } }).map((c) => c.kind);
+    expect([given('EUR'), given('USD')]).toEqual([[], ['gift-origin']]);
     const o: UserOverrides = { labels: { buy: 'staking', in: 'staking' } };
     const refused = calculate({ transactions: all, prices: prices([]), overrides: o }).issues.filter((i) => i.code === 'label-correction-ignored').flatMap((i) => i.txIds);
     expect(refused).toEqual(['buy']);

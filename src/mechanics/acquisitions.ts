@@ -50,10 +50,14 @@ export class Acquisitions {
     }
   }
 
-  /** A gift received: with the giver's purchases as the user entered them, else at 0 € on the day it arrived (an issue). */
+  /**
+   * A gift received: with the giver's purchases as the user entered them, else at 0 € on the day it arrived, money at its value that day
+   * (an issue).
+   */
   private gift(tx: Transaction): void {
     const { run } = this;
     const inn = tx.incoming!;
+    const money = isFiat(inn.asset);
     const entered = this.answers.giftOrigins?.[tx.id];
     const parts = entered && validGiftOrigins(entered, inn.amount, berlinDateOf(tx.timestamp)) ? entered : undefined;
     if (parts) {
@@ -82,19 +86,38 @@ export class Acquisitions {
           ),
         ],
       });
-      this.fees.ofReceipt(tx, lots, event.explanation);
+      if (money) this.feeNoCost(tx);
+      else this.fees.ofReceipt(tx, lots, event.explanation);
       return;
     }
-    const lot = run.acquire({ ...rowOf(tx), amount: inn, cost: ZERO, origin: 'gift' });
-    const event = run.neutralEvent({ ...eventOf(tx), kind: 'gift-in', amount: inn, explanation: [step('rule', 'neutral.giftIn', { amount: inn, wallet: tx.wallet }, run.m.gift)] });
+    // a cost of 0 € would make a gain of all the money, though its rate hardly moved
+    const v = money ? (run.manual(tx.id, inn) ?? run.value(inn, tx.timestamp, tx.id, [{ kind: 'cost', asset: inn.asset }])) : undefined;
+    const lot = run.acquire({ ...rowOf(tx), amount: inn, cost: v?.eur ?? ZERO, origin: 'gift' });
+    const event = run.neutralEvent({
+      ...eventOf(tx),
+      kind: 'gift-in',
+      amount: inn,
+      explanation: v
+        ? [step('rule', 'neutral.giftOfMoney', { amount: inn, wallet: tx.wallet, value: v.eur.toString() }, run.m.gift), valuationStep(v, run.m.valuation)]
+        : [step('rule', 'neutral.giftIn', { amount: inn, wallet: tx.wallet }, run.m.gift)],
+      valueEur: v?.eur,
+    });
     run.issue('gift-received', 'warning', [tx.id], tx.timestamp, [
       step('warning', 'issue.giftReceived', { amount: inn, wallet: tx.wallet }, run.m.gift),
       // entered, but not usable: the parts do not add up to the gift, or a part is dated after it arrived
       ...(entered ? [step('warning', 'issue.giftOriginNotApplied', {}, run.m.gift)] : []),
-      step('assumption', 'issue.assumedGift', {}, run.m.gift),
+      step('assumption', money ? 'issue.assumedGiftOfMoney' : 'issue.assumedGift', {}, run.m.gift),
       step('advice', 'advice.giftReceived', {}),
     ], { wallet: tx.wallet, asset: inn.asset });
-    this.fees.ofReceipt(tx, [lot], event.explanation);
+    if (money) this.feeNoCost(tx);
+    else this.fees.ofReceipt(tx, [lot], event.explanation);
+  }
+
+  /** A fee that is no part of what the row's amount cost: in money (e.g. of a bank transfer in USD) it reduces the balance, in coins it is a sale of them. */
+  private feeNoCost(tx: Transaction): void {
+    if (!tx.fee) return;
+    if (!isFiat(tx.fee.asset)) this.fees.ofReceipt(tx);
+    else if (this.run.tracked(tx.fee.asset)) this.run.removeNeutral(tx.wallet, tx.fee, tx.id, tx.timestamp);
   }
 
   atMarket(tx: Transaction, origin: 'deposit-unknown' | 'non-taxable-in' | 'pay', pay?: PayKind): void {
@@ -104,9 +127,7 @@ export class Acquisitions {
     // a fee of moving coins is no part of what coins of unknown origin cost
     if (origin === 'deposit-unknown' && !fiat) {
       this.arrivedFromNowhere(tx, inn);
-      if (tx.fee && isFiat(tx.fee.asset)) {
-        if (run.tracked(tx.fee.asset)) run.removeNeutral(tx.wallet, tx.fee, tx.id, tx.timestamp);
-      } else this.fees.ofReceipt(tx);
+      this.feeNoCost(tx);
       return;
     }
     const v = run.manual(tx.id, inn) ?? run.value(inn, tx.timestamp, tx.id, run.tracked(inn.asset) ? [{ kind: 'cost', asset: inn.asset }] : []);
@@ -138,14 +159,8 @@ export class Acquisitions {
         valueEur: v.eur,
       });
     }
-    // A fee on a deposit (e.g. bank transfer fee in USD) simply reduces the balance.
-    if (tx.fee && isFiat(tx.fee.asset)) {
-      if (run.tracked(tx.fee.asset)) run.removeNeutral(tx.wallet, tx.fee, tx.id, tx.timestamp);
-    } else if (fiat) {
-      this.fees.ofReceipt(tx);
-    } else {
-      this.fees.ofReceipt(tx, [lot], event.explanation);
-    }
+    if (fiat || (tx.fee && isFiat(tx.fee.asset))) this.feeNoCost(tx);
+    else this.fees.ofReceipt(tx, [lot], event.explanation);
   }
 
   /**

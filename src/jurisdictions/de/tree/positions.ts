@@ -68,7 +68,7 @@ export const positions: Branch = {
                   rows: ['2025-04-01,Exchange,margin-trade,1,ETH,2000,EUR,,,opened', '2025-05-01,Exchange,margin-fee,,,50,EUR,,,interest', '2025-05-01 12:00,Exchange,margin-trade,3500,EUR,1,ETH,,,closed'],
                   rules: ['DE.23.MARGIN'],
                   taxable: { 2025: { sales: '1450' } },
-                  cases: ['margin-long'],
+                  cases: ['margin-long', 'margin-charge-with-a-fee-in-coins'],
                 },
                 {
                   id: 'margin-short',

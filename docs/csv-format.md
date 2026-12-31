@@ -90,7 +90,7 @@ The type decides which rule applies, so it matters more than anything else in th
 | `lost` | out | Assets lost (forgotten keys, theft, scam, …). |
 | `loan-repaid` | out | Paid back borrowed assets (with interest, if more than was borrowed). |
 | `defi-deposit` | out | Coins locked in a protocol (staking, lending, pool) that gives no token for them. They stay yours. |
-| `margin-fee` | out | Interest or fee for borrowed money or coins of a margin position. |
+| `margin-fee` | out | Interest or fee for borrowed money or coins of a margin position. A second amount goes into the fee columns: both count. |
 | `derivative-profit` | in | Realised profit of a derivative or margin position (futures, perpetual, option, CFD) or funding received, paid out in an asset. |
 | `derivative-loss` | out | Realised loss of a derivative or margin position or funding paid, settled from your collateral. |
 | `derivative-fee` | out | Trading fee for opening or closing a derivative position. |

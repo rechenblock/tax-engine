@@ -163,7 +163,10 @@ export function positions(seed: number): Transaction[] {
       open = { coin, short, amount, quote };
     } else if (op < 0.35) {
       const usdt = open.quote === 'USDT';
-      add(MARGIN, 'margin-fee', { out: [new Decimal(between(0.5, 9)).toDecimalPlaces(2), usdt ? 'USDT' : 'EUR'] });
+      // some charges have a fee beside them, in euros or in coins of the wallet
+      const held = ['ETH', 'BTC'].find((coin) => coin !== open!.coin && has(MARGIN, coin));
+      const beside: Side[] = txs.length % 3 !== 0 ? [] : held && txs.length % 2 === 0 ? [[amountFor(5, held), held]] : [['1.23', 'EUR']];
+      add(MARGIN, 'margin-fee', { out: [new Decimal(between(0.5, 9)).toDecimalPlaces(2), usdt ? 'USDT' : 'EUR'], ...(beside[0] ? { fee: beside[0] } : {}) });
     } else if (op < 0.5 && !open.short) ordinary(MARGIN, ['BTC', 'ETH']);
     else {
       const { coin, short, quote } = open;

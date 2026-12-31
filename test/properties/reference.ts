@@ -547,7 +547,7 @@ export function referenceCalculation(transactions: Transaction[], price: (coin: 
       case 'margin-trade':
         return trade(t, true);
       case 'margin-fee': {
-        const eur = payFee(t, outgoing, true);
+        const eur = payFee(t, outgoing, true).plus(payFee(t, t.fee, true));
         const p = positionOf(t.wallet);
         const short = allSales.filter((s) => s.wallet === t.wallet && !isQuote(s.coin) && openIn(s, 'margin').greaterThan(0)).at(-1);
         if (short) short.eur = short.eur.minus(eur);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from '../engine.js';
+import type { Transaction } from '../model/index.js';
 import { funded, holdings, prices, textOf, tx } from '../../test/helpers.js';
 
 /** Margin trading: with real coins (§ 23) and settled in cash (§ 20). Whole histories with the same mechanics: cases/. */
@@ -50,6 +51,35 @@ describe('long positions with real coins (LabMargin1, LabMargin4)', () => {
 
   it('euros below zero are borrowed money, no missing deposit', () => {
     expect(r.issues).toEqual([]);
+  });
+
+  describe('a charge with a fee beside it: both were paid', () => {
+    const [open, close] = [tx('2025-02-01', 'Kraken', 'margin-trade', { out: '20000 EUR', in: '1 BTC' }), tx('2025-03-01', 'Kraken', 'margin-trade', { out: '1 BTC', in: '22000 EUR' })];
+    const charged = (fee: string, more: Transaction[] = [], book = none) =>
+      calculate({ transactions: [...more, open, tx('2025-02-10', 'Kraken', 'margin-fee', { out: '50 EUR', fee }), close], prices: book });
+
+    it('in one currency', () => {
+      const r = charged('30 EUR');
+      expect(r.disposals).toMatchObject([{ asset: 'BTC', feesEur: '80', gainEur: '1920' }]);
+      expect(r.neutralEvents.filter((e) => e.kind === 'margin-fee').map((e) => `${e.amount} ${e.asset}`)).toEqual(['50 EUR', '30 EUR']);
+      expect(textOf(r.disposals[0]!.explanation)).toContain('2 margin fees of €80.00 in total');
+    });
+
+    it('in coins: they leave the wallet, sold for what they were worth, and are a cost of the position', () => {
+      const eth = [tx('2025-01-01', 'Kraken', 'trade', { out: '1000 EUR', in: '1 ETH' })];
+      const r = charged('1 ETH', eth, prices([{ asset: 'ETH', date: '2025-02-10', eur: '1700' }]));
+      expect(holdings(r, 'Kraken', 'ETH')).toMatchObject({ lots: 0, ledger: 0 });
+      // 2,000 − 50 − 1,700 of the position, 700 of the ether: below the limit of 1,000 €
+      expect(r.disposals.map((d) => [d.asset, d.kind, d.gainEur])).toEqual([['ETH', 'fee', '700'], ['BTC', 'sale', '250']]);
+      expect(r.years.at(-1)!.privateSales.losses.taxableEur).toBe('0');
+    });
+
+    it('in one coin: a value entered for the row is that of both', () => {
+      const eth = [tx('2025-01-01', 'Kraken', 'trade', { out: '3000 EUR', in: '3 ETH' })];
+      const both = tx('2025-02-10', 'Kraken', 'margin-fee', { out: '0.3 ETH', fee: '0.1 ETH' });
+      const r = calculate({ transactions: [...eth, open, both, close], prices: none, overrides: { transactionValuesEur: { [both.id]: '600' } } });
+      expect(r.disposals.map((d) => [d.asset, d.proceedsEur, d.feesEur])).toEqual([['ETH', '450', '0'], ['ETH', '150', '0'], ['BTC', '22000', '600']]);
+    });
   });
 });
 

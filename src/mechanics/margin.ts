@@ -4,7 +4,7 @@ import type { InternalLot } from '../lots/lot-book.js';
 import type { Disposal, NeutralEvent } from '../types.js';
 import { addSellingCost, refreshResult } from './disposal-result.js';
 import type { Loans } from './loans.js';
-import { rowOf, type Law, type Results } from './run.js';
+import { feesTogether, rowOf, type Law, type Results } from './run.js';
 
 /**
  * Interest and fees of margin positions traded with real coins: costs of the sale that closes
@@ -71,10 +71,17 @@ export class MarginCosts {
     return (this.bought.get(wallet) ?? []).filter((l) => l.remaining.greaterThan(0) && (held?.get(l.asset) ?? ZERO).greaterThan(0));
   }
 
-  charged(tx: Transaction, fee: AssetAmount): void {
+  /** A charge, and what else the row names as a fee. */
+  charged(tx: Transaction, fee: AssetAmount, beside?: AssetAmount): void {
+    const valueIsOf = feesTogether(fee, beside);
+    this.charge(tx, fee, valueIsOf);
+    if (beside) this.charge(tx, beside, valueIsOf);
+  }
+
+  private charge(tx: Transaction, fee: AssetAmount, valueIsOf: AssetAmount): void {
     const { run } = this;
     const { wallet, timestamp } = tx;
-    const eur = run.feePaid({ ...rowOf(tx), fee, paidFor: 'network', margin: true });
+    const eur = run.feePaid({ ...rowOf(tx), fee, paidFor: 'network', margin: true, valueIsOf });
     const event = run.neutralEvent({
       kind: 'margin-fee',
       txIds: [tx.id],

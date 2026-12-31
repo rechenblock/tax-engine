@@ -27,9 +27,13 @@ section: **Figures** says which results change, for whom and by which rule. What
 - **The planner and borrowed coins** (`planLossHarvest`, `saleAmounts`): they were left out of the queue, though a sale takes them in their turn. A loss was suggested that the sale did not make, and
   an amount called tax-free that took borrowed coins first. Now the suggested sale goes through them, and says that their result is open until they are given back; the amounts without tax end
   before them. New: `HarvestLot.status` "borrowed", `HarvestCandidate.borrowedAmount`; `SaleAmounts.availableAmount` counts them as `simulateSale` does. Reports are not affected.
+- **A margin charge (`margin-fee`) with a fee beside it on the row**: only the charge was a cost of the position, and coins paid as the fee stayed in the wallet. Both count now, as they did where
+  positions are settled in cash.
 
 ### Figures
 
+- **Margin positions with a charge and a fee on one row**: 50 € and 30 € are costs of 80 €; coins paid as the fee are sold and a cost of the position. § 23 Abs. 3 S. 1 EStG. Readings of
+  exchanges' files put one amount on a row; it takes a row entered by hand or an own CSV file.
 - **Foreign money received as a gift with the giver's purchase entered**: 20,000 dollars bought by the giver in January 2022 for 16,000 € and changed into 20,000 € in February 2025 are tax-free, and no
   gain of 2,000 € since the gift. § 23 Abs. 1 S. 3 EStG. Without the giver's purchase no figure changes.
 - **Sales, income and form lines with one of the 50 new currencies**, as above. A bitcoin bought with roubles in 2024 and no value entered: no gain of the roubles over their whole amount.

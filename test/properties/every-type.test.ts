@@ -24,16 +24,18 @@ const prices: PriceBook = {
   get: (asset, timestamp) => (EUR[asset] ? { asset, timestamp, eur: EUR[asset], source: { provider: 'test', pair: `${asset}/EUR`, method: 'fixed', at: 'any' } } : undefined),
 };
 const row = (id: string, timestamp: number, label: TxLabel, sides: Pick<Transaction, 'incoming' | 'outgoing' | 'fee'>): Transaction => ({ id, timestamp, wallet: 'W', label, ...sides, source: { importer: 'test', fileName: 'test', line: 1, rawLabel: label } });
+/** A position bought on margin in the same wallet: charges are costs of it then. */
+const POSITION: Transaction = row('position', Date.UTC(2025, 1, 5), 'margin-trade', { outgoing: amount('2000', 'EUR'), incoming: amount('1', 'ETH') });
 const HELD = ['BTC', 'ETH', 'USD'].map((asset) => row(`had-${asset}`, Date.UTC(2025, 0, 5), 'non-taxable-in', { incoming: amount('1000', asset) }));
 
 describe.each(Object.keys(TX_LABELS) as TxLabel[])('%s, whatever stands on the row', (label) => {
   it('comes to an end with numbers, and no coins come or go without a word', () => {
     const wrong: string[] = [];
-    for (const incoming of SIDES) for (const outgoing of SIDES) for (const fee of FEES) for (const settings of VIEWS) {
+    for (const incoming of SIDES) for (const outgoing of SIDES) for (const fee of FEES) for (const settings of VIEWS) for (const before of label === 'margin-fee' ? [HELD, [...HELD, POSITION]] : [HELD]) {
       if (!incoming && !outgoing && !fee) continue;
       const x = row('x', Date.UTC(2025, 2, 10, 12), label, { ...(incoming ? { incoming } : {}), ...(outgoing ? { outgoing } : {}), ...(fee ? { fee } : {}) });
-      const name = `in ${incoming?.amount ?? ''} ${incoming?.asset ?? '–'}, out ${outgoing?.amount ?? ''} ${outgoing?.asset ?? '–'}, fee ${fee?.asset ?? '–'}, view ${VIEWS.indexOf(settings)}`;
-      const r = calculate({ transactions: [...HELD, x], prices, settings });
+      const name = `in ${incoming?.amount ?? ''} ${incoming?.asset ?? '–'}, out ${outgoing?.amount ?? ''} ${outgoing?.asset ?? '–'}, fee ${fee?.asset ?? '–'}, view ${VIEWS.indexOf(settings)}${before === HELD ? '' : ', a position open'}`;
+      const r = calculate({ transactions: [...before, x], prices, settings });
       if (/NaN|Infinity/.test(JSON.stringify(r) + describeResult(r))) wrong.push(`${name}: not a number`);
       // a transfer within one wallet changes nothing, whatever it names
       if (label === 'transfer' || r.issues.some((i) => i.txIds.includes('x'))) continue;

@@ -128,7 +128,7 @@ Source: `jurisdictions/de/treatment.ts`.
 | `derivative-loss` | capital income (− market value) + collateral leaves: § 23 disposal (default) or neutral outflow |
 | `derivative-fee` | capital income (− fee) + collateral leaves like a loss; a fee on a profit/loss row is part of that record |
 | `margin-trade` | like `trade`; more sold than held = borrowed coins (short sale) instead of missing history |
-| `margin-fee` | selling cost of the margin sales it belongs to; without any, a cost of the wallet's derivative results (§ 20) |
+| `margin-fee` | selling cost of the margin sales it belongs to, with the fee beside it on the row; without any, a cost of the wallet's derivative results (§ 20) |
 | `loan-received` / `loan-repaid` | neutral, remembered as debt per (wallet, asset); setting `cryptoLoans: 'market-value'` = acquisition / disposal at market value |
 | `receipt-token`, `liquidity-pool` | lots continue in the token and back; setting `'swap'` = `trade` |
 | `defi-deposit` / `defi-withdrawal` | move to / from `<wallet> · DeFi` (per protocol, `Transaction.protocol`); a surplus is § 22 Nr. 3 income |

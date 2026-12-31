@@ -1,0 +1,11 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "A margin position with a charge in euros and a fee in coins on one row",
+  "about": "Both were paid, so both are costs of the position: 22,000 − 20,000 − 50 − 1,700 = 250 €. The ether the fee was paid with is sold for what it was worth: 1,700 − 1,000 = 700 €. Together 950 €, below the exemption limit.",
+  "rules": ["DE.23.MARGIN", "DE.NETWORK_FEE"],
+  "prices": { "ETH": { "2025-02-10": "1700" } },
+  "expect": {
+    "years": { "2025": { "privateSalesEur": "950", "privateSalesTaxableEur": "0" } },
+    "sales": { "charge": { "gainEur": "700" }, "closed": { "gainEur": "250" } }
+  }
+}

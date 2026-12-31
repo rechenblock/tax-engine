@@ -321,10 +321,11 @@ class CalculationRun implements EngineRun {
       case 'prediction':
         return this.settled.prediction(tx, t);
       case 'margin-fee': {
-        const fee = tx.outgoing ?? tx.fee;
+        // a fee beside the charge: both were paid
+        const [fee, beside] = tx.outgoing ? [tx.outgoing, tx.fee] : [tx.fee];
         // No coins are bought and sold on margin here: the fee belongs to results settled in cash.
         if (!fee || !this.margin.trades(tx.wallet)) return this.settled.derivative(tx, { kind: 'derivative', result: 'fee', lossSettlement: t.lossSettlement });
-        return this.margin.charged(tx, fee);
+        return this.margin.charged(tx, fee, beside);
       }
       case 'loan':
         return t.direction === 'received' ? this.loans.received(tx) : this.loans.repaid(tx);

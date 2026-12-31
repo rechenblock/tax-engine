@@ -17,6 +17,11 @@ section: **Figures** says which results change, for whom and by which rule. What
   only the year after did.
 - **A reason for leaving a transaction out** (`UserOverrides.reasons`, `reasonKey(id, 'left-out')`): `correctionsOf` hands it on.
 
+### Changed
+
+- **Three types have names that say more** (`TX_LABEL_NAMES_*`): "From the bank or private / no income", "Staked, lent or locked (no token in return)", "Back from
+  staking, lending or a contract". Coins lent to a friend, or received for a bicycle, had the right type under a name nobody looked for. The ids are the same.
+
 ### Fixed
 
 - The line of the form that attributes the result spoke of "person A" to both spouses of a joint return. It says "to you".

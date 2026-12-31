@@ -1147,6 +1147,8 @@ export const en = {
   'joint.capitalForwardOwn': (p: { spouse: string; amount: string }, f: Formatter) =>
     `${p.spouse}’s losses from earlier years (${f.eur(p.amount)}) are assumed to reduce only ${p.spouse}’s own later capital income; the law names the offset between spouses only for losses of the year.`,
   'joint.kapEach': () => 'Each spouse files an Anlage KAP of their own, with the lines of their own report. The tax office offsets between the two.',
+  'joint.kapAllowance': (p: { name: string; spouse: string; line: string; amount: string }, f: Formatter) =>
+    `If ${p.spouse} has no capital income to declare and files no Anlage KAP, line ${p.line} in that of ${p.name} takes what banks used of the allowance for both: ${f.eur(p.amount)}.`,
   'joint.notCalculated': (p: { name: string; code: 'services-loss' | 'share-losses' }) =>
     p.code === 'services-loss'
       ? `Not calculated: in another year ${p.name}’s costs of income from services were higher than that income. The loss can reduce ${p.name}’s taxable income of this kind here (§ 22 Nr. 3 Satz 4, § 10d EStG); ${p.name}’s own report names the amount.`
@@ -1220,13 +1222,20 @@ export const en = {
     `Profits ${f.eur(p.gains)} − losses ${f.eur(p.losses)} (each derivative result and each sale after its fees) = ${f.eur(p.net)}. Enter a negative result with a minus sign.`,
   'kap.foreignIncomeWhy': () =>
     'Capital income from a platform abroad without German tax withheld goes into the section “Kapitalerträge, die nicht dem inländischen Steuerabzug unterlegen haben” as foreign income.',
-  'kap.allowanceLine': () =>
-    'This line asks how much of your saver’s allowance banks already used for income you do not declare (exemption orders, Freistellungsaufträge), “0” if none. The tax office then deducts the rest of the allowance.',
+  'kap.allowanceLine': (p: { orJoint?: boolean }) =>
+    'This line asks how much of your saver’s allowance banks already used for income you do not declare (exemption orders, Freistellungsaufträge), “0” if none. The tax office then deducts the rest of the allowance.' +
+    (p.orJoint ? ' In a joint return where only one of you files an Anlage KAP, it takes the amounts of both.' : ''),
+  'kap.allowanceOverOne': (p: { limit: string }, f: Formatter) =>
+    `That is more than the allowance of one person, so ${f.eur(p.limit)} are taken. More is possible only with a joint exemption order of spouses, in a joint return.`,
+  'kap.allowanceEach': (p: { spouse: string }) => `${p.spouse} has capital income to declare, too: what the banks of ${p.spouse} used belongs in that Anlage KAP and not here.`,
+  'kap.allowanceBoth': (p: { name: string; mine: string; spouse: string; theirs: string; total: string }, f: Formatter) =>
+    `The data show no capital income to declare for ${p.spouse}. If only ${p.name} files an Anlage KAP in the joint return, this line takes what banks used for both: ${f.eur(p.mine)} for ${p.name} and ${f.eur(p.theirs)} for ${p.spouse}, together ${f.eur(p.total)}. If ${p.spouse} files one as well, each enters their own amount.`,
   'kap.allowanceEntered': (p: { elsewhere: string }, f: Formatter) => `You entered ${f.eur(p.elsewhere)}.`,
   'kap.allowanceAssumed': () =>
     'Nothing is entered here, so 0 is assumed. If a bank has an exemption order from you, its yearly tax statement (Jahressteuerbescheinigung) names the amount it used: enter it, else too little tax is estimated.',
-  'kap.favourableTest': (p: { line: string }) =>
-    `If your personal income tax rate is below 25 %, apply for the Günstigerprüfung in line ${p.line}: the tax office then taxes the capital income at your personal rate if that is lower.`,
+  'kap.favourableTest': (p: { line: string; allowance?: string }) =>
+    `If your personal income tax rate is below 25 %, apply for the Günstigerprüfung in line ${p.line}: the tax office then taxes the capital income at your personal rate if that is lower.` +
+    (p.allowance ? ` All your capital income has to be declared for it, and line ${p.allowance} stays empty.` : ''),
   'kap.derivativeGains': (p: { line: string }) =>
     `Same amount as in line ${p.line}: it consists of profits from forward transactions (Termingeschäfte).`,
   'kap.derivativeLosses': (p: { losses: string; line: string }, f: Formatter) =>

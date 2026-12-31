@@ -191,7 +191,7 @@ export interface AnlageKapLayout {
   basedOn: number;
   /** "Ich beantrage die Günstigerprüfung für sämtliche Kapitalerträge." */
   favourableTest: { line: string; kz: string };
-  /** "In Anspruch genommener Sparer-Pauschbetrag, der auf die in der Anlage KAP nicht erklärten Kapitalerträge entfällt (ggf. „0“)" */
+  /** "In Anspruch genommener Sparer-Pauschbetrag, der auf die in der Anlage KAP nicht erklärten Kapitalerträge entfällt (ggf. „0“)"; of both spouses where only one files the form: kap-allowance.ts */
   allowanceUsedElsewhere: { line: string; kz: string };
   /** "Ausländische Kapitalerträge" */
   foreignIncome: { line: string; kz: string };

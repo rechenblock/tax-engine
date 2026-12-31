@@ -944,6 +944,8 @@ export const de: Messages = {
   'joint.capitalForwardOwn': (p, f) =>
     `Verluste aus früheren Jahren (${p.spouse}, ${f.eur(p.amount)}) mindern nach der hier getroffenen Annahme nur eigene spätere Kapitalerträge; das Gesetz nennt den Ausgleich zwischen Ehegatten nur für Verluste des Jahres.`,
   'joint.kapEach': () => 'Jeder Ehegatte gibt eine eigene Anlage KAP ab, mit den Zeilen des eigenen Berichts. Die Verrechnung zwischen beiden nimmt das Finanzamt vor.',
+  'joint.kapAllowance': (p, f) =>
+    `Hat ${p.spouse} keine Kapitalerträge zu erklären und gibt keine Anlage KAP ab, gehört in Zeile ${p.line} der Anlage KAP von ${p.name}, was Banken vom Pauschbetrag für beide genutzt haben: ${f.eur(p.amount)}.`,
   'joint.notCalculated': (p) =>
     p.code === 'services-loss'
       ? `Nicht berechnet (${p.name}): In einem anderen Jahr waren die Werbungskosten zu Einnahmen aus Leistungen höher als diese Einnahmen. Der Verlust kann die hier steuerpflichtigen Einkünfte dieser Art mindern (§ 22 Nr. 3 Satz 4, § 10d EStG); den Betrag nennt der eigene Bericht.`
@@ -1011,13 +1013,20 @@ export const de: Messages = {
     `Gewinne ${f.eur(p.gains)} − Verluste ${f.eur(p.losses)} (jedes Derivate-Ergebnis und jede Veräußerung nach ihren Gebühren) = ${f.eur(p.net)}. Ein negatives Ergebnis mit Minuszeichen eintragen.`,
   'kap.foreignIncomeWhy': () =>
     'Kapitalerträge einer ausländischen Plattform ohne deutschen Steuerabzug gehören in den Abschnitt „Kapitalerträge, die nicht dem inländischen Steuerabzug unterlegen haben“ (ausländische Kapitalerträge).',
-  'kap.allowanceLine': () =>
-    'Diese Zeile fragt, welchen Teil des Sparer-Pauschbetrags Banken bereits für nicht erklärte Kapitalerträge genutzt haben (Freistellungsaufträge), „0“, wenn keinen. Den Rest zieht das Finanzamt ab.',
+  'kap.allowanceLine': (p) =>
+    'Diese Zeile fragt, welchen Teil des Sparer-Pauschbetrags Banken bereits für nicht erklärte Kapitalerträge genutzt haben (Freistellungsaufträge), „0“, wenn keinen. Den Rest zieht das Finanzamt ab.' +
+    (p.orJoint ? ' Gibt bei Zusammenveranlagung nur einer von Ihnen eine Anlage KAP ab, gehören die Beträge beider hierher.' : ''),
+  'kap.allowanceOverOne': (p, f) =>
+    `Das ist mehr als der Pauschbetrag einer Person, angesetzt sind deshalb ${f.eur(p.limit)}. Mehr ist nur mit einem gemeinsamen Freistellungsauftrag von Ehegatten möglich, bei Zusammenveranlagung.`,
+  'kap.allowanceEach': (p) => `Auch ${p.spouse} hat Kapitalerträge zu erklären: Was dort die Banken genutzt haben, gehört in jene Anlage KAP und nicht hierher.`,
+  'kap.allowanceBoth': (p, f) =>
+    `Für ${p.spouse} zeigen die Daten keine Kapitalerträge, die zu erklären sind. Gibt in der gemeinsamen Erklärung nur ${p.name} eine Anlage KAP ab, gehört in diese Zeile, was Banken für beide genutzt haben: ${f.eur(p.mine)} (${p.name}) und ${f.eur(p.theirs)} (${p.spouse}), zusammen ${f.eur(p.total)}. Gibt auch ${p.spouse} eine ab, tragen beide jeweils den eigenen Betrag ein.`,
   'kap.allowanceEntered': (p, f) => `Eingetragen sind ${f.eur(p.elsewhere)}.`,
   'kap.allowanceAssumed': () =>
     'Hier ist nichts eingetragen, deshalb gilt 0 als Annahme. Liegt einer Bank ein Freistellungsauftrag vor, nennt ihre Jahressteuerbescheinigung den genutzten Betrag: Tragen Sie ihn ein, sonst ist die geschätzte Steuer zu niedrig.',
   'kap.favourableTest': (p) =>
-    `Liegt Ihr persönlicher Steuersatz unter 25 %, beantragen Sie in Zeile ${p.line} die Günstigerprüfung: Das Finanzamt besteuert die Kapitalerträge dann mit dem niedrigeren persönlichen Satz.`,
+    `Liegt Ihr persönlicher Steuersatz unter 25 %, beantragen Sie in Zeile ${p.line} die Günstigerprüfung: Das Finanzamt besteuert die Kapitalerträge dann mit dem niedrigeren persönlichen Satz.` +
+    (p.allowance ? ` Dafür sind alle Kapitalerträge zu erklären, und Zeile ${p.allowance} bleibt leer.` : ''),
   'kap.derivativeGains': (p) => `Derselbe Betrag wie in Zeile ${p.line}: Er besteht aus Gewinnen aus Termingeschäften.`,
   'kap.derivativeLosses': (p, f) =>
     `Summe der Derivate-Ergebnisse, die nach ihren Gebühren Verluste sind: ${f.eur(p.losses)} – nur hier, nicht in Zeile ${p.line}. Die beim Formular genannte Grenze von 20.000 € gilt nicht mehr (durch das Jahressteuergesetz 2024 für alle offenen Fälle aufgehoben).`,

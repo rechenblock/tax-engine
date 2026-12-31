@@ -2,9 +2,10 @@ import { Decimal, ZERO, min } from '../../model/index.js';
 import { euroTotal } from '../../model/euros.js';
 import type { Explanation } from '../../explain/explanation.js';
 import { isSecurityToken } from '../../securities.js';
-import type { CapitalIncomeRecord, CapitalIncomeYear, CapitalTotals, Disposal, EngineSettings, FormLine, IncomeRecord, LotMatch, TaxInputs } from '../../types.js';
+import type { CapitalIncomeRecord, CapitalIncomeYear, CapitalTotals, Disposal, EngineSettings, FormLine, IncomeRecord, LotMatch, SpouseInput, TaxInputs } from '../../types.js';
 import { capitalOverYears, type CapitalState } from './capital-offset.js';
 import { anlageKapLayout, wholeEuros, type AnlageKapLayout } from './forms.js';
+import { allowanceEntry } from './kap-allowance.js';
 import { flatTax, hadDerivativeLossCap, saverAllowance } from './thresholds.js';
 import { step } from './step.js';
 
@@ -98,6 +99,7 @@ export function buildCapitalYears(
   sources: CapitalSources,
   inputs: TaxInputs,
   settings: Pick<EngineSettings, 'securityTokens'>,
+  spouse?: SpouseInput,
 ): Map<number, CapitalIncomeYear> {
   const drafts = years.map((year) =>
     draftYear(
@@ -112,7 +114,7 @@ export function buildCapitalYears(
     ),
   );
   const [states] = capitalOverYears([new Map(drafts.map((d) => [d.year, { year: d.year, total: d.total, allowanceElsewhere: d.elsewhere }]))], () => false);
-  return new Map(drafts.map((d) => [d.year, finishYear(d, states!.get(d.year)!, inputs)]));
+  return new Map(drafts.map((d) => [d.year, finishYear(d, states!.get(d.year)!, inputs, spouse)]));
 }
 
 /** Pass 1: everything about a year that does not depend on other years. */
@@ -149,7 +151,7 @@ function draftYear(year: number, sources: CapitalSources, inputs: TaxInputs, set
   return { year, sources, securities, newHoldings, derivatives, securitySales, cryptoSales, cryptoIncome, net, other, total: euroTotal(net.plus(other)), elsewhere };
 }
 
-function finishYear(draft: YearDraft, state: CapitalState, inputs: TaxInputs): CapitalIncomeYear {
+function finishYear(draft: YearDraft, state: CapitalState, inputs: TaxInputs, spouse: SpouseInput | undefined): CapitalIncomeYear {
   const { year, securities, newHoldings, derivatives, securitySales, cryptoSales, cryptoIncome, net, other, total, elsewhere } = draft;
   const { records, disposals, incomes } = draft.sources;
   const { broughtForward, used, allowance: allowanceUsed, taxable, remaining } = state;
@@ -243,7 +245,7 @@ function finishYear(draft: YearDraft, state: CapitalState, inputs: TaxInputs): C
     allowanceUsedElsewhereEur: elsewhere.toString(),
     taxableEur: taxable.toString(),
     estimatedTaxEur: tax.toString(),
-    formLines: hasCrypto ? kapLines(year, { records, disposals: newHoldings, incomes }, securities, inputs.years?.[year]?.allowanceUsedElsewhereEur === undefined ? undefined : elsewhere) : [],
+    formLines: hasCrypto ? kapLines(year, { records, disposals: newHoldings, incomes }, securities, allowanceEntry(year, inputs.years?.[year]?.allowanceUsedElsewhereEur, spouse)) : [],
     explanation,
   };
 }
@@ -258,10 +260,10 @@ function lossCapNote(year: number, records: CapitalIncomeRecord[]): Explanation 
  * Anlage KAP lines for capital income of a foreign platform (no German tax
  * withheld). Gains and losses per item after its fees: a fee belongs to the
  * position (or sale) it was charged for (§ 20 Abs. 4 S. 1, 5 EStG).
- * `sources.disposals`: new holdings (reform draft); `securities`: sales of security tokens; `elsewhere`: the allowance
- * banks used for income not declared, undefined if the user has not said.
+ * `sources.disposals`: new holdings (reform draft); `securities`: sales of security tokens; `used`: the allowance
+ * banks used for income not declared.
  */
-function kapLines(year: number, sources: CapitalSources, securities: Disposal[], elsewhere: Decimal | undefined): FormLine[] {
+function kapLines(year: number, sources: CapitalSources, securities: Disposal[], used: ReturnType<typeof allowanceEntry>): FormLine[] {
   const layout = anlageKapLayout(year);
   if (!layout) return [];
   const derivativeOnly = layout.derivativeLosses.mode === 'separate';
@@ -291,10 +293,7 @@ function kapLines(year: number, sources: CapitalSources, securities: Disposal[],
     explanation: layout.provisional ? [...explanation, step('warning', 'form.provisionalKap', { year, basedOn: layout.basedOn })] : explanation,
   });
   // the form asks for it in any case: „ggf. „0““
-  const allowance = line(layout.allowanceUsedElsewhere, 'In Anspruch genommener Sparer-Pauschbetrag für nicht erklärte Kapitalerträge', elsewhere ?? ZERO, 'income', [
-    step('fact', 'kap.allowanceLine', {}, ALLOWANCE),
-    elsewhere ? step('fact', 'kap.allowanceEntered', { elsewhere: elsewhere.toString() }, ALLOWANCE) : step('assumption', 'kap.allowanceAssumed', {}, ALLOWANCE),
-  ]);
+  const allowance = line(layout.allowanceUsedElsewhere, 'In Anspruch genommener Sparer-Pauschbetrag für nicht erklärte Kapitalerträge', used.amount, 'income', used.explanation);
   const hints = [...formHints(layout), ...(reformItems ? [step('warning', 'kap.reformDraft', {}, REFORM)] : [])];
   const d = layout.derivativeLosses;
   if (d.mode === 'separate') {
@@ -331,6 +330,6 @@ function kapLines(year: number, sources: CapitalSources, securities: Disposal[],
 function formHints(layout: AnlageKapLayout): Explanation {
   return [
     step('fact', 'kap.foreignIncomeWhy', {}, FLAT_TAX),
-    step('fact', 'kap.favourableTest', { line: layout.favourableTest.line }, FLAT_TAX),
+    step('fact', 'kap.favourableTest', { line: layout.favourableTest.line, allowance: layout.allowanceUsedElsewhere.line }, FLAT_TAX),
   ];
 }

@@ -488,8 +488,9 @@ export interface TaxInputs {
 }
 
 /**
- * The other person of a joint return (Germany: §§ 26, 26b EStG). They take part in the losses only: what a loss of the one took
- * off the other's gain is not there for another year of the one. The joint figures themselves: `assessJointly`.
+ * The other person of a joint return (Germany: §§ 26, 26b EStG). They take part in the losses only, because what a loss of the one took
+ * off the other's gain is not there for another year of the one; and in the one line of the Anlage KAP that asks about both. The joint
+ * figures themselves: `assessJointly`.
  */
 export interface SpouseInput {
   /** What the person of this calculation and the spouse are called in the explanations. */
@@ -501,8 +502,15 @@ export interface SpouseInput {
   figures: SpouseFigures;
 }
 
+/** Capital income from the data and entered, and what banks used of the allowance for income not declared, as entered. */
+export interface SpouseCapital {
+  netEur: DecimalString;
+  otherNetEur: DecimalString;
+  allowanceUsedElsewhereEur?: DecimalString;
+}
+
 export interface SpouseFigures {
-  years: { year: number; sales: { netEur: DecimalString; otherNetEur: DecimalString; waiveLossCarryBack?: true } }[];
+  years: { year: number; sales: { netEur: DecimalString; otherNetEur: DecimalString; waiveLossCarryBack?: true }; capital?: SpouseCapital }[];
   /** As {@link TaxInputs.lossCarryForward}. */
   lossCarryForward?: Record<number, DecimalString>;
 }

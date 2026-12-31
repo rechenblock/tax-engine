@@ -906,6 +906,8 @@ export const tr: Messages = {
   'joint.capitalForwardOwn': (p, f) =>
     `Varsayım: ${p.spouse} için önceki yıllardan devreden zararlar (${f.eur(p.amount)}) yalnızca aynı eşin sonraki sermaye gelirini azaltır; yasa, eşler arasındaki mahsubu yalnızca o yılın zararları için öngörür.`,
   'joint.kapEach': () => 'Eşlerin her biri, kendi raporundaki satırlarla kendi Anlage KAP formunu verir. İkisi arasındaki mahsubu Finanzamt yapar.',
+  'joint.kapAllowance': (p, f) =>
+    `Diğer eşin (${p.spouse}) beyan edeceği sermaye geliri yoksa ve Anlage KAP vermezse, ${p.name} için verilen Anlage KAP’ın ${p.line}. satırına bankaların ikiniz için istisnadan kullandığı tutar yazılır: ${f.eur(p.amount)}.`,
   'joint.notCalculated': (p) =>
     p.code === 'services-loss'
       ? `Hesaplanmadı (${p.name}): Başka bir yılda hizmet gelirlerinin giderleri bu gelirlerden yüksekti. Bu zarar, buradaki aynı türden vergiye tabi geliri azaltabilir (§ 22 Nr. 3 Satz 4, § 10d EStG); tutar kişinin kendi raporunda yazar.`
@@ -971,13 +973,20 @@ export const tr: Messages = {
     `Kârlar ${f.eur(p.gains)} − zararlar ${f.eur(p.losses)} (her türev işlem sonucu ve her satış, ücretleri düşülerek) = ${f.eur(p.net)}. Negatif sonucu eksi işaretiyle yazın.`,
   'kap.foreignIncomeWhy': () =>
     "Yurt dışındaki bir platformdan gelen ve Almanya’da vergisi kesilmemiş sermaye geliri, “Kapitalerträge, die nicht dem inländischen Steuerabzug unterlegen haben” bölümüne yurt dışı geliri olarak yazılır.",
-  'kap.allowanceLine': () =>
-    'Bu satır, beyan etmediğiniz gelirler için bankaların tasarruf istisnanızdan zaten ne kadar kullandığını sorar (Freistellungsaufträge); yoksa “0”. Finanzamt o zaman istisnanın kalanını indirir.',
+  'kap.allowanceLine': (p) =>
+    'Bu satır, beyan etmediğiniz gelirler için bankaların tasarruf istisnanızdan zaten ne kadar kullandığını sorar (Freistellungsaufträge); yoksa “0”. Finanzamt o zaman istisnanın kalanını indirir.' +
+    (p.orJoint ? ' Ortak beyannamede yalnızca biriniz Anlage KAP veriyorsa, buraya ikinizin tutarları birlikte yazılır.' : ''),
+  'kap.allowanceOverOne': (p, f) =>
+    `Bu, bir kişinin istisnasından fazla; bu yüzden ${f.eur(p.limit)} alındı. Daha fazlası yalnızca eşlerin ortak Freistellungsauftrag talimatıyla, ortak beyannamede mümkündür.`,
+  'kap.allowanceEach': (p) => `Diğer eşin (${p.spouse}) de beyan edeceği sermaye geliri var: onun bankalarının kullandığı tutar buraya değil, onun Anlage KAP formuna yazılır.`,
+  'kap.allowanceBoth': (p, f) =>
+    `Verilerde diğer eşin (${p.spouse}) beyan edeceği bir sermaye geliri görünmüyor. Ortak beyannamede yalnızca ${p.name} için Anlage KAP verilirse, bu satıra bankaların ikiniz için kullandığı tutar yazılır: ${f.eur(p.mine)} (${p.name}) ve ${f.eur(p.theirs)} (${p.spouse}), toplam ${f.eur(p.total)}. İkiniz de Anlage KAP verirseniz herkes kendi tutarını yazar.`,
   'kap.allowanceEntered': (p, f) => `Girdiğiniz tutar: ${f.eur(p.elsewhere)}.`,
   'kap.allowanceAssumed': () =>
     'Burada bir şey girilmedi, bu yüzden 0 varsayıldı. Bir bankaya Freistellungsauftrag verdiyseniz kullandığı tutar yıllık vergi belgesinde (Jahressteuerbescheinigung) yazar: onu girin, yoksa tahmini vergi olduğundan düşük çıkar.',
   'kap.favourableTest': (p) =>
-    `Kişisel gelir vergisi oranınız 25 % altındaysa ${p.line}. satırda Günstigerprüfung için başvurun: daha düşükse Finanzamt sermaye gelirini kişisel oranınızla vergilendirir.`,
+    `Kişisel gelir vergisi oranınız 25 % altındaysa ${p.line}. satırda Günstigerprüfung için başvurun: daha düşükse Finanzamt sermaye gelirini kişisel oranınızla vergilendirir.` +
+    (p.allowance ? ` Bunun için bütün sermaye geliri beyan edilir ve ${p.allowance}. satır boş kalır.` : ''),
   'kap.derivativeGains': (p) => `${p.line}. satırdakiyle aynı tutar: vadeli işlem (Termingeschäfte) kârlarından oluşur.`,
   'kap.derivativeLosses': (p, f) =>
     `Ücretleri düşüldükten sonra zararlı olan türev işlem sonuçlarının toplamı: ${f.eur(p.losses)}. ${p.line}. satırda değil, yalnızca burada beyan edilir. Bu satır için basılı 20.000 € sınırı artık geçerli değildir (Jahressteuergesetz 2024 ile tüm açık durumlar için kaldırıldı).`,

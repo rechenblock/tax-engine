@@ -15,9 +15,13 @@ section: **Figures** says which results change, for whom and by which rule. What
   was sent. Now its coins are last in the queue until they arrive; where the wallet has no others, they are used as before, and the explanation says it.
 - **A notice of a year after a joint one**: a loss that a spouse's gain had used up before the notice was carried back as well, so it counted twice. And an own gain that the spouse's
   loss of the same year took was taken to have used up an own loss. What did not go back is now found by calculating the years with it, for both spouses.
+- **Anlage KAP, the line for the allowance banks already used, in a joint return**: where the spouse has no capital income to declare it takes the amounts of both, as the form's help
+  asks, and says so. With a joint exemption order the banks of one can have used more than 1,000 €: the line was cut there. The joint return names line and amount as well, and the hint to the
+  Günstigerprüfung says that the line then stays empty. New: `SpouseFigures.years[].capital`, which `personFigures` has filled all along.
 
 ### Figures
 
+- **The form line of the allowance (Kz 218) for a couple where only one files an Anlage KAP**: 800 € and 700 € are 1,500 € and no longer 800 €. The estimated tax, alone and joint, is the same.
 - **Losses of spouses where a later notice of the tax office is entered**: less goes back into the year before the loss, if the spouse's gain used some of it up to the notice, and more if the
   spouse's loss took an own gain. Loss of 5,000 € in 2024, 3,000 € left at the end of 2025, the spouse's gain of 2025 is 2,000 €: nothing went back into 2023.
   § 10d Abs. 4 S. 2 EStG. Nothing changes for one person alone, or without a notice.

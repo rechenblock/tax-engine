@@ -104,7 +104,7 @@ function yearReports({ disposals, incomes, capitalIncome, issues, pay, taxInputs
       ),
     );
   const losses = carryLosses(drafts.map((d) => d.position), taxInputs, spouse);
-  const capital = buildCapitalYears([...years], { records: capitalIncome, disposals, incomes }, taxInputs, settings);
+  const capital = buildCapitalYears([...years], { records: capitalIncome, disposals, incomes }, taxInputs, settings, spouse);
   const reports = drafts.map((d): TaxYearReport => {
     const moved = before.get(d.year);
     const paid = pay.filter((e) => e.taxYear === d.year);

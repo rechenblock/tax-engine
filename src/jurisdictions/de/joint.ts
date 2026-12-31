@@ -3,7 +3,8 @@ import { euroTotal } from '../../model/euros.js';
 import type { Explanation } from '../../explain/explanation.js';
 import type { Disposal, EngineResult, NotCalculated, TaxYearInput, TaxYearReport } from '../../types.js';
 import { capitalOverYears, type CapitalPosition, type CapitalState } from './capital-offset.js';
-import { anlageSoLayout } from './forms.js';
+import { anlageKapLayout, anlageSoLayout } from './forms.js';
+import { declaresCapital, usedForBoth } from './kap-allowance.js';
 import { againstLimit } from './freigrenze.js';
 import { jointFormLines, type JointFormLine } from './joint-form.js';
 import { lossesOverYears, spousePerson, totalSales, type YearState } from './losses.js';
@@ -324,6 +325,16 @@ function capitalPosition({ year, capital: c }: PersonYear): CapitalPosition {
   return { year, total: euroTotal(new Decimal(c.netEur).plus(c.otherNetEur)), allowanceElsewhere: new Decimal(c.allowanceUsedElsewhereEur ?? 0) };
 }
 
+/** Only one has capital income: the line of the allowance in that Anlage KAP asks about both. */
+function allowanceOfBoth(year: number, names: readonly [string, string], own: readonly PersonYear['capital'][]): Explanation {
+  const line = anlageKapLayout(year)?.allowanceUsedElsewhere.line;
+  const amount = usedForBoth(year, own[0], own[1]);
+  const [a, b] = own.map(declaresCapital);
+  if (!line || a === b || !amount.greaterThan(0)) return [];
+  const [name, spouse] = a ? names : [names[1], names[0]];
+  return [step('fact', 'joint.kapAllowance', { name, spouse, line, amount: amount.toString() }, CAPITAL)];
+}
+
 function capitalTogether(year: number, names: readonly [string, string], own: readonly PersonYear['capital'][], states: [CapitalState, CapitalState]): JointYear['capital'] {
   const [a, b] = states;
   const taxable = a.taxable.plus(b.taxable);
@@ -352,7 +363,7 @@ function capitalTogether(year: number, names: readonly [string, string], own: re
     states.forEach((s, i) => {
       if (s.remaining.greaterThan(0)) ex.push(step('calculation', 'joint.remaining', { name: names[i]!, year, amount: s.remaining.toString() }, 'DE.20.LOSSES'));
     });
-    ex.push(step('fact', 'joint.kapEach', {}, CAPITAL));
+    ex.push(step('fact', 'joint.kapEach', {}, CAPITAL), ...allowanceOfBoth(year, names, own));
   }
   const figures = (s: CapitalState): JointCapital => ({
     totalEur: s.position.total.toString(),

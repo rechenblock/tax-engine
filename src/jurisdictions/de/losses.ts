@@ -26,7 +26,7 @@ import { LAST_PARTIAL_WAIVER, LOSS_CAP, privateSalesLimit } from './thresholds.j
  *
  * The tax office's notice of a year (§ 10d Abs. 4) says what is left at its end: the loss of the year less what went back,
  * plus what was left before (S. 2). So it replaces the computed figure, and a loss it still names did not go back to the
- * year before, whatever the reason ({@link namedByNotice}).
+ * year before, whatever the reason ({@link lossesOverYears}).
  *
  * Which earlier year's loss is used first does not matter: § 23 losses never
  * expire, so only the total in the pool counts. Years without data count as
@@ -130,25 +130,70 @@ export function carryLosses(positions: YearPosition[], inputs: TaxInputs, spouse
   );
 }
 
-/**
- * What of the losses has to be left at the end of `year` for the next notice to be right, read backwards from it: a gain of a
- * year between used up losses first, a loss of such a year came on top. The person's own years only; where the notice
- * cannot follow from them (it names more than they ever had), all of it is left and nothing went back.
- */
-function namedByNotice({ positions }: LossPerson, notices: readonly Notice[], year: number): Notice | undefined {
-  const next = notices.find((n) => n.year >= year);
-  if (!next) return undefined;
-  let left = next.amount;
-  for (let y = next.year; y > year && left.greaterThan(0); y--) {
-    const p = positions.find((x) => x.year === y);
-    if (p) left = Decimal.max(ZERO, left.plus(p.taxableGain).minus(p.loss));
-  }
-  return { year: next.year, amount: left };
-}
+/** Of the losses of some years what did not go back, because a notice still names it. */
+type Stays = ReadonlyMap<number, Notice>;
 
-/** The years of one person, or of two spouses who are assessed together in the years `together` names. */
+/**
+ * The years of one person, or of two spouses who are assessed together in the years `together` names.
+ *
+ * First every loss goes back as far as it can. Where less is left at the end of a year than its notice names, too much went
+ * back: as little as possible stays instead, of the last loss before the notice first. The years are calculated again with it,
+ * so whatever used up losses in between counts, the gains of the spouse and the losses of the spouse, too. A notice that names
+ * more than there ever was leaves all of it.
+ */
 export function lossesOverYears(persons: readonly LossPerson[], together: (year: number) => boolean): Map<number, YearState>[] {
   const given = persons.map(({ inputs }) => noticesOf(inputs));
+  let stays: Stays[] = persons.map(() => new Map());
+  for (const year of [...new Set(given.flat().map((n) => n.year))].sort((a, b) => a - b)) {
+    // two notices of one year: each found without the other, so neither spouse comes first
+    stays = stays.map((mine, i) => {
+      const at = given[i]!.findIndex((n) => n.year === year);
+      if (at < 0) return mine;
+      const calculate = (tried: Stays) => overYears(persons, given, stays.map((s, k) => (k === i ? tried : s)), together)[i]!;
+      return whatStays(given[i]![at]!, given[i]![at - 1]?.year ?? -Infinity, mine, calculate);
+    });
+  }
+  return overYears(persons, given, stays, together);
+}
+
+/** What of the losses after the notice before (`since`) has to stay for this one to be right. */
+function whatStays(notice: Notice, since: number, before: Stays, calculate: (stays: Stays) => Map<number, YearState>): Stays {
+  const stays = new Map(before);
+  const missing = () => {
+    const left = [...calculate(stays).values()].filter((s) => s.position.year <= notice.year).at(-1)?.remaining ?? ZERO;
+    return notice.amount.minus(left);
+  };
+  const losses = [...calculate(stays).values()].map((s) => s.position).filter((p) => p.loss.greaterThan(0) && p.year > since && p.year <= notice.year);
+  for (const { year, loss } of losses.reverse()) {
+    if (!missing().greaterThan(0)) break;
+    const amount = least(loss, (some) => {
+      stays.set(year, { year: notice.year, amount: some });
+      return missing();
+    });
+    stays.set(year, { year: notice.year, amount });
+  }
+  return stays;
+}
+
+/** The least amount up to `most` that leaves nothing missing, or all of it. What is missing falls with the amount, by no more than it grows. */
+function least(most: Decimal, missing: (amount: Decimal) => Decimal): Decimal {
+  if (missing(most).greaterThan(0)) return most;
+  let [low, high] = [ZERO, most];
+  for (let gap = missing(low); gap.greaterThan(0); gap = missing(low)) {
+    // it takes at least what is missing …
+    low = low.plus(gap);
+    if (low.greaterThanOrEqualTo(high)) return high;
+    // … and more where a gain in between uses up a part
+    const middle = low.plus(high).dividedBy(2).toDecimalPlaces(2, Decimal.ROUND_DOWN);
+    if (middle.lessThanOrEqualTo(low)) continue;
+    if (missing(middle).greaterThan(0)) low = middle;
+    else high = middle;
+  }
+  return low;
+}
+
+/** One year after the other, with what stays of each loss given. */
+function overYears(persons: readonly LossPerson[], given: readonly Notice[][], stays: readonly Stays[], together: (year: number) => boolean): Map<number, YearState>[] {
   const starts = persons.flatMap(({ positions }, i) => [...positions.map((p) => p.year), ...given[i]!.map((n) => n.year + 1)]);
   const ends = persons.flatMap(({ positions }) => positions.map((p) => p.year));
   const all = persons.map(() => new Map<number, YearState>());
@@ -218,13 +263,12 @@ export function lossesOverYears(persons: readonly LossPerson[], together: (year:
         now[against]!.taxable = now[against]!.taxable.minus(x);
       }
     }
-    // what a notice still names did not go back; what is left of earlier years is named first
-    const named = each.map((i) => namedByNotice(persons[i]!, given[i]!, year));
-    const kept = each.map((i) => Decimal.min(loss[i]!, Decimal.max(ZERO, (named[i]?.amount ?? ZERO).minus(pools[i]!))));
+    // what a notice still names does not go back
+    const stay = each.map((i) => stays[i]!.get(year));
     const goBack = (of: number, against: number): Decimal => {
       const previous = all[against]!.get(year - 1);
       if (now[of]!.waived || !previous) return ZERO;
-      const x = Decimal.min(loss[of]!.minus(kept[of]!), previous.taxable);
+      const x = Decimal.min(Decimal.max(ZERO, loss[of]!.minus(stay[of]?.amount ?? ZERO)), previous.taxable);
       loss[of] = loss[of]!.minus(x);
       previous.taxable = previous.taxable.minus(x);
       return x;
@@ -233,19 +277,22 @@ export function lossesOverYears(persons: readonly LossPerson[], together: (year:
       const s = now[i]!;
       s.carriedBackOut = goBack(i, i);
       const previous = all[i]!.get(year - 1);
-      if (!previous) continue;
-      previous.carriedBackIn = s.carriedBackOut;
-      const held = Decimal.min(kept[i]!, previous.taxable);
-      if (held.greaterThan(0) && !s.waived) s.named = { year: named[i]!.year, amount: held };
+      if (previous) previous.carriedBackIn = s.carriedBackOut;
     }
     // the year before was assessed together too: what is left goes back to the spouse's gain there
-    if (joint && together(year - 1)) {
+    const bothBefore = joint && together(year - 1);
+    if (bothBefore) {
       for (const [of, against] of pairs) {
         const x = goBack(of, against);
         if (x.greaterThan(0)) all[against]!.get(year - 1)!.spouseBack = x;
       }
     }
     for (const i of each) {
+      const s = now[i]!;
+      // the gains it would have gone back to are still there
+      const open = (bothBefore ? each : [i]).reduce((sum, k) => sum.plus(all[k]!.get(year - 1)?.taxable ?? ZERO), ZERO);
+      const held = Decimal.min(stay[i]?.amount ?? ZERO, loss[i]!, open);
+      if (held.greaterThan(0) && !s.waived) s.named = { year: stay[i]!.year, amount: held };
       pools[i] = pools[i]!.plus(loss[i]!);
       now[i]!.remaining = pools[i]!;
       all[i]!.set(year, now[i]!);

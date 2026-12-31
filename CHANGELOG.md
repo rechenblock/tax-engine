@@ -13,9 +13,14 @@ section: **Figures** says which results change, for whom and by which rule. What
   The explanation names the value entered and the share that counts, and the rating of a question (`Issue.impact`, `EngineResult.ranges`) reads it the same way.
 - **What is sold while other coins are on their way to the wallet** are the coins that are there. A transfer found by its hash or within two hours counted as arrived when it
   was sent. Now its coins are last in the queue until they arrive; where the wallet has no others, they are used as before, and the explanation says it.
+- **A notice of a year after a joint one**: a loss that a spouse's gain had used up before the notice was carried back as well, so it counted twice. And an own gain that the spouse's
+  loss of the same year took was taken to have used up an own loss. What did not go back is now found by calculating the years with it, for both spouses.
 
 ### Figures
 
+- **Losses of spouses where a later notice of the tax office is entered**: less goes back into the year before the loss, if the spouse's gain used some of it up to the notice, and more if the
+  spouse's loss took an own gain. Loss of 5,000 € in 2024, 3,000 € left at the end of 2025, the spouse's gain of 2025 is 2,000 €: nothing went back into 2023.
+  § 10d Abs. 4 S. 2 EStG. Nothing changes for one person alone, or without a notice.
 - **Sales between a withdrawal and its deposit**, in the receiving wallet, if it had coins of its own: bought at another time and price than those on their way, the sale has another gain,
   and may be taxable where it was not, or the other way round. An old bitcoin sent at 12:00 and there at 13:30, a young one sold there at 12:45: the young one is sold.
   § 23 EStG; BMF Rz. 61, 62. Nothing changes where nothing leaves the wallet in between.

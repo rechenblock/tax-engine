@@ -141,6 +141,57 @@ describe('the last year before a joint return', () => {
   });
 });
 
+/**
+ * What a notice names is left after the spouse's gains took their part, too: in a joint year they use up losses like the own gains do
+ * (§ 26b EStG; BMF 05.10.2000, Rz. 42), and what they used cannot have gone back as well.
+ */
+describe('a notice after years assessed together', () => {
+  const withSpouse = (own: Record<number, number>, notice: Record<number, string>, spouse: Record<number, number>, theirNotice: Record<number, string> = {}, from = 2025) =>
+    lossesOf(own, { ...notices(notice), spouse: { myName: 'Selin', name: 'Emre', from, figures: personFigures(run(spouse, notices(theirNotice))) } });
+
+  it("a loss the spouse's gain used up before the notice did not go back", () => {
+    // 5,000 of loss: 2,000 for the gain of the spouse in 2025, 3,000 left at its end. Nothing went back into 2023
+    const l = withSpouse({ 2023: 5000, 2024: -5000, 2026: 3000 }, { 2025: '3000' }, { 2025: 2000 });
+    expect(l[2023]).toMatchObject({ taxableEur: '5000', carriedBackInEur: '0' });
+    expect(l[2024]).toMatchObject({ carriedBackOutEur: '0', remainingEur: '5000' });
+    expect(l[2025]?.remainingEur ?? l[2026]!.broughtForwardEur).toBe('3000');
+    expect(l[2026]).toMatchObject({ usedEur: '3000', taxableEur: '0' });
+    expect(keys(l[2024]!)).toContain('losses.namedByNotice');
+    expect(keys(l[2026]!)).not.toContain('losses.noticeDiffers');
+  });
+
+  it("only what the spouse's own losses leave of that gain", () => {
+    // Emre: 2024 −500, 2025 +2,000, of which 1,500 are left for the losses of Selin: 3,000 + 1,500 = 4,500 stayed, 500 went back
+    const l = withSpouse({ 2023: 5000, 2024: -5000, 2026: 3000 }, { 2025: '3000' }, { 2024: -500, 2025: 2000 });
+    expect(l[2023]).toMatchObject({ taxableEur: '4500', carriedBackInEur: '500' });
+    expect(l[2024]).toMatchObject({ carriedBackOutEur: '500', remainingEur: '4500' });
+  });
+
+  it("an own gain that the spouse's loss of that year took used up no own loss", () => {
+    // 2025: Selin +2,000, Emre −2,000. The 3,000 left at its end are all that stayed of the 5,000: 2,000 went back
+    const l = withSpouse({ 2023: 5000, 2024: -5000, 2025: 2000 }, { 2025: '3000' }, { 2025: -2000 });
+    expect(l[2023]).toMatchObject({ taxableEur: '3000', carriedBackInEur: '2000' });
+    expect(l[2025]).toMatchObject({ spouseLossesEur: '2000', usedEur: '0', remainingEur: '3000' });
+    expect(keys(l[2025]!)).not.toContain('losses.noticeDiffers');
+  });
+
+  it('a loss that would have gone back to the gain of the spouse is named, too', () => {
+    // together from 2024: the 700 of 2025 are still left at its end, so the 1,500 of Emre in 2024 stay
+    const l = withSpouse({ 2024: 0, 2025: -700 }, { 2025: '700' }, { 2024: 1500 }, {}, 2024);
+    expect(l[2025]).toMatchObject({ remainingEur: '700', carriedBackOutEur: '0' });
+    expect(l[2025]!.usedBySpouseEur).toBeUndefined();
+    expect(keys(l[2025]!)).toContain('losses.namedByNotice');
+    expect(keys(l[2025]!)).not.toContain('losses.noCarryBack');
+  });
+
+  it('is the same in the joint return', () => {
+    const [selin, emre] = [run({ 2023: 5000, 2024: -5000, 2026: 3000 }, notices({ 2025: '3000' })), run({ 2025: 2000 })].map((r) => personFigures(r));
+    const years = assessJointly({ name: 'Selin', figures: selin! }, { name: 'Emre', figures: emre! }, { from: 2025 });
+    expect(years.map((y) => [y.year, y.sales.taxableEur])).toEqual([[2025, '0'], [2026, '0']]);
+    expect(assessJointly({ name: 'Emre', figures: emre! }, { name: 'Selin', figures: selin! }, { from: 2025 }).map((y) => y.sales.taxableEur)).toEqual(['0', '0']);
+  });
+});
+
 it('every sentence in every language', () => {
   const results = [
     run({ 2024: 2000, 2025: -300 }, notices({ 2025: '300' })),

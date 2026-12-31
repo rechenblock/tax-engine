@@ -214,6 +214,39 @@ describe('what is taxable of every year, calculated twice', () => {
     expect(Math.min(seen.lastSingleYear, seen.bySpouse, seen.ofSpouse), JSON.stringify(seen)).toBeGreaterThan(5);
   });
 
+  it('a notice says as much as the waiver behind it: both give the same years, for both spouses', () => {
+    const differences: string[] = [];
+    let compared = 0;
+    for (const seed of SEEDS) {
+      const [a, b] = [person(seed), person(seed + 1)].map((p) => {
+        const { lossCarryForward: _, ...inputs } = p.inputs;
+        return { ...p, inputs: { ...inputs, years: Object.fromEntries(Object.entries(inputs.years ?? {}).map(([y, { waiveLossCarryBack: _, ...rest }]) => [y, rest])) } };
+      }) as [Person, Person];
+      const from = FIRST + (seed % (LAST - FIRST));
+      const spouse = { myName: 'Alex', name: 'Kim', from, figures: personFigures(calculated(b)) };
+      const years = (inputs: TaxInputs) => {
+        const own = calculated({ ...a, inputs }, spouse).years;
+        const joint = assessJointly({ name: 'Alex', figures: personFigures(calculated({ ...a, inputs })) }, { name: 'Kim', figures: spouse.figures }, { from });
+        return { own, taxable: [...own.map((y) => `${y.year} ${y.privateSales.losses.taxableEur}`), ...joint.map((y) => `${y.year} ${y.sales.b.taxableEur}`)] };
+      };
+      const loss = (year: number) => Boolean(a.results.years.find((y) => y.year === year)?.sales.isNegative());
+      for (let year = FIRST; year <= LAST; year++) {
+        if (!loss(year)) continue;
+        const waived = years({ ...a.inputs, years: { ...a.inputs.years, [year]: { ...a.inputs.years?.[year], waiveLossCarryBack: true } } });
+        // up to the next loss of one's own; where nothing is left the notice cannot say it
+        for (let end = year; end <= LAST && (end === year || !loss(end)); end++) {
+          const left = waived.own.find((y) => y.year === end)?.privateSales.losses.remainingEur;
+          if (left === undefined || left === '0') continue;
+          compared++;
+          const told = years({ ...a.inputs, lossCarryForward: { [end]: left } });
+          if (JSON.stringify(told.taxable) !== JSON.stringify(waived.taxable)) differences.push(`seed ${seed} from ${from}, loss of ${year}, notice of ${end}\n  notice ${told.taxable.join(', ')}\n  waiver ${waived.taxable.join(', ')}`);
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(500);
+    expect(differences.slice(0, 5).join('\n')).toBe('');
+  });
+
   it('for two assessed together, from the first year on or from a later one', () => {
     const differences: string[] = [];
     for (const seed of SEEDS) {

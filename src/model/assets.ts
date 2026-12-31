@@ -10,18 +10,18 @@ export const MARKET_POSITION: AssetSymbol = 'Position';
 /** Money the ECB publishes a rate of, by its ISO 4217 code. */
 const WITH_RATE = new Set([
   'EUR', 'USD', 'GBP', 'CHF', 'JPY', 'CAD', 'AUD', 'PLN', 'CZK', 'SEK', 'NOK', 'DKK', 'HUF', 'TRY', 'NZD', 'SGD',
-  'HKD', 'BRL', 'MXN', 'ZAR', 'KRW', 'INR', 'RON', 'BGN', 'CNY', 'IDR', 'ILS', 'ISK', 'MYR', 'PHP', 'THB',
+  'HKD', 'BRL', 'MXN', 'ZAR', 'KRW', 'INR', 'RON', 'CNY', 'IDR', 'ILS', 'ISK', 'MYR', 'PHP', 'THB',
 ]);
 
 /**
- * Money it publishes none of: no more since the country joined the euro or the rate was stopped (HRK, RUB), or never, but exchanges and
- * cards pay in it.
+ * Money it publishes none of: no more since the country joined the euro or the rate was stopped (BGN after 2025, HRK after 2022, RUB after
+ * 1 March 2022), or never, but exchanges and cards pay in it.
  *
  * Left out are codes that are the ticker of a coin with a market, or of a share in token form, as well: AMD, AZN, BOB, EGP, ERN, GEL,
  * LKR, MAD, MNT, PEN, PKR, SBD, SCR, SOS, TOP. A coin taken for money would vanish from the questions; money taken for a coin is asked about.
  */
 const WITHOUT_RATE = new Set([
-  'HRK', 'RUB',
+  'BGN', 'HRK', 'RUB',
   'AED', 'ARS', 'BAM', 'BDT', 'BHD', 'BYN', 'CLP', 'CNH', 'COP', 'CRC', 'DOP', 'DZD', 'GHS', 'GTQ', 'JOD', 'KES',
   'KGS', 'KWD', 'KZT', 'LBP', 'MDL', 'MKD', 'NGN', 'NPR', 'OMR', 'PYG', 'QAR', 'RSD', 'SAR', 'TND', 'TWD', 'TZS',
   'UAH', 'UGX', 'UYU', 'UZS', 'VES', 'VND', 'XAF', 'XOF', 'ZMW',

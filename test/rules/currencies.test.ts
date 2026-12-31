@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calculate, collectPriceRequests, type EngineSettings } from '../../src/index.js';
-import { isFiat, type Transaction } from '../../src/model/index.js';
+import { hasReferenceRate, isFiat, type Transaction } from '../../src/model/index.js';
 import { prices, textOf, tx } from '../helpers.js';
 
 /*
@@ -28,6 +28,10 @@ describe('which assets are money', () => {
     const ecb = 'USD JPY BGN CZK DKK GBP HUF PLN RON SEK CHF ISK NOK TRY AUD BRL CAD CNY HKD IDR ILS INR KRW MXN MYR NZD PHP SGD THB ZAR HRK RUB';
     const others = 'AED ARS CLP CNH COP GHS KES KWD KZT NGN QAR RSD SAR TWD UAH UGX UYU VND XOF';
     expect(`${ecb} ${others}`.split(' ').filter((c) => !isFiat(c))).toEqual([]);
+  });
+
+  it('a rate is published no more once the country has the euro, or where the ECB stopped', () => {
+    expect('USD CNY RON BGN HRK RUB UAH'.split(' ').filter(hasReferenceRate)).toEqual(['USD', 'CNY', 'RON']);
   });
 
   it('a code that is the ticker of a coin or of a share in token form stays one', () => {

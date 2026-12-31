@@ -582,13 +582,20 @@ describe('transactions entered manually', () => {
     expect(text(income.explanation)).toContain('Entered by you manually (Ledger), not from an imported file; note: “validator payout”.');
   });
 
-  it('do not report a negative fiat balance in a wallet that only has manual entries', () => {
+  it('a purchase entered by hand says what the coins had cost, not that its account paid: no negative fiat balance', () => {
     const manual = (t: ReturnType<typeof tx>) => ({ ...t, source: { ...t.source, importer: MANUAL_ENTRY, fileName: '', line: 0, rawLabel: '' } });
     const cashBuy = manual(tx('2023-03-01', 'Cash', 'trade', { out: '1000 EUR', in: '0.05 BTC' }));
     expect(calculate({ transactions: [cashBuy], prices: EMPTY_PRICE_BOOK }).issues).toEqual([]);
     const krakenBuy = manual(tx('2023-03-01', 'Kraken', 'trade', { out: '1000 EUR', in: '0.05 BTC' }));
-    const withImport = [krakenBuy, tx('2023-04-01', 'Kraken', 'deposit', { in: '100 EUR' })];
-    expect(calculate({ transactions: withImport, prices: EMPTY_PRICE_BOOK }).issues.map((i) => i.code)).toContain('negative-fiat-balance');
+    const deposit = tx('2023-04-01', 'Kraken', 'deposit', { in: '100 EUR' });
+    const asked = (...transactions: ReturnType<typeof tx>[]) => calculate({ transactions, prices: EMPTY_PRICE_BOOK }).issues.filter((i) => i.code === 'negative-fiat-balance').map((i) => i.explanation[0]!.message.params);
+    expect(asked(krakenBuy, deposit)).toEqual([]);
+    // what the file itself spent still needs its deposit, and only that is missing
+    const bought = tx('2023-05-01', 'Kraken', 'trade', { out: '400 EUR', in: '0.02 BTC' });
+    expect(asked(krakenBuy, deposit, bought)).toEqual([{ asset: 'EUR', wallet: 'Kraken', date: '2023-05-01', balance: '-300' }]);
+    // a sale entered by hand brought the money
+    const sold = manual(tx('2023-04-15', 'Kraken', 'trade', { out: '0.01 BTC', in: '300 EUR' }));
+    expect(asked(krakenBuy, deposit, sold, bought)).toEqual([]);
   });
 
   it('do not report euros paid by bank transfer outside a marketplace as a negative balance', () => {

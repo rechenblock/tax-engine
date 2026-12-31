@@ -30,6 +30,8 @@ export function flagNegativeFiat(run: Checking, ledger: readonly LedgerEntry[], 
   const imported = new Set(transactions.filter((t) => !isManualEntry(t)).map((t) => t.wallet));
   // money paid by bank transfer between the two sides of a marketplace trade never was in the wallet
   const paidOutside = new Set(transactions.filter((t) => t.paidOutside).map((t) => t.id));
+  // a purchase entered by hand says what the coins had cost, not that this account paid for them; what a sale brought counts
+  const byHand = new Set(transactions.filter((t) => isManualEntry(t) && t.incoming && t.outgoing).map((t) => t.id));
   const outside = new Map<string, Decimal>();
   // tolerate rounding dust
   const below = (balance: Decimal) => balance.lessThan(-0.01);
@@ -40,7 +42,7 @@ export function flagNegativeFiat(run: Checking, ledger: readonly LedgerEntry[], 
     // on margin, euros below zero are the money borrowed
     if (!isFiat(e.asset) || !imported.has(e.wallet) || marginWallets.has(e.wallet)) continue;
     const key = `${e.wallet}|${e.asset}`;
-    if (paidOutside.has(e.txId)) outside.set(key, (outside.get(key) ?? ZERO).plus(e.change));
+    if (paidOutside.has(e.txId) || (byHand.has(e.txId) && new Decimal(e.change).isNegative())) outside.set(key, (outside.get(key) ?? ZERO).plus(e.change));
     const balance = new Decimal(e.balance).minus(outside.get(key) ?? ZERO);
     known.push({ e, key, balance });
     atTheEnd.set(moment(key, e), balance);

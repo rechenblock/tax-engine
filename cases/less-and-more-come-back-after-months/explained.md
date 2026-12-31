@@ -54,13 +54,13 @@ Rules shown:
 
 **unmatched-withdrawal** (warning, `ada-out`)
 
-- Of 10,000 ADA, 6,000 ADA arrived: the other 4,000 ADA are far more than a network fee and stayed where the coins had gone.
+- Of 10,000 ADA, 6,000 ADA arrived. The missing part, 4,000 ADA, is far more than a network fee: it is still where the coins were sent, or somewhere else.
 - ⚠ 4,000 ADA left “Wallet” on 2024-01-15 without a matching deposit. `DE.TRANSFER`
 - Assumed: the coins are still yours, moved to a wallet not in the data; no sale. `DE.TRANSFER`
 
 **unmatched-deposit** (warning, `eth-back`)
 
-- Of the 3.3 ETH that arrived, 0.3 ETH are more than had left: they are no part of the transfer.
+- 3.3 ETH arrived, 0.3 ETH more than had left: that part does not belong to the transfer.
 - ⚠ 0.3 ETH arrived in “Wallet” on 2024-05-06 without a matching withdrawal. `DE.UNKNOWN_DEPOSIT`
 - Assumed: bought at the market value on the day they arrived (€870.00). `DE.UNKNOWN_DEPOSIT`
 

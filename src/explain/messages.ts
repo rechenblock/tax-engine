@@ -1,5 +1,5 @@
 import type { AdvisedWay, WayId } from '../compare/types.js';
-import { Decimal, type AssetAmount, type LocalDate, type TxLabel } from '../model/index.js';
+import { Decimal, isFiat, type AssetAmount, type LocalDate, type TxLabel } from '../model/index.js';
 import type { ConfirmedAssumption, IncomeCategory, TaxPot } from '../types.js';
 
 /**
@@ -80,21 +80,22 @@ export const TX_LABEL_NAMES_EN: Record<TxLabel, string> = {
 };
 
 /** Price methods of the price server (`PriceSource.method`). */
-/**
- * The taxable part of an impact message: "taxable 1,000 € → 0 €", "taxable stays 0 €", or a change
- * below 1 € marked as without effect. Shared by all languages.
- */
-export function taxablePart(
-  p: { taxableBefore: string; taxableAfter: string; changes: boolean },
-  f: Formatter,
-  label: string,
-  stays: string,
-  immaterial: string,
-): string {
-  const lead = label ? `${label} ` : '';
-  if (p.taxableBefore === p.taxableAfter) return `${lead}${stays} ${f.eur(p.taxableBefore)}`;
-  const change = `${lead}${f.eur(p.taxableBefore)} → ${f.eur(p.taxableAfter)}`;
-  return p.changes ? change : `${change} (${immaterial})`;
+/** Words of the last part of a tax line: what is taxable, or how high the loss is; `stays` before a figure that does not change. */
+export interface TaxableWords {
+  taxable: string;
+  loss: string;
+  stays: string;
+  immaterial: string;
+}
+
+/** "taxable 0,00 € → 1.200,00 € (exemption limit …)". Below zero nothing is taxable: then it is the loss that changes, without a sign. */
+export function taxablePart(p: { taxableBefore: string; taxableAfter: string; changes: boolean }, f: Formatter, words: TaxableWords, note: string): string {
+  const [before, after] = [new Decimal(p.taxableBefore), new Decimal(p.taxableAfter)];
+  const loss = before.lessThanOrEqualTo(0) && after.lessThanOrEqualTo(0) && !(before.isZero() && after.isZero());
+  const shown = (v: Decimal) => f.eur((loss ? v.abs() : Decimal.max(v, 0)).toString());
+  const same = before.equals(after);
+  const change = `${loss ? words.loss : words.taxable} ${same ? `${words.stays} ${shown(before)}` : `${shown(before)} → ${shown(after)}`}`;
+  return `${change} (${[...(same || p.changes ? [] : [words.immaterial]), note].join('; ')})`;
 }
 
 /** A price's deviation from a second exchange's: "0.0123" → "+1,23 %". */
@@ -167,6 +168,8 @@ const PRICE_METHODS: Record<string, string> = {
   manual: 'set by hand',
 };
 
+const TAXABLE = { taxable: 'taxable', loss: 'loss to offset', stays: 'stays', immaterial: 'less than 1 €, no effect on the return' } satisfies TaxableWords;
+
 export const en = {
   /* valuation ------------------------------------------------------------- */
   'source.manualEntry': (p: { wallet: string; note: string }) =>
@@ -202,7 +205,7 @@ export const en = {
   'issue.securityAssumed': () => 'Counted as a security: every gain or loss on selling or swapping it is capital income (§ 20), there is no holding period.',
   'advice.securityToken': () => 'If it is a crypto asset after all, say so: its sales then count as private sales with the holding period.',
   'impact.securityToken': () =>
-    'Were it a crypto asset, its gains would leave capital income: those on units held one year or less would be private sales (§ 23), the others tax-free.',
+    'If it is a crypto asset, its gains are no capital income: on units held one year or less they are private sales (§ 23), on the others tax-free.',
   'impact.securityNotSold': () => 'Not sold yet: the answer changes no figure so far.',
   'correction.spam': (p: { amount: AssetAmount }, f: Formatter) =>
     `${f.amount(p.amount)} moved here: a coin you called spam, left out of the calculation. Only the network fee paid in another coin counts.`,
@@ -391,9 +394,9 @@ export const en = {
   'transfer.cameBack': (p: { amount: AssetAmount; wallet: string; left: LocalDate; back: LocalDate }, f: Formatter) =>
     `${f.amount(p.amount)} left “${p.wallet}” on ${f.date(p.left)} and came back on ${f.date(p.back)}, with their purchase dates and prices. In between they were not in the wallet: nothing sold there was one of them.`,
   'transfer.restOutside': (p: { sent: AssetAmount; received: AssetAmount; rest: AssetAmount }, f: Formatter) =>
-    `Of ${f.amount(p.sent)}, ${f.amount(p.received)} arrived: the other ${f.amount(p.rest)} are far more than a network fee and stayed where the coins had gone.`,
+    `Of ${f.amount(p.sent)}, ${f.amount(p.received)} arrived. The missing part, ${f.amount(p.rest)}, is far more than a network fee: it is still where the coins were sent, or somewhere else.`,
   'transfer.arrivedMore': (p: { received: AssetAmount; more: AssetAmount }, f: Formatter) =>
-    `Of the ${f.amount(p.received)} that arrived, ${f.amount(p.more)} are more than had left: they are no part of the transfer.`,
+    `${f.amount(p.received)} arrived, ${f.amount(p.more)} more than had left: that part does not belong to the transfer.`,
   'transfer.rule': () => 'Moving coins between your own wallets is not a sale; purchase dates and cost are kept.',
   'transfer.ownAddresses': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `${f.amount(p.amount)} went from one address of “${p.wallet}” to another: the coins stay in the wallet with their purchase dates and prices; only the network fee leaves it.`,
@@ -429,7 +432,7 @@ export const en = {
   'advice.businessPay': () =>
     'Coins kept in the business are calculated with the business, not here: leave that wallet out of this profile. If the coins were wages or a private payment, change the type.',
   'advice.lostCoins': () =>
-    'If they are lost, confirm it. If they were sold or swapped, change the type. A loss counts for sure only when it is realised by a sale to someone else, also for a small price. To deduct losses of lost coins after all, choose the other view in the settings.',
+    'If they are lost, confirm it. If they were sold or swapped, change the type. A loss counts for sure only when it is realised by a sale to someone else, also for a small price. Another view deducts lost coins as a loss: it is a setting for all of them, and the report names it.',
   'issue.prediction': (p: { count: number; year: number; result: string }, f: Formatter) =>
     `${p.count === 1 ? 'One result' : `${p.count} results`} of prediction-market positions in ${p.year}: ${f.eur(p.result)} in all (market value of what was paid out or lost).`,
   'issue.predictionView': (p: { view: 'private-sale' | 'derivative' | 'bet' }) =>
@@ -662,27 +665,32 @@ export const en = {
 
   /* issues ---------------------------------------------------------------- */
   'issue.openShortSale': (p: { amount: AssetAmount; wallet: string; date: LocalDate; proceeds: string }, f: Formatter) =>
-    `On ${f.date(p.date)} ${f.amount(p.amount)} of borrowed coins were sold in “${p.wallet}” for ${f.eur(p.proceeds)} and not replaced until the end of your data. The result of the sale is open (0 € for now); it belongs to the year of the sale once the loan is paid back.`,
+    `On ${f.date(p.date)} borrowed coins were sold in “${p.wallet}”: ${f.amount(p.amount)} for ${f.eur(p.proceeds)}. Up to the end of your data they were not replaced. The result of the sale is open (0 € for now); it belongs to the year of the sale once the loan is paid back.`,
   'issue.openMarginShort': (p: { amount: AssetAmount; wallet: string; date: LocalDate; proceeds: string }, f: Formatter) =>
     `On ${f.date(p.date)} ${f.amount(p.amount)} were sold short on margin in “${p.wallet}” for ${f.eur(p.proceeds)} and not bought back until the end of your data. The result is open (0 € for now).`,
   'issue.unknownLoan': (p: { amount: AssetAmount; wallet: string; date: LocalDate }, f: Formatter) =>
-    `On ${f.date(p.date)} ${f.amount(p.amount)} were paid back from “${p.wallet}” for a loan that is not in your data. Until it is, this counts as paying with coins.`,
+    `On ${f.date(p.date)} you paid back ${f.amount(p.amount)} in “${p.wallet}” for a loan that is not in your data. Until the loan is there, this counts as a payment with coins.`,
   'issue.incompleteDerivative': (p: { rawLabel: string; wallet: string; date: LocalDate }, f: Formatter) =>
     `Derivative row “${p.rawLabel}” in “${p.wallet}” on ${f.date(p.date)} has no amount for its result and was left out.`,
-  'issue.missingHistory': (p: { amount: AssetAmount; wallet: string; date: LocalDate }, f: Formatter) =>
-    `On ${f.date(p.date)} “${p.wallet}” sold ${f.amount(p.amount)} more than it ever received. Purchases or incoming transfers are probably missing.`,
+  /** `fee`: the coins were missing for a fee, nothing was sold. */
+  'issue.missingHistory': (p: { amount: AssetAmount; wallet: string; date: LocalDate; fee?: true }, f: Formatter) =>
+    p.fee
+      ? `On ${f.date(p.date)} “${p.wallet}” paid a fee of ${f.amount(p.amount)} that it did not hold. Purchases or incoming transfers are probably missing, or the file already counts the fee in the amount that left.`
+      : `On ${f.date(p.date)} “${p.wallet}” sold ${f.amount(p.amount)} more than it ever received. Purchases or incoming transfers are probably missing.`,
   'issue.outflowShortfall': (p: { amount: AssetAmount; wallet: string; date: LocalDate }, f: Formatter) =>
     `On ${f.date(p.date)} ${f.amount(p.amount)} left “${p.wallet}” although the wallet did not hold them according to your data.`,
   'issue.arrivedLater': (p: { amount: AssetAmount; wallet: string; seconds: number }, f: Formatter) =>
     `${f.amount(p.amount)} arrived in “${p.wallet}” ${after(p.seconds)} later. If the times of the two records differ (another time zone, another clock), these coins were there before and nothing is missing.`,
   'issue.missingPrice': (p: { amount: AssetAmount; date: LocalDate }, f: Formatter) =>
-    `No price for ${f.amount(p.amount)} on ${f.date(p.date)}. The value was set to 0 €.`,
+    isFiat(p.amount.asset)
+      ? `No exchange rate for ${f.amount(p.amount)} on ${f.date(p.date)}. Coins traded for this money count at their own market price.`
+      : `No price for ${f.amount(p.amount)} on ${f.date(p.date)}. The value was set to 0 €.`,
   'issue.uncertainPrice': (p: UncertainPriceParams, f: Formatter) =>
     `Two exchanges disagree about the price of ${f.amount(p.amount)} on ${f.date(p.date)}: ${p.pair} from ${p.provider} ${f.price(p.unitPrice)} (value ${f.eur(p.eur)}), ` +
-    `${p.checkPair} from ${p.checkProvider} ${f.price(p.checkUnitPrice)} (value ${f.eur(p.checkEur)}) — ${percent(p.deviation, f)}. ` +
+    `${p.checkPair} from ${p.checkProvider} ${f.price(p.checkUnitPrice)} (value ${f.eur(p.checkEur)}), a difference of ${percent(p.deviation, f)}. ` +
     (p.quietSince
       ? `Nobody had traded ${p.pair} on ${p.provider} since ${priceMoment(p.quietSince)}: that is an old price. The value uses it all the same (the documented order).`
-      : `A thin market or an odd candle can cause this. The value uses ${p.provider} (the documented order).`),
+      : `Little trading or a single outlier can cause this. The value uses ${p.provider} (the documented order).`),
   'issue.oldPrice': (p: { amount: AssetAmount; date: LocalDate; provider: string; pair: string; unitPrice: string; eur: string; quietSince: string }, f: Formatter) =>
     `The price of ${f.amount(p.amount)} on ${f.date(p.date)} is an old one: nobody had traded ${p.pair} on ${p.provider} since ${priceMoment(p.quietSince)}, and no other exchange ` +
     `had a price to compare it with. The value uses the last one, ${f.price(p.unitPrice)} (value ${f.eur(p.eur)}).`,
@@ -690,8 +698,9 @@ export const en = {
     `${f.amount(p.amount)} arrived in “${p.wallet}” on ${f.date(p.date)} without a matching withdrawal.`,
   'issue.unmatchedWithdrawal': (p: { amount: AssetAmount; wallet: string; date: LocalDate }, f: Formatter) =>
     `${f.amount(p.amount)} left “${p.wallet}” on ${f.date(p.date)} without a matching deposit.`,
-  'issue.labelCorrectionIgnored': (p: { from: TxLabel; to: TxLabel; date: LocalDate }, f: Formatter) =>
-    `Your type change to “${TX_LABEL_NAMES_EN[p.to]}” (${f.date(p.date)}) was not applied: that type needs amounts this transaction does not have. It stays “${TX_LABEL_NAMES_EN[p.from]}”.`,
+  /** `needs`: the sides the chosen type has, none if there is no such type; `has`: those of the transaction. */
+  'issue.labelCorrectionIgnored': (p: { from: TxLabel; to: TxLabel; date: LocalDate; needs: 'in' | 'out' | 'both' | null; has: 'in' | 'out' | 'both' | 'fee' }, f: Formatter) =>
+    `Your type change to “${TX_LABEL_NAMES_EN[p.to] ?? p.to}” (${f.date(p.date)}) was not applied: ${p.needs === null ? 'there is no such type' : `${{ in: 'that type is for coins that arrive', out: 'that type is for coins that leave', both: 'that type is for a trade, where something leaves and something arrives' }[p.needs]}, ${{ in: 'and here coins only arrived', out: 'and here coins only left', both: 'and here something left and something arrived', fee: 'and here only a fee was paid' }[p.has]}`}. It stays “${TX_LABEL_NAMES_EN[p.from]}”.`,
   'issue.unsupported': (p: { rawLabel: string; wallet: string; date: LocalDate }, f: Formatter) =>
     `“${p.rawLabel}” transaction in “${p.wallet}” on ${f.date(p.date)} is not supported yet and was left out of the calculation.`,
   'issue.typeWithoutSide': (p: { type: TxLabel; needs: 'in' | 'out' | 'both'; wallet: string; date: LocalDate }, f: Formatter) =>
@@ -704,13 +713,13 @@ export const en = {
   'issue.incompleteTrade': (p: { wallet: string; date: LocalDate }, f: Formatter) =>
     `Trade in “${p.wallet}” on ${f.date(p.date)} has only one side and was left out.`,
   'issue.negativeFiat': (p: { asset: string; wallet: string; date: LocalDate; balance: string }, f: Formatter) =>
-    `${p.asset} balance in “${p.wallet}” becomes negative on ${f.date(p.date)} (${f.num(p.balance)} ${p.asset}). Some fiat deposits are probably missing — this does not change crypto taxes.`,
+    `The ${p.asset} balance of “${p.wallet}” falls below zero on ${f.date(p.date)}: ${f.amount({ asset: p.asset, amount: p.balance })}. A payment into the account or a sale of coins is probably missing.`,
   'issue.giftReceived': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `Gift of ${f.amount(p.amount)} in “${p.wallet}”: the giver’s purchase date and cost are missing.`,
   'issue.moneyInterest': (p: { amount: AssetAmount; value: string; wallet: string; date: LocalDate }, f: Formatter) =>
     `${f.amount(p.amount)} interest in “${p.wallet}” on ${f.date(p.date)} (${f.eur(p.value)}) was paid on money, not on coins. It is capital income (Anlage KAP) and in none of these totals.`,
   'issue.hardForkSimplified': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
-    `Hard fork ${f.amount(p.amount)} in “${p.wallet}”: original coins not found, so the forked coins are treated as acquired on the day of receipt.`,
+    `${f.amount(p.amount)} came to “${p.wallet}” from a hard fork, but on that day the wallet held none of the coins they were split from, according to your data. So they count as acquired on the day they arrived.`,
   'issue.crossWalletTrade': (
     p: { out: AssetAmount; outWallet: string; inn: AssetAmount; inWallet: string; date: LocalDate },
     f: Formatter,
@@ -777,11 +786,11 @@ export const en = {
   'advice.openMarginShort': () => 'If you bought them back, set the type of that purchase to “Margin trade”; if they were your own coins, their purchase is missing.',
   'advice.unknownLoan': () => 'Import the loan (“Loan received”).',
   'advice.reportableTrade': () =>
-    'Check in the Bundesbank’s explanations on foreign-trade reporting whether it applies to you; reports go through its reporting portal (AMS), from 2025 by the 7th working day of the following month.',
+    'Check in the Bundesbank’s explanations on foreign-trade reporting whether it applies to you; reports go through its reporting portal (AMS), from 2025 by the 7th working day of the following month. If that day has passed, ask the Bundesbank whether and how to report afterwards.',
   'advice.delistingTrade': (p: { out: string; inn: string }) =>
     `If the ${p.inn} is what was paid for the ${p.out}, link the two as one trade: the ${p.out} then count as sold for it.`,
   'advice.moneyTransfer': () =>
-    'If it is the same money, link the two as a transfer: it keeps the day and the cost it was acquired with. If it is not, reject the link.',
+    'If it is the same money, link the two as a transfer: it keeps the day and the cost it was acquired with. If it is other money, say so.',
   'advice.missingPrice': () => 'Enter the value manually.',
   'advice.uncertainPrice': () => 'Check which price is right and choose it.',
   'advice.oldPrice': () => 'Keep this price, or enter a better one and say where it comes from.',
@@ -863,14 +872,16 @@ export const en = {
   'advice.protocolMix': () =>
     'If these were different protocols, choose the deposit that came back. If it is one and the same, confirm it.',
   'issue.protocolRest': (p: { rest: AssetAmount; most: AssetAmount; place: string; date: LocalDate; costEur: string }, f: Formatter) =>
-    `Since the last return on ${f.date(p.date)}, ${f.amount(p.rest)} of at most ${f.amount(p.most)} are left in “${p.place}” (bought for ${f.eur(p.costEur)}).`,
+    `At most ${f.amount(p.most)} had been in “${p.place}”. After the last return on ${f.date(p.date)}, ${f.amount(p.rest)} is still open there (bought for ${f.eur(p.costEur)}).`,
   'issue.assumedStillThere': () =>
     'Assumption: they are still there and yours. They count among your holdings.',
   'advice.protocolRest': () =>
     'If they are still in the protocol, confirm it. If the protocol gave back less for good (a loss, a penalty, a hack), say that the rest will not come back.',
-  'advice.moneyInterest': () => 'If no German tax was withheld, add it under “Other capital income” in the report of the year. If it is a reward for coins, set its type to staking.',
+  'advice.moneyInterest': () =>
+    'If no German tax was withheld, the interest has to be declared in Anlage KAP: count it as other capital income of the year. If tax was withheld, as a German bank does, nothing is left to do. If it is a reward for coins, its type is staking.',
   'advice.ambiguousTransfer': () => 'Check which wallet really received the coins.',
-  'advice.unusualTradePrice': () => 'If the numbers are right (a P2P or OTC price, for example), confirm the value of the trade.',
+  'advice.unusualTradePrice': () =>
+    'If the numbers are right (a P2P or OTC price, for example), confirm them. If one of them is wrong, correct the entry.',
   'advice.unusualMoneyPrice': () => 'Compare the amounts with the statement of the platform. If one is wrong, correct the trade. If they are right (a private sale, for example), confirm them.',
   'advice.unusualSwapPrices': () =>
     'State what the swap was worth: as a rule the value of the better-known coin of the two. If both prices are right (a coin with a wild price, a large order in a small market), confirm that.',
@@ -879,9 +890,9 @@ export const en = {
   'impact.missingHistory': (p: { gain: string; year: number }, f: Formatter) =>
     `The missing coins count as bought for 0 € on the day of sale: ${f.eur(p.gain)} of the gain in ${p.year} rests on this assumption. With the real purchase the gain is lower — by up to that amount.`,
   'impact.protocolSurplus': (p: { value: string; year: number }, f: Formatter) =>
-    `${f.eur(p.value)} of income in ${p.year} rest on it. If a deposit is missing, these are your own coins: no income, and they keep the date and price of their purchase.`,
+    `Income of ${f.eur(p.value)} in ${p.year} rests on this. If a deposit is missing, these are your own coins: no income, and they keep the date and price of their purchase.`,
   'impact.transferLoss': (p: { gain: string; year: number }, f: Formatter) =>
-    `Counted as no sale. As the fee of the transfer, these coins would be sold: ${f.eur(p.gain)} of taxable result in ${p.year}.`,
+    `Counted as no sale. As the fee of the transfer, these coins would count as sold: a taxable result of ${f.eur(p.gain)} in ${p.year}.`,
   'impact.businessQuestion': (p: { value: string; year: number; gain: string; sold: boolean }, f: Formatter) =>
     `As a business: the ${f.eur(p.value)} of ${p.year} would be business income (Anlage G) instead of other income${p.sold ? `, and the result of selling these coins so far (${f.eur(p.gain)}) would be taxable there in full` : ''}. How much tax that means depends on the costs of the business.`,
   'impact.sameCoinTrade': (p: { value: string }, f: Formatter) =>
@@ -903,13 +914,16 @@ export const en = {
   'impact.givenMoneyNotSpent': () =>
     'This money counts as acquired on the day of receipt for its value on that day. None of it was spent within a year so far — no tax amount depends on it yet.',
   'impact.possibleIncome': (p: { value: string; year: number }, f: Formatter) =>
-    `Counted as a purchase at market value (${f.eur(p.value)}) — no tax. If it was a reward, bonus or airdrop, it is income of ${f.eur(p.value)} in ${p.year}.`,
+    `Counted as a purchase at market value (${f.eur(p.value)}) — no tax. If it was a reward (staking, interest, a bonus), it is income of ${f.eur(p.value)} in ${p.year}. An airdrop is income only if you did something for it.`,
   'impact.purchasedElsewhere': (p: { value: string }, f: Formatter) =>
-    `Counted as a purchase at market value (${f.eur(p.value)}). Money left another wallet at the same moment — probably this purchase; see the entry “possible purchase across two wallets”.`,
+    `Counted as a purchase at market value (${f.eur(p.value)}). Money left another wallet at the same moment, probably for this purchase. Linked as one trade, the coins count as bought for what was paid.`,
   'impact.depositSold': (p: { gain: string; year: number }, f: Formatter) =>
     `Units of it were sold within a year in ${p.year} with a gain of ${f.eur(p.gain)}, computed from the market value on arrival. With the real purchase date and price that gain changes — if the coins were bought more than a year earlier, it is tax-free.`,
   'impact.possibleSale': (p: { value: string; gain: string; year: number }, f: Formatter) =>
-    `Counted as a move to your own wallet — no tax. If you sold or spent the coins (value ${f.eur(p.value)}), the units held one year or less would give a taxable result of ${f.eur(p.gain)} in ${p.year}.`,
+    `Counted as a move to your own wallet — no tax. If you sold or spent the coins (value ${f.eur(p.value)}), ` +
+    (Math.abs(Number(p.gain)) < 0.005
+      ? 'that would bring neither a gain nor a loss.'
+      : `the units held one year or less would give a taxable result of ${f.eur(p.gain)} in ${p.year}.`),
   'impact.possibleSaleTaxFree': (p: { value: string }, f: Formatter) =>
     `Counted as a move to your own wallet. Even if you sold or spent the coins (value ${f.eur(p.value)}): every unit was held longer than one year — tax-free.`,
   'impact.possibleSaleUnheld': (p: { amount: AssetAmount }, f: Formatter) =>
@@ -920,6 +934,9 @@ export const en = {
     `The coins count as bought at market value (${f.eur(p.market)}) instead of the ${f.eur(p.paid)} paid. The difference changes the gain when they are sold within a year.`,
   'impact.delistingPrice': (p: { paid: string; market: string }, f: Formatter) =>
     `The coins taken count as sold at their market value (${f.eur(p.market)}) instead of the ${f.eur(p.paid)} paid for them. The difference changes the gain if they were held for a year or less.`,
+  /** The coin taken has no price: its sale counts with 0 € until it is linked. */
+  'impact.delistingUnpriced': (p: { coin: string; paid: string }, f: Formatter) =>
+    `There is no market price for ${p.coin} on that day, so the coins taken count as sold for 0 €. Linked, they count as sold for what was paid for them: ${f.eur(p.paid)}.`,
   'impact.delistingYear': (p: { year: number; soldYear: number }) =>
     `As one trade, the gain or loss counts in ${p.year}, the year the payment came, and no longer in ${p.soldYear}.`,
   'impact.moneyLinked': (p: { year: number; now: string; then: string }, f: Formatter) =>
@@ -940,19 +957,25 @@ export const en = {
   'impact.linkedArrival': () => 'Linked with what arrived, they were never sold; the question about the arrival says what that changes.',
   'impact.linkedNotSold': () => 'None of what arrived counts as sold within a year so far. Linked, the coins keep their purchase dates and prices, and the oldest in the wallet are sold first.',
   'impact.unknownValue': () => 'The value is not known, so its effect on the tax cannot be computed; it counts as 0 € until you enter it.',
+  /** Money for which no rate is published. */
+  'impact.unknownRate': () =>
+    'Until you enter a value, coins traded for this money count at their own market price. At the rate really paid, the gain can be higher or lower.',
   'impact.priceDoubt': (p: { value: string; checkValue: string }, f: Formatter) =>
     `At the other exchange’s price the value would be ${f.eur(p.checkValue)} instead of ${f.eur(p.value)}.`,
-  'impact.oldPrice': (p: { value: string }, f: Formatter) => `What the coins were really worth is not known: ${f.eur(p.value)} are in the result until you enter another price.`,
+  'impact.oldPrice': (p: { value: string }, f: Formatter) =>
+    `What the coins were really worth is not known: the result counts them with ${f.eur(p.value)} until you enter another price.`,
   'impact.oldPriceHeld': (p: { value: string }, f: Formatter) => `No taxable result rests on these ${f.eur(p.value)}: another price changes no tax so far.`,
   'impact.notCalculated': (p: { value: string | null }, f: Formatter) =>
-    p.value === null ? 'Left out of the calculation; its value is not known.' : `Left out of the calculation: ${f.eur(p.value)} are not included anywhere.`,
+    p.value === null
+      ? 'Left out of the calculation; its value is not known.'
+      : `Left out of the calculation: its value of ${f.eur(p.value)} is not included anywhere.`,
   'impact.labelIgnored': () => 'The imported type is used; whether that changes the tax depends on what the transaction really was.',
   'impact.together': (p: { year: number }) => `Alone this changes no tax. Together with the other open questions of ${p.year} it may: limits apply to the sum of a year.`,
   'impact.foreignMoney': () => 'This exchange is in no tax amount. If foreign currencies are counted (a setting), all exchanges and payments in them count together:',
   'impact.possibleRewardMissing': (p: { value: string; year: number }, f: Formatter) =>
     `If the missing coins were a reward (staking, interest), ${f.eur(p.value)} would be other income in ${p.year}.`,
   'impact.olderFirst': (p: { year: number; now: string; then: string }, f: Formatter) =>
-    `The oldest coins in a wallet are sold first. If these had been bought before the others, the sales of ${p.year} would have taken them first and add ${f.eur(p.then)} to the taxable result instead of ${f.eur(p.now)}.`,
+    `The oldest coins are sold first. If these had been bought before the others, the sales of ${p.year} would have taken them first and add ${f.eur(p.then)} to the taxable result instead of ${f.eur(p.now)}.`,
   'impact.loanLater': (p: { year: number; now: string; then: string }, f: Formatter) =>
     `With the loan in the data, your own coins would still have been there, and the later sales of ${p.year} would have taken them: they add ${f.eur(p.then)} to the taxable result then instead of ${f.eur(p.now)}.`,
   'impact.costOpen': (p: { sold: string }, f: Formatter) =>
@@ -972,19 +995,14 @@ export const en = {
   'impact.noTaxEffect': () => 'Does not change any tax amount.',
   'impact.openShort': (p: { proceeds: string }, f: Formatter) =>
     `The gain or loss of this sale (sale price ${f.eur(p.proceeds)}) is not known until the coins are replaced; it counts as 0 €.`,
-  'impact.unknownLoan': (p: { gain: string }, f: Formatter) => `Because of the assumption ${f.eur(p.gain)} of taxable result are in the calculation; paying back a loan is no sale.`,
+  'impact.unknownLoan': (p: { gain: string }, f: Formatter) =>
+    `A taxable result of ${f.eur(p.gain)} comes from this assumption; paying back a loan is no sale.`,
   'impact.taxPrivateSales': (p: { year: number; before: string; after: string; limit: string; taxableBefore: string; taxableAfter: string; changes: boolean }, f: Formatter) =>
-    `Private sales ${p.year}: net result ${f.eur(p.before)} → ${f.eur(p.after)}; ` +
-    taxablePart(p, f, 'taxable', 'stays', 'less than 1 € — no effect on the return') +
-    ` (exemption limit ${f.eur(p.limit)}, before loss offsets).`,
+    `Private sales ${p.year}: net result ${f.eur(p.before)} → ${f.eur(p.after)}; ${taxablePart(p, f, TAXABLE, `exemption limit ${f.eur(p.limit)}, before losses of other years are deducted`)}.`,
   'impact.taxOtherIncome': (p: { year: number; before: string; after: string; limit: string; taxableBefore: string; taxableAfter: string; changes: boolean }, f: Formatter) =>
-    `Other income ${p.year}: ${f.eur(p.before)} → ${f.eur(p.after)}; ` +
-    taxablePart(p, f, 'taxable', 'stays', 'less than 1 € — no effect on the return') +
-    ` (exemption limit ${f.eur(p.limit)}).`,
+    `Other income ${p.year}: ${f.eur(p.before)} → ${f.eur(p.after)}; ${taxablePart(p, f, TAXABLE, `exemption limit ${f.eur(p.limit)}`)}.`,
   'impact.taxCapital': (p: { year: number; before: string; after: string; allowance: string; taxableBefore: string; taxableAfter: string; changes: boolean }, f: Formatter) =>
-    `Capital income ${p.year}: ${f.eur(p.before)} → ${f.eur(p.after)}; taxable after the allowance of ${f.eur(p.allowance)}: ` +
-    taxablePart(p, f, '', 'stays', 'less than 1 € — no effect on the return') +
-    ' (before loss offsets).',
+    `Capital income ${p.year}: ${f.eur(p.before)} → ${f.eur(p.after)}; ${taxablePart(p, f, { ...TAXABLE, taxable: `taxable after the allowance of ${f.eur(p.allowance)}:` }, 'before losses of other years are deducted')}.`,
 
   /* the range of a year's result --------------------------------------------- */
   'range.result': (p: { pot: TaxPot; year: number; result: string; low: string; high: string }, f: Formatter) =>
@@ -1066,7 +1084,7 @@ export const en = {
   'impact.balanceMore': (p: { value: string | null }, f: Formatter) =>
     `Missing incoming coins${p.value === null ? '' : ` worth about ${f.eur(p.value)}`}: as rewards they are income; as purchases or own coins from elsewhere they change the gain of later sales.`,
   'impact.balanceLess': (p: { value: string | null }, f: Formatter) =>
-    `Missing outgoing coins${p.value === null ? '' : ` worth about ${f.eur(p.value)}`}: a sale of coins held one year or less is taxable; a move to an own wallet or a fee changes no tax.`,
+    `Missing outgoing coins${p.value === null ? '' : ` worth about ${f.eur(p.value)}`}: a sale of coins held one year or less is taxable, and coins paid as a fee count as sold too; a move to an own wallet changes no tax.`,
 
   /* thresholds & report ----------------------------------------------------- */
   'threshold.below': (p: { amount: string; limit: string }, f: Formatter) =>

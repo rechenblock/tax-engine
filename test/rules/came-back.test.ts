@@ -113,7 +113,7 @@ describe('a link by hand whose amounts differ', () => {
     const r = calc([left, more], { manualTransferLinks: [link(left, more)] });
     expect(r.openLots.filter((l) => l.asset === 'BTC').map((l) => [l.acquiredDate, l.remainingAmount, l.remainingCostEur])).toEqual([['2022-05-01', '1', '30000'], ['2024-06-03', '0.2', '12000']]);
     expect(r.issues.map((i) => [i.code, i.amount, i.txIds])).toEqual([['unmatched-deposit', '0.2', [more.id]]]);
-    expect(textOf(r.issues[0]!.explanation)).toContain('Of the 1.2 BTC that arrived, 0.2 BTC are more than had left');
+    expect(textOf(r.issues[0]!.explanation)).toContain('1.2 BTC arrived, 0.2 BTC more than had left');
     // a value stated for the whole deposit counts for its part
     const valued = calc([left, more], { manualTransferLinks: [link(left, more)], transactionValuesEur: { [more.id]: '66000' } });
     expect(valued.openLots.find((l) => l.acquiredDate === '2024-06-03')!.remainingCostEur).toBe('11000');

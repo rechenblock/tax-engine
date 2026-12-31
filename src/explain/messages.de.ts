@@ -1,5 +1,5 @@
 import type { AdvisedWay, WayId } from '../compare/types.js';
-import { Decimal, type TxLabel } from '../model/index.js';
+import { Decimal, isFiat, type TxLabel } from '../model/index.js';
 import { DAY, movedOf, percent, priceMoment, shareOf, taxablePart, type Messages } from './messages.js';
 import type { ConfirmedAssumption } from '../types.js';
 
@@ -83,6 +83,8 @@ export const PRICE_METHODS_DE: Record<string, string> = {
   manual: 'von Hand gesetzt',
 };
 
+const TAXABLE = { taxable: 'steuerpflichtig', loss: 'verrechenbarer Verlust', stays: 'weiterhin', immaterial: 'weniger als 1 €, ohne Wirkung auf die Erklärung' };
+
 export const de: Messages = {
   /* Bewertung ------------------------------------------------------------- */
   'source.manualEntry': (p) => `Von Ihnen manuell erfasst (${p.wallet}), nicht aus einer importierten Datei${p.note ? `; Notiz: „${p.note}“` : ''}.`,
@@ -107,7 +109,7 @@ export const de: Messages = {
   'advice.airdropQuestion': () =>
     'Geben Sie an, was zutrifft: nichts; etwas (Aufgaben, Beiträge, persönliche Daten); oder etwas, aber eine Verlosung entschied. Eine eigene Leistung macht ihn zu Einkünften in Höhe seines Werts bei Zugang.',
   'impact.airdropService': (p, f) =>
-    `Haben Sie dafür etwas getan, sind es ${f.eur(p.value)} Einkünfte in ${p.year}, und die Anschaffungskosten betragen diesen Wert statt 0 €.`,
+    `Haben Sie dafür etwas getan, sind es ${f.eur(p.value)} Einkünfte im Jahr ${p.year}, und die Anschaffungskosten betragen diesen Wert statt 0 €.`,
   'issue.securityToken': (p) =>
     `${p.asset} ist ein Wertpapier in Token-Form, kein Kryptowert: ${{ certificate: 'ein Tracker-Zertifikat', derivative: 'ein Derivatevertrag', share: 'eine Aktie' }[p.kind]} von ${p.issuer} auf ${p.underlying}.`,
   'issue.securityAssumed': () =>
@@ -115,7 +117,7 @@ export const de: Messages = {
   'advice.securityToken': () =>
     'Ist es doch ein Kryptowert, geben Sie das an: Seine Veräußerungen zählen dann als private Veräußerungsgeschäfte mit Haltefrist.',
   'impact.securityToken': () =>
-    'Wäre es ein Kryptowert, fielen seine Gewinne aus den Kapitalerträgen heraus: Gewinne auf höchstens ein Jahr gehaltene Einheiten wären private Veräußerungsgeschäfte (§ 23), die übrigen steuerfrei.',
+    'Ist es ein Kryptowert, sind seine Gewinne keine Kapitalerträge: Bei höchstens ein Jahr gehaltenen Einheiten sind es private Veräußerungsgeschäfte (§ 23), bei den übrigen sind sie steuerfrei.',
   'impact.securityNotSold': () => 'Noch nicht veräußert: Die Antwort ändert bisher keine Zahl.',
   'correction.spam': (p, f) =>
     `Bewegt wurden ${f.amount(p.amount)}: ein Token, den Sie als Spam markiert haben, nicht berücksichtigt. Es zählt nur die Netzwerkgebühr in einem anderen Coin.`,
@@ -269,9 +271,9 @@ export const de: Messages = {
   'transfer.cameBack': (p, f) =>
     `${f.amount(p.amount)} verließen „${p.wallet}“ am ${f.date(p.left)} und kamen am ${f.date(p.back)} zurück, mit ihren Kaufdaten und Kaufpreisen. Dazwischen waren sie nicht in der Wallet: Nichts, was dort veräußert wurde, gehörte zu ihnen.`,
   'transfer.restOutside': (p, f) =>
-    `Von ${f.amount(p.sent)} kamen ${f.amount(p.received)} an: Die übrigen ${f.amount(p.rest)} sind weit mehr als eine Netzwerkgebühr und blieben dort, wohin die Coins gegangen waren.`,
+    `Von ${f.amount(p.sent)} angekommen: ${f.amount(p.received)}. Der fehlende Teil, ${f.amount(p.rest)}, ist weit mehr als eine Netzwerkgebühr: Er liegt noch dort, wohin die Coins gingen, oder anderswo.`,
   'transfer.arrivedMore': (p, f) =>
-    `Von den ${f.amount(p.received)}, die ankamen, sind ${f.amount(p.more)} mehr, als abgegangen war: Sie gehören nicht zur Übertragung.`,
+    `Angekommen: ${f.amount(p.received)}, das ist um ${f.amount(p.more)} mehr, als abgegangen war. Dieser Teil gehört nicht zur Übertragung.`,
   'transfer.rule': () => 'Übertragungen zwischen eigenen Wallets sind keine Veräußerung; Anschaffungszeitpunkt und -kosten bleiben erhalten.',
   'transfer.ownAddresses': (p, f) =>
     `${f.amount(p.amount)} gingen von einer Adresse von „${p.wallet}“ an eine andere: Die Coins bleiben mit Kaufdatum und -preis in der Wallet, nur die Netzwerkgebühr verlässt sie.`,
@@ -303,7 +305,7 @@ export const de: Messages = {
   'advice.businessPay': () =>
     'Im Betrieb behaltene Einheiten werden mit dem Betrieb berechnet, nicht hier: Lassen Sie diese Wallet in diesem Profil weg. War es Arbeitslohn oder eine private Zahlung, ändern Sie die Art.',
   'advice.lostCoins': () =>
-    'Sind sie verloren, bestätigen Sie es. Wurden sie verkauft oder getauscht, ändern Sie die Art. Sicher zählt ein Verlust erst, wenn er durch eine Veräußerung an einen anderen realisiert wird, auch zu einem geringen Preis. Um Verluste verlorener Kryptowerte doch zu berücksichtigen, wählen Sie die andere Ansicht in den Einstellungen.',
+    'Sind sie verloren, bestätigen Sie es. Wurden sie verkauft oder getauscht, ändern Sie die Art. Sicher zählt ein Verlust erst, wenn er durch eine Veräußerung an einen anderen realisiert wird, auch zu einem geringen Preis. Eine andere Ansicht zieht verlorene Coins als Verlust ab: Das ist eine Einstellung für alle, und der Bericht nennt sie.',
   'issue.prediction': (p, f) =>
     `${p.count === 1 ? 'Ein Ergebnis' : `${p.count} Ergebnisse`} von Positionen am Prognosemarkt ${p.year}: insgesamt ${f.eur(p.result)} (Marktwert des Ausgezahlten oder Verlorenen).`,
   'issue.predictionView': (p) =>
@@ -511,35 +513,40 @@ export const de: Messages = {
 
   /* Hinweise -------------------------------------------------------------------- */
   'issue.openShortSale': (p, f) =>
-    `Am ${f.date(p.date)} wurden ${f.amount(p.amount)} geliehene Coins in „${p.wallet}“ für ${f.eur(p.proceeds)} verkauft und bis zum Ende Ihrer Daten nicht ersetzt. Das Ergebnis ist offen (vorläufig 0 €); es gehört nach der Rückzahlung in das Jahr der Veräußerung.`,
+    `Am ${f.date(p.date)} wurden in „${p.wallet}“ geliehene Coins verkauft: ${f.amount(p.amount)} für ${f.eur(p.proceeds)}. Bis zum Ende Ihrer Daten sind sie nicht ersetzt. Das Ergebnis ist offen (vorläufig 0 €); es gehört nach der Rückzahlung in das Jahr der Veräußerung.`,
   'issue.openMarginShort': (p, f) =>
     `Am ${f.date(p.date)} wurden ${f.amount(p.amount)} in „${p.wallet}“ auf Margin für ${f.eur(p.proceeds)} leer verkauft und bis zum Ende Ihrer Daten nicht zurückgekauft. Das Ergebnis ist offen (vorläufig 0 €).`,
   'issue.unknownLoan': (p, f) =>
-    `Am ${f.date(p.date)} wurden aus „${p.wallet}“ ${f.amount(p.amount)} für ein Darlehen zurückgezahlt, das Ihre Daten nicht enthalten. Bis dahin gilt dies als Zahlung mit Coins.`,
+    `Am ${f.date(p.date)} haben Sie in „${p.wallet}“ ${f.amount(p.amount)} für ein Darlehen zurückgezahlt, das in Ihren Daten fehlt. Bis das Darlehen erfasst ist, gilt dies als Zahlung mit Coins.`,
   'issue.incompleteDerivative': (p, f) =>
     `Derivate-Zeile „${p.rawLabel}“ in „${p.wallet}“ am ${f.date(p.date)} enthält keinen Betrag für ihr Ergebnis und wurde nicht berücksichtigt.`,
   'issue.missingHistory': (p, f) =>
-    `Am ${f.date(p.date)} wurden in „${p.wallet}“ ${f.amount(p.amount)} mehr veräußert als je zugegangen. Vermutlich fehlen Käufe oder Eingänge.`,
+    p.fee
+      ? `Am ${f.date(p.date)} wurde in „${p.wallet}“ eine Gebühr von ${f.amount(p.amount)} bezahlt, für die keine Coins da waren. Vermutlich fehlen Käufe oder Eingänge, oder die Gebühr steckt in der Datei schon im abgegangenen Betrag.`
+      : `Am ${f.date(p.date)} wurden in „${p.wallet}“ ${f.amount(p.amount)} mehr veräußert als je zugegangen. Vermutlich fehlen Käufe oder Eingänge.`,
   'issue.outflowShortfall': (p, f) =>
     `Am ${f.date(p.date)} haben ${f.amount(p.amount)} „${p.wallet}“ verlassen, obwohl sie laut Daten nicht vorhanden waren.`,
   'issue.arrivedLater': (p, f) =>
     `${nach(p.seconds)} später kamen ${f.amount(p.amount)} in „${p.wallet}“ an. Weichen die Zeiten der beiden Einträge voneinander ab (eine andere Zeitzone, eine andere Uhr), waren diese Coins schon vorher da und es fehlt nichts.`,
-  'issue.missingPrice': (p, f) => `Kein Kurs für ${f.amount(p.amount)} am ${f.date(p.date)}. Wert mit 0 € angesetzt.`,
+  'issue.missingPrice': (p, f) =>
+    isFiat(p.amount.asset)
+      ? `Kein Wechselkurs für ${f.amount(p.amount)} am ${f.date(p.date)}. Wurden dafür Coins gehandelt, zählt deren eigener Marktpreis.`
+      : `Kein Kurs für ${f.amount(p.amount)} am ${f.date(p.date)}. Wert mit 0 € angesetzt.`,
   'issue.uncertainPrice': (p, f) =>
     `Zwei Börsen nennen für ${f.amount(p.amount)} am ${f.date(p.date)} unterschiedliche Kurse: ${p.pair}, ${p.provider} ${f.price(p.unitPrice)} (Wert ${f.eur(p.eur)}), ` +
-    `${p.checkPair}, ${p.checkProvider} ${f.price(p.checkUnitPrice)} (Wert ${f.eur(p.checkEur)}) – ${percent(p.deviation, f)}. ` +
+    `${p.checkPair}, ${p.checkProvider} ${f.price(p.checkUnitPrice)} (Wert ${f.eur(p.checkEur)}), Abweichung ${percent(p.deviation, f)}. ` +
     (p.quietSince
       ? `${p.pair} hatte auf ${p.provider} seit dem ${priceMoment(p.quietSince)} niemand gehandelt: Dieser Kurs ist alt. Bewertet ist trotzdem mit ihm (dokumentierte Reihenfolge).`
-      : `Ursache kann ein dünner Markt oder eine Ausreißer-Kerze sein. Bewertet ist mit ${p.provider} (dokumentierte Reihenfolge).`),
+      : `Ursache kann wenig Handel oder ein einzelner Ausreißer sein. Bewertet ist mit ${p.provider} (dokumentierte Reihenfolge).`),
   'issue.oldPrice': (p, f) =>
     `Der Kurs für ${f.amount(p.amount)} am ${f.date(p.date)} ist alt: ${p.pair} hatte auf ${p.provider} seit dem ${priceMoment(p.quietSince)} niemand gehandelt, und keine andere Börse ` +
     `hatte einen Kurs zum Vergleichen. Bewertet ist mit dem letzten, ${f.price(p.unitPrice)} (Wert ${f.eur(p.eur)}).`,
   'issue.unmatchedDeposit': (p, f) =>
-    `${f.amount(p.amount)} sind am ${f.date(p.date)} in „${p.wallet}“ ohne zugehörige Auszahlung eingegangen.`,
+    `Eingang von ${f.amount(p.amount)} in „${p.wallet}“ am ${f.date(p.date)} ohne passende Auszahlung.`,
   'issue.unmatchedWithdrawal': (p, f) =>
-    `${f.amount(p.amount)} haben „${p.wallet}“ am ${f.date(p.date)} ohne zugehörige Einzahlung verlassen.`,
+    `Abgang von ${f.amount(p.amount)} aus „${p.wallet}“ am ${f.date(p.date)} ohne passende Einzahlung.`,
   'issue.labelCorrectionIgnored': (p, f) =>
-    `Ihre Änderung der Art auf „${TX_LABEL_NAMES_DE[p.to]}“ (${f.date(p.date)}) wurde nicht übernommen: Diese Art braucht Beträge, die die Transaktion nicht hat. Sie bleibt „${TX_LABEL_NAMES_DE[p.from]}“.`,
+    `Ihre Änderung der Art auf „${TX_LABEL_NAMES_DE[p.to] ?? p.to}“ (${f.date(p.date)}) wurde nicht übernommen: ${p.needs === null ? 'Diese Art gibt es nicht' : `${{ in: 'Diese Art ist für Coins, die ankommen', out: 'Diese Art ist für Coins, die abgehen', both: 'Diese Art ist für ein Geschäft, bei dem etwas abgeht und etwas ankommt' }[p.needs]}, ${{ in: 'hier kam aber nur etwas an', out: 'hier ging aber nur etwas ab', both: 'hier ging aber etwas ab und etwas kam an', fee: 'hier wurde aber nur eine Gebühr bezahlt' }[p.has]}`}. Sie bleibt „${TX_LABEL_NAMES_DE[p.from]}“.`,
   'issue.unsupported': (p, f) =>
     `Transaktion „${p.rawLabel}“ in „${p.wallet}“ am ${f.date(p.date)} wird noch nicht unterstützt und wurde nicht berücksichtigt.`,
   'issue.typeWithoutSide': (p, f) =>
@@ -551,12 +558,12 @@ export const de: Messages = {
   'advice.replacementMissing': () => 'Nehmen Sie die Ersetzung zurück, dann zählt die ursprüngliche Transaktion wieder; oder tragen Sie Ihre neu ein. Soll keine von beiden zählen, schließen Sie auch die ursprüngliche aus.',
   'issue.incompleteTrade': (p, f) => `Handel in „${p.wallet}“ am ${f.date(p.date)} hat nur eine Seite und wurde nicht berücksichtigt.`,
   'issue.negativeFiat': (p, f) =>
-    `${p.asset}-Bestand in „${p.wallet}“ wird am ${f.date(p.date)} negativ (${f.num(p.balance)} ${p.asset}). Vermutlich fehlen Fiat-Einzahlungen; ohne Auswirkung auf die Kryptobesteuerung.`,
+    `Der ${p.asset}-Bestand in „${p.wallet}“ wird am ${f.date(p.date)} negativ: ${f.amount({ asset: p.asset, amount: p.balance })}. Vermutlich fehlt eine Einzahlung auf dieses Konto oder ein Verkauf von Coins.`,
   'issue.giftReceived': (p, f) => `Schenkung von ${f.amount(p.amount)} in „${p.wallet}“: Anschaffungsdaten des Schenkers fehlen.`,
   'issue.moneyInterest': (p, f) =>
     `Zinsen von ${f.amount(p.amount)} in „${p.wallet}“ am ${f.date(p.date)} (${f.eur(p.value)}) wurden auf Geld gezahlt, nicht auf Coins. Sie sind Kapitalerträge (Anlage KAP) und in keiner dieser Summen enthalten.`,
   'issue.hardForkSimplified': (p, f) =>
-    `Hard Fork ${f.amount(p.amount)} in „${p.wallet}“: ursprüngliche Einheiten nicht gefunden; Anschaffung am Zuflusstag angenommen.`,
+    `Zugang von ${f.amount(p.amount)} in „${p.wallet}“ aus einer Hard Fork: Die Coins, aus denen sie entstanden, lagen an diesem Tag laut Ihren Daten nicht in dieser Wallet. Deshalb gelten sie als am Tag des Zugangs angeschafft.`,
   'issue.crossWalletTrade': (p, f) =>
     `Am ${f.date(p.date)} haben ${f.amount(p.out)} „${p.outWallet}“ verlassen und ${f.amount(p.inn)} sind gleichzeitig in „${p.inWallet}“ eingegangen – möglicherweise ein Kauf.`,
   'issue.reportableTrade': (p, f) =>
@@ -602,11 +609,11 @@ export const de: Messages = {
   'advice.openMarginShort': () => 'Haben Sie sie zurückgekauft, stellen Sie die Art dieses Kaufs auf „Margin-Handel“; waren es eigene Coins, fehlt deren Kauf.',
   'advice.unknownLoan': () => 'Importieren Sie das Darlehen („Darlehen erhalten“).',
   'advice.reportableTrade': () =>
-    'Prüfen Sie anhand der Erläuterungen der Bundesbank zum Außenwirtschaftsverkehr, ob die Meldepflicht Sie trifft; Meldungen gehen über ihr Meldeportal (AMS), ab 2025 bis zum 7. Arbeitstag des Folgemonats.',
+    'Prüfen Sie anhand der Erläuterungen der Bundesbank zum Außenwirtschaftsverkehr, ob die Meldepflicht Sie trifft; Meldungen gehen über ihr Meldeportal (AMS), ab 2025 bis zum 7. Arbeitstag des Folgemonats. Ist dieser Tag vorbei, fragen Sie die Bundesbank, ob und wie Sie nachträglich melden.',
   'advice.delistingTrade': (p) =>
     `Sind die ${p.inn} die Gegenleistung für die ${p.out}, verknüpfen Sie beides als einen Tausch: Die ${p.out} gelten dann als dafür verkauft.`,
   'advice.moneyTransfer': () =>
-    'Ist es dasselbe Geld, verknüpfen Sie beides als Übertragung: Es behält Tag und Kosten seiner Anschaffung. Ist es das nicht, lehnen Sie die Verknüpfung ab.',
+    'Ist es dasselbe Geld, verknüpfen Sie beides als Übertragung: Es behält Tag und Kosten seiner Anschaffung. Ist es anderes Geld, geben Sie das an.',
   'advice.missingPrice': () => 'Erfassen Sie den Wert von Hand.',
   'advice.uncertainPrice': () => 'Prüfen Sie, welcher Kurs stimmt, und wählen Sie ihn.',
   'advice.oldPrice': () => 'Behalten Sie diesen Kurs, oder geben Sie einen besseren ein und sagen Sie, woher er stammt.',
@@ -659,7 +666,7 @@ export const de: Messages = {
   'advice.transferLoss': () =>
     'Sehen Sie in der Wallet oder bei der Börse nach. War es die Gebühr, geben Sie es an: Dann gelten diese Coins als zum Marktwert veräußert. Sind sie woanders oder verloren, bestätigen Sie das; sind es zwei verschiedene Bewegungen, lösen Sie die Verknüpfung.',
   'issue.businessQuestion': (p, f) =>
-    `${p.count === 1 ? 'Eine Belohnung' : `${p.count} Belohnungen`} für Mining oder eine eigene Node in ${p.year}, Wert ${f.eur(p.value)}. Auf Wiederholung angelegt und geeignet, einen Gewinn zu erzielen, ist das ein Gewerbebetrieb (§ 15 EStG), unabhängig von der Höhe.`,
+    `${p.count === 1 ? 'Eine Belohnung' : `${p.count} Belohnungen`} für Mining oder eine eigene Node im Jahr ${p.year}, Wert ${f.eur(p.value)}. Auf Wiederholung angelegt und geeignet, einen Gewinn zu erzielen, ist das ein Gewerbebetrieb (§ 15 EStG), unabhängig von der Höhe.`,
   'issue.assumedNoBusiness': () =>
     'Annahme: gelegentlich betrieben, kein Gewerbebetrieb. Die Belohnungen sind sonstige Einkünfte (§ 22 Nr. 3), die Coins Privatvermögen.',
   'advice.businessQuestion': () =>
@@ -680,7 +687,7 @@ export const de: Messages = {
   'advice.unusableAmount': () =>
     'Sehen Sie den Betrag an der Quelle nach. Lassen Sie diese Zeile dann weg und tragen Sie die Transaktion von Hand ein.',
   'issue.protocolMix': (p, f) =>
-    `${f.amount(p.amount)} kamen aus „${p.place}“ zurück, wo mehrere Einzahlungen offen waren. Das ist eine davon und ${f.amount(p.yield)}${p.value ? ` (${f.eur(p.value)})` : ''} mehr. In welchem Protokoll jede Einzahlung liegt, geht aus den Daten nicht hervor.`,
+    `Aus „${p.place}“, wo mehrere Einzahlungen offen waren, zurück: ${f.amount(p.amount)}. Das ist eine davon und ${f.amount(p.yield)}${p.value ? ` (${f.eur(p.value)})` : ''} mehr. In welchem Protokoll jede Einzahlung liegt, geht aus den Daten nicht hervor.`,
   'issue.protocolMixPool': (p, f) =>
     `${f.amount(p.amount)} kamen aus „${p.place}“ zurück, wo mehrere Einzahlungen offen waren. ${p.kept.map((a) => f.amount(a)).join(' und ')} gelten als vom Pool einbehalten und getauscht; ein Teil davon kann aber in einem anderen Protokoll liegen.`,
   'issue.assumedOneProtocol': () =>
@@ -688,14 +695,16 @@ export const de: Messages = {
   'advice.protocolMix': () =>
     'Waren es verschiedene Protokolle, wählen Sie die Einzahlung, die zurückkam. Ist es ein und dasselbe, bestätigen Sie es.',
   'issue.protocolRest': (p, f) =>
-    `Seit der letzten Rückzahlung am ${f.date(p.date)} liegen in „${p.place}“ noch ${f.amount(p.rest)} von höchstens ${f.amount(p.most)} (angeschafft für ${f.eur(p.costEur)}).`,
+    `In „${p.place}“ lagen höchstens ${f.amount(p.most)}. Nach der letzten Rückzahlung am ${f.date(p.date)} sind dort noch ${f.amount(p.rest)} offen (angeschafft für ${f.eur(p.costEur)}).`,
   'issue.assumedStillThere': () =>
     'Annahme: Sie liegen noch dort und gehören Ihnen. Sie zählen zum Bestand.',
   'advice.protocolRest': () =>
     'Liegen sie noch im Protokoll, bestätigen Sie es. Hat das Protokoll endgültig weniger zurückgegeben (Verlust, Strafe, Hack), geben Sie an, dass der Rest nicht zurückkommt.',
-  'advice.moneyInterest': () => 'Wurde keine deutsche Steuer einbehalten, tragen Sie sie im Bericht des Jahres unter „Weitere Kapitalerträge“ ein. Sind sie eine Belohnung für Coins, ändern Sie die Art auf Staking.',
+  'advice.moneyInterest': () =>
+    'Wurde keine deutsche Steuer einbehalten, gehören die Zinsen in die Anlage KAP: Zählen Sie sie zu den weiteren Kapitalerträgen des Jahres. Wurde sie einbehalten, wie es deutsche Banken tun, ist nichts mehr zu tun. Sind sie eine Belohnung für Coins, ist ihre Art Staking.',
   'advice.ambiguousTransfer': () => 'Prüfen Sie, welche Wallet die Coins tatsächlich erhalten hat.',
-  'advice.unusualTradePrice': () => 'Stimmen die Zahlen (etwa ein P2P- oder OTC-Preis), bestätigen Sie den Wert des Tauschs.',
+  'advice.unusualTradePrice': () =>
+    'Stimmen die Zahlen (etwa ein P2P- oder OTC-Preis), bestätigen Sie sie. Ist eine davon falsch, berichtigen Sie den Eintrag.',
   'advice.unusualMoneyPrice': () => 'Vergleichen Sie die Beträge mit der Abrechnung der Plattform. Ist einer falsch, korrigieren Sie den Handel. Stimmen sie (etwa bei einem Privatverkauf), bestätigen Sie das.',
   'advice.unusualSwapPrices': () =>
     'Geben Sie an, was der Tausch wert war: in der Regel den Wert des bekannteren der beiden Coins. Stimmen beide Kurse (ein Coin mit stark schwankendem Kurs, ein großer Auftrag in einem kleinen Markt), bestätigen Sie das.',
@@ -704,9 +713,9 @@ export const de: Messages = {
   'impact.missingHistory': (p, f) =>
     `Die fehlenden Coins gelten als am Verkaufstag für 0 € gekauft: ${f.eur(p.gain)} des Gewinns ${p.year} beruhen auf dieser Annahme. Mit dem echten Kauf ist der Gewinn niedriger – höchstens um diesen Betrag.`,
   'impact.protocolSurplus': (p, f) =>
-    `Darauf beruhen ${f.eur(p.value)} Einkünfte in ${p.year}. Fehlt eine Einzahlung, sind es Ihre eigenen Coins: keine Einkünfte, und sie behalten Datum und Preis ihres Kaufs.`,
+    `Darauf beruhen Einkünfte von ${f.eur(p.value)} im Jahr ${p.year}. Fehlt eine Einzahlung, sind es Ihre eigenen Coins: keine Einkünfte, und sie behalten Datum und Preis ihres Kaufs.`,
   'impact.transferLoss': (p, f) =>
-    `Nicht als Veräußerung gezählt. Als Gebühr der Übertragung wären diese Coins veräußert: ${f.eur(p.gain)} steuerpflichtiges Ergebnis in ${p.year}.`,
+    `Nicht als Veräußerung gezählt. Als Gebühr der Übertragung wären diese Coins veräußert: ein steuerpflichtiges Ergebnis von ${f.eur(p.gain)} im Jahr ${p.year}.`,
   'impact.businessQuestion': (p, f) =>
     `Als Gewerbebetrieb: Die ${f.eur(p.value)} aus ${p.year} wären Betriebseinnahmen (Anlage G) statt sonstiger Einkünfte${p.sold ? `, und das bisherige Ergebnis aus dem Verkauf dieser Coins (${f.eur(p.gain)}) wäre dort in voller Höhe steuerpflichtig` : ''}. Wie viel Steuer das bedeutet, hängt von den Betriebsausgaben ab.`,
   'impact.sameCoinTrade': (p, f) =>
@@ -728,13 +737,16 @@ export const de: Messages = {
   'impact.givenMoneyNotSpent': () =>
     'Dieses Geld gilt als am Tag des Erhalts zum Wert dieses Tages angeschafft. Bisher wurde nichts davon innerhalb eines Jahres ausgegeben – noch hängt kein Steuerbetrag davon ab.',
   'impact.possibleIncome': (p, f) =>
-    `Als Kauf zum Marktwert gezählt (${f.eur(p.value)}) – keine Steuer. War es eine Belohnung, ein Bonus oder Airdrop, sind es ${f.eur(p.value)} Einkünfte in ${p.year}.`,
+    `Als Kauf zum Marktwert gezählt (${f.eur(p.value)}) – keine Steuer. War es eine Belohnung (Staking, Zinsen, ein Bonus), sind es ${f.eur(p.value)} Einkünfte im Jahr ${p.year}. Ein Airdrop zählt nur dann zu den Einkünften, wenn Sie etwas dafür getan haben.`,
   'impact.purchasedElsewhere': (p, f) =>
-    `Als Kauf zum Marktwert gezählt (${f.eur(p.value)}). Im selben Moment verließ Geld eine andere Wallet – vermutlich dieser Kauf; siehe den Eintrag „möglicher Kauf über zwei Wallets“.`,
+    `Als Kauf zum Marktwert gezählt (${f.eur(p.value)}). Im selben Moment verließ Geld eine andere Wallet, vermutlich für diesen Kauf. Als ein Geschäft verknüpft, gelten die Coins als für den gezahlten Betrag gekauft.`,
   'impact.depositSold': (p, f) =>
     `Davon wurde ${p.year} innerhalb eines Jahres verkauft, mit ${f.eur(p.gain)} Gewinn auf Basis des Marktwerts bei Eingang. Mit echtem Kaufdatum und -preis ändert sich dieser Gewinn – wurden die Coins mehr als ein Jahr vorher gekauft, ist er steuerfrei.`,
   'impact.possibleSale': (p, f) =>
-    `Als Übertragung an Ihre eigene Wallet gezählt – keine Steuer. Haben Sie die Coins verkauft oder ausgegeben (Wert ${f.eur(p.value)}), ergäben die bis zu einem Jahr gehaltenen Einheiten ein steuerpflichtiges Ergebnis von ${f.eur(p.gain)} in ${p.year}.`,
+    `Als Übertragung an Ihre eigene Wallet gezählt – keine Steuer. Haben Sie die Coins verkauft oder ausgegeben (Wert ${f.eur(p.value)}), ` +
+    (Math.abs(Number(p.gain)) < 0.005
+      ? 'brächte das weder Gewinn noch Verlust.'
+      : `ergäben die bis zu einem Jahr gehaltenen Einheiten ein steuerpflichtiges Ergebnis von ${f.eur(p.gain)} im Jahr ${p.year}.`),
   'impact.possibleSaleTaxFree': (p, f) =>
     `Als Übertragung an Ihre eigene Wallet gezählt. Selbst wenn Sie die Coins verkauft oder ausgegeben haben (Wert ${f.eur(p.value)}): Alle Einheiten wurden länger als ein Jahr gehalten – steuerfrei.`,
   'impact.possibleSaleUnheld': (p, f) =>
@@ -745,6 +757,8 @@ export const de: Messages = {
     `Die Coins gelten als zum Marktwert (${f.eur(p.market)}) gekauft statt zu den gezahlten ${f.eur(p.paid)}. Der Unterschied ändert den Gewinn, wenn sie innerhalb eines Jahres verkauft werden.`,
   'impact.delistingPrice': (p, f) =>
     `Die ausgebuchten Coins gelten als zum Marktwert (${f.eur(p.market)}) verkauft statt für die dafür gezahlten ${f.eur(p.paid)}. Der Unterschied ändert den Gewinn, wenn sie höchstens ein Jahr gehalten wurden.`,
+  'impact.delistingUnpriced': (p, f) =>
+    `Für ${p.coin} gibt es an diesem Tag keinen Marktpreis, deshalb gelten die ausgebuchten Coins als für 0 € verkauft. Verknüpft gelten sie als für den gezahlten Betrag verkauft: ${f.eur(p.paid)}.`,
   'impact.delistingYear': (p) => `Als ein Tausch zählt der Gewinn oder Verlust ${p.year}, im Jahr der Zahlung, und nicht mehr ${p.soldYear}.`,
   'impact.moneyLinked': (p, f) =>
     `Verknüpft behält das eingegangene Geld Tag und Kosten seiner Anschaffung: Was davon ${p.year} ausgegeben oder getauscht wurde, trägt dann ${f.eur(p.then)} statt ${f.eur(p.now)} zum steuerpflichtigen Ergebnis bei.`,
@@ -764,16 +778,22 @@ export const de: Messages = {
   'impact.linkedArrival': () => 'Verknüpft mit dem, was ankam, wurden sie nie verkauft; was das ändert, steht bei der Frage zur Einzahlung.',
   'impact.linkedNotSold': () => 'Von dem, was ankam, gilt bisher nichts als innerhalb eines Jahres verkauft. Verknüpft behalten die Coins ihre Kaufdaten und Kaufpreise, und die ältesten in der Wallet werden zuerst verkauft.',
   'impact.unknownValue': () => 'Der Wert ist unbekannt, deshalb lässt sich die Wirkung auf die Steuer nicht berechnen; er zählt mit 0 €, bis Sie ihn eingeben.',
+  'impact.unknownRate': () =>
+    'Bis Sie einen Wert eingeben, zählen die dafür gehandelten Coins mit ihrem eigenen Marktpreis. Mit dem wirklich gezahlten Kurs kann der Gewinn höher oder niedriger sein.',
   'impact.priceDoubt': (p, f) => `Mit dem Kurs der anderen Börse wäre der Wert ${f.eur(p.checkValue)} statt ${f.eur(p.value)}.`,
-  'impact.oldPrice': (p, f) => `Was die Coins wirklich wert waren, ist nicht bekannt: Im Ergebnis stehen ${f.eur(p.value)}, bis Sie einen anderen Kurs eingeben.`,
+  'impact.oldPrice': (p, f) =>
+    `Was die Coins wirklich wert waren, ist nicht bekannt: Im Ergebnis zählen sie mit ${f.eur(p.value)}, bis Sie einen anderen Kurs eingeben.`,
   'impact.oldPriceHeld': (p, f) => `Auf diesen ${f.eur(p.value)} beruht kein steuerpflichtiges Ergebnis: Ein anderer Kurs ändert bisher keine Steuer.`,
-  'impact.notCalculated': (p, f) => (p.value === null ? 'Nicht berechnet; der Wert ist unbekannt.' : `Nicht berechnet: ${f.eur(p.value)} sind nirgends enthalten.`),
+  'impact.notCalculated': (p, f) =>
+    p.value === null
+      ? 'Nicht berechnet; der Wert ist unbekannt.'
+      : `Nicht berechnet: Der Wert von ${f.eur(p.value)} ist nirgends enthalten.`,
   'impact.labelIgnored': () => 'Es gilt die importierte Art; ob das die Steuer ändert, hängt davon ab, was die Transaktion wirklich war.',
   'impact.together': (p) => `Für sich allein ändert das keine Steuer. Zusammen mit den anderen offenen Fragen des Jahres ${p.year} kann es das: Freigrenzen gelten für die Summe eines Jahres.`,
   'impact.foreignMoney': () => 'Dieser Tausch steht in keinem Steuerbetrag. Werden Fremdwährungen erfasst (eine Einstellung), zählen alle Tauschvorgänge und Zahlungen in ihnen zusammen:',
   'impact.possibleRewardMissing': (p, f) => `Waren die fehlenden Coins eine Belohnung (Staking, Zinsen), wären ${f.eur(p.value)} sonstige Einkünfte im Jahr ${p.year}.`,
   'impact.olderFirst': (p, f) =>
-    `In einer Wallet werden die ältesten Coins zuerst verkauft. Wären diese vor den anderen gekauft worden, hätten die Verkäufe des Jahres ${p.year} sie zuerst verbraucht und brächten ${f.eur(p.then)} steuerpflichtiges Ergebnis statt ${f.eur(p.now)}.`,
+    `Die ältesten Coins werden zuerst verkauft. Wären diese vor den anderen gekauft worden, hätten die Verkäufe des Jahres ${p.year} sie zuerst verbraucht und brächten ${f.eur(p.then)} steuerpflichtiges Ergebnis statt ${f.eur(p.now)}.`,
   'impact.loanLater': (p, f) =>
     `Mit dem Darlehen in den Daten wären Ihre eigenen Coins noch da gewesen, und spätere Verkäufe des Jahres ${p.year} hätten sie verbraucht: Sie brächten dann ${f.eur(p.then)} steuerpflichtiges Ergebnis statt ${f.eur(p.now)}.`,
   'impact.costOpen': (p, f) =>
@@ -792,19 +812,14 @@ export const de: Messages = {
     'Das gilt zum Marktpreis des Tages. Haben Sie die Coins für einen anderen Betrag verkauft, oder sind sie verloren und der Verlust soll zählen, ist das Ergebnis ein anderes: Dann beantworten Sie diese Frage.',
   'impact.noTaxEffect': () => 'Ändert keinen Steuerbetrag.',
   'impact.openShort': (p, f) => `Gewinn oder Verlust dieser Veräußerung (Preis ${f.eur(p.proceeds)}) steht erst fest, wenn die Coins ersetzt sind; bis dahin zählen 0 €.`,
-  'impact.unknownLoan': (p, f) => `Wegen der Annahme sind ${f.eur(p.gain)} steuerpflichtiges Ergebnis enthalten; die Rückzahlung eines Darlehens ist keine Veräußerung.`,
+  'impact.unknownLoan': (p, f) =>
+    `Ein steuerpflichtiges Ergebnis von ${f.eur(p.gain)} beruht auf dieser Annahme; die Rückzahlung eines Darlehens ist keine Veräußerung.`,
   'impact.taxPrivateSales': (p, f) =>
-    `Private Veräußerungsgeschäfte ${p.year}: Ergebnis ${f.eur(p.before)} → ${f.eur(p.after)}; ` +
-    taxablePart(p, f, 'steuerpflichtig', 'bleiben', 'weniger als 1 € – ohne Wirkung auf die Erklärung') +
-    ` (Freigrenze ${f.eur(p.limit)}, vor Verlustverrechnung).`,
+    `Private Veräußerungsgeschäfte ${p.year}: Ergebnis ${f.eur(p.before)} → ${f.eur(p.after)}; ${taxablePart(p, f, TAXABLE, `Freigrenze ${f.eur(p.limit)}, vor Abzug von Verlusten anderer Jahre`)}.`,
   'impact.taxOtherIncome': (p, f) =>
-    `Sonstige Einkünfte ${p.year}: ${f.eur(p.before)} → ${f.eur(p.after)}; ` +
-    taxablePart(p, f, 'steuerpflichtig', 'bleiben', 'weniger als 1 € – ohne Wirkung auf die Erklärung') +
-    ` (Freigrenze ${f.eur(p.limit)}).`,
+    `Sonstige Einkünfte ${p.year}: ${f.eur(p.before)} → ${f.eur(p.after)}; ${taxablePart(p, f, TAXABLE, `Freigrenze ${f.eur(p.limit)}`)}.`,
   'impact.taxCapital': (p, f) =>
-    `Kapitalerträge ${p.year}: ${f.eur(p.before)} → ${f.eur(p.after)}; steuerpflichtig nach dem Sparer-Pauschbetrag von ${f.eur(p.allowance)}: ` +
-    taxablePart(p, f, '', 'bleiben', 'weniger als 1 € – ohne Wirkung auf die Erklärung') +
-    ' (vor Verlustverrechnung).',
+    `Kapitalerträge ${p.year}: ${f.eur(p.before)} → ${f.eur(p.after)}; ${taxablePart(p, f, { ...TAXABLE, taxable: `steuerpflichtig nach dem Sparer-Pauschbetrag von ${f.eur(p.allowance)}:` }, 'vor Abzug von Verlusten anderer Jahre')}.`,
 
   /* die Spanne eines Jahresergebnisses ------------------------------------------ */
   'range.result': (p, f) =>
@@ -878,7 +893,7 @@ export const de: Messages = {
   'impact.balanceMore': (p, f) =>
     `Fehlende Zugänge${p.value === null ? '' : ` im Wert von etwa ${f.eur(p.value)}`}: Als Belohnungen sind es Einkünfte; als Käufe oder eigene Coins von anderswo ändern sie den Gewinn späterer Verkäufe.`,
   'impact.balanceLess': (p, f) =>
-    `Fehlende Abgänge${p.value === null ? '' : ` im Wert von etwa ${f.eur(p.value)}`}: Ein Verkauf von bis zu einem Jahr gehaltenen Coins ist steuerpflichtig; eine Übertragung an eine eigene Wallet oder eine Gebühr ändert keine Steuer.`,
+    `Fehlende Abgänge${p.value === null ? '' : ` im Wert von etwa ${f.eur(p.value)}`}: Ein Verkauf von bis zu einem Jahr gehaltenen Coins ist steuerpflichtig, und auch in Coins bezahlte Gebühren gelten als verkauft; eine Übertragung an eine eigene Wallet ändert keine Steuer.`,
 
   /* Freigrenzen & Bericht -------------------------------------------------------- */
   'threshold.below': (p, f) =>
@@ -896,7 +911,7 @@ export const de: Messages = {
   'report.payElsewhere': () =>
     'Diese Einkünfte werden an anderer Stelle erklärt – Arbeitslohn in der Anlage N, Betriebseinnahmen in der Gewinnermittlung des Betriebs – und sind in keiner Summe dieser Aufstellung enthalten. Die Werte sind die Anschaffungskosten der Einheiten.',
   'report.sales.count': (p) =>
-    `${p.disposals} ${p.disposals === 1 ? 'Veräußerung' : 'Veräußerungen'} in ${p.year}; davon ${p.taxable} mit Einheiten innerhalb der Haltefrist.`,
+    `${p.disposals} ${p.disposals === 1 ? 'Veräußerung' : 'Veräußerungen'} im Jahr ${p.year}; davon ${p.taxable} mit Einheiten innerhalb der Haltefrist.`,
   'report.sales.net': (p, f) =>
     `Steuerpflichtiger Teil: Veräußerungspreise ${f.eur(p.proceeds)} − Anschaffungskosten ${f.eur(p.cost)} − Werbungskosten ${f.eur(p.fees)}. Gewinne ${f.eur(p.gains)}, Verluste ${f.eur(p.losses)} → Ergebnis ${f.eur(p.net)}.`,
   'report.sales.taxFree': (p, f) =>
@@ -993,11 +1008,11 @@ export const de: Messages = {
     `Eigene Angaben für dieses Jahr: weitere Einnahmen aus Leistungen ${f.eur(p.other)}, Werbungskosten ${f.eur(p.costs)}.`,
   'report.income.net': (p, f) =>
     `Maßgeblich ist, was nach Abzug der Werbungskosten bleibt: Kryptowerte ${f.eur(p.crypto)} + weitere ${f.eur(p.other)} − Werbungskosten ${f.eur(p.costs)} = ${f.eur(p.net)}.`,
-  'report.income.count': (p, f) => `${p.count} Zuflüsse in ${p.year}, Summe ${f.eur(p.total)}.`,
+  'report.income.count': (p, f) => `${p.count} Zuflüsse im Jahr ${p.year}, Summe ${f.eur(p.total)}.`,
 
   /* Kapitalerträge (§ 20) ------------------------------------------------------- */
   'capital.derivatives': (p, f) =>
-    `${p.count} ${p.count === 1 ? 'Derivate-Ergebnis' : 'Derivate-Ergebnisse'} in ${p.year}: Gewinne ${f.eur(p.gains)} − Verluste ${f.eur(p.losses)} − Gebühren ${f.eur(p.fees)} = ${f.eur(p.net)}.`,
+    `${p.count} ${p.count === 1 ? 'Derivate-Ergebnis' : 'Derivate-Ergebnisse'} im Jahr ${p.year}: Gewinne ${f.eur(p.gains)} − Verluste ${f.eur(p.losses)} − Gebühren ${f.eur(p.fees)} = ${f.eur(p.net)}.`,
   'capital.noWithholding': () =>
     'Annahme: Die Plattform sitzt im Ausland und hat keine deutsche Kapitalertragsteuer einbehalten; die Erträge sind daher in der Steuererklärung (Anlage KAP) anzugeben. Hat eine deutsche Bank oder ein deutscher Broker Steuer einbehalten, gilt stattdessen deren Steuerbescheinigung.',
   'capital.lossCapRepealed': (p) =>

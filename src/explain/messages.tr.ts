@@ -1,5 +1,5 @@
 import type { AdvisedWay, WayId } from '../compare/types.js';
-import { Decimal, type TxLabel } from '../model/index.js';
+import { Decimal, isFiat, type TxLabel } from '../model/index.js';
 import { DAY, movedOf, percent, priceMoment, shareOf, taxablePart, type Messages } from './messages.js';
 import type { ConfirmedAssumption } from '../types.js';
 
@@ -79,7 +79,8 @@ const PRICE_METHODS: Record<string, string> = {
 /** The file's own word for a row, where it has one. */
 const inFile = (rawLabel: string) => (rawLabel ? ` (dosyada: “${rawLabel}”)` : '');
 
-const IMMATERIAL = '1 € altında: beyannameyi etkilemez';
+
+const TAXABLE = { taxable: 'vergiye tabi', loss: 'mahsup edilebilir zarar', stays: 'değişmeden', immaterial: '1 € altında, beyannameyi etkilemez' };
 
 export const tr: Messages = {
   /* valuation ------------------------------------------------------------- */
@@ -110,7 +111,7 @@ export const tr: Messages = {
   'issue.securityAssumed': () => 'Menkul kıymet sayıldı: satışından veya takasından doğan her kazanç ya da zarar sermaye geliridir (§ 20), elde tutma süresi yoktur.',
   'advice.securityToken': () => 'Aslında bir kripto varlıksa bunu belirtin: o zaman satışları, elde tutma süresi olan özel satış sayılır.',
   'impact.securityToken': () =>
-    'Kripto varlık olsaydı kazançları sermaye gelirinden çıkardı: bir yıl veya daha kısa süre elde tutulanlar özel satış (§ 23), diğerleri vergisiz olurdu.',
+    'Kripto varlıksa kazançları sermaye geliri değildir: bir yıl veya daha kısa süre elde tutulanlarda özel satış (§ 23) sayılır, diğerlerinde vergisizdir.',
   'impact.securityNotSold': () => 'Henüz satılmadı: yanıt şimdilik hiçbir rakamı değiştirmiyor.',
   'correction.spam': (p, f) => `Burada ${f.amount(p.amount)} hareket etti: spam olarak işaretlediğiniz bir coin, hesaba katılmadı. Yalnızca başka bir coinle ödenen ağ ücreti sayılır.`,
   'correction.transferRejected': (p, f) =>
@@ -176,7 +177,7 @@ export const tr: Messages = {
     `${f.amount(p.proceeds)} ancak ${f.date(p.received)} tarihinde geldi. Bir satış, bedelinin alındığı yılda sayılır: kazanç veya zarar, alış maliyeti ve ücretlerle birlikte ${p.soldYear} yılına değil ${p.taxYear} yılına aittir. Elde tutma süresi yine satış günü biter.`,
   'disposal.feeRule': () => 'Ücreti coinlerle ödemek, bu coinlerin piyasa değerinden elden çıkarılması sayılır.',
   'disposal.maybeBusiness': (p, f) =>
-    `Bunların ${f.amount(p.amount)} kadarı madencilikten veya kendi düğümünüzden geldi. Bu bir işletmeyse bunlardan doğan sonucun tamamı (${f.eur(p.gain)}) elde tutma süresi ve muafiyet sınırı olmadan orada vergiye tabidir.`,
+    `Bunların ${f.amount(p.amount)} kadarı madencilikten veya kendi node’unuzdan (düğüm) geldi. Bu bir işletmeyse bunlardan doğan sonucun tamamı (${f.eur(p.gain)}) elde tutma süresi ve muafiyet sınırı olmadan orada vergiye tabidir.`,
   'disposal.fees': (p, f) => `Satış giderleri (Werbungskosten) kazancı azaltır: ${f.eur(p.fees)}.`,
   'disposal.missingHistory': (p, f) =>
     `Verilerinize göre bu satıştaki ${f.amount(p.amount)} “${p.wallet}” cüzdanında hiç alınmamış, oraya hiç gelmemiş. Varsayım: satış günü 0 € karşılığında edinildi (vergiye tabi). Düzeltmek için eksik geçmişi içe aktarın.`,
@@ -256,9 +257,9 @@ export const tr: Messages = {
   'transfer.cameBack': (p, f) =>
     `${f.amount(p.amount)}, ${f.date(p.left)} tarihinde “${p.wallet}” cüzdanından çıktı ve ${f.date(p.back)} tarihinde alış tarihleri ve fiyatlarıyla geri geldi. Bu arada cüzdanda değildi: orada satılan hiçbir şey bunlardan değildi.`,
   'transfer.restOutside': (p, f) =>
-    `Gönderilen ${f.amount(p.sent)} miktarından ${f.amount(p.received)} ulaştı: kalan ${f.amount(p.rest)} bir ağ ücretinden çok daha fazladır ve coinlerin gittiği yerde kaldı.`,
+    `Gönderilen: ${f.amount(p.sent)}, ulaşan: ${f.amount(p.received)}. Eksik kısım (${f.amount(p.rest)}) bir ağ ücretinden çok daha fazla: hâlâ coinlerin gönderildiği yerde veya başka bir yerdedir.`,
   'transfer.arrivedMore': (p, f) =>
-    `Ulaşan ${f.amount(p.received)} miktarının ${f.amount(p.more)} kadarı, çıkandan fazladır: transferin parçası değildir.`,
+    `${f.amount(p.received)} ulaştı, çıkandan ${f.amount(p.more)} fazla: bu kısım transferin parçası değildir.`,
   'transfer.rule': () => 'Coinleri kendi cüzdanlarınız arasında taşımak satış değildir; alış tarihleri ve maliyet korunur.',
   'transfer.ownAddresses': (p, f) =>
     `${f.amount(p.amount)}, “${p.wallet}” cüzdanının bir adresinden diğerine gitti: coinler alış tarihleri ve fiyatlarıyla cüzdanda kalır; yalnızca ağ ücreti çıkar.`,
@@ -284,11 +285,11 @@ export const tr: Messages = {
   'issue.lostCoins': (p, f) =>
     `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından ${f.amount(p.amount)} kaybedildi; bunun ${f.amount(p.inPeriod)} kadarı bir yıl veya daha kısa süre elde tutulmuştu ve maliyeti ${f.eur(p.costEur)} idi.`,
   'issue.lostAssumed': () =>
-    'Zarar indirilmedi: coin kaybetmek (kaybolan anahtarlar, bir hack, bir dolandırıcılık, iflas eden bir platform) satış değildir. Yaygın görüş budur; vergi idaresi de 2022 yılında böyle yanıt verdi. Başka bir görüş, bir yıl veya daha kısa süre elde tutulan coinlerin maliyetini zarar olarak indirir.',
+    'Zarar düşülmedi: coin kaybetmek (kaybolan anahtarlar, bir hack, bir dolandırıcılık, iflas eden bir platform) satış değildir. Yaygın görüş budur; vergi idaresi de 2022 yılında böyle yanıt verdi. Başka bir görüş, bir yıl veya daha kısa süre elde tutulan coinlerin maliyetini zarar olarak düşer.',
   'advice.businessPay': () =>
     'İşletmede kalan coinler burada değil, işletmenin hesabında yer alır: o cüzdanı bu profile almayın. Coinler maaş veya özel bir ödemeyse türünü değiştirin.',
   'advice.lostCoins': () =>
-    'Kaybolduysalar bunu onaylayın. Satıldılarsa veya takas edildilerse türünü değiştirin. Zarar ancak başka birine satışla, küçük bir bedelle de olsa, gerçekleştiğinde kesin olarak sayılır. Kaybolan coinlerin zararını yine de indirmek için ayarlarda diğer görüşü seçin.',
+    'Kaybolduysa bunu onaylayın. Satıldıysa veya takas edildiyse türünü değiştirin. Zarar ancak başka birine satışla, küçük bir bedelle de olsa, gerçekleştiğinde kesin olarak sayılır. Diğer görüş kaybolan coinleri zarar olarak düşer: bu, hepsi için geçerli bir ayardır ve rapor bunu belirtir.',
   'issue.prediction': (p, f) => `${p.year} yılında tahmin piyasası pozisyonlarından ${p.count} sonuç: toplam ${f.eur(p.result)} (ödenen veya kaybedilenin piyasa değeri).`,
   'issue.predictionView': (p) =>
     ({
@@ -369,7 +370,7 @@ export const tr: Messages = {
   'receipt.feeInCost': (p, f) =>
     `Coinleri almak için ödenen ağ ücreti (${f.amount(p.fee)}, ${f.eur(p.feeEur)}) maliyetlerinin parçasıdır; bu yüzden satıldıklarında hesaba katılır.`,
   'income.maybeBusiness': () =>
-    'Özel gelir sayıldı. Madencilik veya kendi düğümünüz bir işletme olarak yürütülüyorsa bu, işletme geliridir (Anlage G) ve bu coinler hiçbir zaman vergisiz olmaz.',
+    'Özel gelir sayıldı. Madencilik veya kendi node’unuz (düğüm) bir işletme olarak yürütülüyorsa bu, işletme geliridir (Anlage G) ve bu coinler hiçbir zaman vergisiz olmaz.',
   'income.newLot': (p, f) =>
     `Coinler, geldikleri gün ${f.eur(p.value)} karşılığında alınmış sayılır; ` +
     (p.taxFreeFrom ? `${f.date(p.taxFreeFrom)} tarihinden itibaren satışları vergisizdir.` : 'yeni varlık olarak (planlanan reform) hiçbir zaman vergisiz olmazlar.'),
@@ -481,31 +482,38 @@ export const tr: Messages = {
 
   /* issues ---------------------------------------------------------------- */
   'issue.openShortSale': (p, f) =>
-    `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanında ödünç coinlerden ${f.amount(p.amount)}, ${f.eur(p.proceeds)} karşılığında satıldı ve verilerinizin sonuna kadar yerine konmadı. Satışın sonucu açık (şimdilik 0 €); kredi geri ödendiğinde satışın yapıldığı yıla ait olur.`,
+    `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanında ödünç alınan coinler satıldı: ${f.eur(p.proceeds)} karşılığında ${f.amount(p.amount)}. Verilerinizin sonuna kadar yerine konmadı. Satışın sonucu açık (şimdilik 0 €); kredi geri ödendiğinde satışın yapıldığı yıla ait olur.`,
   'issue.openMarginShort': (p, f) =>
     `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanında marjinle ${f.amount(p.amount)}, ${f.eur(p.proceeds)} karşılığında açığa satıldı ve verilerinizin sonuna kadar geri alınmadı. Sonuç açık (şimdilik 0 €).`,
   'issue.unknownLoan': (p, f) =>
-    `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından, verilerinizde olmayan bir kredi için ${f.amount(p.amount)} geri ödendi. Kredi eklenene kadar bu, coinle ödeme sayılır.`,
+    `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından, verilerinizde olmayan bir kredi için ${f.amount(p.amount)} geri ödediniz. Kredi eklenene kadar bu, coinle ödeme sayılır.`,
   'issue.incompleteDerivative': (p, f) => `“${p.wallet}” cüzdanındaki ${f.date(p.date)} tarihli “${p.rawLabel}” türev satırında sonuç tutarı yok; hesaba katılmadı.`,
   'issue.missingHistory': (p, f) =>
-    `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından, o güne kadar gelenden ${f.amount(p.amount)} fazla satıldı. Muhtemelen alımlar veya gelen transferler eksik.`,
+    p.fee
+      ? `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından, içinde bulunmayan coinlerle ${f.amount(p.amount)} ücret ödendi. Muhtemelen alımlar veya gelen transferler eksik ya da ücret, dosyada çıkan miktarın içinde zaten yer alıyor.`
+      : `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından, o güne kadar gelenden ${f.amount(p.amount)} fazla satıldı. Muhtemelen alımlar veya gelen transferler eksik.`,
   'issue.outflowShortfall': (p, f) => `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından ${f.amount(p.amount)} çıktı, oysa verilerinize göre cüzdanda bu kadar yoktu.`,
   'issue.arrivedLater': (p, f) =>
     `“${p.wallet}” cüzdanına ${after(p.seconds)} sonra ${f.amount(p.amount)} geldi. İki kaydın saatleri farklıysa (başka saat dilimi, başka saat) bu coinler daha önce oradaydı ve hiçbir şey eksik değil.`,
-  'issue.missingPrice': (p, f) => `${f.date(p.date)} tarihindeki ${f.amount(p.amount)} için fiyat yok. Değeri 0 € olarak alındı.`,
+  'issue.missingPrice': (p, f) =>
+    isFiat(p.amount.asset)
+      ? `${f.date(p.date)} tarihindeki ${f.amount(p.amount)} için döviz kuru yok. Bu parayla alınıp satılan coinler kendi piyasa fiyatıyla hesaplanır.`
+      : `${f.date(p.date)} tarihindeki ${f.amount(p.amount)} için fiyat yok. Değeri 0 € olarak alındı.`,
   'issue.uncertainPrice': (p, f) =>
     `${f.date(p.date)} tarihindeki ${f.amount(p.amount)} için iki borsanın fiyatı birbirini tutmuyor: ${p.provider} kaynağında ${p.pair} ${f.price(p.unitPrice)} (değer ${f.eur(p.eur)}), ` +
     `${p.checkProvider} kaynağında ${p.checkPair} ${f.price(p.checkUnitPrice)} (değer ${f.eur(p.checkEur)}); fark ${percent(p.deviation, f)}. ` +
     (p.quietSince
       ? `${p.provider} borsasında ${p.pair}, ${priceMoment(p.quietSince)} tarihinden beri hiç işlem görmemişti: bu fiyat eski. Hesapta yine de o kullanıldı (belgelenmiş sıra).`
-      : `Sığ bir piyasa veya tuhaf bir mum buna yol açabilir. Hesapta ${p.provider} kullanıldı (belgelenmiş sıra).`),
+      : `İşlem azlığı veya tek bir aykırı işlem buna yol açabilir. Hesapta ${p.provider} kullanıldı (belgelenmiş sıra).`),
   'issue.oldPrice': (p, f) =>
     `${f.date(p.date)} tarihindeki ${f.amount(p.amount)} için kullanılan fiyat eski: ${p.provider} borsasında ${p.pair}, ${priceMoment(p.quietSince)} tarihinden beri hiç işlem görmemişti ve başka hiçbir borsada ` +
     `karşılaştırılacak bir fiyat yoktu. Hesapta son fiyat kullanıldı: ${f.price(p.unitPrice)} (değer ${f.eur(p.eur)}).`,
-  'issue.unmatchedDeposit': (p, f) => `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanına ${f.amount(p.amount)} geldi, buna uyan bir çıkış yok.`,
-  'issue.unmatchedWithdrawal': (p, f) => `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından ${f.amount(p.amount)} çıktı, buna uyan bir giriş yok.`,
+  'issue.unmatchedDeposit': (p, f) =>
+    `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanına ${f.amount(p.amount)} geldi, buna uyan bir çıkış yok.`,
+  'issue.unmatchedWithdrawal': (p, f) =>
+    `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından ${f.amount(p.amount)} çıktı, buna uyan bir giriş yok.`,
   'issue.labelCorrectionIgnored': (p, f) =>
-    `Türü “${TX_LABEL_NAMES_TR[p.to]}” olarak değiştirmeniz (${f.date(p.date)}) uygulanmadı: bu tür, işlemde bulunmayan tutarlar gerektiriyor. Tür “${TX_LABEL_NAMES_TR[p.from]}” olarak kaldı.`,
+    `Türü “${TX_LABEL_NAMES_TR[p.to] ?? p.to}” olarak değiştirmeniz (${f.date(p.date)}) uygulanmadı: ${p.needs === null ? 'böyle bir tür yok' : `${{ in: 'bu tür, gelen coinler içindir', out: 'bu tür, çıkan coinler içindir', both: 'bu tür, bir şeyin çıkıp bir şeyin geldiği alım satımlar içindir' }[p.needs]}, ${{ in: 'burada ise coin yalnızca geldi', out: 'burada ise coin yalnızca çıktı', both: 'burada ise bir şey çıktı ve bir şey geldi', fee: 'burada ise yalnızca bir ücret ödendi' }[p.has]}`}. Tür “${TX_LABEL_NAMES_TR[p.from]}” olarak kaldı.`,
   'issue.unsupported': (p, f) => `“${p.wallet}” cüzdanındaki ${f.date(p.date)} tarihli “${p.rawLabel}” işlemi henüz desteklenmiyor ve hesaba katılmadı.`,
   'issue.typeWithoutSide': (p, f) =>
     `“${p.wallet}” cüzdanındaki ${f.date(p.date)} tarihli işlem hesaba katılmadı: “${TX_LABEL_NAMES_TR[p.type]}” türü için ${{ in: 'yalnızca bir giriş', out: 'yalnızca bir çıkış', both: 'hem çıkış hem giriş' }[p.needs]} gerekir.`,
@@ -516,11 +524,12 @@ export const tr: Messages = {
   'advice.replacementMissing': () => 'Değiştirmeyi geri alın, asıl işlem yeniden hesaba katılır; ya da kendi kaydınızı yeniden girin. İkisi de hesaba katılmayacaksa asıl işlemi de hariç tutun.',
   'issue.incompleteTrade': (p, f) => `“${p.wallet}” cüzdanındaki ${f.date(p.date)} tarihli alım satımın yalnızca bir tarafı var; hesaba katılmadı.`,
   'issue.negativeFiat': (p, f) =>
-    `“${p.wallet}” cüzdanındaki ${p.asset} bakiyesi ${f.date(p.date)} tarihinde eksiye düşüyor (${f.num(p.balance)} ${p.asset}). Muhtemelen bazı para yatırma kayıtları eksik; bu, kripto vergisini değiştirmez.`,
+    `“${p.wallet}” cüzdanındaki ${p.asset} bakiyesi ${f.date(p.date)} tarihinde sıfırın altına düşüyor: ${f.amount({ asset: p.asset, amount: p.balance })}. Muhtemelen bu hesaba yapılan bir ödeme veya bir coin satışı eksik.`,
   'issue.giftReceived': (p, f) => `“${p.wallet}” cüzdanına hediye: ${f.amount(p.amount)}. Hediye edenin alış tarihi ve maliyeti eksik.`,
   'issue.moneyInterest': (p, f) =>
     `“${p.wallet}” cüzdanındaki ${f.date(p.date)} tarihli ${f.amount(p.amount)} faiz (${f.eur(p.value)}) coinler için değil, para için ödendi. Sermaye geliridir (Anlage KAP) ve bu toplamların hiçbirinde yer almaz.`,
-  'issue.hardForkSimplified': (p, f) => `“${p.wallet}” cüzdanında hard fork, ${f.amount(p.amount)}: asıl coinler bulunamadı, bu yüzden forktan gelen coinler geldikleri gün edinilmiş sayılır.`,
+  'issue.hardForkSimplified': (p, f) =>
+    `Hard fork ile “${p.wallet}” cüzdanına ${f.amount(p.amount)} geldi; verilerinize göre bunların doğduğu coinler o gün bu cüzdanda yoktu. Bu yüzden geldikleri gün edinilmiş sayılır.`,
   'issue.crossWalletTrade': (p, f) =>
     `${f.date(p.date)} tarihinde “${p.outWallet}” cüzdanından ${f.amount(p.out)} çıktı ve aynı anda “${p.inWallet}” cüzdanına ${f.amount(p.inn)} geldi. Bu tek bir alım mıydı? Gerçek fiyatı kullanmak için ikisini alım satım olarak bağlayın.`,
   'issue.reportableTrade': (p, f) =>
@@ -565,17 +574,17 @@ export const tr: Messages = {
   'advice.openMarginShort': () => `Geri aldıysanız, o alımın türünü “${TX_LABEL_NAMES_TR['margin-trade']}” yapın; kendi coinlerinizse alımları eksik.`,
   'advice.unknownLoan': () => `Krediyi içe aktarın (“${TX_LABEL_NAMES_TR['loan-received']}”).`,
   'advice.reportableTrade': () =>
-    "Sizin için geçerli olup olmadığına Bundesbank’ın dış ticaret bildirimi açıklamalarından bakın; bildirimler onun bildirim portalından (AMS) yapılır, 2025 yılından itibaren izleyen ayın 7. iş gününe kadar.",
+    'Sizin için geçerli olup olmadığına Bundesbank’ın dış ticaret bildirimi açıklamalarından bakın; bildirimler onun bildirim portalından (AMS) yapılır, 2025 yılından itibaren izleyen ayın 7. iş gününe kadar. O gün geçtiyse sonradan bildirimin gerekip gerekmediğini ve nasıl yapılacağını Bundesbank’a sorun.',
   'advice.delistingTrade': (p) => `${p.inn}, ${p.out} için ödenen karşılıksa ikisini tek bir alım satım olarak bağlayın: ${p.out} o zaman bunun karşılığında satılmış sayılır.`,
   'advice.moneyTransfer': () =>
-    'Aynı paraysa ikisini transfer olarak bağlayın: edinildiği gün ve maliyeti korunur. Değilse bağlantıyı reddedin.',
+    'Aynı paraysa ikisini transfer olarak bağlayın: edinildiği gün ve maliyeti korunur. Başka bir paraysa bunu belirtin.',
   'advice.missingPrice': () => 'Değeri elle girin.',
   'advice.uncertainPrice': () => 'Hangi fiyatın doğru olduğuna bakın ve onu seçin.',
   'advice.oldPrice': () => 'Bu fiyatı bırakın ya da daha iyi bir fiyat girip nereden aldığınızı belirtin.',
   'advice.unmatchedDeposit': () => 'Kendi cüzdanınızdan geldiyse o cüzdanı içe aktarın; başka bir yerde satın aldıysanız ödemeyi bağlayın.',
   'advice.unmatchedWithdrawal': () => 'Kendi cüzdanınıza gittiyse o cüzdanı içe aktarın; sattıysanız, harcadıysanız veya hediye ettiyseniz türünü değiştirin.',
   'advice.restOutside': () => 'Onlar da cüzdanlarınızdan birine ulaştıysa o girişi de aynı çıkışa bağlayın.',
-  'advice.arrivedMore': () => 'Başka bir çıkışınızdan geldilerse o çıkışı da aynı girişe bağlayın.',
+  'advice.arrivedMore': () => 'Başka bir çıkışınızdan geldiyse o çıkışı da aynı girişe bağlayın.',
   'advice.cameBack': () => 'Aynı coinlerse bunu onaylayın. Onları başka yerde sattıysanız ve bunları yeniden aldıysanız bağlantıyı kaldırın ve çıkışın türünü belirtin.',
   'advice.fittingLinks': () => 'Aynı coinlerse onları bağlayın: alış tarihleri ve fiyatları korunur.',
   'advice.giftReceived': () => 'Doğru elde tutma süresi için hediye edenin alış tarihini ve maliyetini girin.',
@@ -617,11 +626,11 @@ export const tr: Messages = {
   'issue.transferLoss': (p, f) =>
     `“${p.from}” cüzdanından gönderilen ${f.amount(p.sent)} içinden ${f.amount(p.missing)} (${p.value === null ? '' : `${f.eur(p.value)}, `}${f.num(p.share)} %) “${p.to}” cüzdanına ulaşmadı. Bir ağ ücreti nadiren bu kadar yüksektir.`,
   'issue.assumedNoTransferFee': () =>
-    'Varsayım: iki kayıt tek bir transferdir; ulaşmayan coinler için kimse bir karşılık vermedi: satılmış sayılmazlar.',
+    'Varsayım: iki kayıt tek bir transferdir; ulaşmayan coinler için kimse bir karşılık vermedi: satılmış sayılmaz.',
   'advice.transferLoss': () =>
-    'İşleme cüzdanda veya borsada bakın. Ücret idiyse bunu belirtin: o zaman bu coinler piyasa değerinden satılmış sayılır. Başka bir yerdeyseler veya kaybolduysalar bunu onaylayın; iki kayıt ayrı hareketlerse bağlantıyı kaldırın.',
+    'İşleme cüzdanda veya borsada bakın. Ücret idiyse bunu belirtin: o zaman bu coinler piyasa değerinden satılmış sayılır. Coinler başka bir yerdeyse veya kaybolduysa bunu onaylayın; iki kayıt ayrı hareketlerse bağlantıyı kaldırın.',
   'issue.businessQuestion': (p, f) =>
-    `${p.year} yılında madencilik veya kendi düğümünüz için ${p.count} ödül, değeri ${f.eur(p.value)}. Tekrarlanarak yapılıyor ve kâr getirmeye elverişliyse tutarı ne olursa olsun bu bir işletmedir (§ 15 EStG).`,
+    `${p.year} yılında madencilik veya kendi node’unuz (düğüm) için ${p.count} ödül, değeri ${f.eur(p.value)}. Tekrarlanarak yapılıyor ve kâr getirmeye elverişliyse tutarı ne olursa olsun bu bir işletmedir (§ 15 EStG).`,
   'issue.assumedNoBusiness': () =>
     'Varsayım: ara sıra yapıldı, işletme değil. Ödüller diğer gelir (§ 22 Nr. 3), coinler özel mal varlığıdır.',
   'advice.businessQuestion': () =>
@@ -642,7 +651,7 @@ export const tr: Messages = {
   'advice.unusableAmount': () =>
     'Tutara kaynağında bakın. Sonra bu satırı hariç tutun ve işlemi elle girin.',
   'issue.protocolMix': (p, f) =>
-    `“${p.place}” kaydından ${f.amount(p.amount)} geri geldi; orada birden çok açık yatırma vardı. Bu, bunlardan biri ve ${f.amount(p.yield)}${p.value ? ` (${f.eur(p.value)})` : ''} fazlasıdır. Hangi yatırmanın hangi protokolde olduğu verilerden anlaşılmıyor.`,
+    `“${p.place}” içinden ${f.amount(p.amount)} geri geldi; orada birden çok açık yatırma vardı. Bu miktar, yatırmalardan birinin tutarından ${f.amount(p.yield)}${p.value ? ` (${f.eur(p.value)})` : ''} fazla. Hangi yatırmanın hangi protokolde olduğu verilerden anlaşılmıyor.`,
   'issue.protocolMixPool': (p, f) =>
     `“${p.place}” kaydından ${f.amount(p.amount)} geri geldi; orada birden çok açık yatırma vardı. ${p.kept.map((a) => f.amount(a)).join(' ve ')} havuzda kalmış ve takas edilmiş sayılıyor, ama bir kısmı başka bir protokolde olabilir.`,
   'issue.assumedOneProtocol': () =>
@@ -650,14 +659,16 @@ export const tr: Messages = {
   'advice.protocolMix': () =>
     'Bunlar farklı protokollerse geri gelen yatırmayı seçin. Tek ve aynı protokolse onaylayın.',
   'issue.protocolRest': (p, f) =>
-    `${f.date(p.date)} tarihindeki son geri dönüşten beri “${p.place}” kaydında en fazla ${f.amount(p.most)} olan miktardan ${f.amount(p.rest)} duruyor (alış maliyeti ${f.eur(p.costEur)}).`,
+    `“${p.place}” içinde en çok ${f.amount(p.most)} vardı. ${f.date(p.date)} tarihindeki son geri dönüşten sonra orada hâlâ ${f.amount(p.rest)} görünüyor (alış maliyeti ${f.eur(p.costEur)}).`,
   'issue.assumedStillThere': () =>
     'Varsayım: hâlâ orada duruyor ve sizindir. Varlıklarınıza dahildir.',
   'advice.protocolRest': () =>
     'Hâlâ protokoldeyse onaylayın. Protokol kesin olarak daha az geri verdiyse (kayıp, ceza, saldırı) kalanın geri gelmeyeceğini belirtin.',
-  'advice.moneyInterest': () => 'Almanya’da vergi kesilmediyse bunu o yılın raporunda “Diğer sermaye geliri” altına ekleyin. Coinler için bir ödülse türünü staking yapın.',
+  'advice.moneyInterest': () =>
+    'Alman vergisi kesilmediyse faiz Anlage KAP’ta beyan edilir: onu o yılın diğer sermaye gelirine ekleyin. Vergi, Alman bankalarının yaptığı gibi kesildiyse yapılacak bir şey kalmaz. Coinler için bir ödülse türü staking’dir.',
   'advice.ambiguousTransfer': () => 'Coinlerin gerçekte hangi cüzdana geldiğine bakın.',
-  'advice.unusualTradePrice': () => 'Rakamlar doğruysa (örneğin bir P2P veya OTC fiyatı) işlemin değerini onaylayın.',
+  'advice.unusualTradePrice': () =>
+    'Rakamlar doğruysa (örneğin bir P2P veya OTC fiyatı) onaylayın. Biri yanlışsa kaydı düzeltin.',
   'advice.unusualMoneyPrice': () => 'Tutarları platformun dökümüyle karşılaştırın. Biri yanlışsa işlemi düzeltin. Doğruysa (örneğin özel bir satışta) bunu onaylayın.',
   'advice.unusualSwapPrices': () =>
     'Takasın değerini belirtin: genellikle iki coinden daha tanınmış olanın değeridir. İki fiyat da doğruysa (fiyatı sert dalgalanan bir coin, küçük bir piyasada büyük bir emir) bunu onaylayın.',
@@ -666,9 +677,9 @@ export const tr: Messages = {
   'impact.missingHistory': (p, f) =>
     `Eksik coinler satış günü 0 € karşılığında alınmış sayılır: ${p.year} yılındaki kazancın ${f.eur(p.gain)} kadarı bu varsayıma dayanıyor. Gerçek alımla kazanç, en fazla bu tutar kadar daha düşük olur.`,
   'impact.protocolSurplus': (p, f) =>
-    `${p.year} yılındaki ${f.eur(p.value)} tutarında gelir buna dayanıyor. Bir yatırma eksikse bunlar kendi coinlerinizdir: gelir yoktur, alış tarihleri ve fiyatları korunur.`,
+    `${p.year} yılındaki ${f.eur(p.value)} gelir buna dayanıyor. Bir yatırma eksikse bunlar kendi coinlerinizdir: gelir yoktur, alış tarihleri ve fiyatları korunur.`,
   'impact.transferLoss': (p, f) =>
-    `Satış sayılmadı. Transferin ücreti olsaydı bu coinler satılmış olurdu: ${p.year} yılında ${f.eur(p.gain)} vergiye tabi sonuç.`,
+    `Satış sayılmadı. Transferin ücreti olsaydı bu coinler satılmış sayılırdı: ${p.year} yılında ${f.eur(p.gain)} vergiye tabi sonuç.`,
   'impact.businessQuestion': (p, f) =>
     `İşletme olarak: ${p.year} yılındaki ${f.eur(p.value)} diğer gelir yerine işletme geliri olurdu (Anlage G)${p.sold ? `; bu coinlerin şimdiye kadarki satış sonucu (${f.eur(p.gain)}) da orada tümüyle vergiye tabi olurdu` : ''}. Bunun ne kadar vergi anlamına geldiği işletme giderlerine bağlıdır.`,
   'impact.sameCoinTrade': (p, f) =>
@@ -679,7 +690,7 @@ export const tr: Messages = {
     'Başka bir yatırma söz konusuysa havuz farklı miktarları takas etmiş olurdu: bu takasın kazancı ve yılı farklı olurdu.',
   'impact.noDisposal': () => 'Satış yok: coinler elden çıkarılmadan gitti (transfer, hediye, kayıp). Eksik alım hiçbir sonucu değiştirmez.',
   'impact.missingMoney': (p) =>
-    `Eksik para için kazanç varsayılmaz. Önceki bir yıl içinde başka bir kurdan alındıysa aradaki fark ${p.year} yılının kazancı veya zararıdır.`,
+    `Eksik para için kazanç varsayılmaz. Harcanmadan önceki son bir yıl içinde başka bir kurdan alındıysa aradaki fark ${p.year} yılının kazancı veya zararıdır.`,
   'impact.noGainAssumed': () => 'Eksik birimler için kazanç varsayılmaz, bu yüzden hiçbir vergi tutarı onlara bağlı değildir.',
   'impact.zeroCostSold': (p, f) =>
     `Bu coinler geldikleri gün 0 € karşılığında edinilmiş sayılır. Şimdiye kadar bir yıl içinde satılan birimlerde ${f.eur(p.gain)} kazanç bu varsayıma dayanıyor (${p.years}).`,
@@ -690,13 +701,16 @@ export const tr: Messages = {
   'impact.givenMoneyNotSpent': () =>
     'Bu para geldiği gün, o günkü değerinden edinilmiş sayılır. Şimdiye kadar hiçbir kısmı bir yıl içinde harcanmadı; henüz hiçbir vergi tutarı buna bağlı değil.',
   'impact.possibleIncome': (p, f) =>
-    `Piyasa değerinden (${f.eur(p.value)}) alım sayıldı: vergi yok. Bir ödül, bonus veya airdrop idiyse ${p.year} yılında ${f.eur(p.value)} tutarında gelirdir.`,
+    `Piyasa değerinden (${f.eur(p.value)}) alım sayıldı: vergi yok. Bir ödülse (staking, faiz, bonus) ${p.year} yılında ${f.eur(p.value)} tutarında gelirdir. Airdrop ise yalnızca karşılığında bir şey yaptıysanız gelir sayılır.`,
   'impact.purchasedElsewhere': (p, f) =>
-    `Piyasa değerinden (${f.eur(p.value)}) alım sayıldı. Aynı anda başka bir cüzdandan para çıktı, muhtemelen bu alım için; “İki cüzdan üzerinden olası alım” kaydına bakın.`,
+    `Piyasa değerinden (${f.eur(p.value)}) alım sayıldı. Aynı anda başka bir cüzdandan para çıktı, muhtemelen bu alım için. İkisi tek işlem olarak bağlanırsa coinler ödenen tutara alınmış sayılır.`,
   'impact.depositSold': (p, f) =>
     `Bunun bir kısmı ${p.year} yılında, bir yıl dolmadan ${f.eur(p.gain)} kazançla satıldı; kazanç, geldiği andaki piyasa değerine göre hesaplandı. Gerçek alış tarihi ve fiyatıyla bu kazanç değişir; coinler bir yıldan daha önce alındıysa vergisizdir.`,
   'impact.possibleSale': (p, f) =>
-    `Kendi cüzdanınıza taşıma sayıldı: vergi yok. Coinleri sattıysanız veya harcadıysanız (değer ${f.eur(p.value)}), bir yıl veya daha kısa süre elde tutulan birimler ${p.year} yılında ${f.eur(p.gain)} vergiye tabi sonuç doğurur.`,
+    `Kendi cüzdanınıza taşıma sayıldı: vergi yok. Coinleri sattıysanız veya harcadıysanız (değer ${f.eur(p.value)}), ` +
+    (Math.abs(Number(p.gain)) < 0.005
+      ? 'bundan ne kazanç ne de zarar doğar.'
+      : `bir yıl veya daha kısa süre elde tutulan birimler ${p.year} yılında ${f.eur(p.gain)} vergiye tabi sonuç doğurur.`),
   'impact.possibleSaleTaxFree': (p, f) =>
     `Kendi cüzdanınıza taşıma sayıldı. Coinleri satmış veya harcamış olsanız bile (değer ${f.eur(p.value)}): her birim bir yıldan uzun süre elde tutuldu, yani vergisiz.`,
   'impact.possibleSaleUnheld': (p, f) =>
@@ -707,6 +721,8 @@ export const tr: Messages = {
     `Coinler, ödenen ${f.eur(p.paid)} yerine piyasa değerinden (${f.eur(p.market)}) alınmış sayılır. Aradaki fark, bir yıl içinde satılırlarsa kazancı değiştirir.`,
   'impact.delistingPrice': (p, f) =>
     `Alınan coinler, karşılığında ödenen ${f.eur(p.paid)} yerine piyasa değerinden (${f.eur(p.market)}) satılmış sayılır. Aradaki fark, bir yıl veya daha kısa süre elde tutuldularsa kazancı değiştirir.`,
+  'impact.delistingUnpriced': (p, f) =>
+    `O gün ${p.coin} için piyasa fiyatı yok, bu yüzden alınan coinler 0 € karşılığında satılmış sayılır. Bağlanırsa karşılığında ödenen tutara satılmış sayılır: ${f.eur(p.paid)}.`,
   'impact.delistingYear': (p) => `Tek bir alım satım olarak kazanç veya zarar ${p.soldYear} yılında değil, ödemenin geldiği ${p.year} yılında sayılır.`,
   'impact.moneyLinked': (p, f) =>
     `Bağlandığında gelen para edinildiği günü ve maliyetini korur: ${p.year} yılında bundan harcanan veya bozdurulan kısım vergiye tabi sonuca ${f.eur(p.now)} yerine ${f.eur(p.then)} ekler.`,
@@ -726,17 +742,22 @@ export const tr: Messages = {
   'impact.linkedArrival': () => 'Gelenle bağlanırsa bu coinler hiç satılmamış olur; bunun neyi değiştirdiği girişle ilgili soruda yazar.',
   'impact.linkedNotSold': () => 'Gelen coinlerden şimdiye kadar hiçbiri bir yıl içinde satılmış sayılmıyor. Bağlanınca coinler alış tarihlerini ve fiyatlarını korur ve önce cüzdandaki en eskiler satılır.',
   'impact.unknownValue': () => 'Değeri bilinmiyor, bu yüzden vergiye etkisi hesaplanamaz; siz girene kadar 0 € sayılır.',
+  'impact.unknownRate': () =>
+    'Siz bir değer girene kadar bu parayla alınıp satılan coinler kendi piyasa fiyatıyla hesaplanır. Gerçekten ödenen kurla kazanç daha yüksek veya daha düşük olabilir.',
   'impact.priceDoubt': (p, f) => `Diğer borsanın fiyatıyla değer ${f.eur(p.value)} yerine ${f.eur(p.checkValue)} olurdu.`,
-  'impact.oldPrice': (p, f) => `Coinlerin gerçekte ne kadar ettiği bilinmiyor: siz başka bir fiyat girene kadar sonuçta ${f.eur(p.value)} yer alıyor.`,
+  'impact.oldPrice': (p, f) =>
+    `Coinlerin gerçekte ne kadar ettiği bilinmiyor: siz başka bir fiyat girene kadar sonuçta ${f.eur(p.value)} olarak yer alıyor.`,
   'impact.oldPriceHeld': (p, f) => `Vergiye tabi hiçbir sonuç bu ${f.eur(p.value)} tutarına dayanmıyor: başka bir fiyat şimdilik vergiyi değiştirmez.`,
   'impact.notCalculated': (p, f) =>
-    p.value === null ? 'Hesaba katılmadı; değeri bilinmiyor.' : `Hesaba katılmadı: ${f.eur(p.value)} hiçbir yerde yer almıyor.`,
+    p.value === null
+      ? 'Hesaba katılmadı; değeri bilinmiyor.'
+      : `Hesaba katılmadı: ${f.eur(p.value)} değeri hiçbir yerde yer almıyor.`,
   'impact.labelIgnored': () => 'İçe aktarılan tür kullanılıyor; bunun vergiyi değiştirip değiştirmediği, işlemin gerçekte ne olduğuna bağlıdır.',
   'impact.together': (p) => `Tek başına bu, vergiyi değiştirmez. ${p.year} yılının diğer açık sorularıyla birlikte değiştirebilir: Sınırlar yılın toplamı için geçerlidir.`,
   'impact.foreignMoney': () => 'Bu döviz işlemi hiçbir vergi tutarına girmiyor. Yabancı paralar izlenirse (bir ayar) bu paralarla yapılan tüm bozdurma ve ödemeler birlikte sayılır:',
   'impact.possibleRewardMissing': (p, f) => `Eksik coinler bir ödül (staking, faiz) olsaydı, ${p.year} yılında ${f.eur(p.value)} diğer gelir eklenirdi.`,
   'impact.olderFirst': (p, f) =>
-    `Bir cüzdanda önce en eski coinler satılır. Bunlar diğerlerinden önce alınmış olsaydı ${p.year} yılındaki satışlar önce bunları kullanır ve vergiye tabi sonuca ${f.eur(p.now)} yerine ${f.eur(p.then)} eklerdi.`,
+    `Önce en eski coinler satılır. Bunlar diğerlerinden önce alınmış olsaydı ${p.year} yılındaki satışlar önce bunları kullanır ve vergiye tabi sonuca ${f.eur(p.now)} yerine ${f.eur(p.then)} eklerdi.`,
   'impact.loanLater': (p, f) =>
     `Kredi verilerde olsaydı kendi coinleriniz hâlâ orada olurdu ve ${p.year} yılındaki sonraki satışlar onları kullanırdı: o zaman vergiye tabi sonuca ${f.eur(p.now)} yerine ${f.eur(p.then)} eklerdi.`,
   'impact.costOpen': (p, f) =>
@@ -755,17 +776,14 @@ export const tr: Messages = {
     'Bu, o günkü piyasa fiyatıyla geçerlidir. Coinleri başka bir tutara sattıysanız ya da kaybettiyseniz ve zararın sayılmasını istiyorsanız sonuç farklı olur: o zaman bu soruyu yanıtlayın.',
   'impact.noTaxEffect': () => 'Hiçbir vergi tutarını değiştirmez.',
   'impact.openShort': (p, f) => `Bu satışın (satış bedeli ${f.eur(p.proceeds)}) kazancı veya zararı, coinler yerine konana kadar belli değildir; 0 € sayılır.`,
-  'impact.unknownLoan': (p, f) => `Bu varsayım nedeniyle hesapta ${f.eur(p.gain)} vergiye tabi sonuç var; kredi geri ödemek ise satış değildir.`,
+  'impact.unknownLoan': (p, f) =>
+    `Bu varsayım nedeniyle hesapta ${f.eur(p.gain)} vergiye tabi sonuç var; kredi geri ödemek ise satış değildir.`,
   'impact.taxPrivateSales': (p, f) =>
-    `Özel satışlar ${p.year}: net sonuç ${f.eur(p.before)} → ${f.eur(p.after)}; ` +
-    taxablePart(p, f, 'vergiye tabi', 'değişmeden', IMMATERIAL) +
-    ` (muafiyet sınırı ${f.eur(p.limit)}, zarar mahsubundan önce).`,
+    `Özel satışlar ${p.year}: net sonuç ${f.eur(p.before)} → ${f.eur(p.after)}; ${taxablePart(p, f, TAXABLE, `muafiyet sınırı ${f.eur(p.limit)}, başka yılların zararları düşülmeden önce`)}.`,
   'impact.taxOtherIncome': (p, f) =>
-    `Diğer gelirler ${p.year}: ${f.eur(p.before)} → ${f.eur(p.after)}; ` + taxablePart(p, f, 'vergiye tabi', 'değişmeden', IMMATERIAL) + ` (muafiyet sınırı ${f.eur(p.limit)}).`,
+    `Diğer gelirler ${p.year}: ${f.eur(p.before)} → ${f.eur(p.after)}; ${taxablePart(p, f, TAXABLE, `muafiyet sınırı ${f.eur(p.limit)}`)}.`,
   'impact.taxCapital': (p, f) =>
-    `Sermaye geliri ${p.year}: ${f.eur(p.before)} → ${f.eur(p.after)}; tasarruf istisnasından (${f.eur(p.allowance)}) sonra vergiye tabi: ` +
-    taxablePart(p, f, '', 'değişmeden', IMMATERIAL) +
-    ' (zarar mahsubundan önce).',
+    `Sermaye geliri ${p.year}: ${f.eur(p.before)} → ${f.eur(p.after)}; ${taxablePart(p, f, { ...TAXABLE, taxable: `tasarruf istisnasından (${f.eur(p.allowance)}) sonra vergiye tabi:` }, 'başka yılların zararları düşülmeden önce')}.`,
 
   /* the range of a year's result --------------------------------------------- */
   'range.result': (p, f) =>
@@ -842,7 +860,7 @@ export const tr: Messages = {
   'impact.balanceMore': (p, f) =>
     `Gelen coinler eksik${p.value === null ? '' : ` (değeri yaklaşık ${f.eur(p.value)})`}: ödülse gelirdir; alım veya başka yerden gelen kendi coinlerinizse sonraki satışların kazancını değiştirir.`,
   'impact.balanceLess': (p, f) =>
-    `Çıkan coinler eksik${p.value === null ? '' : ` (değeri yaklaşık ${f.eur(p.value)})`}: bir yıl veya daha kısa süre elde tutulan coinlerin satışı vergiye tabidir; kendi cüzdanınıza taşıma veya ücret vergiyi değiştirmez.`,
+    `Çıkan coinler eksik${p.value === null ? '' : ` (değeri yaklaşık ${f.eur(p.value)})`}: bir yıl veya daha kısa süre elde tutulan coinlerin satışı vergiye tabidir, ücret olarak ödenen coinler de satılmış sayılır; kendi cüzdanınıza taşıma vergiyi değiştirmez.`,
 
   /* thresholds & report ----------------------------------------------------- */
   'threshold.below': (p, f) => `${f.eur(p.amount)}, muafiyet sınırının (Freigrenze, ${f.eur(p.limit)}) altında → tamamen vergisiz (bu türden başka geliriniz yoksa).`,

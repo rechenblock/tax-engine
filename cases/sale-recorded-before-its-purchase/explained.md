@@ -71,6 +71,6 @@ _A calculation, not tax advice._
 
 **negative-fiat-balance** (info, `buy`)
 
-- ⚠ EUR balance in “Exchange” becomes negative on 2024-06-03 (-2,900 EUR). Some fiat deposits are probably missing — this does not change crypto taxes.
+- ⚠ The EUR balance of “Exchange” falls below zero on 2024-06-03: -2,900.00 EUR. A payment into the account or a sale of coins is probably missing.
 
 _A calculation, not tax advice._

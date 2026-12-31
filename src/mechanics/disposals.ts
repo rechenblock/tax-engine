@@ -87,7 +87,7 @@ export class Disposals {
         step('assumption', fiat ? 'disposal.missingHistoryFiat' : 'disposal.missingHistory', { amount: amt(asset, shortfall), wallet: p.wallet }, run.m.missingHistory),
       );
       run.issue('missing-history', rounding ? 'info' : fiat ? 'warning' : 'error', [p.txId], p.timestamp, [
-        step('warning', 'issue.missingHistory', { amount: amt(asset, shortfall), wallet: p.wallet, date }, run.m.missingHistory),
+        step('warning', 'issue.missingHistory', { amount: amt(asset, shortfall), wallet: p.wallet, date, ...(p.kind === 'fee' ? { fee: true } : {}) }, run.m.missingHistory),
         ...later.steps,
         step('assumption', fiat ? 'issue.assumedNoCurrencyGain' : 'issue.assumedZeroCost', {}, run.m.missingHistory),
       ], { wallet: p.wallet, asset, amount: shortfall.toString(), ...(later.laterArrival ? { laterArrival: later.laterArrival } : {}) });

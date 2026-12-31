@@ -1,4 +1,4 @@
-import { berlinDateOf, isFiat, isManualEntry, isNft, type Transaction } from '../model/index.js';
+import { TX_LABELS, berlinDateOf, isFiat, isManualEntry, isNft, type Transaction } from '../model/index.js';
 import { step } from '../explain/explanation.js';
 import type { Checking } from '../mechanics/run.js';
 import { unusualGap } from '../mechanics/swap-prices.js';
@@ -31,11 +31,13 @@ export function flagMissingReplacements(run: Checking, rows: PreparedInput['repl
   }
 }
 
+const sidesOf = (tx: Transaction) => (tx.incoming && tx.outgoing ? 'both' : tx.incoming ? 'in' : tx.outgoing ? 'out' : 'fee');
+
 /** Types the user chose that the transaction cannot have. */
 export function flagImpossibleLabels(run: Checking, rows: PreparedInput['impossibleLabels']): void {
   for (const { tx, to } of rows) {
     run.issue('label-correction-ignored', 'warning', [tx.id], tx.timestamp, [
-      step('warning', 'issue.labelCorrectionIgnored', { from: tx.label, to, date: berlinDateOf(tx.timestamp) }),
+      step('warning', 'issue.labelCorrectionIgnored', { from: tx.label, to, date: berlinDateOf(tx.timestamp), needs: TX_LABELS[to]?.direction ?? null, has: sidesOf(tx) }),
     ], { wallet: tx.wallet });
   }
 }

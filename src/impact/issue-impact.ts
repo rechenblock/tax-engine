@@ -352,7 +352,7 @@ class IssueRating {
         return { level: 'may-change', amount: difference };
       }
       case 'missing-price':
-        this.about.push(step('fact', 'impact.unknownValue', {}));
+        this.about.push(step('fact', i.asset !== undefined && isFiat(i.asset) ? 'impact.unknownRate' : 'impact.unknownValue', {}));
         return { level: 'unknown' };
       case 'money-interest':
       case 'unsupported-transaction': {
@@ -961,12 +961,17 @@ class IssueRating {
     if (!out?.outgoing || !inn?.incoming) return { level: 'unknown' as const };
     const market = this.knownValue(out.id, undefined, out.outgoing, out.timestamp);
     const paid = this.knownValue(out.id, undefined, inn.incoming, out.timestamp);
-    if (paid === undefined || market === undefined) {
+    if (paid === undefined) {
       this.about.push(step('fact', 'impact.unknownValue', {}));
       return { level: 'unknown' as const };
     }
-    const difference = paid.minus(market);
-    this.about.push(step('fact', 'impact.delistingPrice', { paid: paid.toString(), market: market.toString() }));
+    // a coin nobody trades any more has no price: its sale counts with 0 € then
+    const difference = paid.minus(market ?? ZERO);
+    this.about.push(
+      market === undefined
+        ? step('fact', 'impact.delistingUnpriced', { coin: out.outgoing.asset, paid: paid.toString() })
+        : step('fact', 'impact.delistingPrice', { paid: paid.toString(), market: market.toString() }),
+    );
     // The proceeds of the units whose gain counts change by the difference; paid in a later year, the sale counts there.
     const sale = { sold: berlinDateOf(out.timestamp), received: berlinDateOf(inn.timestamp), proceeds: inn.incoming };
     const later = this.ctx.jurisdiction.yearOfReceipt?.(sale, this.ctx.settings)?.taxYear;

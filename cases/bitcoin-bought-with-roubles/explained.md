@@ -57,7 +57,7 @@ Rules shown:
 
 **missing-price** (error, `bank`)
 
-- ⚠ No price for 6,000,000.00 RUB on 2024-04-08. The value was set to 0 €. `DE.VALUATION`
+- ⚠ No exchange rate for 6,000,000.00 RUB on 2024-04-08. Coins traded for this money count at their own market price. `DE.VALUATION`
 
 _A calculation, not tax advice._
 

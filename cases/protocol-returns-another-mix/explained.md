@@ -69,7 +69,7 @@ Rules shown:
 
 **protocol-rest** (info, `defi-withdrawal-1`)
 
-- ⚠ Since the last return on 2024-06-01, 0.2 ETH of at most 1 ETH are left in “Wallet · DeFi” (bought for €480.00). `DE.PROTOCOL`
+- ⚠ At most 1 ETH had been in “Wallet · DeFi”. After the last return on 2024-06-01, 0.2 ETH is still open there (bought for €480.00). `DE.PROTOCOL`
 - Assumption: they are still there and yours. They count among your holdings. `DE.PROTOCOL`
 
 _A calculation, not tax advice._

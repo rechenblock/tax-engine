@@ -144,7 +144,7 @@ describe('less comes back from a protocol than went in', () => {
   it('the rest does not stay "held" in the protocol for ever without a word', () => {
     const issue = run().issues.find((i) => i.code === 'protocol-rest')!;
     expect(issue).toMatchObject({ severity: 'info', txIds: [back.id], asset: 'ETH', amount: '0.1', impact: { level: 'none' } });
-    expect(textOf(issue.explanation)).toContain('0.1 ETH of at most 1 ETH are left in “MM · DeFi” (bought for €300.00)');
+    expect(textOf(issue.explanation)).toContain('At most 1 ETH had been in “MM · DeFi”. After the last return on 2024-02-01, 0.1 ETH is still open there (bought for €300.00)');
   });
 
   it('still there: it stays among the holdings, no question', () => {

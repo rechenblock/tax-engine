@@ -18,6 +18,13 @@ section: **Figures** says which results change, for whom and by which rule. What
   tax and a missing sale of coins would.
 - **Several questions taken together** (`combineImpacts`): one whose amount nobody knows, and two whose amounts cancel each other out, no longer vanish among the others.
 - **A withdrawal whose sale at the market price would change nothing** says that this rests on that price.
+- **A purchase entered by hand** no longer takes money out of an imported account: it says what the coins had cost, not that this account paid. What a sale entered by hand brought still counts. The question about money below zero
+  (`negative-fiat-balance`) is raised only by what the files themselves spent. Its text no longer says that the matter changes no tax: a missing sale of coins can.
+- **A coin taken on delisting that has no market price**: the rating of `possible-delisting-trade` says what linking the payment would change (`may-change`) instead of `unknown`.
+- **What a question says fits what happened**: coins missing for a fee are not called sold (`issue.missingHistory` with `fee`), a type that does not fit names the side it needs
+  (`issue.labelCorrectionIgnored` with `needs` and `has`), money without a rate is not said to count as 0 € (`impact.unknownRate`), an airdrop is income only if something was done for it, coins paid
+  as a fee count as sold, interest on money that no German tax was withheld from belongs in Anlage KAP (§ 32d Abs. 3 EStG), and a loss that changes is named a loss, without a sign. Many
+  sentences in all four languages are shorter and agree with the amount in them.
 
 ## 0.23.0 – 2026-12-31
 

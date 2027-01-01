@@ -1,4 +1,4 @@
-import type { AssetAmount, AssetSymbol, DecimalString, LocalDate, Transaction, TxLabel, WalletId } from './model/index.js';
+import type { AnswerRef, AssetAmount, AssetSymbol, DecimalString, LocalDate, Transaction, TxLabel, WalletId } from './model/index.js';
 import type { Explanation, ExplanationStep } from './explain/explanation.js';
 
 /* ------------------------------------------------------------------------ */
@@ -90,9 +90,10 @@ export interface UserOverrides {
   spamAssets?: AssetSymbol[];
   /**
    * Manually linked withdrawal → deposit pairs (own-wallet transfers). They win over automatic matching. Several pairs may share
-   * one end: a withdrawal that arrived in parts, or several withdrawals that arrived as one deposit.
+   * one end: a withdrawal that arrived in parts, or several withdrawals that arrived as one deposit. `answer`: the answer a link
+   * came from, where an application asked; it changes nothing.
    */
-  manualTransferLinks?: { withdrawalId: string; depositId: string }[];
+  manualTransferLinks?: { withdrawalId: string; depositId: string; answer?: AnswerRef }[];
   /**
    * Withdrawal → deposit pairs the automatic matching must not link (the user
    * said they are not one transfer). The matcher then tries the next candidate.
@@ -103,7 +104,7 @@ export interface UserOverrides {
    * trade (e.g. EUR paid at one place, coins delivered to another wallet). The one only gives, the other only
    * receives: a link with a row that is a whole trade already is not applied.
    */
-  manualTradeLinks?: { outgoingId: string; incomingId: string }[];
+  manualTradeLinks?: { outgoingId: string; incomingId: string; answer?: AnswerRef }[];
   /**
    * Type corrections: transaction id → label to use instead of the imported one
    * (e.g. a "deposit" that was a staking reward). Must fit the transaction's
@@ -1148,7 +1149,7 @@ export interface BalanceCheck extends Omit<StatedBalance, 'source'> {
   difference: DecimalString;
   /** "more" / "less": the real balance is higher / lower than calculated; "match": within the precision of the entry. */
   status: 'match' | 'more' | 'less';
-  /** Largest difference still counted as a match: half a unit of the last digit entered, rounding in the file. */
+  /** Largest difference still counted as a match: half a unit of the last digit entered (none for 0: then nothing is left), rounding in the file. */
   tolerance: DecimalString;
   /** Market value of the difference at `at`, if priced. */
   differenceEur?: DecimalString;

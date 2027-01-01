@@ -53,7 +53,7 @@ describe('disguising a table', () => {
         overrides: {
           labels: { 'e-773': 'staking', gone: 'staking' },
           giftOrigins: { 'e-773': [{ amount: '2', acquiredDate: '2022-05-10', costEur: '2000' }] },
-          manualTransferLinks: [{ withdrawalId: 'e-772', depositId: 'e-773' }, { withdrawalId: 'e-772', depositId: 'gone' }],
+          manualTransferLinks: [{ withdrawalId: 'e-772', depositId: 'e-773', answer: { id: 'from-own-wallet', group: 'a1', about: 'e-773' } }, { withdrawalId: 'e-772', depositId: 'gone' }],
           fees: { 'e-775': null, 'e-771': { asset: 'EUR', amount: '20' } },
           statedBalances: [{ wallet: 'Ledger of mine', asset: 'ETH', at, amount: '1', source: 'entered' }],
           confirmed: { 'e-774|protocol-rest': true },

@@ -27,6 +27,15 @@ describe('balance check', () => {
     expect(issue.impact).toMatchObject({ level: 'may-change', amountEur: '46107' });
   });
 
+  it.each(['0', '0.0', '0.00'])('"%s" typed in means that nothing is left, as with a closed account', (amount) => {
+    const less = tx('2024-02-01', 'Kraken', 'withdrawal', { out: '0.1123 BTC' });
+    const r = calculate({ transactions: [buy, less], prices: p, overrides: { statedBalances: [{ wallet: 'Kraken', asset: 'BTC', at: ts('2024-03-01'), amount, source: 'entered' }] } });
+    expect(r.balanceChecks[0]).toMatchObject({ calculated: '0.3', status: 'less', difference: '-0.3', tolerance: '0.00000001' });
+    expect(r.issues.filter((i) => i.code === 'balance-mismatch')).toHaveLength(1);
+    const empty = calculate({ transactions: [buy, tx('2024-02-01', 'Kraken', 'withdrawal', { out: '0.4123 BTC' })], prices: p, overrides: { statedBalances: [{ wallet: 'Kraken', asset: 'BTC', at: ts('2024-03-01'), amount, source: 'entered' }] } });
+    expect(empty.balanceChecks[0]).toMatchObject({ calculated: '0', status: 'match' });
+  });
+
   it('a higher real balance means incoming transactions are missing', () => {
     const r = run([{ wallet: 'Kraken', asset: 'BTC', at: ts('2024-12-01'), amount: '0.6', source: 'entered' }]);
     expect(r.balanceChecks[0]).toMatchObject({ status: 'more', difference: '0.0877' });

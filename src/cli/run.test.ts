@@ -19,7 +19,7 @@ const FILES: Record<string, string> = {
       giftOrigins: { reward: [{ amount: '0.1', acquiredDate: '1.3.2022', costEur: 'Infinity' }] },
       fees: { buy: null, sell: { asset: 'ETH', amount: '0' } },
       timestamps: { buy: '2024-01-10' },
-      manualTransferLinks: [{ withdrawalId: 'a' }],
+      manualTransferLinks: [{ withdrawalId: 'a' }, { withdrawalId: 'a', depositId: 'b', answer: { id: 'mine', group: 'g', about: 'b' } }, { withdrawalId: 'a', depositId: 'b', answer: { id: 'mine' } }],
       tokenSales: [{ paymentId: 'buy', deliveryIds: ['reward'], totl: '5' }],
       ignoredTransactionIds: 'buy',
       spamAssets: [],
@@ -108,6 +108,8 @@ describe('the command line', () => {
       'fees.sell.amount: "0" is not an amount above 0 (1234.56)',
       'timestamps.buy: "2024-01-10" is not a moment in milliseconds since 1970 (UTC)',
       'manualTransferLinks[0].depositId is missing',
+      'manualTransferLinks[2].answer.group is missing',
+      'manualTransferLinks[2].answer.about is missing',
       'tokenSales[0].totl is not known (UserOverrides in src/types.ts)',
       'ignoredTransactionIds: "buy" is not a list',
     ]);

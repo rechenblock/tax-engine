@@ -60,7 +60,8 @@ const withFields = (fields: Record<string, Check>, optional: Record<string, Chec
   ];
 };
 const unknownIn = (place: string) => `${place} is not known (UserOverrides in src/types.ts)`;
-const transfers = listOf(withFields({ withdrawalId: text, depositId: text }));
+const answer = withFields({ id: text, group: text, about: text }, { placeholder: oneOf(true) });
+const transfers = listOf(withFields({ withdrawalId: text, depositId: text }, { answer }));
 
 /**
  * A correction that is none is not applied by the calculation, and nobody would learn that it was not; a value that is none
@@ -71,8 +72,8 @@ const OVERRIDES: Record<keyof Required<UserOverrides>, Check> = {
   ignoredTransactionIds: listOf(text),
   spamAssets: listOf(text),
   manualTransferLinks: transfers,
-  rejectedTransferLinks: transfers,
-  manualTradeLinks: listOf(withFields({ outgoingId: text, incomingId: text })),
+  rejectedTransferLinks: listOf(withFields({ withdrawalId: text, depositId: text })),
+  manualTradeLinks: listOf(withFields({ outgoingId: text, incomingId: text }, { answer })),
   labels: recordOf(that((v) => typeof v === 'string' && Object.hasOwn(TX_LABELS, v), 'a type (docs/csv-format.md)')),
   statedBalances: listOf(withFields({ wallet: text, asset: text, at: time, amount: that(isAmount, 'an amount (1234.56)') }, { source: oneOf('entered', 'account-closed') })),
   priceChoices: recordOf(oneOf('primary', 'check')),

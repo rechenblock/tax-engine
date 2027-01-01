@@ -48,7 +48,7 @@ same order.
 
 **`ledger.ts`** keeps running balances per wallet and coin; **`balance-checks.ts`** compares them with balances somebody stated
 (`UserOverrides.statedBalances`) or a file states (`EngineInput.fileBalances`). The tolerance is half a unit of the last digit
-given. A difference becomes a `balance-mismatch` with the moment it begins (`since`).
+given; a stated 0 means that nothing is left, to the satoshi. A difference becomes a `balance-mismatch` with the moment it begins (`since`).
 
 ## Queues: `lots/`
 

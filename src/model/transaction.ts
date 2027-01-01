@@ -164,6 +164,21 @@ export function homeWallet(wallet: WalletId): WalletId {
 /** A blockchain address as people compare it, "0xC364…FE88"; a name stays as it is. */
 const shortAddress = (text: string): string => (/^[0-9A-Za-z:_-]{25,}$/.test(text) ? `${text.slice(0, 6)}…${text.slice(-4)}` : text);
 
+/**
+ * The answer behind an entry or a link that an application added for its user ("these coins came from another wallet of mine"). The
+ * calculation does not read it: with it the application can say what was answered, and take all of it back.
+ */
+export interface AnswerRef {
+  /** Which answer, by the application's own name for it. */
+  id: string;
+  /** The same for everything that came from one answer. */
+  group: string;
+  /** The transaction the question was about. */
+  about: string;
+  /** Of an entry: its time or its amount is a guess of the application's, not the user's word. */
+  placeholder?: true;
+}
+
 /** Where a transaction came from — kept for audit trail and for pointing users back to the source row. */
 export interface SourceRef {
   /** Importer id, e.g. "csv". */
@@ -192,6 +207,8 @@ export interface SourceRef {
    * proposal's key, so the proposal counts as taken; the report says where the entry came from.
    */
   proposal?: string;
+  /** Of an entry an application added because of an answer of its user: that answer. */
+  answer?: AnswerRef;
 }
 
 /**

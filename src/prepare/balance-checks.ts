@@ -11,7 +11,8 @@ import { isPriced, valueAmount } from '../valuation/valuate.js';
  * purchases, deposits or rewards; real less: sales, withdrawals or fees.
  *
  * A typed number is only as exact as its last digit: "0.412" matches anything
- * from 0.4115 to 0.4125. An account stated as closed must be empty to the satoshi.
+ * from 0.4115 to 0.4125. Zero is no rounded number: whoever types 0, like an account stated as closed, says that nothing is left,
+ * and it must be so to the satoshi.
  *
  * A file that states balances shows everything that happened there: a difference can also
  * be something that counts twice in the data.
@@ -39,7 +40,7 @@ function check(s: StatedBalance | FileBalance, entries: LedgerEntry[], prices: P
   const stated = new Decimal(s.amount);
   const difference = stated.minus(calculated);
   const tolerance =
-    s.source === 'export' ? Decimal.max(DUST, s.tolerance) : s.source === 'account-closed' ? DUST : Decimal.max(DUST, new Decimal(5).times(new Decimal(10).pow(-(decimals(s.amount) + 1))));
+    s.source === 'export' ? Decimal.max(DUST, s.tolerance) : s.source === 'account-closed' || stated.isZero() ? DUST : Decimal.max(DUST, new Decimal(5).times(new Decimal(10).pow(-(decimals(s.amount) + 1))));
   const status = difference.abs().lessThanOrEqualTo(tolerance) ? 'match' : difference.greaterThan(0) ? 'more' : 'less';
   const value = status === 'match' ? undefined : valueAmount({ asset: s.asset, amount: difference.abs().toString() }, s.at, prices);
   const params = {

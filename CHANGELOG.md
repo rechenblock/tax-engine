@@ -6,6 +6,20 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Added
+
+- **The answer behind an entry or a link** (`SourceRef.answer`, and `answer` of a link in `manualTransferLinks` and `manualTradeLinks`; type `AnswerRef`): an application that asks its user can mark
+  what it added because of an answer, say so, and take all of it back. The calculation does not read it.
+
+### Fixed
+
+- **A balance typed in as 0** (`statedBalances`) means that nothing is left. It counted as right with up to half a coin in the wallet, because the tolerance was half a unit of the last digit; it is as
+  exact as an account stated as closed now.
+
+### Figures
+
+- No figure of a year changes. A check of a balance stated as 0 can differ now, and raises `balance-mismatch` where coins are still there by the calculation.
+
 ## 0.24.0 – 2026-12-31
 
 ### Fixed

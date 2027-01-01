@@ -187,9 +187,10 @@ const OVERRIDES: CoverOverride = {
   }),
 };
 
-function links<T extends Record<string, string>>(list: readonly T[], cover: Cover): T[] {
-  return list.flatMap((link) => {
-    const ids = Object.entries(link).map(([end, id]) => [end, cover.id(id)] as const);
+/** Pairs of transactions under their new ids; the answer a pair came from is the application's and goes. */
+function links<T extends object>(list: readonly (T & { answer?: unknown })[], cover: Cover): T[] {
+  return list.flatMap(({ answer: _, ...link }) => {
+    const ids = Object.entries(link as Record<string, string>).map(([end, id]) => [end, cover.id(id)] as const);
     return ids.some(([, id]) => id === undefined) ? [] : [Object.fromEntries(ids) as T];
   });
 }

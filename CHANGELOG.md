@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.25.0 – 2027-01-01
+
 ### Added
 
 - **The answer behind an entry or a link** (`SourceRef.answer`, and `answer` of a link in `manualTransferLinks` and `manualTradeLinks`; type `AnswerRef`): an application that asks its user can mark

@@ -63,8 +63,9 @@ export function heldLess(run: Law, wallet: WalletId, missing: AssetAmount): Expl
   return step('fact', 'transfer.heldLess', { amount: missing, wallet }, run.m.missingHistory);
 }
 
-/** Coins left without a sale that the wallet did not have. `later`: those that arrived soon after. */
+/** Coins left without a sale that the wallet did not have. `later`: those that arrived soon after. Money of the user's own is not asked about. */
 export function askAboutShortfall(run: Law & Questions, txIds: string[], wallet: WalletId, missing: AssetAmount, timestamp: number, later: Later = { steps: [] }): void {
+  if (isFiat(missing.asset) && run.confirmed(txIds[0]!, 'own-money')) return;
   run.issue('missing-history', 'warning', txIds, timestamp, [
     step('warning', 'issue.outflowShortfall', { amount: missing, wallet, date: berlinDateOf(timestamp) }, run.m.missingHistory),
     ...later.steps,

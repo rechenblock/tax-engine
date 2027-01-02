@@ -34,7 +34,6 @@ Rules shown:
 - Selling or paying with crypto is a private sale (§ 23 EStG). `DE.23.DISPOSAL`
 - 1 ETH arrived in “Exchange” 1 minute later. If the times of the two records differ (another time zone, another clock), these coins were there before and nothing is missing. `DE.MISSING_HISTORY`
 - 1 ETH of this sale were never bought or received in “Exchange” according to your data. Assumption: acquired on the day of the sale for 0 € (taxable). Import the missing history to correct this. `DE.MISSING_HISTORY`
-- The units sold are taken from the 0 oldest purchases still held in “Exchange” (first in, first out). `DE.23.FIFO_PER_WALLET`
 - Gain = €3,000.00 sale price − €0.00 purchase cost − €0.00 fees = €3,000.00. All units were held one year or less → €3,000.00 counts for § 23. `DE.23.GAIN`
 - Lots:
   - 1 ETH, bought 2024-06-03: €3,000.00 − €0.00 − €0.00 = €3,000.00. Bought 2024-06-03, sold 2024-06-03 (0 days): within the one-year holding period, which ended 2025-06-03 → taxable. `DE.23.HOLDING_PERIOD`

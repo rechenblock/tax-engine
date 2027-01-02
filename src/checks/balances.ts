@@ -43,7 +43,11 @@ export function flagNegativeFiat(run: Checking, ledger: readonly LedgerEntry[], 
     if (!isFiat(e.asset) || !imported.has(e.wallet) || marginWallets.has(e.wallet)) continue;
     const key = `${e.wallet}|${e.asset}`;
     if (paidOutside.has(e.txId) || (byHand.has(e.txId) && new Decimal(e.change).isNegative())) outside.set(key, (outside.get(key) ?? ZERO).plus(e.change));
-    const balance = new Decimal(e.balance).minus(outside.get(key) ?? ZERO);
+    const left = new Decimal(e.balance).minus(outside.get(key) ?? ZERO);
+    // what the account lacked was the user's own money, from elsewhere
+    const own = left.isNegative() && run.confirmed(e.txId, 'own-money');
+    if (own) outside.set(key, (outside.get(key) ?? ZERO).plus(left));
+    const balance = own ? ZERO : left;
     known.push({ e, key, balance });
     atTheEnd.set(moment(key, e), balance);
   }

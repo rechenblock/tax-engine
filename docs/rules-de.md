@@ -150,6 +150,13 @@ same, and dollars come from a bank without having left another wallet. Where it 
 7 days, the engine asks (`possible-money-transfer`): linked, it keeps the day and the cost of its acquisition (`DE.FOREIGN_CURRENCY`); until then
 what arrived counts as acquired that day at that day's rate.
 
+Coins are also bought with money that was in no account of the data: cash, a bank account abroad, a payment from person to person. In euros that
+changes nothing. Foreign money is an asset of its own, so what it had cost would count, and the engine asks where it came from (`missing-history`,
+`negative-fiat-balance`). The person can say that it was theirs (`UserOverrides.confirmed`, `own-money`): nothing is missing then. Whether it was
+acquired within a year before, and for how much, the data still do not say; no currency gain is counted for it, as an assumption the
+explanation names. Who changed euros into that money shortly before enters the exchange instead, and the gain is calculated. Coins have no such answer: without
+their purchase they stay acquired for 0 €.
+
 **A sale paid for in a later year** (`DE.23.YEAR`). Two rows linked as one trade (`manualTradeLinks`: a delisting paid for months after the coins were
 taken) are a sale on the day the coins left: that day ends the holding period (Rz. 55) and values what was received (Rz. 58). The year is another
 question. "Ein Spekulationsgewinn ist nach § 11 Abs. 1 EStG im Jahr des Zuflusses des Veräußerungserlöses zu versteuern", and the costs go with it

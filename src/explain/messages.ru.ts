@@ -207,6 +207,8 @@ export const ru: Messages = {
     `Курс для ${f.amount(p.amount)} на день поступления неизвестен. Допущение: курсовой прибыли на эту часть нет.`,
   'disposal.missingHistoryFiat': (p, f) =>
     `${f.amount(p.amount)} не найдены в ваших данных для «${p.wallet}». Допущение: по этой части нет курсовой прибыли.`,
+  'disposal.ownMoney': (p, f) =>
+    `${f.amount(p.amount)} пришли не из «${p.wallet}», а извне счетов, которые есть в данных. Во что обошлись эти деньги, неизвестно. Допущение: по этой части нет курсовой прибыли.`,
   'disposal.fifo': (p) =>
     `Проданные единицы берутся из ${p.lots === 1 ? 'самой старой покупки' : `${p.lots} самых старых покупок`}, которые ещё есть${p.wallet ? ` в «${p.wallet}»` : ' (все кошельки вместе)'} (первым пришёл — первым ушёл, FIFO).`,
   'disposal.poolShare': (p) =>
@@ -657,6 +659,7 @@ export const ru: Messages = {
       'unmatched-withdrawal': 'Вы указали: эти монеты ушли на ваш собственный кошелёк, которого нет в данных.',
       'possible-cross-wallet-trade': 'Вы указали: это две разные транзакции, а не сделка.',
       'possible-delisting-trade': 'Вы указали: выплата была не за монеты, списанные при делистинге.',
+      'own-money': 'Вы указали: это были ваши собственные деньги, не со счетов из ваших данных.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p, f) =>
@@ -1275,6 +1278,8 @@ export const ru: Messages = {
     `${f.amount(p.amount)} ушли из «${p.wallet}» ${f.date(p.date)}, хотя по данным туда не поступали: их происхождение неизвестно (нет истории).`,
   'funds.paidOutside': (p, f) =>
     `${f.amount(p.amount)} заплачены за покупку в «${p.wallet}» ${f.date(p.date)} банковским переводом продавцу: торговая площадка не хранит деньги, они пришли прямо с банковского счёта покупателя.`,
+  'funds.ownMoney': (p, f) =>
+    `${f.amount(p.amount)} заплачены в «${p.wallet}» ${f.date(p.date)} деньгами извне счетов, которые есть в данных (наличные или банковский счёт), по словам самого владельца.`,
   'funds.cryptoDeposit': (p, f) =>
     `${f.amount(p.amount)} поступили в «${p.wallet}» ${f.date(p.date)} с адреса, которого нет в данных${p.value === null ? '' : `, учтены по ${f.eur(p.value)} (рыночная стоимость при поступлении)`}.`,
   'funds.free': (p, f) =>

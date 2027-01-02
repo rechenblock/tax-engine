@@ -313,6 +313,8 @@ export const en = {
     `No rate is known for ${f.amount(p.amount)} on the day they came. Assumption: no currency gain on this part.`,
   'disposal.missingHistoryFiat': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
     `${f.amount(p.amount)} were not found in your data for “${p.wallet}”. Assumption: no currency gain on this part.`,
+  'disposal.ownMoney': (p: { amount: AssetAmount; wallet: string }, f: Formatter) =>
+    `${f.amount(p.amount)} did not come from “${p.wallet}” but from outside the accounts in the data. What the money had cost is not known. Assumption: no currency gain on this part.`,
   'disposal.fifo': (p: { lots: number; wallet: string | null }) =>
     `The units sold are taken from the ${p.lots === 1 ? 'oldest purchase' : `${p.lots} oldest purchases`} still held${p.wallet ? ` in “${p.wallet}”` : ' (all wallets pooled)'} (first in, first out).`,
   'disposal.poolShare': (p: { asset: string }) =>
@@ -828,6 +830,7 @@ export const en = {
       'unmatched-withdrawal': 'You stated: these coins went to a wallet of your own that is not in the data.',
       'possible-cross-wallet-trade': 'You stated: these are two different transactions, no trade.',
       'possible-delisting-trade': 'You stated: the payment was not for the coins taken on delisting.',
+      'own-money': 'You stated: this money was your own, from outside the accounts in the data.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p: { amount: AssetAmount; most: AssetAmount; place: string; value: string }, f: Formatter) =>
@@ -1487,6 +1490,8 @@ export const en = {
     `${f.amount(p.amount)} left “${p.wallet}” on ${f.date(p.date)} without having arrived there in the data: their origin is unknown (missing history).`,
   'funds.paidOutside': (p: { amount: AssetAmount; wallet: string; date: LocalDate }, f: Formatter) =>
     `${f.amount(p.amount)} were paid for a purchase in “${p.wallet}” on ${f.date(p.date)} by bank transfer to the seller: a marketplace holds no money, so they came straight from the buyer’s bank account.`,
+  'funds.ownMoney': (p: { amount: AssetAmount; wallet: string; date: LocalDate }, f: Formatter) =>
+    `${f.amount(p.amount)} were paid in “${p.wallet}” on ${f.date(p.date)} with money from outside the accounts in the data (cash or a bank account), by the owner’s own statement.`,
   'funds.cryptoDeposit': (p: { amount: AssetAmount; wallet: string; date: LocalDate; value: string | null }, f: Formatter) =>
     `${f.amount(p.amount)} arrived in “${p.wallet}” on ${f.date(p.date)} from an address that is not in the data${p.value === null ? '' : `, counted at ${f.eur(p.value)} (market value on arrival)`}.`,
   'funds.free': (p: { kind: 'gift' | 'airdrop' | 'hard-fork'; amount: AssetAmount; wallet: string; date: LocalDate; value: string | null }, f: Formatter) =>

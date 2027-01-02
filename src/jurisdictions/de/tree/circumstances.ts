@@ -64,7 +64,7 @@ export const circumstances: Branch = {
           prices: { BTC: { '2025-04-10': '60000' } },
           rules: ['DE.FOREIGN_CURRENCY', 'DE.VALUATION'],
           taxable: { 2025: { sales: '5000' } },
-          cases: ['bitcoin-bought-with-roubles'],
+          cases: ['bitcoin-bought-with-roubles', 'coins-bought-with-money-from-abroad'],
         },
         {
           id: 'large-trade-abroad',

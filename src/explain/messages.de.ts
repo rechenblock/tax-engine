@@ -198,6 +198,8 @@ export const de: Messages = {
     `Für ${f.amount(p.amount)} ist am Tag des Zugangs kein Kurs bekannt. Annahme: kein Währungsgewinn auf diesen Teil.`,
   'disposal.missingHistoryFiat': (p, f) =>
     `${f.amount(p.amount)} wurden in den Daten von „${p.wallet}“ nicht gefunden. Annahme: kein Währungsgewinn auf diesen Teil.`,
+  'disposal.ownMoney': (p, f) =>
+    `${f.amount(p.amount)} kamen nicht aus „${p.wallet}“, sondern von außerhalb der erfassten Konten. Was das Geld gekostet hat, ist nicht bekannt. Annahme: kein Währungsgewinn auf diesen Teil.`,
   'disposal.fifo': (p) =>
     `Die veräußerten Einheiten stammen aus ${p.lots === 1 ? 'der ältesten noch gehaltenen Anschaffung' : `den ${p.lots} ältesten noch gehaltenen Anschaffungen`}${p.wallet ? ` in „${p.wallet}“` : ' (alle Wallets zusammengefasst)'} (First in, first out).`,
   'disposal.poolShare': (p) =>
@@ -651,6 +653,7 @@ export const de: Messages = {
       'unmatched-withdrawal': 'Nach Ihrer Angabe gingen diese Coins an eine eigene Wallet, die nicht in den Daten ist.',
       'possible-cross-wallet-trade': 'Nach Ihrer Angabe sind das zwei verschiedene Transaktionen, kein Tausch.',
       'possible-delisting-trade': 'Nach Ihrer Angabe galt die Zahlung nicht den beim Delisting eingezogenen Coins.',
+      'own-money': 'Nach Ihrer Angabe war dieses Geld Ihr eigenes und kam von außerhalb der erfassten Konten.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p, f) =>
@@ -1264,6 +1267,8 @@ export const de: Messages = {
     `${f.amount(p.amount)} verließen „${p.wallet}“ am ${f.date(p.date)}, ohne laut den Daten dort eingegangen zu sein: Ihre Herkunft ist unbekannt (fehlende Historie).`,
   'funds.paidOutside': (p, f) =>
     `${f.amount(p.amount)} wurden für einen Kauf in „${p.wallet}“ am ${f.date(p.date)} per Banküberweisung an den Verkäufer bezahlt: Ein Marktplatz führt kein Geld, sie kamen direkt vom Bankkonto des Käufers.`,
+  'funds.ownMoney': (p, f) =>
+    `${f.amount(p.amount)} wurden am ${f.date(p.date)} in „${p.wallet}“ mit Geld von außerhalb der erfassten Konten bezahlt (Bargeld oder Bankkonto), nach eigener Angabe des Inhabers.`,
   'funds.cryptoDeposit': (p, f) =>
     `${f.amount(p.amount)} gingen am ${f.date(p.date)} in „${p.wallet}“ von einer Adresse ein, die nicht in den Daten ist${p.value === null ? '' : `, angesetzt mit ${f.eur(p.value)} (Marktwert beim Eingang)`}.`,
   'funds.free': (p, f) =>

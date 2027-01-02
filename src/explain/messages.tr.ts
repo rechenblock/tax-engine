@@ -186,6 +186,8 @@ export const tr: Messages = {
   'disposal.noRate': (p, f) =>
     `${f.amount(p.amount)} için geldiği günün kuru bilinmiyor. Varsayım: bu kısımda kur kazancı yok.`,
   'disposal.missingHistoryFiat': (p, f) => `“${p.wallet}” için verilerinizde ${f.amount(p.amount)} bulunamadı. Varsayım: bu kısımda kur kazancı yok.`,
+  'disposal.ownMoney': (p, f) =>
+    `${f.amount(p.amount)}, “${p.wallet}” hesabından değil, verilerdeki hesapların dışından geldi. Bu paranın kaça mal olduğu bilinmiyor. Varsayım: bu kısımda kur kazancı yok.`,
   'disposal.fifo': (p) =>
     `Satılan birimler, ${p.wallet ? `“${p.wallet}” cüzdanında` : 'tüm cüzdanlarda (ortak havuz)'} hâlâ duran ${p.lots === 1 ? 'en eski alımdan' : `en eski ${p.lots} alımdan`} gelir (ilk giren ilk çıkar).`,
   'disposal.poolShare': (p) =>
@@ -615,6 +617,7 @@ export const tr: Messages = {
       'unmatched-withdrawal': 'Bu coinlerin verilerde yer almayan kendi cüzdanınıza gittiğini belirttiniz.',
       'possible-cross-wallet-trade': 'Bunların bir takas değil, iki ayrı işlem olduğunu belirttiniz.',
       'possible-delisting-trade': 'Ödemenin listeden çıkarmada alınan coinler için olmadığını belirttiniz.',
+      'own-money': 'Bu paranın size ait olduğunu ve verilerinizdeki hesapların dışından geldiğini belirttiniz.',
       // confirmed: end
     } satisfies Record<ConfirmedAssumption, string>)[p.what],
   'issue.protocolSurplus': (p, f) =>
@@ -1224,6 +1227,8 @@ export const tr: Messages = {
     `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanından ${f.amount(p.amount)} çıktı, oysa verilerde oraya hiç gelmemiş: kaynağı bilinmiyor (eksik geçmiş).`,
   'funds.paidOutside': (p, f) =>
     `“${p.wallet}” üzerindeki ${f.date(p.date)} tarihli bir alım için ${f.amount(p.amount)}, satıcıya banka havalesiyle ödendi: pazar yeri para tutmaz, bu yüzden para doğrudan alıcının banka hesabından geldi.`,
+  'funds.ownMoney': (p, f) =>
+    `${f.date(p.date)} tarihinde “${p.wallet}” üzerinde ${f.amount(p.amount)}, verilerdeki hesapların dışındaki parayla (nakit veya banka hesabı) ödendi; bu, hesap sahibinin kendi beyanıdır.`,
   'funds.cryptoDeposit': (p, f) =>
     `${f.date(p.date)} tarihinde “${p.wallet}” cüzdanına, verilerde olmayan bir adresten ${f.amount(p.amount)} geldi${p.value === null ? '' : `; ${f.eur(p.value)} sayıldı (geldiği andaki piyasa değeri)`}.`,
   'funds.free': (p, f) =>

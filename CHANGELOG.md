@@ -6,6 +6,21 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+### Added
+
+- **Foreign money of the person's own** (`UserOverrides.confirmed`, `own-money`): coins bought with cash or from a bank account abroad that is not in the data. The person says that the money was theirs, and the
+  questions about missing money (`missing-history`, `negative-fiat-balance`) are gone for that payment. What the money had cost stays unknown, and the explanation names it: assumed without a currency gain,
+  as before. The part that came from outside has an origin of its own (`LotOrigin`, `own-money`), and a trace of the source of funds begins there instead of ending at something missing. There is no such
+  answer for coins.
+
+### Fixed
+
+- **Coins sold that were in no purchase at all**: the explanation no longer says that they were taken from “the 0 oldest purchases”.
+
+### Figures
+
+- No figure changes, with the statement or without it.
+
 ## 0.25.0 – 2027-01-01
 
 ### Added

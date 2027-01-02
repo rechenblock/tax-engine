@@ -210,10 +210,12 @@ export interface AcceptedQuestion {
  * looked after elsewhere: "money-interest" (taxed by the bank or entered in the return), "foreign-currency", "reportable-trade".
  * "unmatched-withdrawal": the coins went to a wallet of the user's own that is not in the data.
  * "possible-cross-wallet-trade", "possible-delisting-trade": the two are no trade; confirmed for both of them.
+ * "own-money": foreign money the account did not have was the user's own, from outside the accounts in the data (cash, a bank account
+ * abroad). It answers "missing-history" for money only, and it stays counted without a currency gain. Coins have no such answer.
  */
 export type ConfirmedAssumption = 'protocol-surplus' | 'transfer-loss' | 'transfer-rest' | 'came-back' | 'business-question' | 'same-coin-trade' | 'unusual-trade-price' | 'protocol-mix' | 'protocol-rest' | 'protocol-gone' | 'lost-coins'
   | 'forced-liquidation' | 'loan-view' | 'pool-view' | 'prediction-market' | 'hard-fork-simplified' | 'money-interest' | 'foreign-currency' | 'reportable-trade'
-  | 'unmatched-withdrawal' | 'possible-cross-wallet-trade' | 'possible-delisting-trade';
+  | 'unmatched-withdrawal' | 'possible-cross-wallet-trade' | 'possible-delisting-trade' | 'own-money';
 
 /** Key of `UserOverrides.confirmed`: one answer per transaction and assumption. */
 export const confirmKey = (txId: string, what: ConfirmedAssumption): string => `${txId}|${what}`;
@@ -579,6 +581,7 @@ export type LotOrigin =
   | 'loan' // borrowed: not the user's purchase; the cost is only the market value when it was received
   | 'pay' // received as pay for work whose income is declared elsewhere (wages, business income), acquired at market value
   | 'missing-history' // synthetic lot created to cover a disposal larger than known holdings
+  | 'own-money' // foreign money from outside the accounts in the data, by the user's word; counted without a currency gain
   | 'position'; // a position known only by its result (a prediction market's): bought within the year, assumed
 
 export interface Lot {

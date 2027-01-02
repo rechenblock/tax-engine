@@ -74,10 +74,19 @@ export class Disposals {
     // Margin: what the wallet does not have was lent by the exchange. Otherwise its purchase is missing:
     // crypto counts as bought today for 0 € (conservative), fiat without a gain.
     const lent = p.margin === true && shortfall.greaterThan(0);
-    const missing = !lent && shortfall.greaterThan(0);
+    const outside = !lent && shortfall.greaterThan(0);
+    // Money the user says was theirs, from outside the accounts in the data: nothing is missing.
+    const own = outside && isFiat(asset) && run.confirmed(p.txId, 'own-money');
+    const missing = outside && !own;
     if (shortfall.greaterThan(0)) {
-      const cost = missing && isFiat(asset) ? p.proceeds.times(shortfall).dividedBy(qty) : ZERO;
-      parts.push(this.unboughtSlice(p, shortfall, cost, lent ? 'loan' : 'missing-history'));
+      const cost = outside && isFiat(asset) ? p.proceeds.times(shortfall).dividedBy(qty) : ZERO;
+      parts.push(this.unboughtSlice(p, shortfall, cost, lent ? 'loan' : own ? 'own-money' : 'missing-history'));
+    }
+    if (own) {
+      explanation.push(
+        step('assumption', 'disposal.ownMoney', { amount: amt(asset, shortfall), wallet: p.wallet }, run.m.foreignCurrency),
+        step('fact', 'issue.confirmed', { what: 'own-money' }),
+      );
     }
     if (missing) {
       const fiat = isFiat(asset);
@@ -103,7 +112,7 @@ export class Disposals {
     }
     if (isNft(asset)) explanation.push(step('rule', 'disposal.nft', { asset }, run.m.nft));
     else if (!p.position && slices.length > 1 && run.lots.isPoolShare(asset)) explanation.push(step('rule', 'disposal.poolShare', { asset }, run.m.liquidityPool));
-    else if (!p.position && matches.some((x) => !x.short)) {
+    else if (!p.position && slices.length > 0 && matches.some((x) => !x.short)) {
       explanation.push(
         step('rule', 'disposal.fifo', {
           lots: slices.length,
@@ -192,8 +201,8 @@ export class Disposals {
     };
   }
 
-  /** Units sold without a lot: their purchase is missing in the data, or an exchange lent them. */
-  private unboughtSlice(p: DisposalInput, amount: Decimal, cost: Decimal, origin: 'missing-history' | 'loan' | 'position'): LotSlice {
+  /** Units sold without a lot: their purchase is missing in the data, an exchange lent them, or it was money from outside the data. */
+  private unboughtSlice(p: DisposalInput, amount: Decimal, cost: Decimal, origin: 'missing-history' | 'own-money' | 'loan' | 'position'): LotSlice {
     const { run } = this;
     return {
       amount,

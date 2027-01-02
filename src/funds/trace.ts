@@ -199,8 +199,8 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
       }));
       return { work, expand: 'none' };
     }
-    // a marketplace trade paid by bank transfer: the money came straight from the bank
-    if (piece.kind === 'paid') return { work: workFor(piece.id, () => txNode(piece.txId, 'origin', 'bank-deposit', piece, { id: piece.id, detail: 'paid-outside' })), expand: 'none' };
+    // a marketplace trade paid by bank transfer: the money came straight from the bank; or the user's own, from elsewhere
+    if (piece.kind === 'paid') return { work: workFor(piece.id, () => txNode(piece.txId, 'origin', 'bank-deposit', piece, { id: piece.id, detail: piece.own ? 'own-money' : 'paid-outside' })), expand: 'none' };
     if (piece.kind === 'borrowed') return { work: workFor(`loan:${piece.txId}`, () => txNode(piece.txId, 'origin', 'loan', piece, { id: `loan:${piece.txId}`, detail: 'margin' })), expand: 'none' };
     if (piece.kind === 'margin-profit') return { work: workFor(piece.id, () => txNode(piece.txId, 'origin', 'margin', piece, { id: piece.id })), expand: 'none' };
     const lot = piece.lot;
@@ -405,6 +405,7 @@ export function traceFunds(input: FundsInput, target: FundsTarget): FundsResult 
     // shown with at most 8 decimals: a followed share, not a booked amount
     const a = { asset: n.amount.asset, amount: dec(n.amount.amount).toDecimalPlaces(8).toString() };
     if (n.kind === 'bank-deposit' && n.detail === 'paid-outside') explanation.push(step('fact', 'funds.paidOutside', { amount: a, wallet: n.wallet, date: n.date }));
+    else if (n.kind === 'bank-deposit' && n.detail === 'own-money') explanation.push(step('assumption', 'funds.ownMoney', { amount: a, wallet: n.wallet, date: n.date }));
     else if (n.kind === 'missing') explanation.push(step('warning', 'funds.missing', { amount: a, wallet: n.wallet, date: n.date }), step('advice', 'advice.fundsMissing', {}));
     else if (n.kind === 'crypto-deposit')
       explanation.push(step('assumption', 'funds.cryptoDeposit', { amount: a, wallet: n.wallet, date: n.date, value: n.amount.valueEur }), step('advice', 'advice.fundsCryptoDeposit', {}));

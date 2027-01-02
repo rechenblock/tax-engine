@@ -1,0 +1,23 @@
+{
+  "$schema": "../case.schema.json",
+  "title": "Coins bought from a person, with roubles from an account abroad",
+  "about": "On 10 March 2019 20,000 roubles go to a seller, and 1,000 XRP arrive at an exchange. The ECB's rate of that day (here 0.0135 € for a rouble) makes them 270 €: that is what the coins cost. Sold on 10 June 2019 for 350 €, they give 80 €, below the limit of 600 €. The roubles are an asset as well, and what they had cost would count; but they came from an account that is not in the data. The person says that the money was theirs. So nothing is missing, and the part that stays unknown is named as an assumption: no currency gain.",
+  "rules": ["DE.FOREIGN_CURRENCY", "DE.VALUATION"],
+  "prices": { "RUB": { "2019-03-10": "0.0135" }, "XRP": { "2019-03-10": "0.28" } },
+  "overrides": {
+    "manualTradeLinks": [{ "outgoingId": "paid", "incomingId": "arrived" }],
+    "confirmed": { "paid|own-money": true }
+  },
+  "expect": {
+    "years": { "2019": { "privateSalesEur": "80", "privateSalesTaxableEur": "0" } },
+    "sales": { "paid": { "gainEur": "0" }, "sold": { "gainEur": "80" } },
+    "issues": []
+  },
+  "views": [
+    {
+      "title": "Nobody has said whose money it was: the same figures, and the question",
+      "overrides": { "manualTradeLinks": [{ "outgoingId": "paid", "incomingId": "arrived" }] },
+      "expect": { "years": { "2019": { "privateSalesEur": "80" } }, "issues": ["missing-history", "negative-fiat-balance"] }
+    }
+  ]
+}

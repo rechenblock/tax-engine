@@ -25,7 +25,7 @@ export interface Piece {
   id: string;
   /**
    * borrowed: coins an exchange lent for a margin sale — they never were in the wallet. paid: money a marketplace trade
-   * was paid with by bank transfer, never in the wallet either (`Transaction.paidOutside`). margin-profit: what was left of the
+   * was paid with by bank transfer, never in the wallet either (`Transaction.paidOutside`), or the user's own from elsewhere (`own`). margin-profit: what was left of the
    * money from borrowed coins once they were bought back.
    */
   kind: 'lot' | 'fiat' | 'missing' | 'borrowed' | 'paid' | 'margin-profit';
@@ -39,6 +39,8 @@ export interface Piece {
    * not their cost of 0 € — the value a bank compares with a deed of gift. A moved part keeps that value.
    */
   free?: true;
+  /** Only of `paid`: the user's own money, by their word (`UserOverrides.confirmed`, "own-money"). */
+  own?: true;
   /** The transaction that brought the piece into its wallet; for a missing piece the one that needed it. */
   txId: string;
   timestamp: number;
@@ -174,6 +176,16 @@ function buildIndex(result: FundsResultInput, recorded: Transaction[], overrides
       if (!m.short || lots.has(m.lotId)) continue;
       const amount = dec(m.amount);
       const piece: Piece = { id: `B:${d.id}:${m.lotId}`, kind: 'borrowed', asset: d.asset, wallet: d.wallet, amount, value: dec(m.proceedsEur), txId: d.txId, timestamp: d.timestamp, order: [d.timestamp, 0, 0] };
+      useAt(used, d.txId, d.asset, { piece, from: ZERO, to: amount });
+    }
+  }
+
+  // Foreign money from outside the accounts in the data: worth what it paid for.
+  for (const d of result.disposals) {
+    for (const m of d.matches) {
+      if (m.origin !== 'own-money' || !tracked(d.asset)) continue;
+      const amount = dec(m.amount);
+      const piece: Piece = { id: `O:${d.id}`, kind: 'paid', own: true, asset: d.asset, wallet: d.wallet, amount, value: dec(m.proceedsEur), txId: d.txId, timestamp: d.timestamp, order: [Number.MAX_SAFE_INTEGER, 0, 0] };
       useAt(used, d.txId, d.asset, { piece, from: ZERO, to: amount });
     }
   }

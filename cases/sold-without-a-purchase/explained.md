@@ -33,7 +33,6 @@ Rules shown:
 - Euro value €9,000.00 taken directly from the euro amount of the transaction (9,000.00 EUR). `DE.VALUATION`
 - Selling or paying with crypto is a private sale (§ 23 EStG). `DE.23.DISPOSAL`
 - 100 SOL of this sale were never bought or received in “Exchange” according to your data. Assumption: acquired on the day of the sale for 0 € (taxable). Import the missing history to correct this. `DE.MISSING_HISTORY`
-- The units sold are taken from the 0 oldest purchases still held in “Exchange” (first in, first out). `DE.23.FIFO_PER_WALLET`
 - Gain = €9,000.00 sale price − €0.00 purchase cost − €0.00 fees = €9,000.00. All units were held one year or less → €9,000.00 counts for § 23. `DE.23.GAIN`
 - Lots:
   - 100 SOL, bought 2024-04-01: €9,000.00 − €0.00 − €0.00 = €9,000.00. Bought 2024-04-01, sold 2024-04-01 (0 days): within the one-year holding period, which ended 2025-04-01 → taxable. `DE.23.HOLDING_PERIOD`

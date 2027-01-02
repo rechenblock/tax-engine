@@ -6,6 +6,8 @@ section: **Figures** says which results change, for whom and by which rule. What
 
 ## Unreleased
 
+## 0.26.0 – 2027-01-02
+
 ### Added
 
 - **Foreign money of the person's own** (`UserOverrides.confirmed`, `own-money`): coins bought with cash or from a bank account abroad that is not in the data. The person says that the money was theirs, and the
